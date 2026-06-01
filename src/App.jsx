@@ -11,6 +11,9 @@ import MicroservicesLab from './labs/MicroservicesLab';
 import ScalingLab from './labs/ScalingLab';
 import SqlVsNoSqlLab from './labs/SqlVsNoSqlLab';
 import ChatAppLab from './labs/ChatAppLab';
+import ConsistentHashingLab from './labs/ConsistentHashingLab';
+import DistributedLockingLab from './labs/DistributedLockingLab';
+import RateLimitingLab from './labs/RateLimitingLab';
 import UrlShortenerLab from './labs/UrlShortenerLab';
 
 function App() {
@@ -36,8 +39,11 @@ function App() {
             <Route path="api-gateway" element={<ApiGatewayLab />} />
             <Route path="cap-theorem" element={<CapTheoremLab />} />
             <Route path="databases" element={<SqlVsNoSqlLab />} />
-            <Route path="case-chat-app" element={<ChatAppLab />} />
+            <Route path="rate-limiting" element={<RateLimitingLab />} />
+            <Route path="consistent-hashing" element={<ConsistentHashingLab />} />
+            <Route path="distributed-locking" element={<DistributedLockingLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
+            <Route path="case-chat-app" element={<ChatAppLab />} />
             
           </Route>
           

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Network, Server, Database, Zap, Shield, GitBranch, Globe, MessageSquare, Monitor, Activity, Layers, ArrowRightLeft, Triangle } from 'lucide-react';
+import { Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare } from 'lucide-react';
 
 const features = [
   {
@@ -39,25 +39,25 @@ const features = [
     color: 'from-purple-500/20 to-fuchsia-500/5'
   },
   {
-    icon: <Database className="w-6 h-6 text-purple-400" />,
+    icon: <Database className="w-6 h-6 text-pink-400" />,
     title: 'SQL vs NoSQL',
-    desc: 'Understand the differences between relational and document databases, and how they scale.',
+    desc: 'Understand the differences between relational and document databases.',
     link: '/learn/databases',
-    color: 'from-purple-500/20 to-pink-500/5'
+    color: 'from-pink-500/20 to-rose-500/5'
   },
   {
-    icon: <MessageSquare className="w-6 h-6 text-emerald-400" />,
-    title: 'Chat Application',
-    desc: 'Architecture of a real-time chat app using WebSockets and Pub/Sub.',
-    link: '/learn/case-chat-app',
-    color: 'from-emerald-500/20 to-teal-500/5'
+    icon: <Network className="w-6 h-6 text-rose-400" />,
+    title: 'Consistent Hashing',
+    desc: 'See how distributed caches minimize data rebalancing when nodes fail.',
+    link: '/learn/consistent-hashing',
+    color: 'from-rose-500/20 to-pink-500/5'
   },
   {
-    icon: <Zap className="w-6 h-6 text-yellow-400" />,
-    title: 'Caching Strategies',
-    desc: 'Coming Soon: Learn how Redis and Memcached dramatically reduce latency.',
-    link: '#',
-    color: 'from-yellow-500/20 to-orange-500/5'
+    icon: <Lock className="w-6 h-6 text-yellow-400" />,
+    title: 'Distributed Locking',
+    desc: 'Prevent race conditions when multiple clients modify the same data concurrently.',
+    link: '/learn/distributed-locking',
+    color: 'from-yellow-500/20 to-amber-500/5'
   },
   {
     icon: <ArrowRightLeft className="w-6 h-6 text-rose-400" />,
@@ -79,6 +79,13 @@ const features = [
     desc: 'Visualize the trade-offs between Consistency, Availability, and Partition Tolerance.',
     link: '/learn/cap-theorem',
     color: 'from-yellow-500/20 to-amber-500/5'
+  },
+  {
+    icon: <MessageSquare className="w-6 h-6 text-emerald-400" />,
+    title: 'Chat Application',
+    desc: 'Architecture of a real-time chat app using WebSockets and Pub/Sub.',
+    link: '/learn/case-chat-app',
+    color: 'from-emerald-500/20 to-teal-500/5'
   },
   {
     icon: <Zap className="w-6 h-6 text-yellow-400" />,

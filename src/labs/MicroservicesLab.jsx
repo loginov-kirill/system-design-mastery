@@ -1,8 +1,8 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react';
-import ReactFlow, { Background, useNodesState, useEdgesState, Handle, Position } from 'reactflow';
+import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { LayoutTemplate } from 'lucide-react';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import LabControlPanel from '../components/LabControlPanel';
 
 // --- Custom Node for Monolith ONLY ---
 // Since Monolith is highly specific to this lab with its internal blocks
@@ -238,56 +238,67 @@ export default function MicroservicesLab() {
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[400px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto custom-scrollbar">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-2">Monolith to Microservices</h2>
-          <p className="text-[13px] text-slate-400 mb-6 leading-relaxed">
-              Explore the evolution of backend architecture. A <strong>Monolith</strong> bundles all logic into one deployable unit. <strong>Microservices</strong> split logic into small, independent services.
-          </p>
-          
-          <div className="space-y-3 mb-6 flex-1">
+      <LabControlPanel
+        title="Monolith to Microservices"
+        description={<>Explore the evolution of backend architecture. A <strong>Monolith</strong> bundles all logic into one deployable unit. <strong>Microservices</strong> split logic into small, independent services.</>}
+        footer={
+          <div className="space-y-3">
+              <button
+                onClick={evolveArchitecture}
+                disabled={isEvolved}
+                className="w-full bg-cyan-500 text-black font-bold py-3 rounded-lg hover:bg-cyan-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(0,255,255,0.3)]"
+              >
+                {isEvolved ? 'Architecture Evolved' : 'Split into Microservices'}
+              </button>
               
+              <button
+                onClick={() => {
+                   setIsEvolved(false);
+                   setNodes(initialMonolithNodes);
+                   setEdges(initialMonolithEdges);
+                }}
+                disabled={!isEvolved}
+                className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Revert to Monolith
+              </button>
+          </div>
+        }
+      >
+          <div className="space-y-3 flex-1">
               <div className="grid grid-cols-3 gap-2">
                   <button onClick={() => simulateTraffic('Auth')} className="bg-rose-500/20 hover:bg-rose-500/40 text-rose-400 border border-rose-500/30 py-2 rounded text-[11px] font-bold transition-colors">
-                      Send Auth
+                      Auth Req
                   </button>
-                  <button onClick={() => simulateTraffic('Order')} className="bg-blue-500/20 hover:bg-blue-500/40 text-blue-400 border border-blue-500/30 py-2 rounded text-[11px] font-bold transition-colors">
-                      Send Order
+                  <button onClick={() => simulateTraffic('Products')} className="bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-400 border border-emerald-500/30 py-2 rounded text-[11px] font-bold transition-colors">
+                      Prod Req
                   </button>
-                  <button onClick={() => simulateTraffic('Billing')} className="bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-400 border border-emerald-500/30 py-2 rounded text-[11px] font-bold transition-colors">
-                      Send Billing
+                  <button onClick={() => simulateTraffic('Orders')} className="bg-amber-500/20 hover:bg-amber-500/40 text-amber-400 border border-amber-500/30 py-2 rounded text-[11px] font-bold transition-colors">
+                      Order Req
                   </button>
               </div>
 
-              <button onClick={simulateBurst} className="w-full bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 py-3 rounded-lg text-sm font-bold transition-colors mb-4">
-                  🔥 Simulate Traffic Burst
-              </button>
-
-              {!isMicroservices ? (
-                <div className="p-4 rounded-xl border border-yellow-500/30 bg-yellow-500/5 mt-4">
-                    <h4 className="font-bold text-sm text-yellow-400 mb-2">The Monolith Problem</h4>
-                    <p className="text-xs text-slate-300 mb-3">Notice how <em>all</em> traffic hits the exact same node and database. If the Billing module crashes or spikes in traffic, the entire Auth and Order systems go down with it.</p>
-                    <button
-                        onClick={migrateToMicroservices}
-                        className="w-full bg-cyan-500 text-black font-bold py-2 rounded shadow-[0_0_15px_rgba(0,255,255,0.3)] hover:shadow-[0_0_25px_rgba(0,255,255,0.5)] transition-all"
-                    >
-                        Deconstruct to Microservices
-                    </button>
-                </div>
+              {!isEvolved ? (
+                  <div className="p-4 rounded-xl border border-slate-700 bg-slate-800/30">
+                      <h4 className="font-bold text-sm text-white mb-2">The Monolith Problem</h4>
+                      <ul className="text-xs text-slate-400 space-y-2 list-disc pl-4">
+                          <li>All requests hit the same server and same database.</li>
+                          <li>If one feature (like Orders) gets a massive traffic spike, it consumes resources, potentially starving Auth and Products.</li>
+                          <li>A crash in one module can take down the entire system.</li>
+                      </ul>
+                  </div>
               ) : (
-                <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-500/5 mt-4">
-                    <h4 className="font-bold text-sm text-cyan-400 mb-2">The Microservices Solution</h4>
-                    <p className="text-xs text-slate-300 mb-3">An <strong>API Gateway</strong> now routes traffic to isolated services. Each service scales independently and manages its own database schema. If Billing goes down, Auth still works!</p>
-                    <button
-                        onClick={resetToMonolith}
-                        className="w-full bg-transparent text-slate-400 border border-slate-700 font-bold py-2 rounded hover:bg-slate-800 hover:text-white transition-all"
-                    >
-                        Revert to Monolith
-                    </button>
-                </div>
+                  <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-900/10">
+                      <h4 className="font-bold text-sm text-cyan-400 mb-2">The Microservice Advantage</h4>
+                      <ul className="text-xs text-slate-300 space-y-2 list-disc pl-4">
+                          <li><strong>Isolation:</strong> Each service handles its own logic and database.</li>
+                          <li><strong>Independent Scaling:</strong> If Orders gets busy, you only scale the Orders service.</li>
+                          <li><strong>Fault Tolerance:</strong> If Auth crashes, people might not log in, but browsing Products still works.</li>
+                      </ul>
+                  </div>
               )}
           </div>
-
-      </div>
+      </LabControlPanel>
 
     </div>
   );

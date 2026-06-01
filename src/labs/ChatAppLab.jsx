@@ -2,6 +2,7 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import LabControlPanel from '../components/LabControlPanel';
 
 const initialNodes = [
   { id: 'alice', type: 'client', data: { label: 'Alice', subLabel: 'User A', color: '#0ff' }, position: { x: 50, y: 100 } },
@@ -15,21 +16,17 @@ const initialNodes = [
 ];
 
 const initialEdges = [
-  // Alice to WS1 (Two way)
-  { id: 'e-alice-ws1', source: 'alice', target: 'ws1', type: 'packetEdge', data: { color: '#0ff', packets: [] }, animated: true },
-  { id: 'e-ws1-alice', source: 'ws1', target: 'alice', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
+  // Alice <-> WS1
+  { id: 'e-alice-ws1', source: 'alice', target: 'ws1', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
   
-  // Bob to WS2 (Two way)
-  { id: 'e-bob-ws2', source: 'bob', target: 'ws2', type: 'packetEdge', data: { color: '#a855f7', packets: [] }, animated: true },
-  { id: 'e-ws2-bob', source: 'ws2', target: 'bob', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
+  // Bob <-> WS2
+  { id: 'e-bob-ws2', source: 'bob', target: 'ws2', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
   
-  // WS Servers to Redis
+  // WS Servers <-> Redis
   { id: 'e-ws1-redis', source: 'ws1', target: 'redis', type: 'packetEdge', data: { color: '#ef4444', packets: [] } },
   { id: 'e-ws2-redis', source: 'ws2', target: 'redis', type: 'packetEdge', data: { color: '#ef4444', packets: [] } },
-  { id: 'e-redis-ws1', source: 'redis', target: 'ws1', type: 'packetEdge', data: { color: '#ef4444', packets: [] } },
-  { id: 'e-redis-ws2', source: 'redis', target: 'ws2', type: 'packetEdge', data: { color: '#ef4444', packets: [] } },
   
-  // WS Servers to DB
+  // WS Servers -> DB
   { id: 'e-ws1-db', source: 'ws1', target: 'db', type: 'packetEdge', data: { color: '#eab308', packets: [] } },
   { id: 'e-ws2-db', source: 'ws2', target: 'db', type: 'packetEdge', data: { color: '#eab308', packets: [] } },
 ];
@@ -79,14 +76,13 @@ export default function ChatAppLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = (source, target, edgeId, color, onComplete) => {
+  const pushPacket = (edgeId, color, reverse = false, onComplete = null) => {
     packetsRef.current.push({
       id: packetIdCounter.current++,
-      source,
-      target,
       edgeId,
       progress: 0,
       color,
+      reverse,
       onComplete
     });
   };
@@ -95,16 +91,16 @@ export default function ChatAppLab() {
     setActiveStep(1);
     
     // 1. Alice -> WS1
-    pushPacket('alice', 'ws1', 'e-alice-ws1', '#0ff', () => {
+    pushPacket('e-alice-ws1', '#0ff', false, () => {
       // 2. WS1 -> DB (Save Message)
-      pushPacket('ws1', 'db', 'e-ws1-db', '#eab308');
+      pushPacket('e-ws1-db', '#eab308');
       
       // 3. WS1 -> Redis (Publish)
-      pushPacket('ws1', 'redis', 'e-ws1-redis', '#ef4444', () => {
-        // 4. Redis -> WS2 (Subscribe / Route)
-        pushPacket('redis', 'ws2', 'e-redis-ws2', '#ef4444', () => {
-           // 5. WS2 -> Bob
-           pushPacket('ws2', 'bob', 'e-ws2-bob', '#a855f7', () => {
+      pushPacket('e-ws1-redis', '#ef4444', false, () => {
+        // 4. Redis -> WS2 (Subscribe / Route) - REVERSE
+        pushPacket('e-ws2-redis', '#ef4444', true, () => {
+           // 5. WS2 -> Bob - REVERSE
+           pushPacket('e-bob-ws2', '#a855f7', true, () => {
                setActiveStep(0);
            });
         });
@@ -116,16 +112,16 @@ export default function ChatAppLab() {
     setActiveStep(2);
     
     // 1. Bob -> WS2
-    pushPacket('bob', 'ws2', 'e-bob-ws2', '#a855f7', () => {
+    pushPacket('e-bob-ws2', '#a855f7', false, () => {
       // 2. WS2 -> DB (Save Message)
-      pushPacket('ws2', 'db', 'e-ws2-db', '#eab308');
+      pushPacket('e-ws2-db', '#eab308');
       
       // 3. WS2 -> Redis (Publish)
-      pushPacket('ws2', 'redis', 'e-ws2-redis', '#ef4444', () => {
-        // 4. Redis -> WS1 (Subscribe / Route)
-        pushPacket('redis', 'ws1', 'e-redis-ws1', '#ef4444', () => {
-           // 5. WS1 -> Alice
-           pushPacket('ws1', 'alice', 'e-ws1-alice', '#0ff', () => {
+      pushPacket('e-ws2-redis', '#ef4444', false, () => {
+        // 4. Redis -> WS1 (Subscribe / Route) - REVERSE
+        pushPacket('e-ws1-redis', '#ef4444', true, () => {
+           // 5. WS1 -> Alice - REVERSE
+           pushPacket('e-alice-ws1', '#0ff', true, () => {
                setActiveStep(0);
            });
         });
@@ -154,16 +150,11 @@ export default function ChatAppLab() {
       </div>
 
       {/* Control Panel */}
-      <div className="w-full md:w-80 bg-[#0a0f1e] border-l border-slate-800 flex flex-col z-20">
-          <div className="p-6 border-b border-slate-800 bg-[#0a0f1e]">
-            <h2 className="text-xl font-black text-white tracking-tight mb-2">Chat Application</h2>
-            <p className="text-sm text-slate-400">
-              Real-time messaging architecture using WebSockets, Redis Pub/Sub for cross-server routing, and a Database for history.
-            </p>
-          </div>
-
-          <div className="p-6 flex-1 overflow-y-auto space-y-6">
-              
+      <LabControlPanel
+        title="Chat Application"
+        description="Real-time messaging architecture using WebSockets, Redis Pub/Sub for cross-server routing, and a Database for history."
+      >
+          <div className="space-y-6">
               {/* Alice -> Bob */}
               <div className={`p-4 rounded-xl border transition-all ${activeStep === 1 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-[#0f172a]'}`}>
                   <h4 className="font-bold text-white mb-2 flex items-center justify-between">
@@ -199,10 +190,8 @@ export default function ChatAppLab() {
                     Reply from Bob
                   </button>
               </div>
-
           </div>
-
-      </div>
+      </LabControlPanel>
 
     </div>
   );
