@@ -2,11 +2,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import LoadBalancerLab from './labs/LoadBalancerLab';
-import DnsLab from './labs/DnsLab';
-import ClientServerLab from './labs/ClientServerLab';
-import MicroservicesLab from './labs/MicroservicesLab';
-import ScalingLab from './labs/ScalingLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
+import ApiGatewayLab from './labs/ApiGatewayLab';
 
 function App() {
   return (
@@ -28,6 +25,7 @@ function App() {
             <Route path="scaling" element={<ScalingLab />} />
             <Route path="load-balancing" element={<LoadBalancerLab />} />
             <Route path="reverse-proxies" element={<ReverseProxyLab />} />
+            <Route path="api-gateway" element={<ApiGatewayLab />} />
             
           </Route>
           
