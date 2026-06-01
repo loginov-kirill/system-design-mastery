@@ -6,8 +6,8 @@ const topics = [
     category: '1. Foundations',
     icon: <Globe className="w-4 h-4 text-blue-400" />,
     items: [
-      { name: 'DNS & Networking', path: '/learn/dns', disabled: true },
-      { name: 'Client-Server Model', path: '/learn/client-server', disabled: true },
+      { name: 'DNS & Networking', path: '/learn/dns', disabled: false },
+      { name: 'Client-Server Model', path: '/learn/client-server', disabled: false },
       { name: 'Monolith to Microservices', path: '/learn/microservices', disabled: true },
     ]
   },

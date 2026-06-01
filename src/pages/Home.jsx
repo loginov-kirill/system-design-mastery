@@ -4,6 +4,13 @@ import { Network, Server, Database, Zap, Shield, GitBranch } from 'lucide-react'
 
 const features = [
   {
+    icon: <Globe className="w-6 h-6 text-blue-400" />,
+    title: 'DNS & Networking',
+    desc: 'Visualize how domains translate to IPs and how browsers connect to servers.',
+    link: '/learn/dns',
+    color: 'from-blue-500/20 to-indigo-500/5'
+  },
+  {
     icon: <Server className="w-6 h-6 text-cyan-400" />,
     title: 'Load Balancing',
     desc: 'See how horizontal scaling distributes traffic to prevent single points of failure.',
@@ -72,7 +79,7 @@ export default function Home() {
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
             <Link 
-              to="/learn/load-balancing"
+              to="/learn/dns"
               className="bg-cyan-500 hover:bg-cyan-400 text-black px-8 py-4 rounded-lg font-bold text-lg transition-all shadow-[0_0_20px_rgba(0,255,255,0.3)] hover:shadow-[0_0_30px_rgba(0,255,255,0.5)] w-full sm:w-auto"
             >
               Start First Lab
