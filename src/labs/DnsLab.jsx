@@ -12,9 +12,7 @@ const initialNodes = [
 
 const initialEdges = [
   { id: 'e-c-d', source: 'client', target: 'dns', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
-  { id: 'e-d-c', source: 'dns', target: 'client', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
   { id: 'e-c-s', source: 'client', target: 'server', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-s-c', source: 'server', target: 'client', type: 'packetEdge', data: { color: '#10b981', packets: [] } },
 ];
 
 export default function DnsLab() {
@@ -76,13 +74,13 @@ export default function DnsLab() {
 
       // 1. DNS Request
       packetsRef.current.push({
-          id: 'p1', edgeId: 'e-c-d', progress: 0, label: 'Where is example.com?',
+          id: 'p1', edgeId: 'e-c-d', progress: 0, reverse: false, label: 'Where is example.com?',
           onComplete: () => {
               setSimulationState('dns-res');
               // 2. DNS Response
               setTimeout(() => {
                 packetsRef.current.push({
-                    id: 'p2', edgeId: 'e-d-c', progress: 0, label: '104.21.5.12',
+                    id: 'p2', edgeId: 'e-c-d', progress: 0, reverse: true, label: '104.21.5.12',
                     onComplete: () => {
                         updateClientData({ subLabel: 'IP: 104.21.5.12' });
                         setSimulationState('http-req');
@@ -90,14 +88,14 @@ export default function DnsLab() {
                         // 3. HTTP Request
                         setTimeout(() => {
                             packetsRef.current.push({
-                                id: 'p3', edgeId: 'e-c-s', progress: 0, label: 'GET / HTTP/1.1',
+                                id: 'p3', edgeId: 'e-c-s', progress: 0, reverse: false, label: 'GET / HTTP/1.1',
                                 onComplete: () => {
                                     setSimulationState('http-res');
                                     
                                     // 4. HTTP Response
                                     setTimeout(() => {
                                         packetsRef.current.push({
-                                            id: 'p4', edgeId: 'e-s-c', progress: 0, label: '200 OK (HTML)',
+                                            id: 'p4', edgeId: 'e-c-s', progress: 0, reverse: true, color: '#10b981', label: '200 OK (HTML)',
                                             onComplete: () => {
                                                 setSimulationState('done');
                                                 updateClientData({ status: '✅ Website Loaded!' });

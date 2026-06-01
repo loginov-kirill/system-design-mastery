@@ -10,7 +10,6 @@ const initialNodes = [
 
 const initialEdges = [
   { id: 'req', source: 'client', target: 'backend', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
-  { id: 'res', source: 'backend', target: 'client', type: 'packetEdge', data: { color: '#10b981', packets: [] } },
 ];
 
 export default function ClientServerLab() {
@@ -75,7 +74,7 @@ export default function ClientServerLab() {
       setTimeout(() => {
           updateNodeData('client', { status: 'Sending POST /login' });
           packetsRef.current.push({
-              id: 'req1', edgeId: 'req', progress: 0, label: 'JSON: {user, pass}',
+              id: 'req1', edgeId: 'req', progress: 0, reverse: false, label: 'JSON: {user, pass}',
               onComplete: () => {
                   setActiveStep(2);
                   updateNodeData('client', { status: 'Waiting for response...', color: '#0ff' });
@@ -88,7 +87,7 @@ export default function ClientServerLab() {
                       setTimeout(() => {
                           updateNodeData('backend', { subLabel: 'Sending 200 OK' });
                           packetsRef.current.push({
-                              id: 'res1', edgeId: 'res', progress: 0, label: 'JSON: {token}',
+                              id: 'res1', edgeId: 'req', progress: 0, reverse: true, color: '#10b981', label: 'JSON: {token}',
                               onComplete: () => {
                                   setActiveStep(3);
                                   updateNodeData('backend', { subLabel: 'Idle', color: '#3b82f6' });
@@ -114,7 +113,7 @@ export default function ClientServerLab() {
       // Step 4: Authenticated Request
       setTimeout(() => {
           packetsRef.current.push({
-              id: 'req2', edgeId: 'req', progress: 0, label: 'GET + Token Header',
+              id: 'req2', edgeId: 'req', progress: 0, reverse: false, label: 'GET + Token Header',
               onComplete: () => {
                   setActiveStep(5);
                   updateNodeData('client', { status: 'Waiting for data...' });
@@ -127,7 +126,7 @@ export default function ClientServerLab() {
                       setTimeout(() => {
                           updateNodeData('backend', { subLabel: 'Sending JSON Data' });
                           packetsRef.current.push({
-                              id: 'res2', edgeId: 'res', progress: 0, label: 'JSON: {stats}',
+                              id: 'res2', edgeId: 'req', progress: 0, reverse: true, color: '#10b981', label: 'JSON: {stats}',
                               onComplete: () => {
                                   setActiveStep(6);
                                   updateNodeData('backend', { subLabel: 'Idle', color: '#3b82f6' });
