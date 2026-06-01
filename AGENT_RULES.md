@@ -89,5 +89,7 @@ When instructed to add a new system design concept:
 - Avoid large monolithic components; if an explanation panel gets too complex, extract it.
 - Never write text walls. Break explanations into steps, visually tied to the current animation state (e.g., highlighting Step 1 when the packet is flying for Step 1).
 
-## 7. Version Control
-- Prepend commits with standard semantic prefixes (`feat:`, `fix:`, `refactor:`).
+## 7. Version Control & Concurrency (CRITICAL)
+- **Branching:** NEVER work directly on the `master` or `main` branch. You MUST ALWAYS create and switch to a new, isolated branch for your assigned task before making any changes (e.g., `git checkout -b feat/your-feature-name`). This is strictly required so the user can run multiple agents concurrently on the same project without collision.
+- **Commits:** Prepend commits with standard semantic prefixes (`feat:`, `fix:`, `refactor:`).
+- **Pull Requests:** When your assigned task is completely finished, you MUST push your branch to the remote repository (`git push -u origin your-branch-name`) and create a Pull Request using the GitHub CLI (`gh pr create --title "..." --body "..."`). Do not merge the PR yourself; the user will review and merge it.
