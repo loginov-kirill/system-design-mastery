@@ -8,7 +8,7 @@ const topics = [
     items: [
       { name: 'DNS & Networking', path: '/learn/dns', disabled: false },
       { name: 'Client-Server Model', path: '/learn/client-server', disabled: false },
-      { name: 'Monolith to Microservices', path: '/learn/microservices', disabled: true },
+      { name: 'Monolith to Microservices', path: '/learn/microservices', disabled: false },
     ]
   },
   {
