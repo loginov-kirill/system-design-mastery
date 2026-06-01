@@ -19,9 +19,9 @@ const features = [
   },
   {
     icon: <Database className="w-6 h-6 text-purple-400" />,
-    title: 'Database Replication',
-    desc: 'Coming Soon: Visualize primary-replica architectures and data consistency.',
-    link: '#',
+    title: 'SQL vs NoSQL',
+    desc: 'Understand the differences between relational and document databases, and how they scale.',
+    link: '/learn/sql-vs-nosql',
     color: 'from-purple-500/20 to-pink-500/5'
   },
   {
