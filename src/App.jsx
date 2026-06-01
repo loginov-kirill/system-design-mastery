@@ -9,6 +9,7 @@ import DnsLab from './labs/DnsLab';
 import ClientServerLab from './labs/ClientServerLab';
 import MicroservicesLab from './labs/MicroservicesLab';
 import ScalingLab from './labs/ScalingLab';
+import SqlVsNoSqlLab from './labs/SqlVsNoSqlLab';
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
             <Route path="reverse-proxies" element={<ReverseProxyLab />} />
             <Route path="api-gateway" element={<ApiGatewayLab />} />
             <Route path="cap-theorem" element={<CapTheoremLab />} />
+            <Route path="databases" element={<SqlVsNoSqlLab />} />
             
           </Route>
           
