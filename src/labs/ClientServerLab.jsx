@@ -2,6 +2,7 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import LabControlPanel from '../components/LabControlPanel';
 
 const initialNodes = [
   { id: 'client', type: 'client', data: { status: 'Idle', color: '#0ff' }, position: { x: 50, y: 150 } },
@@ -167,14 +168,19 @@ export default function ClientServerLab() {
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[400px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-2">Client-Server Model</h2>
-          <p className="text-sm text-slate-400 mb-6 leading-relaxed">
-              The foundational architecture of the web. Clients (browsers, mobile apps) request resources or data, and Servers (backend systems) process logic and return responses.
-          </p>
-          
-          <div className="space-y-3 mb-8 flex-1">
-              
+      <LabControlPanel
+        title="Client-Server Model"
+        description="The foundational architecture of the web. Clients (browsers, mobile apps) request resources or data, and Servers (backend systems) process logic and return responses."
+        footer={
+            <button
+              onClick={resetSimulation}
+              className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors"
+            >
+              Reset Environment
+            </button>
+        }
+      >
+          <div className="space-y-3 flex-1">
               <div className={`p-4 rounded-xl border ${activeStep === 1 || activeStep === 2 || activeStep === 3 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}>
                   <h4 className="font-bold text-sm text-white mb-1 flex items-center justify-between">
                       <span className="flex items-center gap-2">
@@ -210,18 +216,8 @@ export default function ClientServerLab() {
                     Simulate GET /data
                   </button>
               </div>
-
           </div>
-
-          <div className="mt-auto pt-4 border-t border-slate-800">
-              <button
-                onClick={resetSimulation}
-                className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors"
-              >
-                Reset Environment
-              </button>
-          </div>
-      </div>
+      </LabControlPanel>
 
     </div>
   );

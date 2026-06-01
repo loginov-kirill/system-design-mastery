@@ -49,12 +49,12 @@ const topics = [
     ]
   },
   {
-    category: '6. Advanced Concepts',
-    icon: <Shield className="w-4 h-4 text-rose-400" />,
-    items: [
-      { name: 'Rate Limiting', path: '/learn/rate-limiting', disabled: true },
-      { name: 'Consistent Hashing', path: '/learn/consistent-hashing', disabled: true },
-      { name: 'Distributed Locking', path: '/learn/distributed-locking', disabled: true },
+      category: '6. Advanced Concepts',
+      icon: <Shield className="w-4 h-4 text-rose-400" />,
+      items: [
+        { name: 'Rate Limiting', path: '/learn/rate-limiting', disabled: false },
+        { name: 'Consistent Hashing', path: '/learn/consistent-hashing', disabled: false },
+        { name: 'Distributed Locking', path: '/learn/distributed-locking', disabled: false },
     ]
   },
   {

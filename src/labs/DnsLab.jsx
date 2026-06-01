@@ -1,8 +1,8 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { Globe } from 'lucide-react';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import LabControlPanel from '../components/LabControlPanel';
 
 const initialNodes = [
   { id: 'client', type: 'client', data: { status: 'Waiting...', subLabel: 'No IP yet' }, position: { x: 50, y: 200 } },
@@ -137,13 +137,31 @@ export default function DnsLab() {
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-96 bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-2">DNS & Networking</h2>
-          <p className="text-sm text-slate-400 mb-6 leading-relaxed">
-              Before a browser can connect to a server, it needs an IP address. The Domain Name System (DNS) translates human-readable domains into machine IP addresses.
-          </p>
-          
-          <div className="space-y-4 mb-8">
+      <LabControlPanel
+        title="DNS & Networking"
+        description="Before a browser can connect to a server, it needs an IP address. The Domain Name System (DNS) translates human-readable domains into machine IP addresses."
+        footer={
+          <div className="space-y-3">
+            <button
+              onClick={startSimulation}
+              disabled={simulationState !== 'idle' && simulationState !== 'done'}
+              className="w-full bg-cyan-500 text-black font-bold py-3 rounded-lg hover:bg-cyan-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {simulationState === 'idle' ? 'Visit example.com' : simulationState === 'done' ? 'Replay Animation' : 'Simulating...'}
+            </button>
+            
+            {simulationState === 'done' && (
+                <button
+                  onClick={resetSimulation}
+                  className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors"
+                >
+                  Reset
+                </button>
+            )}
+          </div>
+        }
+      >
+          <div className="space-y-4">
               <div className={`p-4 rounded-xl border ${simulationState === 'dns-req' || simulationState === 'dns-res' ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}>
                   <h4 className="font-bold text-sm text-white mb-1 flex items-center gap-2">
                       <span className="w-5 h-5 rounded-full bg-slate-800 text-xs flex items-center justify-center">1</span>
@@ -160,26 +178,7 @@ export default function DnsLab() {
                   <p className="text-xs text-slate-400">Armed with the IP (104.21.5.12), the browser connects to the Web Server and requests the webpage.</p>
               </div>
           </div>
-
-          <div className="mt-auto space-y-3 pt-4 border-t border-slate-800">
-              <button
-                onClick={startSimulation}
-                disabled={simulationState !== 'idle' && simulationState !== 'done'}
-                className="w-full bg-cyan-500 text-black font-bold py-3 rounded-lg hover:bg-cyan-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {simulationState === 'idle' ? 'Visit example.com' : simulationState === 'done' ? 'Replay Animation' : 'Simulating...'}
-              </button>
-              
-              {simulationState === 'done' && (
-                  <button
-                    onClick={resetSimulation}
-                    className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors"
-                  >
-                    Reset
-                  </button>
-              )}
-          </div>
-      </div>
+      </LabControlPanel>
 
     </div>
   );

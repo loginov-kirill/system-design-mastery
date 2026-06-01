@@ -20,8 +20,10 @@ export const ClientNode = ({ data }) => (
         {data.status || data.subLabel}
       </div>
     )}
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
+    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} id="source-right" />
+    <Handle type="source" position={Position.Top} style={{ opacity: 0 }} id="source-top" />
+    <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} id="source-bottom" />
+    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} id="target-left" />
   </div>
 );
 
@@ -116,13 +118,17 @@ export const DatabaseNode = ({ data }) => (
     transform: data.scale ? `scale(${data.scale})` : 'scale(1)',
     transition: 'all 0.5s ease-in-out'
   }}>
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
+    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} id="target-left" />
+    <Handle type="target" position={Position.Top} style={{ opacity: 0 }} id="target-top" />
+    <Handle type="target" position={Position.Bottom} style={{ opacity: 0 }} id="target-bottom" />
     <div className="flex justify-center mb-1" style={{ color: data.color || '#eab308' }}>
         {data.icon || <Database size={18} />}
     </div>
     <div className="font-bold" style={{ color: data.color || '#eab308' }}>{data.label || 'Database'}</div>
     {data.subLabel && <div className="text-[9px] text-slate-400 mt-1">{data.subLabel}</div>}
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
+    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} id="source-right" />
+    <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} id="source-bottom" />
+    <Handle type="source" position={Position.Top} style={{ opacity: 0 }} id="source-top" />
   </div>
 );
 
