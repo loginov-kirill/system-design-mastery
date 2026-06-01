@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import LoadBalancerLab from './labs/LoadBalancerLab';
+import DnsLab from './labs/DnsLab';
+import ClientServerLab from './labs/ClientServerLab';
 
 function App() {
   return (
@@ -15,8 +17,10 @@ function App() {
           
           {/* Learning Section */}
           <Route path="learn">
-            <Route index element={<Navigate to="/learn/load-balancing" replace />} />
+            <Route index element={<Navigate to="/learn/dns" replace />} />
             
+            <Route path="dns" element={<DnsLab />} />
+            <Route path="client-server" element={<ClientServerLab />} />
             <Route path="load-balancing" element={<LoadBalancerLab />} />
             
           </Route>
