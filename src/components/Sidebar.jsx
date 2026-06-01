@@ -26,7 +26,7 @@ const topics = [
     icon: <Database className="w-4 h-4 text-purple-400" />,
     items: [
       { name: 'SQL vs NoSQL', path: '/learn/databases', disabled: true },
-      { name: 'CAP Theorem', path: '/learn/cap-theorem', disabled: true },
+      { name: 'CAP Theorem', path: '/learn/cap-theorem', disabled: false },
       { name: 'Replication', path: '/learn/replication', disabled: true },
       { name: 'Sharding & Partitioning', path: '/learn/sharding', disabled: true },
     ]

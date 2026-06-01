@@ -4,10 +4,7 @@ import Home from './pages/Home';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
-import DnsLab from './labs/DnsLab';
-import ClientServerLab from './labs/ClientServerLab';
-import MicroservicesLab from './labs/MicroservicesLab';
-import ScalingLab from './labs/ScalingLab';
+import CapTheoremLab from './labs/CapTheoremLab';
 
 function App() {
   return (
@@ -30,6 +27,7 @@ function App() {
             <Route path="load-balancing" element={<LoadBalancerLab />} />
             <Route path="reverse-proxies" element={<ReverseProxyLab />} />
             <Route path="api-gateway" element={<ApiGatewayLab />} />
+            <Route path="cap-theorem" element={<CapTheoremLab />} />
             
           </Route>
           

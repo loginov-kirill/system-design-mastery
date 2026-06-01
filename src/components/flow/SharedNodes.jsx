@@ -112,7 +112,9 @@ export const DatabaseNode = ({ data }) => (
     background: '#0a0f1e', color: '#fff', border: `2px solid ${data.color || '#eab308'}`,
     borderRadius: '8px', padding: '10px', width: 100, fontSize: '11px',
     boxShadow: `0 0 15px ${data.color ? data.color + '40' : 'rgba(234, 179, 8, 0.2)'}`,
-    fontFamily: 'monospace', textAlign: 'center'
+    fontFamily: 'monospace', textAlign: 'center',
+    transform: data.scale ? `scale(${data.scale})` : 'scale(1)',
+    transition: 'all 0.5s ease-in-out'
   }}>
     <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
     <div className="flex justify-center mb-1" style={{ color: data.color || '#eab308' }}>
