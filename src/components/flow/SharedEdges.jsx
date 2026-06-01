@@ -16,8 +16,9 @@ export const PacketEdge = ({
       />
       
       {data?.packets?.map((packet) => {
-         const currentX = sourceX + (targetX - sourceX) * packet.progress;
-         const currentY = sourceY + (targetY - sourceY) * packet.progress;
+         const prog = packet.reverse ? 1 - packet.progress : packet.progress;
+         const currentX = sourceX + (targetX - sourceX) * prog;
+         const currentY = sourceY + (targetY - sourceY) * prog;
          
          const packetColor = packet.isError ? '#ff0055' : packet.color || data?.color || '#0ff';
          const glowColor = packet.isError ? 'rgba(255, 0, 85, 0.8)' : packetColor;
