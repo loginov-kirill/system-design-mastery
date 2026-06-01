@@ -30,7 +30,7 @@ export const ServerNode = ({ data }) => {
   const isOverloaded = loadPercentage >= 100;
   const isLarge = data.size === 'large';
   
-  let borderColor = data.color || (isLarge ? '#a855f7' : '#3b82f6');
+  let borderColor = data.color || (isLarge ? '#a855f7' : '#3b82f6'); // Purple for vertical, Blue for base/horizontal
   if (loadPercentage > 70 && !data.ignoreWarning) borderColor = '#eab308';
   if (isOverloaded && !data.ignoreWarning) borderColor = '#ff0055';
 
@@ -39,8 +39,8 @@ export const ServerNode = ({ data }) => {
       background: '#0a0f1e', color: '#fff', 
       border: `2px solid ${borderColor}`,
       borderRadius: '8px', 
-      padding: isLarge ? '16px' : '12px', 
-      width: isLarge ? 170 : 140, 
+      padding: isLarge ? '20px' : '12px', 
+      width: isLarge ? 180 : 130, 
       fontSize: '12px',
       boxShadow: `0 0 ${isLarge ? '25px' : '15px'} ${borderColor}40`,
       fontFamily: 'monospace', textAlign: 'center',
@@ -49,12 +49,12 @@ export const ServerNode = ({ data }) => {
     }}>
       <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
       <div className="flex justify-center mb-2" style={{ color: borderColor }}>
-          {data.icon || <Server size={isLarge ? 28 : 20} />}
+          {data.icon || <Server size={isLarge ? 32 : 20} />}
       </div>
-      <div className="font-bold mb-1 text-xs" style={{ color: borderColor }}>{data.label || 'Server'}</div>
+      <div className="font-bold mb-2 text-xs" style={{ color: borderColor }}>{data.label || 'Server'}</div>
       
       {data.subLabel && (
-         <div className="text-[10px] text-slate-400 bg-black/50 p-1 rounded mb-2">{data.subLabel}</div>
+         <div className="text-[10px] text-slate-400 bg-black/50 p-1 rounded mb-2 min-h-[20px]">{data.subLabel}</div>
       )}
 
       {data.showSpecs && (
@@ -65,7 +65,7 @@ export const ServerNode = ({ data }) => {
             </div>
             <div className="flex flex-col items-center gap-1">
                 <MemoryStick size={12} />
-                <span>{isLarge ? '64GB' : '8GB'}</span>
+                <span>{isLarge ? '64GB RAM' : '8GB RAM'}</span>
             </div>
         </div>
       )}
