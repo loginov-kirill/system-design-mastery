@@ -5,8 +5,10 @@ import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
 import CapTheoremLab from './labs/CapTheoremLab';
-
-function App() {
+import DnsLab from './labs/DnsLab';
+import ClientServerLab from './labs/ClientServerLab';
+import MicroservicesLab from './labs/MicroservicesLab';
+import ScalingLab from './labs/ScalingLab';
   return (
     <BrowserRouter>
       <Routes>
