@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Network, Server, Database, Zap, Shield, GitBranch } from 'lucide-react';
+import { Network, Server, Database, Zap, Shield, GitBranch, Globe } from 'lucide-react';
 
 const features = [
   {
