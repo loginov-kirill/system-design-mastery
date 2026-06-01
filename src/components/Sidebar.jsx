@@ -18,7 +18,7 @@ const topics = [
       { name: 'Vertical vs Horizontal', path: '/learn/scaling', disabled: false },
       { name: 'Load Balancing', path: '/learn/load-balancing', disabled: false },
       { name: 'Reverse Proxy', path: '/learn/reverse-proxies', disabled: false },
-      { name: 'API Gateway', path: '/learn/api-gateway', disabled: true },
+      { name: 'API Gateway', path: '/learn/api-gateway', disabled: false },
     ]
   },
   {
