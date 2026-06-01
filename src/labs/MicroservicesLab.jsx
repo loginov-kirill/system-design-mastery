@@ -1,35 +1,11 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react';
-import ReactFlow, {
-  Background,
-  useNodesState,
-  useEdgesState,
-  Handle,
-  Position,
-  getStraightPath
-} from 'reactflow';
+import ReactFlow, { Background, useNodesState, useEdgesState, Handle, Position } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { MonitorSmartphone, Database, Server, LayoutTemplate, Blocks, ArrowRightLeft } from 'lucide-react';
+import { LayoutTemplate } from 'lucide-react';
+import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 
-// --- Custom Nodes ---
-const ClientNode = ({ data }) => (
-  <div style={{
-    background: '#0a0f1e', color: '#fff', border: `2px solid #0ff`,
-    borderRadius: '8px', padding: '12px', fontSize: '12px',
-    boxShadow: `0 0 15px rgba(0, 255, 255, 0.2)`,
-    fontFamily: 'monospace', textAlign: 'center', width: 120,
-    transition: 'all 0.3s'
-  }}>
-    <div className="flex justify-center mb-1 text-cyan-400">
-        <MonitorSmartphone size={20} />
-    </div>
-    <div className="font-bold text-cyan-400 mb-1">Client</div>
-    <div className="text-[9px] text-slate-400 bg-black/50 p-1 rounded truncate">
-      {data.status || 'Idle'}
-    </div>
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-  </div>
-);
-
+// --- Custom Node for Monolith ONLY ---
+// Since Monolith is highly specific to this lab with its internal blocks
 const MonolithNode = ({ data }) => {
   const isOverloaded = data.load > 80;
   return (
@@ -55,7 +31,7 @@ const MonolithNode = ({ data }) => {
       </div>
 
       {/* Load Bar */}
-      <div className="w-full height-[4px] bg-slate-800 rounded overflow-hidden mt-2">
+      <div className="w-full h-[4px] bg-slate-800 rounded overflow-hidden mt-2">
          <div style={{ height: '4px', width: `${data.load || 0}%`, background: isOverloaded ? '#ff0055' : '#eab308', transition: 'width 0.2s' }} />
       </div>
 
@@ -64,104 +40,9 @@ const MonolithNode = ({ data }) => {
   );
 };
 
-const GatewayNode = ({ data }) => (
-  <div style={{
-    background: '#0a0f1e', color: '#fff', border: `2px solid #a855f7`,
-    borderRadius: '8px', padding: '12px', width: 130, fontSize: '12px',
-    boxShadow: `0 0 15px rgba(168, 85, 247, 0.3)`,
-    fontFamily: 'monospace', textAlign: 'center'
-  }}>
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-    <div className="flex justify-center mb-1 text-purple-400">
-        <ArrowRightLeft size={20} />
-    </div>
-    <div className="font-bold text-purple-400 text-xs">API Gateway</div>
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-  </div>
-);
-
-const ServiceNode = ({ data }) => {
-  const isOverloaded = data.load > 80;
-  return (
-    <div style={{
-      background: '#0a0f1e', color: '#fff', 
-      border: `2px solid ${isOverloaded ? '#ff0055' : data.color || '#3b82f6'}`,
-      borderRadius: '8px', padding: '10px', width: 130, fontSize: '12px',
-      boxShadow: `0 0 15px ${isOverloaded ? 'rgba(255,0,85,0.4)' : (data.color || '#3b82f6') + '40'}`,
-      fontFamily: 'monospace', textAlign: 'center',
-      transform: isOverloaded ? `translate(${Math.random()*2-1}px, ${Math.random()*2-1}px)` : 'none',
-      transition: 'all 0.3s'
-    }}>
-      <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-      <div className="flex justify-center mb-1" style={{ color: data.color || '#3b82f6' }}>
-          <Blocks size={18} />
-      </div>
-      <div className="font-bold mb-1 text-[11px]" style={{ color: data.color || '#3b82f6' }}>{data.label}</div>
-      <div className="w-full height-[3px] bg-slate-800 rounded overflow-hidden mt-1">
-         <div style={{ height: '3px', width: `${data.load || 0}%`, background: isOverloaded ? '#ff0055' : data.color || '#3b82f6', transition: 'width 0.2s' }} />
-      </div>
-      <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-    </div>
-  );
-};
-
-const DbNode = ({ data }) => (
-  <div style={{
-    background: '#0a0f1e', color: '#fff', border: `2px solid ${data.color || '#10b981'}`,
-    borderRadius: '8px', padding: '10px', width: 90, fontSize: '10px',
-    boxShadow: `0 0 15px ${data.color || 'rgba(16, 185, 129, 0.2)'}`,
-    fontFamily: 'monospace', textAlign: 'center'
-  }}>
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-    <div className="flex justify-center mb-1" style={{ color: data.color || '#10b981' }}>
-        <Database size={16} />
-    </div>
-    <div className="font-bold" style={{ color: data.color || '#10b981' }}>{data.label}</div>
-  </div>
-);
-
 const nodeTypes = {
-  client: ClientNode,
+  ...SharedNodeTypes,
   monolith: MonolithNode,
-  gateway: GatewayNode,
-  service: ServiceNode,
-  db: DbNode
-};
-
-// --- Custom Edge ---
-const PacketEdge = ({
-  id, sourceX, sourceY, targetX, targetY, style = {}, data
-}) => {
-  const [edgePath] = getStraightPath({ sourceX, sourceY, targetX, targetY });
-  
-  return (
-    <>
-      <path
-        id={id}
-        className="react-flow__edge-path"
-        d={edgePath}
-        style={{ ...style, strokeWidth: 2, stroke: data.color || '#475569', opacity: 0.3 }}
-      />
-      
-      {data?.packets?.map((packet) => {
-         const currentX = sourceX + (targetX - sourceX) * packet.progress;
-         const currentY = sourceY + (targetY - sourceY) * packet.progress;
-         
-         return (
-            <g key={packet.id} style={{ transition: 'none' }}>
-                <circle
-                    cx={currentX} cy={currentY} r={4} fill="#fff"
-                    style={{ filter: `drop-shadow(0px 0px 8px ${packet.color || '#0ff'})` }}
-                />
-            </g>
-         );
-      })}
-    </>
-  );
-};
-
-const edgeTypes = {
-  packetEdge: PacketEdge,
 };
 
 // Initial State (Monolith)
@@ -346,7 +227,7 @@ export default function MicroservicesLab() {
       <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
           <ReactFlow
             nodes={nodes} edges={edges}
-            nodeTypes={nodeTypes} edgeTypes={edgeTypes}
+            nodeTypes={nodeTypes} edgeTypes={SharedEdgeTypes}
             onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
             fitView fitViewOptions={{ padding: 0.15 }}
             className="bg-[#050510]"

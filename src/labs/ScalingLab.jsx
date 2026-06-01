@@ -1,148 +1,13 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react';
-import ReactFlow, {
-  Background,
-  useNodesState,
-  useEdgesState,
-  Handle,
-  Position,
-  getStraightPath
-} from 'reactflow';
+import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { MonitorSmartphone, Server, ArrowUpCircle, CopyPlus, Cpu, MemoryStick } from 'lucide-react';
-
-// --- Custom Nodes ---
-const ClientNode = ({ data }) => (
-  <div style={{
-    background: '#0a0f1e', color: '#fff', border: `2px solid #0ff`,
-    borderRadius: '8px', padding: '12px', fontSize: '12px',
-    boxShadow: `0 0 15px rgba(0, 255, 255, 0.2)`,
-    fontFamily: 'monospace', textAlign: 'center', width: 120
-  }}>
-    <div className="flex justify-center mb-1 text-cyan-400">
-        <MonitorSmartphone size={20} />
-    </div>
-    <div className="font-bold text-cyan-400 mb-1">Users</div>
-    <div className="text-[9px] text-slate-400 bg-black/50 p-1 rounded truncate">
-      {data.status || 'Idle'}
-    </div>
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-  </div>
-);
-
-const ScalableServerNode = ({ data }) => {
-  const isOverloaded = data.load >= data.maxLoad;
-  const loadPercentage = Math.min((data.load / data.maxLoad) * 100, 100);
-  const isLarge = data.size === 'large';
-  
-  let borderColor = isLarge ? '#a855f7' : '#3b82f6'; // Purple for vertical, Blue for base/horizontal
-  if (loadPercentage > 70) borderColor = '#eab308'; // Warning
-  if (isOverloaded) borderColor = '#ff0055'; // Critical
-
-  return (
-    <div style={{
-      background: '#0a0f1e', color: '#fff', 
-      border: `2px solid ${borderColor}`,
-      borderRadius: '8px', 
-      padding: isLarge ? '20px' : '12px', 
-      width: isLarge ? 180 : 130, 
-      fontSize: '12px',
-      boxShadow: `0 0 ${isLarge ? '25px' : '15px'} ${borderColor}40`,
-      fontFamily: 'monospace', textAlign: 'center',
-      transform: isOverloaded ? `translate(${Math.random()*4-2}px, ${Math.random()*4-2}px)` : 'none',
-      transition: 'all 0.3s ease-in-out'
-    }}>
-      <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-      <div className="flex justify-center mb-2" style={{ color: borderColor }}>
-          <Server size={isLarge ? 32 : 20} />
-      </div>
-      <div className="font-bold mb-2 text-xs" style={{ color: borderColor }}>{data.label}</div>
-      
-      <div className="flex justify-around mb-2 text-[10px] text-slate-400">
-          <div className="flex flex-col items-center gap-1">
-              <Cpu size={12} />
-              <span>{isLarge ? '16 Cores' : '4 Cores'}</span>
-          </div>
-          <div className="flex flex-col items-center gap-1">
-              <MemoryStick size={12} />
-              <span>{isLarge ? '64GB RAM' : '8GB RAM'}</span>
-          </div>
-      </div>
-
-      <div className="w-full height-[4px] bg-slate-800 rounded overflow-hidden mt-1">
-         <div style={{ height: '4px', width: `${loadPercentage}%`, background: borderColor, transition: 'width 0.2s' }} />
-      </div>
-      <div className="text-[9px] mt-1 text-slate-500">LOAD: {Math.floor(data.load)}/{data.maxLoad}</div>
-      
-      {data.isCrashed && (
-          <div className="absolute inset-0 bg-red-500/20 backdrop-blur-sm rounded-lg flex items-center justify-center font-bold text-red-500 text-lg border-2 border-red-500 z-10">
-              OFFLINE
-          </div>
-      )}
-      <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-    </div>
-  );
-};
-
-const LbNode = ({ data }) => (
-  <div style={{
-    background: '#0a0f1e', color: '#fff', border: `2px solid #10b981`,
-    borderRadius: '50%', width: 80, height: 80, fontSize: '11px',
-    display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
-    boxShadow: `0 0 15px rgba(16, 185, 129, 0.3)`,
-    fontFamily: 'monospace', textAlign: 'center'
-  }}>
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-    <div className="font-bold text-emerald-400 mb-1">LB</div>
-    <div className="text-[8px] text-slate-400">Round Robin</div>
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-  </div>
-);
-
-
-const nodeTypes = {
-  client: ClientNode,
-  server: ScalableServerNode,
-  lb: LbNode
-};
-
-// --- Custom Edge ---
-const PacketEdge = ({
-  id, sourceX, sourceY, targetX, targetY, style = {}, data
-}) => {
-  const [edgePath] = getStraightPath({ sourceX, sourceY, targetX, targetY });
-  
-  return (
-    <>
-      <path
-        id={id}
-        className="react-flow__edge-path"
-        d={edgePath}
-        style={{ ...style, strokeWidth: 2, stroke: data.color || '#475569', opacity: 0.3 }}
-      />
-      {data?.packets?.map((packet) => {
-         const currentX = sourceX + (targetX - sourceX) * packet.progress;
-         const currentY = sourceY + (targetY - sourceY) * packet.progress;
-         return (
-            <g key={packet.id} style={{ transition: 'none' }}>
-                <circle
-                    cx={currentX} cy={currentY} r={4} fill="#fff"
-                    style={{ filter: `drop-shadow(0px 0px 8px ${packet.color || '#0ff'})` }}
-                />
-            </g>
-         );
-      })}
-    </>
-  );
-};
-
-const edgeTypes = {
-  packetEdge: PacketEdge,
-};
+import { ArrowUpCircle, CopyPlus } from 'lucide-react';
+import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 
 // Initial States
 const baseNodes = [
-  { id: 'client', type: 'client', data: { status: 'Idle' }, position: { x: 50, y: 250 } },
-  { id: 'server-1', type: 'server', data: { label: 'Web Server', size: 'small', load: 0, maxLoad: 20, isCrashed: false }, position: { x: 400, y: 230 } },
+  { id: 'client', type: 'client', data: { status: 'Idle', color: '#0ff' }, position: { x: 50, y: 250 } },
+  { id: 'server-1', type: 'server', data: { label: 'Web Server', size: 'small', load: 0, maxLoad: 20, isCrashed: false, showSpecs: true }, position: { x: 400, y: 230 } },
 ];
 const baseEdges = [
   { id: 'e-c-s', source: 'client', target: 'server-1', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
@@ -334,7 +199,7 @@ export default function ScalingLab() {
       <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
           <ReactFlow
             nodes={nodes} edges={edges}
-            nodeTypes={nodeTypes} edgeTypes={edgeTypes}
+            nodeTypes={SharedNodeTypes} edgeTypes={SharedEdgeTypes}
             onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
             fitView fitViewOptions={{ padding: 0.15 }}
             className="bg-[#050510]"
