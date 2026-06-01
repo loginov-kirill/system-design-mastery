@@ -10,7 +10,7 @@ import ClientServerLab from './labs/ClientServerLab';
 import MicroservicesLab from './labs/MicroservicesLab';
 import ScalingLab from './labs/ScalingLab';
 import SqlVsNoSqlLab from './labs/SqlVsNoSqlLab';
-import UrlShortenerLab from './labs/UrlShortenerLab';
+import ChatAppLab from './labs/ChatAppLab';
 
 function App() {
   return (
@@ -35,6 +35,7 @@ function App() {
             <Route path="api-gateway" element={<ApiGatewayLab />} />
             <Route path="cap-theorem" element={<CapTheoremLab />} />
             <Route path="databases" element={<SqlVsNoSqlLab />} />
+            <Route path="case-chat-app" element={<ChatAppLab />} />
             
           </Route>
           
