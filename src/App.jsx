@@ -10,6 +10,7 @@ import ClientServerLab from './labs/ClientServerLab';
 import MicroservicesLab from './labs/MicroservicesLab';
 import ScalingLab from './labs/ScalingLab';
 import SqlVsNoSqlLab from './labs/SqlVsNoSqlLab';
+import UrlShortenerLab from './labs/UrlShortenerLab';
 
 function App() {
   return (

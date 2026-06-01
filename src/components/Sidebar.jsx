@@ -61,7 +61,7 @@ const topics = [
     category: '7. System Cases',
     icon: <LayoutGrid className="w-4 h-4 text-indigo-400" />,
     items: [
-      { name: 'URL Shortener', path: '/learn/case-url-shortener', disabled: true },
+      { name: 'URL Shortener', path: '/learn/case-url-shortener', disabled: false },
       { name: 'Chat Application', path: '/learn/case-chat-app', disabled: true },
     ]
   }
