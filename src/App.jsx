@@ -11,6 +11,7 @@ import MicroservicesLab from './labs/MicroservicesLab';
 import ScalingLab from './labs/ScalingLab';
 import SqlVsNoSqlLab from './labs/SqlVsNoSqlLab';
 import ChatAppLab from './labs/ChatAppLab';
+import UrlShortenerLab from './labs/UrlShortenerLab';
 
 function App() {
   return (
@@ -36,6 +37,7 @@ function App() {
             <Route path="cap-theorem" element={<CapTheoremLab />} />
             <Route path="databases" element={<SqlVsNoSqlLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
+            <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             
           </Route>
           
