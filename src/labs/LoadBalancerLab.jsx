@@ -1,151 +1,18 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react';
-import ReactFlow, {
-  Background,
-  useNodesState,
-  useEdgesState,
-  Handle,
-  Position,
-  getStraightPath
-} from 'reactflow';
+import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
+import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 
-// --- Custom Nodes (Made slightly more compact for mobile) ---
-const ClientNode = ({ data }) => (
-  <div style={{
-    background: '#0a0f1e', color: '#fff', border: '2px solid #0ff',
-    borderRadius: '20px', padding: '8px 16px', fontSize: '12px',
-    boxShadow: '0 0 15px rgba(0, 255, 255, 0.4)',
-    fontFamily: 'monospace', textAlign: 'center'
-  }}>
-    {data.label}
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-  </div>
-);
-
-const ProxyNode = ({ data }) => (
-  <div style={{
-    background: '#0a0f1e', color: '#fff', border: '2px solid #0ff',
-    borderRadius: '50%', width: 70, height: 70, fontSize: '12px',
-    display: 'flex', justifyContent: 'center', alignItems: 'center',
-    boxShadow: '0 0 15px rgba(0, 255, 255, 0.4)',
-    fontFamily: 'monospace', textAlign: 'center'
-  }}>
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-    {data.label}
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-  </div>
-);
-
-const ServerNode = ({ data }) => {
-  const isOverloaded = data.load >= data.maxLoad;
-  const loadPercentage = Math.min((data.load / data.maxLoad) * 100, 100);
-  
-  let borderColor = '#0ff';
-  if (loadPercentage > 60) borderColor = '#ffaa00';
-  if (isOverloaded) borderColor = '#ff0055';
-
-  return (
-    <div style={{
-      background: '#0a0f1e', color: '#fff', 
-      border: `2px solid ${borderColor}`,
-      borderRadius: '5px', padding: '12px', width: 110, fontSize: '12px',
-      boxShadow: `0 0 15px ${borderColor}80`,
-      fontFamily: 'monospace', textAlign: 'center',
-      position: 'relative',
-      transform: isOverloaded ? `translate(${Math.random()*4-2}px, ${Math.random()*4-2}px)` : 'none',
-      transition: 'border-color 0.3s, box-shadow 0.3s'
-    }}>
-      <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-      <div className="truncate">{data.label}</div>
-      
-      {/* Load Bar */}
-      <div style={{ marginTop: '8px', width: '100%', height: '5px', background: '#222', borderRadius: '3px', overflow: 'hidden' }}>
-         <div style={{ 
-            height: '100%', 
-            width: `${loadPercentage}%`, 
-            background: borderColor,
-            transition: 'width 0.2s'
-         }} />
-      </div>
-      <div style={{ fontSize: '9px', marginTop: '4px', color: '#888' }}>
-        LOAD: {Math.floor(data.load)} / {data.maxLoad}
-      </div>
-    </div>
-  );
-};
-
-const nodeTypes = {
-  client: ClientNode,
-  proxy: ProxyNode,
-  server: ServerNode,
-};
-
-// --- Custom Edge with Flying Packet ---
-const PacketEdge = ({
-  id,
-  sourceX,
-  sourceY,
-  targetX,
-  targetY,
-  style = {},
-  data
-}) => {
-  const [edgePath] = getStraightPath({
-    sourceX,
-    sourceY,
-    targetX,
-    targetY,
-  });
-  
-  return (
-    <>
-      <path
-        id={id}
-        className="react-flow__edge-path"
-        d={edgePath}
-        style={{ ...style, strokeWidth: 2, stroke: '#0ff', opacity: 0.3 }}
-      />
-      
-      {/* Render flying packets */}
-      {data?.packets?.map((packet) => {
-         const currentX = sourceX + (targetX - sourceX) * packet.progress;
-         const currentY = sourceY + (targetY - sourceY) * packet.progress;
-         
-         const packetColor = packet.isError ? '#ff0055' : '#ffffff';
-         const glowColor = packet.isError ? 'rgba(255, 0, 85, 0.8)' : 'rgba(0, 255, 255, 0.8)';
-
-         return (
-             <circle
-                key={packet.id}
-                cx={currentX}
-                cy={currentY}
-                r={4}
-                fill={packetColor}
-                style={{ 
-                    filter: `drop-shadow(0px 0px 6px ${glowColor})`,
-                }}
-             />
-         );
-      })}
-    </>
-  );
-};
-
-const edgeTypes = {
-  packetEdge: PacketEdge,
-};
-
-// Coordinates brought much closer together to fit perfectly on mobile screens
 const initialNodes = [
-  { id: 'client', type: 'client', data: { label: 'INTERNET' }, position: { x: 0, y: 150 } },
-  { id: 'server-1', type: 'server', data: { label: 'NODE-01', load: 0, maxLoad: 10 }, position: { x: 220, y: 150 } },
+  { id: 'client', type: 'client', data: { status: 'INTERNET' }, position: { x: 50, y: 250 } },
+  { id: 'server-1', type: 'server', data: { label: 'NODE-01', load: 0, maxLoad: 10, color: '#0ff' }, position: { x: 600, y: 250 } },
 ];
 
 const initialEdges = [
   { id: 'e-c-s1', source: 'client', target: 'server-1', type: 'packetEdge', data: { packets: [] } },
 ];
 
-const LoadBalancerDemo = () => {
+const LoadBalancerLab = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   
@@ -157,7 +24,6 @@ const LoadBalancerDemo = () => {
   const lbIndexRef = useRef(0);
   const packetIdCounter = useRef(0);
 
-  // System tick to drain load
   useEffect(() => {
      const drainInterval = setInterval(() => {
          setNodes((nds) => 
@@ -172,17 +38,15 @@ const LoadBalancerDemo = () => {
      return () => clearInterval(drainInterval);
   }, [setNodes]);
 
-  // Main animation loop for packets
   const animate = useCallback(() => {
     let stateChanged = false;
     let newErrors = 0;
 
-    const currentPackets = packetsRef.current;
     const activePackets = [];
 
-    for (let i = 0; i < currentPackets.length; i++) {
-        const p = currentPackets[i];
-        p.progress += 0.02; // Packet Speed
+    for (let i = 0; i < packetsRef.current.length; i++) {
+        const p = packetsRef.current[i];
+        p.progress += 0.03; 
         
         if (p.progress >= 1) {
             stateChanged = true;
@@ -243,11 +107,11 @@ const LoadBalancerDemo = () => {
     setIsEvolved(true);
 
     const newNodes = [
-      { id: 'client', type: 'client', data: { label: 'INTERNET' }, position: { x: 0, y: 150 } },
+      { id: 'client', type: 'client', data: { status: 'INTERNET' }, position: { x: 0, y: 150 } },
       { id: 'proxy', type: 'proxy', data: { label: 'PROXY' }, position: { x: 120, y: 150 } },
-      { id: 'server-1', type: 'server', data: { label: 'NODE-01', load: 0, maxLoad: 10 }, position: { x: 250, y: 30 } },
-      { id: 'server-2', type: 'server', data: { label: 'NODE-02', load: 0, maxLoad: 10 }, position: { x: 250, y: 150 } },
-      { id: 'server-3', type: 'server', data: { label: 'NODE-03', load: 0, maxLoad: 10 }, position: { x: 250, y: 270 } },
+      { id: 'server-1', type: 'server', data: { label: 'NODE-01', load: 0, maxLoad: 10, color: '#0ff' }, position: { x: 250, y: 30 } },
+      { id: 'server-2', type: 'server', data: { label: 'NODE-02', load: 0, maxLoad: 10, color: '#0ff' }, position: { x: 250, y: 150 } },
+      { id: 'server-3', type: 'server', data: { label: 'NODE-03', load: 0, maxLoad: 10, color: '#0ff' }, position: { x: 250, y: 270 } },
     ];
 
     const newEdges = [
@@ -288,7 +152,7 @@ const LoadBalancerDemo = () => {
   return (
     <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative">
       
-      {/* UI Overlay - Using Flex Column for Mobile, tracking height */}
+      {/* UI Overlay */}
       <div className="absolute top-0 left-0 w-full h-full z-10 p-3 lg:p-6 pointer-events-none flex flex-col justify-between">
         
         {/* Responsive Header */}
@@ -354,18 +218,17 @@ const LoadBalancerDemo = () => {
         </div>
       </div>
 
-      {/* React Flow Canvas */}
       <ReactFlow
         nodes={nodes}
         edges={edges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
+        nodeTypes={SharedNodeTypes}
+        edgeTypes={SharedEdgeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         fitView
-        fitViewOptions={{ padding: 0.3 }} // Ensures padding around the graph on small screens
+        fitViewOptions={{ padding: 0.3 }}
         className="bg-[#050510]"
-        nodesDraggable={true} // Enabled dragging so users can move nodes if they get hidden by UI
+        nodesDraggable={true}
         zoomOnScroll={true}
         zoomOnPinch={true}
         panOnDrag={true}
@@ -376,4 +239,4 @@ const LoadBalancerDemo = () => {
   );
 };
 
-export default LoadBalancerDemo;
+export default LoadBalancerLab;

@@ -1,122 +1,13 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react';
-import ReactFlow, {
-  Background,
-  useNodesState,
-  useEdgesState,
-  Handle,
-  Position,
-  getStraightPath
-} from 'reactflow';
+import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
-
-// --- Custom Nodes ---
-const ClientNode = ({ data }) => (
-  <div style={{
-    background: '#0a0f1e', color: '#fff', border: '2px solid #0ff',
-    borderRadius: '8px', padding: '16px', fontSize: '12px',
-    boxShadow: '0 0 15px rgba(0, 255, 255, 0.2)',
-    fontFamily: 'monospace', textAlign: 'center', width: 140
-  }}>
-    <div className="font-bold text-cyan-400 mb-2">Browser</div>
-    <div className="text-[10px] text-slate-400 bg-black/50 p-1 rounded truncate">
-      {data.urlBar || 'Waiting...'}
-    </div>
-    <div className="text-[10px] text-emerald-400 mt-1">
-      {data.resolvedIp ? `IP: ${data.resolvedIp}` : 'No IP yet'}
-    </div>
-    <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
-  </div>
-);
-
-const DnsNode = ({ data }) => (
-  <div style={{
-    background: '#0a0f1e', color: '#fff', border: '2px solid #a855f7',
-    borderRadius: '50%', width: 110, height: 110, fontSize: '12px',
-    display: 'flex', flexDirection: 'col', justifyContent: 'center', alignItems: 'center',
-    boxShadow: '0 0 15px rgba(168, 85, 247, 0.2)',
-    fontFamily: 'monospace', textAlign: 'center'
-  }}>
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-    <div>
-        <div className="font-bold text-purple-400 mb-1">DNS</div>
-        <div className="text-[9px] text-slate-400">8.8.8.8</div>
-    </div>
-    <Handle type="source" position={Position.Left} style={{ opacity: 0 }} />
-  </div>
-);
-
-const ServerNode = ({ data }) => (
-  <div style={{
-    background: '#0a0f1e', color: '#fff', 
-    border: `2px solid #3b82f6`,
-    borderRadius: '8px', padding: '16px', width: 140, fontSize: '12px',
-    boxShadow: `0 0 15px rgba(59, 130, 246, 0.2)`,
-    fontFamily: 'monospace', textAlign: 'center'
-  }}>
-    <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-    <div className="font-bold text-blue-400 mb-1">Web Server</div>
-    <div className="text-[10px] text-slate-400 bg-black/50 p-1 rounded">104.21.5.12</div>
-    <div className="text-[10px] text-blue-300 mt-1">example.com</div>
-    <Handle type="source" position={Position.Left} style={{ opacity: 0 }} />
-  </div>
-);
-
-const nodeTypes = {
-  client: ClientNode,
-  dns: DnsNode,
-  server: ServerNode,
-};
-
-// --- Custom Edge with Flying Packet & Label ---
-const PacketEdge = ({
-  id, sourceX, sourceY, targetX, targetY, style = {}, data
-}) => {
-  const [edgePath] = getStraightPath({ sourceX, sourceY, targetX, targetY });
-  
-  return (
-    <>
-      <path
-        id={id}
-        className="react-flow__edge-path"
-        d={edgePath}
-        style={{ ...style, strokeWidth: 2, stroke: data.color || '#0ff', opacity: 0.2 }}
-      />
-      
-      {data?.packets?.map((packet) => {
-         const currentX = sourceX + (targetX - sourceX) * packet.progress;
-         const currentY = sourceY + (targetY - sourceY) * packet.progress;
-         
-         return (
-            <g key={packet.id} style={{ transition: 'none' }}>
-                <circle
-                    cx={currentX} cy={currentY} r={6} fill="#fff"
-                    style={{ filter: `drop-shadow(0px 0px 8px ${data.color || '#0ff'})` }}
-                />
-                {packet.label && (
-                    <text
-                        x={currentX} y={currentY - 15}
-                        fill="#fff" fontSize="10px" fontFamily="monospace"
-                        textAnchor="middle"
-                        style={{ filter: 'drop-shadow(0px 2px 2px rgba(0,0,0,0.8))' }}
-                    >
-                        {packet.label}
-                    </text>
-                )}
-            </g>
-         );
-      })}
-    </>
-  );
-};
-
-const edgeTypes = {
-  packetEdge: PacketEdge,
-};
+import { Globe } from 'lucide-react';
+import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 
 const initialNodes = [
-  { id: 'client', type: 'client', data: { urlBar: 'http://', resolvedIp: null }, position: { x: 50, y: 200 } },
-  { id: 'dns', type: 'dns', data: {}, position: { x: 350, y: 50 } },
-  { id: 'server', type: 'server', data: {}, position: { x: 350, y: 320 } },
+  { id: 'client', type: 'client', data: { status: 'Waiting...', subLabel: 'No IP yet' }, position: { x: 50, y: 200 } },
+  { id: 'dns', type: 'proxy', data: { label: 'DNS', subLabel: '8.8.8.8', color: '#a855f7', icon: <Globe size={20} /> }, position: { x: 350, y: 50 } },
+  { id: 'server', type: 'server', data: { label: 'Web Server', subLabel: '104.21.5.12', color: '#3b82f6', showSpecs: false }, position: { x: 350, y: 320 } },
 ];
 
 const initialEdges = [
@@ -179,7 +70,7 @@ export default function DnsLab() {
       if (simulationState !== 'idle' && simulationState !== 'done') return;
       
       // Reset state
-      updateClientData({ urlBar: 'example.com', resolvedIp: null });
+      updateClientData({ status: 'example.com', subLabel: 'No IP yet' });
       setSimulationState('dns-req');
       packetsRef.current = [];
 
@@ -193,7 +84,7 @@ export default function DnsLab() {
                 packetsRef.current.push({
                     id: 'p2', edgeId: 'e-d-c', progress: 0, label: '104.21.5.12',
                     onComplete: () => {
-                        updateClientData({ resolvedIp: '104.21.5.12' });
+                        updateClientData({ subLabel: 'IP: 104.21.5.12' });
                         setSimulationState('http-req');
                         
                         // 3. HTTP Request
@@ -209,7 +100,7 @@ export default function DnsLab() {
                                             id: 'p4', edgeId: 'e-s-c', progress: 0, label: '200 OK (HTML)',
                                             onComplete: () => {
                                                 setSimulationState('done');
-                                                updateClientData({ urlBar: '✅ Website Loaded!' });
+                                                updateClientData({ status: '✅ Website Loaded!' });
                                             }
                                         });
                                     }, 400);
@@ -225,7 +116,7 @@ export default function DnsLab() {
 
   const resetSimulation = () => {
       setSimulationState('idle');
-      updateClientData({ urlBar: 'http://', resolvedIp: null });
+      updateClientData({ status: 'http://', subLabel: 'No IP yet' });
       packetsRef.current = [];
       setEdges(eds => eds.map(e => ({ ...e, data: { ...e.data, packets: [] } })));
   };
@@ -237,7 +128,7 @@ export default function DnsLab() {
       <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
           <ReactFlow
             nodes={nodes} edges={edges}
-            nodeTypes={nodeTypes} edgeTypes={edgeTypes}
+            nodeTypes={SharedNodeTypes} edgeTypes={SharedEdgeTypes}
             onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
             fitView fitViewOptions={{ padding: 0.2 }}
             className="bg-[#050510]"
