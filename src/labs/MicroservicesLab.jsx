@@ -132,8 +132,8 @@ export default function MicroservicesLab() {
       packetsRef.current = [];
       
       const msNodes = [
-          { id: 'client', type: 'client', data: { status: 'Idle' }, position: { x: 20, y: 250 } },
-          { id: 'gateway', type: 'gateway', data: {}, position: { x: 200, y: 250 } },
+          { id: 'client', type: 'client', data: { status: 'Idle', color: '#0ff' }, position: { x: 20, y: 250 } },
+          { id: 'gateway', type: 'proxy', data: { label: 'API Gateway', color: '#a855f7' }, position: { x: 200, y: 250 } },
           
           { id: 'auth-svc', type: 'service', data: { label: 'Auth Service', color: '#f43f5e', load: 0 }, position: { x: 400, y: 80 } },
           { id: 'order-svc', type: 'service', data: { label: 'Order Service', color: '#3b82f6', load: 0 }, position: { x: 400, y: 250 } },
