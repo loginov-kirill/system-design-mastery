@@ -2,19 +2,20 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import { ShieldAlert, Activity, GitFork } from 'lucide-react';
+import { ShieldAlert, CheckCircle2, XCircle, Unplug, Zap } from 'lucide-react';
 
+// Bank Account scenario for CAP Theorem
 const initialNodes = [
-  { id: 'client-a', type: 'client', data: { label: 'Client A', status: 'Idle', color: '#0ff' }, position: { x: 50, y: 100 } },
-  { id: 'client-b', type: 'client', data: { label: 'Client B', status: 'Idle', color: '#a855f7' }, position: { x: 50, y: 300 } },
-  { id: 'db-1', type: 'db', data: { label: 'DB Node 1', subLabel: 'Data: V=1', color: '#10b981', val: 1 }, position: { x: 450, y: 100 } },
-  { id: 'db-2', type: 'db', data: { label: 'DB Node 2', subLabel: 'Data: V=1', color: '#10b981', val: 1 }, position: { x: 450, y: 300 } },
+  { id: 'client-a', type: 'client', data: { label: 'Alice (New York)', status: 'Idle', color: '#0ff' }, position: { x: 50, y: 100 } },
+  { id: 'client-b', type: 'client', data: { label: 'Bob (London)', status: 'Idle', color: '#a855f7' }, position: { x: 50, y: 350 } },
+  { id: 'db-ny', type: 'db', data: { label: 'DB Node (East)', subLabel: 'Balance: $100', color: '#10b981', balance: 100 }, position: { x: 450, y: 100 } },
+  { id: 'db-lon', type: 'db', data: { label: 'DB Node (West)', subLabel: 'Balance: $100', color: '#10b981', balance: 100 }, position: { x: 450, y: 350 } },
 ];
 
 const initialEdges = [
-  { id: 'e-ca-db1', source: 'client-a', target: 'db-1', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
-  { id: 'e-cb-db2', source: 'client-b', target: 'db-2', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
-  { id: 'e-db1-db2', source: 'db-1', target: 'db-2', type: 'packetEdge', data: { color: '#10b981', packets: [] } },
+  { id: 'e-a-ny', source: 'client-a', target: 'db-ny', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
+  { id: 'e-b-lon', source: 'client-b', target: 'db-lon', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
+  { id: 'e-sync', source: 'db-ny', target: 'db-lon', type: 'packetEdge', data: { color: '#10b981', packets: [] }, style: { strokeWidth: 3, strokeDasharray: '5 5' } },
 ];
 
 export default function CapTheoremLab() {
@@ -24,7 +25,7 @@ export default function CapTheoremLab() {
   const [isPartitioned, setIsPartitioned] = useState(false);
   const [systemMode, setSystemMode] = useState('AP'); // AP or CP
   const [isRunning, setIsRunning] = useState(false);
-  const [globalVal, setGlobalVal] = useState(1);
+  const [explanation, setExplanation] = useState("Welcome to the Bank of CAP. Alice and Bob share an account. Currently, the network is healthy. Try depositing money!");
   
   const packetsRef = useRef([]); 
   const requestRef = useRef();
@@ -70,110 +71,106 @@ export default function CapTheoremLab() {
       setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
   };
 
-  const getDbVal = (nodeId) => {
+  const getBalance = (nodeId) => {
       const node = nodes.find(n => n.id === nodeId);
-      return node ? node.data.val : 1;
+      return node ? node.data.balance : 100;
   };
 
   const togglePartition = () => {
       const newPartitionState = !isPartitioned;
       setIsPartitioned(newPartitionState);
       
+      if (newPartitionState) {
+          setExplanation("Oh no! The submarine cable between East and West broke (Partition). The databases can no longer talk to each other. Now you must choose: AP or CP?");
+      } else {
+          setExplanation("The network link is restored. The databases can sync again. This is a normal, healthy state (where both Consistency and Availability are possible).");
+          // Auto-heal balances on network restore
+          const maxBalance = Math.max(getBalance('db-ny'), getBalance('db-lon'));
+          updateNodeData('db-ny', { subLabel: `Balance: $${maxBalance}`, balance: maxBalance, color: '#10b981' });
+          updateNodeData('db-lon', { subLabel: `Balance: $${maxBalance}`, balance: maxBalance, color: '#10b981' });
+      }
+      
       setEdges(eds => eds.map(e => {
-          if (e.id === 'e-db1-db2') {
+          if (e.id === 'e-sync') {
               return {
                   ...e,
-                  style: newPartitionState ? { stroke: '#ff0055', strokeDasharray: '5 5', strokeWidth: 3 } : { stroke: '#10b981', strokeWidth: 2 },
+                  style: newPartitionState ? { stroke: '#ff0055', strokeWidth: 1, opacity: 0.2 } : { stroke: '#10b981', strokeDasharray: '5 5', strokeWidth: 3, opacity: 1 },
                   data: { ...e.data, color: newPartitionState ? '#ff0055' : '#10b981' }
               };
           }
           return e;
       }));
 
-      // Set DB colors based on mode if partitioned
       setNodes(nds => nds.map(n => {
-          if (n.id === 'db-1' || n.id === 'db-2') {
-              if (!newPartitionState) {
-                  return { ...n, data: { ...n.data, color: '#10b981' } };
-              } else {
-                  return { ...n, data: { ...n.data, color: '#f59e0b' } }; // Warning color when partitioned
-              }
+          if (n.id === 'db-ny' || n.id === 'db-lon') {
+              return { ...n, data: { ...n.data, color: newPartitionState ? '#f59e0b' : '#10b981' } };
           }
           return n;
       }));
   };
 
-  const simulateWrite = () => {
+  const simulateDeposit = () => {
       if (isRunning) return;
       setIsRunning(true);
       
-      const nextVal = globalVal + 1;
-      setGlobalVal(nextVal);
+      const currentBalance = getBalance('db-ny');
+      const newBalance = currentBalance + 50;
       
-      updateNodeData('client-a', { status: `WRITE V=${nextVal}` });
-      updateNodeData('db-1', { color: '#0ff' });
+      updateNodeData('client-a', { status: `Deposit $50` });
 
-      // Client A -> DB1
+      // Alice sends deposit to NY
       packetsRef.current.push({
-          id: packetIdCounter.current++, edgeId: 'e-ca-db1', progress: 0, reverse: false, color: '#0ff', speed: 0.02,
+          id: packetIdCounter.current++, edgeId: 'e-a-ny', progress: 0, reverse: false, color: '#0ff', speed: 0.02, label: '+$50',
           onComplete: () => {
               
               if (isPartitioned && systemMode === 'CP') {
-                  // CP Mode during partition: Write fails to maintain consistency
-                  updateNodeData('db-1', { color: '#ff0055' });
+                  // CP Mode during partition: Reject write to maintain consistency
+                  updateNodeData('db-ny', { color: '#ff0055' });
+                  setExplanation("CP Mode: The NY Database refuses the deposit. It knows it cannot reach London to sync, so it sacrifices Availability to ensure data remains Consistent everywhere.");
                   
                   setTimeout(() => {
                       packetsRef.current.push({
-                          id: packetIdCounter.current++, edgeId: 'e-ca-db1', progress: 0, reverse: true, color: '#ff0055', speed: 0.02, isError: true,
+                          id: packetIdCounter.current++, edgeId: 'e-a-ny', progress: 0, reverse: true, color: '#ff0055', speed: 0.02, isError: true, label: 'ERROR',
                           onComplete: () => {
-                              updateNodeData('client-a', { status: 'ERR: No Quorum' });
-                              updateNodeData('db-1', { color: '#f59e0b' });
+                              updateNodeData('client-a', { status: 'ERR: Sync Failed' });
+                              updateNodeData('db-ny', { color: '#f59e0b' });
                               setIsRunning(false);
                           }
                       });
                   }, 500);
 
               } else {
-                  // AP Mode (or Normal): Write succeeds on DB1
-                  updateNodeData('db-1', { subLabel: `Data: V=${nextVal}`, val: nextVal, color: '#10b981' });
+                  // AP Mode (or Normal): Accept write
+                  updateNodeData('db-ny', { subLabel: `Balance: $${newBalance}`, balance: newBalance, color: '#10b981' });
                   
-                  // DB1 -> DB2 Replication attempt
-                  setTimeout(() => {
-                      if (isPartitioned) {
-                          // Replication fails halfway
+                  if (isPartitioned && systemMode === 'AP') {
+                      setExplanation("AP Mode: The NY Database accepts the deposit to remain Available. However, it cannot tell London. The databases are now out of sync (Inconsistent).");
+                      // Return success immediately without syncing
+                      packetsRef.current.push({
+                          id: packetIdCounter.current++, edgeId: 'e-a-ny', progress: 0, reverse: true, color: '#10b981', speed: 0.02, label: 'OK',
+                          onComplete: () => {
+                              updateNodeData('client-a', { status: 'Success!' });
+                              updateNodeData('db-ny', { color: '#f59e0b' });
+                              setIsRunning(false);
+                          }
+                      });
+                  } else {
+                      // Normal Sync
+                      setExplanation("Healthy Network: NY accepts the deposit and successfully synchronizes the new balance with London. Both are Consistent and Available.");
+                      setTimeout(() => {
                           packetsRef.current.push({
-                              id: packetIdCounter.current++, edgeId: 'e-db1-db2', progress: 0, reverse: false, color: '#ff0055', speed: 0.02, isError: true,
+                              id: packetIdCounter.current++, edgeId: 'e-sync', progress: 0, reverse: false, color: '#10b981', speed: 0.02, label: 'Sync $150',
                               onComplete: () => {
-                                  // Packet vanishes
-                              }
-                          });
-                          
-                          // Return success to Client A anyway (AP mode sacrifices consistency)
-                          packetsRef.current.push({
-                              id: packetIdCounter.current++, edgeId: 'e-ca-db1', progress: 0, reverse: true, color: '#10b981', speed: 0.02,
-                              onComplete: () => {
-                                  updateNodeData('client-a', { status: 'Success (Unsynced)' });
-                                  updateNodeData('db-1', { color: '#f59e0b' });
-                                  setIsRunning(false);
-                              }
-                          });
-                      } else {
-                          // Normal Replication
-                          packetsRef.current.push({
-                              id: packetIdCounter.current++, edgeId: 'e-db1-db2', progress: 0, reverse: false, color: '#10b981', speed: 0.02,
-                              onComplete: () => {
-                                  updateNodeData('db-2', { subLabel: `Data: V=${nextVal}`, val: nextVal });
+                                  updateNodeData('db-lon', { subLabel: `Balance: $${newBalance}`, balance: newBalance });
                                   
-                                  // Ack to DB1
                                   packetsRef.current.push({
-                                      id: packetIdCounter.current++, edgeId: 'e-db1-db2', progress: 0, reverse: true, color: '#10b981', speed: 0.02,
+                                      id: packetIdCounter.current++, edgeId: 'e-sync', progress: 0, reverse: true, color: '#10b981', speed: 0.03, label: 'Ack',
                                       onComplete: () => {
-                                          // Ack to Client A
                                           packetsRef.current.push({
-                                              id: packetIdCounter.current++, edgeId: 'e-ca-db1', progress: 0, reverse: true, color: '#10b981', speed: 0.02,
+                                              id: packetIdCounter.current++, edgeId: 'e-a-ny', progress: 0, reverse: true, color: '#10b981', speed: 0.02, label: 'OK',
                                               onComplete: () => {
-                                                  updateNodeData('client-a', { status: 'Success (Synced)' });
-                                                  updateNodeData('db-1', { color: '#10b981' });
+                                                  updateNodeData('client-a', { status: 'Success!' });
+                                                  updateNodeData('db-ny', { color: '#10b981' });
                                                   setIsRunning(false);
                                               }
                                           });
@@ -181,8 +178,8 @@ export default function CapTheoremLab() {
                                   });
                               }
                           });
-                      }
-                  }, 400);
+                      }, 300);
+                  }
               }
           }
       });
@@ -192,41 +189,50 @@ export default function CapTheoremLab() {
       if (isRunning) return;
       setIsRunning(true);
       
-      updateNodeData('client-b', { status: 'READ V' });
+      updateNodeData('client-b', { status: 'Check Balance' });
       
       packetsRef.current.push({
-          id: packetIdCounter.current++, edgeId: 'e-cb-db2', progress: 0, reverse: false, color: '#a855f7', speed: 0.02,
+          id: packetIdCounter.current++, edgeId: 'e-b-lon', progress: 0, reverse: false, color: '#a855f7', speed: 0.02, label: 'Read',
           onComplete: () => {
               
               if (isPartitioned && systemMode === 'CP') {
-                  // CP Mode during partition: Read fails to prevent stale data
-                  updateNodeData('db-2', { color: '#ff0055' });
+                  // Strict CP: Might refuse read if it knows it's partitioned and might be stale
+                  updateNodeData('db-lon', { color: '#ff0055' });
+                  setExplanation("CP Mode: London refuses the read. It knows the network is broken and it might have stale data. It sacrifices Availability for perfect Consistency.");
                   
                   setTimeout(() => {
                       packetsRef.current.push({
-                          id: packetIdCounter.current++, edgeId: 'e-cb-db2', progress: 0, reverse: true, color: '#ff0055', speed: 0.02, isError: true,
+                          id: packetIdCounter.current++, edgeId: 'e-b-lon', progress: 0, reverse: true, color: '#ff0055', speed: 0.02, isError: true, label: 'ERROR',
                           onComplete: () => {
-                              updateNodeData('client-b', { status: 'ERR: Partitioned' });
-                              updateNodeData('db-2', { color: '#f59e0b' });
+                              updateNodeData('client-b', { status: 'ERR: System Offline' });
+                              updateNodeData('db-lon', { color: '#f59e0b' });
                               setIsRunning(false);
                           }
                       });
                   }, 500);
 
               } else {
-                  // AP Mode (or Normal): Read succeeds, returning whatever DB2 has
-                  const val = getDbVal('db-2');
-                  const db1Val = getDbVal('db-1');
-                  const isStale = val !== db1Val;
+                  // AP Mode (or Normal): Return whatever we have
+                  const lonBalance = getBalance('db-lon');
+                  const nyBalance = getBalance('db-ny');
+                  const isStale = isPartitioned && lonBalance !== nyBalance;
                   
-                  updateNodeData('db-2', { color: '#3b82f6' });
+                  if (isStale) {
+                      setExplanation(`AP Mode: London is Available and returns the balance it has ($${lonBalance}). However, it is Inconsistent with NY ($${nyBalance})! Bob sees the wrong balance.`);
+                  } else if (!isPartitioned) {
+                      setExplanation(`Healthy Network: London returns $${lonBalance}. Because the network is fine, we know this is perfectly Consistent with NY.`);
+                  } else {
+                      setExplanation(`AP Mode: London returns $${lonBalance}. It happens to be correct right now, but London has no way to guarantee it.`);
+                  }
+
+                  updateNodeData('db-lon', { color: '#3b82f6' });
                   
                   setTimeout(() => {
                       packetsRef.current.push({
-                          id: packetIdCounter.current++, edgeId: 'e-cb-db2', progress: 0, reverse: true, color: '#3b82f6', speed: 0.02,
+                          id: packetIdCounter.current++, edgeId: 'e-b-lon', progress: 0, reverse: true, color: isStale ? '#f59e0b' : '#3b82f6', speed: 0.02, label: `$${lonBalance}`,
                           onComplete: () => {
-                              updateNodeData('client-b', { status: `V=${val} ${isStale ? '(STALE)' : ''}` });
-                              updateNodeData('db-2', { color: isPartitioned ? '#f59e0b' : '#10b981' });
+                              updateNodeData('client-b', { status: `$${lonBalance} ${isStale ? '(STALE!)' : ''}` });
+                              updateNodeData('db-lon', { color: isPartitioned ? '#f59e0b' : '#10b981' });
                               setIsRunning(false);
                           }
                       });
@@ -239,23 +245,25 @@ export default function CapTheoremLab() {
   const resetSimulation = () => {
       updateNodeData('client-a', { status: 'Idle' });
       updateNodeData('client-b', { status: 'Idle' });
-      updateNodeData('db-1', { subLabel: 'Data: V=1', val: 1, color: '#10b981' });
-      updateNodeData('db-2', { subLabel: 'Data: V=1', val: 1, color: '#10b981' });
+      updateNodeData('db-ny', { subLabel: 'Balance: $100', balance: 100, color: '#10b981' });
+      updateNodeData('db-lon', { subLabel: 'Balance: $100', balance: 100, color: '#10b981' });
       setIsPartitioned(false);
-      setGlobalVal(1);
+      setExplanation("Welcome to the Bank of CAP. Alice and Bob share an account. Currently, the network is healthy. Try depositing money!");
       
       setEdges(eds => eds.map(e => ({
           ...e,
-          style: { stroke: e.id === 'e-db1-db2' ? '#10b981' : e.data.color, strokeWidth: 2 },
-          data: { ...e.data, packets: [], color: e.id === 'e-db1-db2' ? '#10b981' : e.data.color }
+          style: { stroke: e.id === 'e-sync' ? '#10b981' : e.data.color, strokeWidth: e.id === 'e-sync' ? 3 : 2, strokeDasharray: e.id === 'e-sync' ? '5 5' : 'none', opacity: 1 },
+          data: { ...e.data, packets: [], color: e.id === 'e-sync' ? '#10b981' : e.data.color }
       })));
       packetsRef.current = [];
   };
 
-  // Sync mode changes immediately visually
   useEffect(() => {
       updateNodeData('client-a', { status: 'Idle' });
       updateNodeData('client-b', { status: 'Idle' });
+      if (isPartitioned) {
+          setExplanation(`You switched to ${systemMode} mode while Partitioned. Try depositing or reading to see how the system behaves under this rule.`);
+      }
   }, [systemMode]);
 
   return (
@@ -264,9 +272,9 @@ export default function CapTheoremLab() {
       {/* Interactive Canvas Area */}
       <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
           {isPartitioned && (
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-0 flex flex-col items-center opacity-50 pointer-events-none">
-                  <GitFork size={100} className="text-red-500 mb-4" />
-                  <div className="text-red-500 font-bold text-2xl tracking-widest uppercase bg-black/50 px-4 py-1 rounded border border-red-500">Network Partitioned</div>
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-0 flex flex-col items-center opacity-70 pointer-events-none">
+                  <Unplug size={80} className="text-red-500 mb-2 drop-shadow-[0_0_15px_rgba(255,0,85,0.8)]" />
+                  <div className="text-red-500 font-bold text-xl tracking-widest uppercase bg-black/50 px-4 py-2 rounded-xl border border-red-500/50 backdrop-blur-sm">Network Broken (P)</div>
               </div>
           )}
           
@@ -274,90 +282,100 @@ export default function CapTheoremLab() {
             nodes={nodes} edges={edges}
             nodeTypes={SharedNodeTypes} edgeTypes={SharedEdgeTypes}
             onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
-            fitView fitViewOptions={{ padding: 0.2 }}
+            fitView fitViewOptions={{ padding: 0.25 }}
             className="bg-[#050510]"
-            nodesDraggable={false} panOnDrag={true} zoomOnScroll={true}
+            nodesDraggable={true} panOnDrag={true} zoomOnScroll={true}
           >
             <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
           </ReactFlow>
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[400px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto custom-scrollbar">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-2">CAP Theorem</h2>
-          <p className="text-[13px] text-slate-400 mb-6 leading-relaxed">
-              In a distributed data store, you can only guarantee two of three things: <strong>Consistency</strong>, <strong>Availability</strong>, and <strong>Partition Tolerance</strong>. Since network partitions (P) are inevitable, you must choose between <strong>CP</strong> or <strong>AP</strong>.
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto custom-scrollbar">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-2">The CAP Theorem</h2>
+          <p className="text-[13px] text-slate-400 mb-4 leading-relaxed">
+              In distributed systems, you cannot guarantee <strong>C</strong>onsistency, <strong>A</strong>vailability, and <strong>P</strong>artition Tolerance simultaneously. Since <strong>P</strong> (network failures) will always happen eventually, you must design your database to choose between <strong>AP</strong> or <strong>CP</strong>.
           </p>
+          
+          <div className="bg-blue-500/10 border border-blue-500/30 p-4 rounded-xl mb-6 shadow-inner min-h-[90px]">
+              <div className="flex items-start gap-3">
+                  <Zap className="text-blue-400 mt-1 shrink-0" size={18} />
+                  <p className="text-sm text-blue-200 leading-relaxed font-medium">
+                      {explanation}
+                  </p>
+              </div>
+          </div>
           
           <div className="space-y-4 mb-6 flex-1">
               
               <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-                  <h4 className="font-bold text-sm text-white mb-3">1. Network State</h4>
+                  <h4 className="font-bold text-sm text-white mb-3">1. Network Condition</h4>
                   <button
                     onClick={togglePartition}
                     disabled={isRunning}
-                    className={`w-full font-bold py-3 rounded border transition-colors flex items-center justify-center gap-2 ${
+                    className={`w-full font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2 ${
                         isPartitioned 
-                            ? 'bg-red-500/20 text-red-400 border-red-500/50 hover:bg-red-500/30' 
-                            : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50 hover:bg-emerald-500/30'
+                            ? 'bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.4)] hover:bg-emerald-400' 
+                            : 'bg-red-500/20 text-red-400 border border-red-500/50 hover:bg-red-500/30'
                     } disabled:opacity-50`}
                   >
-                    <ShieldAlert size={18} />
-                    {isPartitioned ? 'Heal Partition (Restore Network)' : 'Simulate Network Partition'}
+                    {isPartitioned ? <><CheckCircle2 size={18} /> Fix Network Cable</> : <><Unplug size={18} /> Break Network Cable (P)</>}
                   </button>
               </div>
 
-              <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-                  <h4 className="font-bold text-sm text-white mb-3">2. System Mode</h4>
+              <div className={`p-4 rounded-xl border transition-colors duration-500 ${isPartitioned ? 'border-yellow-500/50 bg-yellow-500/10' : 'border-slate-800 bg-slate-900/50 opacity-50'}`}>
+                  <h4 className="font-bold text-sm text-white mb-2 flex items-center justify-between">
+                      2. Choose Trade-off
+                      {!isPartitioned && <span className="text-[10px] font-normal text-slate-500">(Only matters when broken)</span>}
+                  </h4>
                   <div className="flex bg-black/50 p-1 rounded-lg border border-slate-800">
                       <button
                           onClick={() => setSystemMode('AP')}
-                          disabled={isRunning}
-                          className={`flex-1 py-2 text-xs font-bold rounded-md transition-colors ${systemMode === 'AP' ? 'bg-cyan-500 text-black' : 'text-slate-400 hover:text-white'}`}
+                          disabled={isRunning || !isPartitioned}
+                          className={`flex-1 py-2 text-xs font-bold rounded-md transition-colors ${systemMode === 'AP' && isPartitioned ? 'bg-cyan-500 text-black shadow-[0_0_10px_rgba(34,211,238,0.4)]' : 'text-slate-500 hover:text-white'}`}
                       >
                           AP (Availability)
                       </button>
                       <button
                           onClick={() => setSystemMode('CP')}
-                          disabled={isRunning}
-                          className={`flex-1 py-2 text-xs font-bold rounded-md transition-colors ${systemMode === 'CP' ? 'bg-purple-500 text-black' : 'text-slate-400 hover:text-white'}`}
+                          disabled={isRunning || !isPartitioned}
+                          className={`flex-1 py-2 text-xs font-bold rounded-md transition-colors ${systemMode === 'CP' && isPartitioned ? 'bg-purple-500 text-black shadow-[0_0_10px_rgba(168,85,247,0.4)]' : 'text-slate-500 hover:text-white'}`}
                       >
                           CP (Consistency)
                       </button>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-3 text-center">
-                      {systemMode === 'AP' ? 'Prefers returning data (even if stale).' : 'Prefers errors over returning stale data.'}
-                  </p>
               </div>
 
               <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-                  <h4 className="font-bold text-sm text-white mb-3">3. Operations</h4>
+                  <h4 className="font-bold text-sm text-white mb-3">3. User Actions</h4>
                   <div className="flex gap-2">
                       <button
-                        onClick={simulateWrite}
+                        onClick={simulateDeposit}
                         disabled={isRunning}
-                        className="flex-1 bg-cyan-500/20 text-cyan-400 font-bold py-2 rounded border border-cyan-500/30 hover:bg-cyan-500/40 transition-colors disabled:opacity-50 text-xs"
+                        className="flex-1 bg-slate-800 text-cyan-400 font-bold py-3 rounded-lg border border-slate-700 hover:bg-slate-700 transition-colors disabled:opacity-50 text-xs flex flex-col items-center gap-1"
                       >
-                        Write (Client A)
+                        <span>Alice (NY)</span>
+                        <span className="text-[10px] font-normal text-slate-400">Deposit $50</span>
                       </button>
                       <button
                         onClick={simulateRead}
                         disabled={isRunning}
-                        className="flex-1 bg-purple-500/20 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/40 transition-colors disabled:opacity-50 text-xs"
+                        className="flex-1 bg-slate-800 text-purple-400 font-bold py-3 rounded-lg border border-slate-700 hover:bg-slate-700 transition-colors disabled:opacity-50 text-xs flex flex-col items-center gap-1"
                       >
-                        Read (Client B)
+                        <span>Bob (London)</span>
+                        <span className="text-[10px] font-normal text-slate-400">Check Balance</span>
                       </button>
                   </div>
               </div>
 
           </div>
 
-          <div className="mt-auto pt-4 border-t border-slate-800">
+          <div className="mt-auto pt-4">
               <button
                 onClick={resetSimulation}
                 className="w-full bg-transparent border border-slate-700 text-slate-400 text-xs font-bold py-3 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
               >
-                Reset Environment
+                Reset Bank Simulation
               </button>
           </div>
       </div>

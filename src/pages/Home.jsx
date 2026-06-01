@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Network, Server, Database, Zap, Shield, GitBranch, Globe } from 'lucide-react';
+import { Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, Activity, Layers, ArrowRightLeft, Triangle } from 'lucide-react';
 
 const features = [
   {
@@ -11,6 +11,13 @@ const features = [
     color: 'from-blue-500/20 to-indigo-500/5'
   },
   {
+    icon: <Monitor className="w-6 h-6 text-slate-400" />,
+    title: 'Client-Server Architecture',
+    desc: 'Understand the basic request-response cycle between clients and servers.',
+    link: '/learn/client-server',
+    color: 'from-slate-500/20 to-zinc-500/5'
+  },
+  {
     icon: <Server className="w-6 h-6 text-cyan-400" />,
     title: 'Load Balancing',
     desc: 'See how horizontal scaling distributes traffic to prevent single points of failure.',
@@ -18,11 +25,46 @@ const features = [
     color: 'from-cyan-500/20 to-blue-500/5'
   },
   {
-    icon: <Database className="w-6 h-6 text-purple-400" />,
+    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    title: 'Scaling',
+    desc: 'Compare vertical and horizontal scaling and see their impact on performance.',
+    link: '/learn/scaling',
+    color: 'from-emerald-500/20 to-green-500/5'
+  },
+  {
+    icon: <Layers className="w-6 h-6 text-purple-400" />,
+    title: 'Microservices vs Monolith',
+    desc: 'Explore the trade-offs between monolithic architectures and microservices.',
+    link: '/learn/microservices',
+    color: 'from-purple-500/20 to-fuchsia-500/5'
+  },
+  {
+    icon: <Database className="w-6 h-6 text-pink-400" />,
     title: 'SQL vs NoSQL',
-    desc: 'Understand the differences between relational and document databases, and how they scale.',
-    link: '/learn/sql-vs-nosql',
-    color: 'from-purple-500/20 to-pink-500/5'
+    desc: 'Understand the differences between relational and document databases.',
+    link: '/learn/databases',
+    color: 'from-pink-500/20 to-rose-500/5'
+  },
+  {
+    icon: <ArrowRightLeft className="w-6 h-6 text-rose-400" />,
+    title: 'Reverse Proxies',
+    desc: 'Learn how reverse proxies handle routing, caching, and load distribution.',
+    link: '/learn/reverse-proxies',
+    color: 'from-rose-500/20 to-red-500/5'
+  },
+  {
+    icon: <GitBranch className="w-6 h-6 text-orange-400" />,
+    title: 'API Gateway',
+    desc: 'See how an API Gateway manages authentication, rate limiting, and routing.',
+    link: '/learn/api-gateway',
+    color: 'from-orange-500/20 to-amber-500/5'
+  },
+  {
+    icon: <Triangle className="w-6 h-6 text-yellow-400" />,
+    title: 'CAP Theorem',
+    desc: 'Visualize the trade-offs between Consistency, Availability, and Partition Tolerance.',
+    link: '/learn/cap-theorem',
+    color: 'from-yellow-500/20 to-amber-500/5'
   },
   {
     icon: <Zap className="w-6 h-6 text-yellow-400" />,
