@@ -15,7 +15,7 @@ const topics = [
     category: '2. Compute & Scaling',
     icon: <Server className="w-4 h-4 text-cyan-400" />,
     items: [
-      { name: 'Vertical vs Horizontal', path: '/learn/scaling', disabled: true },
+      { name: 'Vertical vs Horizontal', path: '/learn/scaling', disabled: false },
       { name: 'Load Balancing', path: '/learn/load-balancing', disabled: false },
       { name: 'Reverse Proxy', path: '/learn/reverse-proxies', disabled: true },
       { name: 'API Gateway', path: '/learn/api-gateway', disabled: true },

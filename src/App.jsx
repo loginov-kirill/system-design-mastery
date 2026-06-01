@@ -5,6 +5,7 @@ import LoadBalancerLab from './labs/LoadBalancerLab';
 import DnsLab from './labs/DnsLab';
 import ClientServerLab from './labs/ClientServerLab';
 import MicroservicesLab from './labs/MicroservicesLab';
+import ScalingLab from './labs/ScalingLab';
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
             <Route path="dns" element={<DnsLab />} />
             <Route path="client-server" element={<ClientServerLab />} />
             <Route path="microservices" element={<MicroservicesLab />} />
+            <Route path="scaling" element={<ScalingLab />} />
             <Route path="load-balancing" element={<LoadBalancerLab />} />
             
           </Route>
