@@ -104,19 +104,19 @@ export default function ScalingLab() {
           setEdges(baseEdges);
       } else if (mode === 'vertical') {
           setNodes([
-              { id: 'client', type: 'client', data: { status: 'Idle' }, position: { x: 50, y: 250 } },
-              { id: 'server-1', type: 'server', data: { label: 'Web Server (Upgraded)', size: 'large', load: 0, maxLoad: 80, isCrashed: false }, position: { x: 380, y: 210 } },
+              { id: 'client', type: 'client', data: { status: 'Idle', color: '#0ff' }, position: { x: 50, y: 250 } },
+              { id: 'server-1', type: 'server', data: { label: 'Web Server (Upgraded)', size: 'large', load: 0, maxLoad: 80, isCrashed: false, showSpecs: true }, position: { x: 380, y: 210 } },
           ]);
           setEdges([
               { id: 'e-c-s', source: 'client', target: 'server-1', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
           ]);
       } else if (mode === 'horizontal') {
           setNodes([
-              { id: 'client', type: 'client', data: { status: 'Idle' }, position: { x: 20, y: 250 } },
-              { id: 'lb', type: 'lb', data: {}, position: { x: 200, y: 250 } },
-              { id: 'server-1', type: 'server', data: { label: 'Node 1', size: 'small', load: 0, maxLoad: 20, isCrashed: false }, position: { x: 380, y: 100 } },
-              { id: 'server-2', type: 'server', data: { label: 'Node 2', size: 'small', load: 0, maxLoad: 20, isCrashed: false }, position: { x: 380, y: 250 } },
-              { id: 'server-3', type: 'server', data: { label: 'Node 3', size: 'small', load: 0, maxLoad: 20, isCrashed: false }, position: { x: 380, y: 400 } },
+              { id: 'client', type: 'client', data: { status: 'Idle', color: '#0ff' }, position: { x: 20, y: 250 } },
+              { id: 'lb', type: 'proxy', data: { label: 'LB', subLabel: 'Round Robin', color: '#10b981' }, position: { x: 200, y: 250 } },
+              { id: 'server-1', type: 'server', data: { label: 'Node 1', size: 'small', load: 0, maxLoad: 20, isCrashed: false, showSpecs: true }, position: { x: 380, y: 100 } },
+              { id: 'server-2', type: 'server', data: { label: 'Node 2', size: 'small', load: 0, maxLoad: 20, isCrashed: false, showSpecs: true }, position: { x: 380, y: 250 } },
+              { id: 'server-3', type: 'server', data: { label: 'Node 3', size: 'small', load: 0, maxLoad: 20, isCrashed: false, showSpecs: true }, position: { x: 380, y: 400 } },
           ]);
           setEdges([
               { id: 'e-c-lb', source: 'client', target: 'lb', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
