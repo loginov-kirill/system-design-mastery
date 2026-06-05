@@ -5,6 +5,8 @@ import Glossary from './pages/Glossary';
 import RagLab from './labs/RagLab';
 import AiGatewayLab from './labs/AiGatewayLab';
 import AgentReactLab from './labs/AgentReactLab';
+import HybridSearchLab from './labs/HybridSearchLab';
+import AiGuardrailsLab from './labs/AiGuardrailsLab';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
@@ -86,6 +88,8 @@ function App() {
             <Route path="rag-pipeline" element={<RagLab />} />
             <Route path="ai-gateway" element={<AiGatewayLab />} />
             <Route path="agent-react" element={<AgentReactLab />} />
+            <Route path="hybrid-search" element={<HybridSearchLab />} />
+            <Route path="ai-guardrails" element={<AiGuardrailsLab />} />
             
           </Route>
           

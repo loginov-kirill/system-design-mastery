@@ -271,6 +271,24 @@ const glossaryTerms = [
     lab: '/learn/agent-react',
     labName: 'Agentic ReAct Lab',
     icon: <BookOpen className="w-5 h-5 text-purple-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'Hybrid Search (Lexical + Vector)',
+    definition: 'An enterprise search methodology that combines lexical keyword BM25 retrieval and vector embeddings similarity retrieval.',
+    details: 'Keyword search guarantees exact terminology matches (e.g., version codes like "v1.2.0"), while dense vector search captures conceptual meaning. The retrieved candidates are merged using Reciprocal Rank Fusion (RRF) and ordered by a Cross-Encoder Reranker model, guaranteeing optimal context quality for RAG prompts.',
+    lab: '/learn/hybrid-search',
+    labName: 'Hybrid Search Lab',
+    icon: <BookOpen className="w-5 h-5 text-pink-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'LLM Safety Guardrails (Input & Output)',
+    definition: 'An alignment and safety architecture consisting of Input and Output middleware validators protecting LLM execution.',
+    details: 'Input Guardrails validate prompts to intercept and reject Jailbreak injections, toxic instructions, and Personally Identifiable Information (PII) leaks. Output Guardrails validate responses to prevent hallucinations, check for bias, and guarantee format adherence (such as checking if output is valid JSON schemas) before returning records to clients.',
+    lab: '/learn/ai-guardrails',
+    labName: 'AI Guardrails Lab',
+    icon: <BookOpen className="w-5 h-5 text-blue-400" />
   }
 ];
 
