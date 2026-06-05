@@ -117,6 +117,7 @@ const topics = [
       { name: 'Agent Swarm Orchestration', path: '/learn/agent-swarm', disabled: false },
       { name: 'Structured Outputs', path: '/learn/structured-outputs', disabled: false },
       { name: 'LLM-as-a-Judge Evaluation', path: '/learn/llm-judge', disabled: false },
+      { name: 'DSPy Prompt Optimization', path: '/learn/dspy-optimizer', disabled: false },
     ]
   }
 ];

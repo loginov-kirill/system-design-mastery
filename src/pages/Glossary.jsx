@@ -379,6 +379,15 @@ const glossaryTerms = [
     lab: '/learn/llm-judge',
     labName: 'LLM-as-a-Judge Lab',
     icon: <BookOpen className="w-5 h-5 text-purple-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'DSPy',
+    definition: 'A programming framework that replaces brittle manual prompt engineering with compiled, declarative prompt optimization pipelines.',
+    details: 'Instead of manually editing strings, DSPy treats prompts like code parameters. A Teleprompter Compiler (e.g., BootstrapFewShot) automatically evaluates candidate instructions and compiles optimal few-shot examples against a training dataset and metric, boosting model accuracy and format consistency programmatically.',
+    lab: '/learn/dspy-optimizer',
+    labName: 'DSPy Optimizer Lab',
+    icon: <BookOpen className="w-5 h-5 text-yellow-400" />
   }
 ];
 
