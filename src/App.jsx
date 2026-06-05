@@ -13,6 +13,7 @@ import LoraPeftLab from './labs/LoraPeftLab';
 import GraphRagLab from './labs/GraphRagLab';
 import ReasoningPathsLab from './labs/ReasoningPathsLab';
 import DpoAlignmentLab from './labs/DpoAlignmentLab';
+import HnswIndexLab from './labs/HnswIndexLab';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
@@ -102,6 +103,7 @@ function App() {
             <Route path="graph-rag" element={<GraphRagLab />} />
             <Route path="reasoning-paths" element={<ReasoningPathsLab />} />
             <Route path="dpo-alignment" element={<DpoAlignmentLab />} />
+            <Route path="vector-indexing" element={<HnswIndexLab />} />
             
           </Route>
           

@@ -456,6 +456,16 @@ const labsData = [
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['dpo', 'alignment', 'rlhf', 'reward model', 'policy model', 'loss gradient']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Layers className="w-6 h-6 text-cyan-400" />,
+    title: 'HNSW Vector Indexing',
+    desc: 'Compare brute-force flat vector array scans with hierarchical navigable small world (HNSW) graphs to optimize vector search query speeds.',
+    link: '/learn/vector-indexing',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-pink-400/40',
+    tags: ['hnsw', 'vector database', 'flat index', 'skip-list', 'ann', 'cosine similarity']
   }
 ];
 
