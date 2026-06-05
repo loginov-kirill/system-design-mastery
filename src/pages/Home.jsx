@@ -396,6 +396,26 @@ const labsData = [
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-blue-400/40',
     tags: ['guardrails', 'alignment', 'jailbreak', 'pii leak', 'hallucination', 'safety']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <GitBranch className="w-6 h-6 text-cyan-400" />,
+    title: 'Mixture of Experts (MoE)',
+    desc: 'Optimize parameter execution compute by dynamically routing query prompts to specialized Expert sub-networks.',
+    link: '/learn/moe-routing',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['moe', 'mixture of experts', 'gating', 'router', 'sparsity', 'efficiency']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Cpu className="w-6 h-6 text-cyan-400" />,
+    title: 'Speculative Decoding',
+    desc: 'Accelerate LLM token generation throughput by drafting tokens on a tiny model and verifying them in parallel on a large model.',
+    link: '/learn/speculative-decoding',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-yellow-400/40',
+    tags: ['speculative decoding', 'draft model', 'target model', 'throughput', 'optimization']
   }
 ];
 
