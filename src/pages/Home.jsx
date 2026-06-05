@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
   Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu 
+  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck 
 } from 'lucide-react';
 
 const categories = [
@@ -446,6 +446,16 @@ const labsData = [
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-cyan-400/40',
     tags: ['cot', 'chain of thought', 'self-consistency', 'consensus', 'majority vote', 'logic']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <ShieldCheck className="w-6 h-6 text-cyan-400" />,
+    title: 'DPO Model Alignment',
+    desc: 'Align raw LLM policy models with human safety and compliance preferences using Direct Preference Optimization.',
+    link: '/learn/dpo-alignment',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['dpo', 'alignment', 'rlhf', 'reward model', 'policy model', 'loss gradient']
   }
 ];
 

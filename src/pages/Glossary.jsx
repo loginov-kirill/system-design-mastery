@@ -334,6 +334,15 @@ const glossaryTerms = [
     lab: '/learn/reasoning-paths',
     labName: 'Reasoning Paths Lab',
     icon: <BookOpen className="w-5 h-5 text-cyan-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'DPO (Direct Preference Optimization)',
+    definition: 'A post-training reinforcement learning methodology that aligns LLM behaviors with human or AI safety and compliance preferences.',
+    details: 'Traditional RLHF relies on training an independent reward model and executing unstable PPO policy updates. DPO mathematically bypasses the separate reward model, updating the policy model directly by evaluating the log-likelihood of preferred (chosen) versus unaligned (rejected) response pairs, guaranteeing perfect safety, alignment, and formatting compliance.',
+    lab: '/learn/dpo-alignment',
+    labName: 'DPO Alignment Lab',
+    icon: <BookOpen className="w-5 h-5 text-pink-400" />
   }
 ];
 
