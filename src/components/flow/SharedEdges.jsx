@@ -70,13 +70,15 @@ export const AnimatedBezierEdge = ({
   return (
     <>
       <BaseEdge path={edgePath} markerEnd={markerEnd} style={style} />
-      <circle r="4" fill={style.stroke || '#06b6d4'}>
-        <animateMotion 
-          dur="2s" 
-          repeatCount="indefinite" 
-          path={edgePath}
-        />
-      </circle>
+      {data?.isAnimated && (
+        <circle r="4" fill={style.stroke || '#06b6d4'}>
+          <animateMotion 
+            dur="2s" 
+            repeatCount="indefinite" 
+            path={edgePath}
+          />
+        </circle>
+      )}
     </>
   );
 };

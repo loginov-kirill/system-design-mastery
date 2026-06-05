@@ -38,7 +38,7 @@ export default function OAuthLab() {
       return {
           ...edge,
           style: { ...edge.style, stroke: isActive ? stepData.packetColor : '#334155', opacity: isActive ? 1 : 0.3 },
-          data: { ...edge.data, isAnimated: isActive, packetColor: stepData.packetColor }
+          data: { ...edge.data, isAnimated: isPlaying && isActive, packetColor: stepData.packetColor }
       };
   });
 
