@@ -273,9 +273,12 @@ export default function CapTheoremLab() {
       {/* Interactive Canvas Area */}
       <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
           {isPartitioned && (
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-0 flex flex-col items-center opacity-70 pointer-events-none">
-                  <Unplug size={80} className="text-red-500 mb-2 drop-shadow-[0_0_15px_rgba(255,0,85,0.8)]" />
-                  <div className="text-red-500 font-bold text-xl tracking-widest uppercase bg-black/50 px-4 py-2 rounded-xl border border-red-500/50 backdrop-blur-sm">Network Broken (P)</div>
+              <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_20px_#ff0055] z-10 pointer-events-none flex items-center justify-center">
+                  <div className="flex items-center gap-2 bg-[#050510]/95 text-red-500 font-mono font-bold text-xs tracking-widest uppercase px-4 py-2 rounded-lg border-2 border-red-500 shadow-[0_0_25px_rgba(255,0,85,0.6)] backdrop-blur-md">
+                      <Unplug size={16} className="animate-pulse" />
+                      <span>NETWORK SPLIT (PARTITION)</span>
+                      <Unplug size={16} className="animate-pulse" />
+                  </div>
               </div>
           )}
           
