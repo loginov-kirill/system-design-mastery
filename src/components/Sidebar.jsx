@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Server, Database, Globe, Cpu, X, Mail, Shield, LayoutGrid, CheckCircle2, Lock, GitBranch, TerminalSquare, Code2, Network } from 'lucide-react';
+import { Server, Database, Globe, Cpu, X, Mail, Shield, LayoutGrid, CheckCircle2, Lock, GitBranch, TerminalSquare, Code2, Network, Brain } from 'lucide-react';
 
 const topics = [
   {
@@ -96,6 +96,15 @@ const topics = [
     icon: <TerminalSquare className="w-4 h-4 text-red-500" />,
     items: [
       { name: 'Fix the SPOF', path: '/learn/challenge-spof', disabled: false },
+    ]
+  },
+  {
+    category: '12. AI Engineering',
+    icon: <Brain className="w-4 h-4 text-cyan-400" />,
+    items: [
+      { name: 'RAG Pipeline', path: '/learn/rag-pipeline', disabled: false },
+      { name: 'AI Gateway Proxy', path: '/learn/ai-gateway', disabled: false },
+      { name: 'Agentic ReAct', path: '/learn/agent-react', disabled: false },
     ]
   }
 ];

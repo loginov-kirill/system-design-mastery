@@ -2,6 +2,9 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Glossary from './pages/Glossary';
+import RagLab from './labs/RagLab';
+import AiGatewayLab from './labs/AiGatewayLab';
+import AgentReactLab from './labs/AgentReactLab';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
@@ -80,6 +83,9 @@ function App() {
             <Route path="tls" element={<TlsLab />} />
             <Route path="ci-cd" element={<CiCdLab />} />
             <Route path="challenge-spof" element={<ChallengeSpofLab />} />
+            <Route path="rag-pipeline" element={<RagLab />} />
+            <Route path="ai-gateway" element={<AiGatewayLab />} />
+            <Route path="agent-react" element={<AgentReactLab />} />
             
           </Route>
           

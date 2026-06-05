@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
   Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal 
+  Mail, Radio, Search, SlidersHorizontal, Brain 
 } from 'lucide-react';
 
 const categories = [
@@ -19,7 +19,8 @@ const categories = [
   'Algorithms (DSA)',
   'Security & Auth',
   'Dev Workflows',
-  'Challenges'
+  'Challenges',
+  'AI Engineering'
 ];
 
 const labsData = [
@@ -343,6 +344,38 @@ const labsData = [
     color: 'from-red-500/20 to-rose-500/5',
     borderColor: 'group-hover:border-red-500/40',
     tags: ['spof', 'high availability', 'failover', 'redundancy', 'challenge']
+  },
+
+  // 12. AI Engineering
+  {
+    category: 'AI Engineering',
+    icon: <Brain className="w-6 h-6 text-cyan-400" />,
+    title: 'RAG Pipeline',
+    desc: 'Ground frozen LLMs with external knowledge search via text embeddings and vector databases.',
+    link: '/learn/rag-pipeline',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-cyan-400/40',
+    tags: ['rag', 'vector db', 'embeddings', 'qdrant', 'knowledge', 'llm']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Network className="w-6 h-6 text-cyan-400" />,
+    title: 'AI Gateway Proxy',
+    desc: 'Accelerate latency with semantic vector caching and ensure 100% SLA uptime via LLM failovers.',
+    link: '/learn/ai-gateway',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['ai gateway', 'semantic cache', 'failover', 'vector search', 'routing']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Brain className="w-6 h-6 text-cyan-400" />,
+    title: 'Agentic ReAct',
+    desc: 'Simulate reasoning-and-acting loops where autonomous LLM agents invoke stock and math tools.',
+    link: '/learn/agent-react',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-purple-400/40',
+    tags: ['agent', 'react', 'tool calling', 'autonomy', 'reasoning']
   }
 ];
 
