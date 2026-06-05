@@ -2,8 +2,8 @@ import React from 'react';
 import { getStraightPath, BaseEdge, getBezierPath } from 'reactflow';
 
 const renderPacketShape = (packet, packetColor, glowColor) => {
-  const type = (packet.type || '').toLowerCase();
-  const label = (packet.label || '').toUpperCase();
+  const type = String(packet.type || '').toLowerCase();
+  const label = String(packet.label || '').toUpperCase();
   
   // 1. Error / Failure Packet (Warning Triangle)
   if (
