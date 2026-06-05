@@ -105,6 +105,8 @@ const topics = [
       { name: 'RAG Pipeline', path: '/learn/rag-pipeline', disabled: false },
       { name: 'AI Gateway Proxy', path: '/learn/ai-gateway', disabled: false },
       { name: 'Agentic ReAct', path: '/learn/agent-react', disabled: false },
+      { name: 'Hybrid Search & Reranking', path: '/learn/hybrid-search', disabled: false },
+      { name: 'AI Guardrails & Safety', path: '/learn/ai-guardrails', disabled: false },
     ]
   }
 ];

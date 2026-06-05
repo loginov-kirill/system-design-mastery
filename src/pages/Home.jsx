@@ -376,6 +376,26 @@ const labsData = [
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-purple-400/40',
     tags: ['agent', 'react', 'tool calling', 'autonomy', 'reasoning']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Search className="w-6 h-6 text-cyan-400" />,
+    title: 'Hybrid Search & Reranking',
+    desc: 'Combine lexical BM25 search and dense vector search with RRF merge and Cross-Encoder reranking.',
+    link: '/learn/hybrid-search',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-pink-400/40',
+    tags: ['hybrid search', 'bm25', 'reranker', 'cross-encoder', 'rrf', 'vector search']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Shield className="w-6 h-6 text-cyan-400" />,
+    title: 'AI Guardrails & Safety',
+    desc: 'Simulate Input and Output safety wrappers designed to prevent PII leaks, prompt injections, and hallucinations.',
+    link: '/learn/ai-guardrails',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-blue-400/40',
+    tags: ['guardrails', 'alignment', 'jailbreak', 'pii leak', 'hallucination', 'safety']
   }
 ];
 
