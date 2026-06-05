@@ -109,6 +109,8 @@ const topics = [
       { name: 'AI Guardrails & Safety', path: '/learn/ai-guardrails', disabled: false },
       { name: 'Mixture of Experts (MoE)', path: '/learn/moe-routing', disabled: false },
       { name: 'Speculative Decoding', path: '/learn/speculative-decoding', disabled: false },
+      { name: 'LoRA PEFT Architecture', path: '/learn/lora-peft', disabled: false },
+      { name: 'GraphRAG Knowledge Retrieval', path: '/learn/graph-rag', disabled: false },
     ]
   }
 ];

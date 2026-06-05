@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
   Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal, Brain 
+  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2 
 } from 'lucide-react';
 
 const categories = [
@@ -416,6 +416,26 @@ const labsData = [
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-yellow-400/40',
     tags: ['speculative decoding', 'draft model', 'target model', 'throughput', 'optimization']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Sliders className="w-6 h-6 text-cyan-400" />,
+    title: 'LoRA PEFT Architecture',
+    desc: 'Reduce LLM training parameters by 99% by freezing original base weights and training low-rank adapter matrices.',
+    link: '/learn/lora-peft',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-pink-400/40',
+    tags: ['lora', 'peft', 'adaptation', 'bottleneck', 'fine-tuning', 'efficiency']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Share2 className="w-6 h-6 text-cyan-400" />,
+    title: 'GraphRAG Knowledge Retrieval',
+    desc: 'Extract entities and structured relations into Knowledge Graphs to resolve holistic, macro-level thematic questions.',
+    link: '/learn/graph-rag',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-purple-400/40',
+    tags: ['graphrag', 'knowledge graph', 'relationships', 'traversal', 'neo4j', 'global view']
   }
 ];
 

@@ -307,6 +307,24 @@ const glossaryTerms = [
     lab: '/learn/speculative-decoding',
     labName: 'Speculative Decoding Lab',
     icon: <BookOpen className="w-5 h-5 text-yellow-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'LoRA (Low-Rank Adaptation)',
+    definition: 'A parameter-efficient fine-tuning (PEFT) methodology that freezes base weights and trains lightweight rank decomposition matrices.',
+    details: 'Full LLM fine-tuning is slow and computationally heavy. LoRA locks the original weight matrix W0, and injects two trainable low-rank matrices A and B (e.g., Rank r=8). Training only updates these lightweight adapters (reducing parameter updates by 99.9%), saving massive compute and GPU memory while retaining high-fidelity task adaptation.',
+    lab: '/learn/lora-peft',
+    labName: 'LoRA PEFT Lab',
+    icon: <BookOpen className="w-5 h-5 text-pink-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'GraphRAG',
+    definition: 'A knowledge-graph grounded retrieval architecture that maps unstructured texts to structured entities and relationship indices.',
+    details: 'Traditional RAG is blind to holistic connections across document corpuses because it reads disconnected, localized text chunks. GraphRAG extracts entities (Nodes) and relations (Edges), creating structured Knowledge Graph networks. At query time, it traverses graph nodes and compiles community summary clusters, feeding the LLM with structured macro-level global context.',
+    lab: '/learn/graph-rag',
+    labName: 'GraphRAG Lab',
+    icon: <BookOpen className="w-5 h-5 text-purple-400" />
   }
 ];
 
