@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, Mail } from 'lucide-react';
+import { Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, Mail, Radio } from 'lucide-react';
 
 const features = [
   {
@@ -100,6 +100,20 @@ const features = [
     desc: 'Buffer spike traffic, scale with competing consumers, and isolate failures with Dead Letter Queues (DLQ).',
     link: '/learn/message-queues',
     color: 'from-emerald-500/20 to-teal-500/5'
+  },
+  {
+    icon: <Radio className="w-6 h-6 text-emerald-400" />,
+    title: 'Pub/Sub Systems',
+    desc: 'Learn about fan-out broadcasting where events are distributed simultaneously to all subscribed consumers.',
+    link: '/learn/pub-sub',
+    color: 'from-emerald-500/20 to-teal-500/5'
+  },
+  {
+    icon: <Layers className="w-6 h-6 text-pink-400" />,
+    title: 'Event-Driven Design',
+    desc: 'Explore CQRS command-query path segregation, immutable event store logs, and full state replays.',
+    link: '/learn/event-driven',
+    color: 'from-pink-500/20 to-rose-500/5'
   },
   {
     icon: <MessageSquare className="w-6 h-6 text-emerald-400" />,

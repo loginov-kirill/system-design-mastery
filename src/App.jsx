@@ -26,6 +26,8 @@ import ChallengeSpofLab from './labs/ChallengeSpofLab';
 import ReplicationLab from './labs/ReplicationLab';
 import ShardingLab from './labs/ShardingLab';
 import MessageQueuesLab from './labs/MessageQueuesLab';
+import PubSubLab from './labs/PubSubLab';
+import EventDrivenLab from './labs/EventDrivenLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
 
@@ -62,6 +64,8 @@ function App() {
             <Route path="consistent-hashing" element={<ConsistentHashingLab />} />
             <Route path="distributed-locking" element={<DistributedLockingLab />} />
             <Route path="message-queues" element={<MessageQueuesLab />} />
+            <Route path="pub-sub" element={<PubSubLab />} />
+            <Route path="event-driven" element={<EventDrivenLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />
