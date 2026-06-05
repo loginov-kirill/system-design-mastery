@@ -496,6 +496,16 @@ const labsData = [
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-blue-400/40',
     tags: ['llm-as-a-judge', 'evaluation', 'g-eval', 'factual consistency', 'rubrics', 'scorecard']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Sliders className="w-6 h-6 text-cyan-400" />,
+    title: 'DSPy Prompt Optimization',
+    desc: 'Bypass manual prompt engineering by using a declarative teleprompter compiler to automatically bootstrap few-shot examples and optimize instructions.',
+    link: '/learn/dspy-optimizer',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-yellow-400/40',
+    tags: ['dspy', 'prompt optimization', 'bootstrapfewshot', 'teleprompter', 'evaluation', 'declarative']
   }
 ];
 
