@@ -16,6 +16,7 @@ import DpoAlignmentLab from './labs/DpoAlignmentLab';
 import HnswIndexLab from './labs/HnswIndexLab';
 import AgentSwarmLab from './labs/AgentSwarmLab';
 import StructuredOutputsLab from './labs/StructuredOutputsLab';
+import LlmJudgeLab from './labs/LlmJudgeLab';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
@@ -108,6 +109,7 @@ function App() {
             <Route path="vector-indexing" element={<HnswIndexLab />} />
             <Route path="agent-swarm" element={<AgentSwarmLab />} />
             <Route path="structured-outputs" element={<StructuredOutputsLab />} />
+            <Route path="llm-judge" element={<LlmJudgeLab />} />
             
           </Route>
           

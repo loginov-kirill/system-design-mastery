@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
   Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users 
+  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users, Award 
 } from 'lucide-react';
 
 const categories = [
@@ -486,6 +486,16 @@ const labsData = [
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-pink-400/40',
     tags: ['structured outputs', 'json schema', 'logit bias', 'outlines', 'enforcement', 'pydantic']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Award className="w-6 h-6 text-cyan-400" />,
+    title: 'LLM-as-a-Judge Evaluation',
+    desc: 'Implement automated model evaluations (G-Eval) using a larger, highly aligned judge LLM to score factual consistency, relevance, and safety.',
+    link: '/learn/llm-judge',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-blue-400/40',
+    tags: ['llm-as-a-judge', 'evaluation', 'g-eval', 'factual consistency', 'rubrics', 'scorecard']
   }
 ];
 
