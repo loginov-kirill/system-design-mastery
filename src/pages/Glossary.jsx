@@ -388,6 +388,15 @@ const glossaryTerms = [
     lab: '/learn/dspy-optimizer',
     labName: 'DSPy Optimizer Lab',
     icon: <BookOpen className="w-5 h-5 text-yellow-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'Agentic Reflexion',
+    definition: 'An autonomous error-repair design pattern where AI systems run draft scripts against execution compilers and iteratively correct errors based on feedback.',
+    details: 'Complex code generation or structured extractions often fail on the first attempt due to syntax slips or logical bugs. Self-Correction establishes an automated feedback loop. If a compiler or test suite fails, the agent captures the traceback exceptions and feeds them back to the LLM (Reflexion), triggering automated self-repair loops until all validation tests pass successfully.',
+    lab: '/learn/self-correction',
+    labName: 'Agentic Self-Correction Lab',
+    icon: <BookOpen className="w-5 h-5 text-purple-400" />
   }
 ];
 
