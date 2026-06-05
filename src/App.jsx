@@ -9,6 +9,8 @@ import HybridSearchLab from './labs/HybridSearchLab';
 import AiGuardrailsLab from './labs/AiGuardrailsLab';
 import MoeRoutingLab from './labs/MoeRoutingLab';
 import SpeculativeDecodingLab from './labs/SpeculativeDecodingLab';
+import LoraPeftLab from './labs/LoraPeftLab';
+import GraphRagLab from './labs/GraphRagLab';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
@@ -94,6 +96,8 @@ function App() {
             <Route path="ai-guardrails" element={<AiGuardrailsLab />} />
             <Route path="moe-routing" element={<MoeRoutingLab />} />
             <Route path="speculative-decoding" element={<SpeculativeDecodingLab />} />
+            <Route path="lora-peft" element={<LoraPeftLab />} />
+            <Route path="graph-rag" element={<GraphRagLab />} />
             
           </Route>
           
