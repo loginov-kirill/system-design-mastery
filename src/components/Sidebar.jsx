@@ -46,8 +46,8 @@ const topics = [
     icon: <Mail className="w-4 h-4 text-emerald-400" />,
     items: [
       { name: 'Message Queues', path: '/learn/message-queues', disabled: false },
-      { name: 'Pub/Sub Systems', path: '/learn/pub-sub', disabled: true },
-      { name: 'Event-Driven Design', path: '/learn/event-driven', disabled: true },
+      { name: 'Pub/Sub Systems', path: '/learn/pub-sub', disabled: false },
+      { name: 'Event-Driven Design', path: '/learn/event-driven', disabled: false },
     ]
   },
   {
