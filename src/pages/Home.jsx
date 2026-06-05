@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
   Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2 
+  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu 
 } from 'lucide-react';
 
 const categories = [
