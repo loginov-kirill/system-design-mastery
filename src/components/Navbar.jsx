@@ -1,7 +1,12 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Network, TerminalSquare, MessageSquare, Menu } from 'lucide-react';
 
 export default function Navbar({ toggleSidebar }) {
+  const location = useLocation();
+  const isHome = location.pathname === '/';
+  const isLearn = location.pathname.startsWith('/learn');
+  const isGlossary = location.pathname === '/glossary';
+
   return (
     <nav className="h-16 border-b border-cyan-500/20 bg-[#0a0f1e] flex items-center justify-between px-4 md:px-6 z-50 relative shrink-0">
       <div className="flex items-center gap-3 md:gap-0">
@@ -19,10 +24,10 @@ export default function Navbar({ toggleSidebar }) {
       </div>
       
       {/* Centered Desktop Links */}
-      <div className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        <Link to="/" className="hover:text-cyan-400 transition-colors">Home</Link>
-        <Link to="/learn" className="hover:text-cyan-400 transition-colors text-cyan-400">Interactive Labs</Link>
-        <Link to="/glossary" className="hover:text-cyan-400 transition-colors">Glossary</Link>
+      <div className="hidden md:flex items-center gap-6 text-sm font-medium absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <Link to="/" className={`hover:text-cyan-400 transition-colors ${isHome ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Home</Link>
+        <Link to="/learn" className={`hover:text-cyan-400 transition-colors ${isLearn ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Interactive Labs</Link>
+        <Link to="/glossary" className={`hover:text-cyan-400 transition-colors ${isGlossary ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Glossary</Link>
       </div>
 
       <div className="flex items-center gap-4 text-slate-400">
