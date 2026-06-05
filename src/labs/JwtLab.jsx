@@ -115,6 +115,31 @@ export default function JwtLab() {
     if (isSending || !clientToken) return;
     setIsSending(true);
 
+    if (scenario === 'STATEFUL_SESSION') {
+      addLog(`Client sending Stateful Session Request: Cookie [session_id = sess_9901...]`, 'read');
+      
+      // 1. Client -> API Server
+      pushPacket('e-client-api', '#0ff', false, () => {
+        addLog(`[API Server] Session ID received. Querying Auth Server (Session DB) across the datacenter network...`, 'replicate');
+        
+        // 2. Server-to-server lookup: API Server -> Auth Server
+        pushPacket('e-api-auth', '#eab308', false, () => {
+          addLog(`[Auth Server] Session DB lookup success. Session is valid. Returning User Claims...`, 'replicate');
+          
+          pushPacket('e-api-auth', '#10b981', true, () => {
+            addLog(`[API Server] User claims verified: username="${username}", role="${role}". Returning data to client...`, 'success');
+            
+            // 3. API Server -> Client
+            pushPacket('e-client-api', '#10b981', true, () => {
+              addLog(`🎉 SUCCESS! Client received dashboard data. Hello ${username} (${role})! (Completed in 2 network hops).`, 'success');
+              setIsSending(false);
+            }, `Data (Session: ${role})`);
+          }, 'Claims Payload');
+        }, 'Verify Session');
+      }, 'GET /dashboard');
+      return;
+    }
+
     addLog(`Client requesting protected endpoint with Authorization Header: Bearer ${clientToken.substring(0, 15)}...`, 'read');
 
     // 1. Client -> API Server
@@ -147,7 +172,7 @@ export default function JwtLab() {
           addLog(`✅ [API Server] SIGNATURE VALIDATED! Claims decrypted without database lookup: user="${decryptedPayload.username}", role="${decryptedPayload.role}".`, 'success');
           
           pushPacket('e-client-api', '#10b981', true, () => {
-            addLog(`🎉 SUCCESS! Client received protected data. Hello ${decryptedPayload.username} (${decryptedPayload.role})!`, 'success');
+            addLog(`🎉 SUCCESS! Client received protected data. Hello ${decryptedPayload.username} (${decryptedPayload.role})! (Stateless 1 network hop).`, 'success');
             setIsSending(false);
           }, `Data (Role: ${decryptedPayload.role})`);
         } catch (e) {
@@ -249,11 +274,13 @@ export default function JwtLab() {
 
   // Set up React Flow edges
   useEffect(() => {
+    const isStateful = scenario === 'STATEFUL_SESSION';
     setEdges([
       { id: 'e-client-auth', source: 'client', target: 'auth_server', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
       { id: 'e-client-api', source: 'client', target: 'api_server', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
+      { id: 'e-api-auth', source: 'api_server', target: 'auth_server', type: 'packetEdge', style: { opacity: isStateful ? 1 : 0.05, strokeDasharray: isStateful ? undefined : '5 5' }, data: { color: '#eab308', packets: [] } },
     ]);
-  }, [setEdges]);
+  }, [scenario, setEdges]);
 
   return (
     <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
@@ -331,24 +358,31 @@ export default function JwtLab() {
             </span>
             <ClientTabs
               tabs={[
-                { id: 'STATELESS_AUTH', label: 'Stateless Auth Flow' },
+                { id: 'STATELESS_AUTH', label: 'Stateless (JWT)' },
+                { id: 'STATEFUL_SESSION', label: 'Stateful (Sessions)' },
                 { id: 'TAMPER_TEST', label: 'Privilege Tamper Test' },
               ]}
               activeTab={scenario}
               onTabChange={(tabId) => {
                 setScenario(tabId);
-                addLog(`Switched focus context to: ${tabId === 'STATELESS_AUTH' ? 'Stateless Verification Flow' : 'Cryptographic Security & Tamper-test'}.`, 'system');
+                addLog(`Switched focus context to: ${tabId === 'STATELESS_AUTH' ? 'Stateless Verification Flow' : tabId === 'STATEFUL_SESSION' ? 'Stateful Session Database lookup' : 'Cryptographic Security & Tamper-test'}.`, 'system');
               }}
             />
           </div>
 
           {/* Educational description box */}
           <div className="bg-slate-900/40 p-3 rounded border border-slate-800 text-[10px] text-slate-400 leading-relaxed font-mono">
-            {scenario === 'STATELESS_AUTH' ? (
+            {scenario === 'STATELESS_AUTH' && (
               <span>
-                🔒 <b>Stateless Verification:</b> Log in to receive a signed token. When querying the API server, the API server recalculates the signature using its local Secret Key. If they match, the token is validated instantly—<b>zero DB lookups required!</b>
+                🔒 <b>Stateless Verification:</b> Log in to receive a signed token. When querying the API server, the API server recalculates the signature locally using its Secret Key. If they match, the token is validated—<b>zero database or server network calls needed! (1 hop).</b>
               </span>
-            ) : (
+            )}
+            {scenario === 'STATEFUL_SESSION' && (
+              <span>
+                🔄 <b>Stateful Session Lookup:</b> Traditional sessions require a database lookup. When querying, the API server <b>must query the Auth Server (Session DB)</b> across the network to locate the session ID. <b>Double network hop penalty! (2 hops).</b>
+              </span>
+            )}
+            {scenario === 'TAMPER_TEST' && (
               <span>
                 💥 <b>Tampering Security:</b> Attackers can decode the payload and change claims (e.g. changing <code>role: "USER"</code> to <code>"ADMIN"</code>). However, because they don't know the Server's Secret Key, they cannot sign it. The server immediately catches this and rejects the query!
               </span>
