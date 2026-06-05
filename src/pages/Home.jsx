@@ -116,6 +116,13 @@ const features = [
     color: 'from-pink-500/20 to-rose-500/5'
   },
   {
+    icon: <Lock className="w-6 h-6 text-teal-400" />,
+    title: 'JSON Web Tokens (JWT)',
+    desc: 'Deconstruct a JWT token into Header, Payload, and Signature. Simulate stateless verification and signature tampering.',
+    link: '/learn/jwt',
+    color: 'from-teal-500/20 to-emerald-500/5'
+  },
+  {
     icon: <MessageSquare className="w-6 h-6 text-emerald-400" />,
     title: 'Chat Application',
     desc: 'Architecture of a real-time chat app using WebSockets and Pub/Sub.',
