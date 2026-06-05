@@ -370,6 +370,15 @@ const glossaryTerms = [
     lab: '/learn/structured-outputs',
     labName: 'Structured Outputs Lab',
     icon: <BookOpen className="w-5 h-5 text-pink-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'LLM-as-a-Judge',
+    definition: 'An automated evaluation practice (such as G-Eval) that employs a larger, highly aligned foundation model to score candidate generations.',
+    details: 'Unlike static evaluation metrics (such as BLEU or ROUGE) that are blind to semantic meaning, LLM-as-a-Judge designs custom scoring rubrics (evaluating criteria like Factual Consistency, Relevance, and Toxicity) and uses an evaluator LLM to systematically score, cross-verify, and output audit logs of production model performance.',
+    lab: '/learn/llm-judge',
+    labName: 'LLM-as-a-Judge Lab',
+    icon: <BookOpen className="w-5 h-5 text-purple-400" />
   }
 ];
 

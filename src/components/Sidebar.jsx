@@ -116,6 +116,7 @@ const topics = [
       { name: 'HNSW Vector Indexing', path: '/learn/vector-indexing', disabled: false },
       { name: 'Agent Swarm Orchestration', path: '/learn/agent-swarm', disabled: false },
       { name: 'Structured Outputs', path: '/learn/structured-outputs', disabled: false },
+      { name: 'LLM-as-a-Judge Evaluation', path: '/learn/llm-judge', disabled: false },
     ]
   }
 ];
