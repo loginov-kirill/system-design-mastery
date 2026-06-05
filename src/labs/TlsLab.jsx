@@ -33,7 +33,7 @@ export default function TlsLab() {
   const edges = initialEdges.map(edge => ({
       ...edge,
       style: { ...edge.style, stroke: stepData.isSecure ? '#10b981' : '#475569' },
-      data: { isAnimated: true, packetColor: stepData.packetColor }
+      data: { isAnimated: isPlaying, packetColor: stepData.packetColor }
   }));
 
   return (
