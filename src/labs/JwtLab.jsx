@@ -39,6 +39,62 @@ export default function JwtLab() {
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
 
+  // Push packets onto canvas edges
+  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
+    packetsRef.current.push({
+      id: packetIdCounter.current++,
+      edgeId,
+      progress: 0,
+      color,
+      reverse,
+      onComplete,
+      label,
+      speed
+    });
+  }, []);
+
+  // Animation Loop for packet flow
+  const animate = useCallback(() => {
+    let stateChanged = false;
+    const activePackets = [];
+
+    for (let i = 0; i < packetsRef.current.length; i++) {
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.025;
+      
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) {
+          try {
+            p.onComplete();
+          } catch (e) {
+            console.error(e);
+          }
+        }
+      } else {
+        activePackets.push(p);
+      }
+    }
+
+    packetsRef.current = activePackets;
+
+    if (activePackets.length > 0 || stateChanged) {
+      setEdges(eds => 
+        eds.map(edge => {
+          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
+    }
+
+    requestRef.current = requestAnimationFrame(animate);
+  }, [setEdges]);
+
+  useEffect(() => {
+    requestRef.current = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(requestRef.current);
+  }, [animate]);
+
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
