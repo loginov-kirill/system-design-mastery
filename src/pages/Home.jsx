@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
   Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck 
+  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users 
 } from 'lucide-react';
 
 const categories = [
@@ -466,6 +466,26 @@ const labsData = [
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-pink-400/40',
     tags: ['hnsw', 'vector database', 'flat index', 'skip-list', 'ann', 'cosine similarity']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Users className="w-6 h-6 text-cyan-400" />,
+    title: 'Agent Swarm Orchestration',
+    desc: 'Coordinate multiple specialized, cooperative AI agents (Researcher, Writer, Editor) through a central Supervisor Agent to solve complex, multi-layered objectives.',
+    link: '/learn/agent-swarm',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['agent swarm', 'supervisor', 'langgraph', 'swarm', 'collaboration', 'workflows']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Layers className="w-6 h-6 text-cyan-400" />,
+    title: 'Structured Outputs',
+    desc: 'Force strict JSON schema compliance token-by-token using logit bias masking to guarantee 100% valid syntax in production.',
+    link: '/learn/structured-outputs',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-pink-400/40',
+    tags: ['structured outputs', 'json schema', 'logit bias', 'outlines', 'enforcement', 'pydantic']
   }
 ];
 

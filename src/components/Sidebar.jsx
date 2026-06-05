@@ -114,6 +114,8 @@ const topics = [
       { name: 'Reasoning Paths (CoT-SC)', path: '/learn/reasoning-paths', disabled: false },
       { name: 'DPO Model Alignment', path: '/learn/dpo-alignment', disabled: false },
       { name: 'HNSW Vector Indexing', path: '/learn/vector-indexing', disabled: false },
+      { name: 'Agent Swarm Orchestration', path: '/learn/agent-swarm', disabled: false },
+      { name: 'Structured Outputs', path: '/learn/structured-outputs', disabled: false },
     ]
   }
 ];
