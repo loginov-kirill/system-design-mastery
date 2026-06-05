@@ -113,6 +113,7 @@ const topics = [
       { name: 'GraphRAG Knowledge Retrieval', path: '/learn/graph-rag', disabled: false },
       { name: 'Reasoning Paths (CoT-SC)', path: '/learn/reasoning-paths', disabled: false },
       { name: 'DPO Model Alignment', path: '/learn/dpo-alignment', disabled: false },
+      { name: 'HNSW Vector Indexing', path: '/learn/vector-indexing', disabled: false },
     ]
   }
 ];

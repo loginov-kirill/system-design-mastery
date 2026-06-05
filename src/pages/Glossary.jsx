@@ -343,6 +343,15 @@ const glossaryTerms = [
     lab: '/learn/dpo-alignment',
     labName: 'DPO Alignment Lab',
     icon: <BookOpen className="w-5 h-5 text-pink-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'HNSW (Hierarchical Navigable Small World)',
+    definition: 'An approximate nearest neighbor (ANN) vector graph index designed to optimize high-dimensional similarity searches.',
+    details: 'Unlike linear brute-force database scans that check every vector in the index (O(N) complexity), HNSW structures coordinates into a multi-layered skip-graph. Search begins on sparse upper layers for coarse hops, dropping down sequentially into dense lower layers to locate nearest neighbor vectors in logarithmic time (O(log N) complexity), cutting lookups from milliseconds to microseconds.',
+    lab: '/learn/vector-indexing',
+    labName: 'HNSW Vector Indexing Lab',
+    icon: <BookOpen className="w-5 h-5 text-yellow-400" />
   }
 ];
 
