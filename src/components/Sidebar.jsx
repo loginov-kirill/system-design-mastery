@@ -79,6 +79,7 @@ const topics = [
     category: '9. Security & Auth',
     icon: <Lock className="w-4 h-4 text-teal-400" />,
     items: [
+      { name: 'JSON Web Tokens (JWT)', path: '/learn/jwt', disabled: false },
       { name: 'OAuth 2.0 Flow', path: '/learn/oauth', disabled: false },
       { name: 'TLS Handshake', path: '/learn/tls', disabled: false },
     ]
