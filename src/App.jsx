@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
+import Glossary from './pages/Glossary';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
@@ -41,6 +42,9 @@ function App() {
           
           {/* Landing Page */}
           <Route index element={<Home />} />
+          
+          {/* Glossary Page */}
+          <Route path="glossary" element={<Glossary />} />
           
           {/* Learning Section */}
           <Route path="learn">

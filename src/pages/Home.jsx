@@ -1,160 +1,381 @@
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, Mail, Radio } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
+  Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
+  Mail, Radio, Search, SlidersHorizontal 
+} from 'lucide-react';
 
-const features = [
+const categories = [
+  'All',
+  'Foundations',
+  'Compute & Scaling',
+  'Data & Storage',
+  'Performance',
+  'Messaging & Events',
+  'Advanced Concepts',
+  'System Cases',
+  'Algorithms (DSA)',
+  'Security & Auth',
+  'Dev Workflows',
+  'Challenges'
+];
+
+const labsData = [
+  // 1. Foundations
   {
+    category: 'Foundations',
     icon: <Globe className="w-6 h-6 text-blue-400" />,
     title: 'DNS & Networking',
     desc: 'Visualize how domains translate to IPs and how browsers connect to servers.',
     link: '/learn/dns',
-    color: 'from-blue-500/20 to-indigo-500/5'
+    color: 'from-blue-500/20 to-indigo-500/5',
+    borderColor: 'group-hover:border-blue-500/40',
+    tags: ['dns', 'ip', 'network', 'browser', 'internet']
   },
   {
-    icon: <Monitor className="w-6 h-6 text-slate-400" />,
-    title: 'Client-Server Architecture',
+    category: 'Foundations',
+    icon: <Monitor className="w-6 h-6 text-blue-400" />,
+    title: 'Client-Server Model',
     desc: 'Understand the basic request-response cycle between clients and servers.',
     link: '/learn/client-server',
-    color: 'from-slate-500/20 to-zinc-500/5'
+    color: 'from-blue-500/20 to-indigo-500/5',
+    borderColor: 'group-hover:border-blue-400/40',
+    tags: ['client', 'server', 'http', 'request', 'response']
   },
   {
+    category: 'Foundations',
+    icon: <Layers className="w-6 h-6 text-blue-400" />,
+    title: 'Monolith to Microservices',
+    desc: 'Explore the trade-offs between monolithic architectures and microservices.',
+    link: '/learn/microservices',
+    color: 'from-blue-500/20 to-indigo-500/5',
+    borderColor: 'group-hover:border-indigo-400/40',
+    tags: ['monolith', 'microservices', 'service', 'decoupling']
+  },
+
+  // 2. Compute & Scaling
+  {
+    category: 'Compute & Scaling',
+    icon: <Activity className="w-6 h-6 text-cyan-400" />,
+    title: 'Vertical vs Horizontal Scaling',
+    desc: 'Compare vertical and horizontal scaling and see their impact on performance.',
+    link: '/learn/scaling',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-cyan-500/40',
+    tags: ['scaling', 'horizontal', 'vertical', 'cpu', 'ram']
+  },
+  {
+    category: 'Compute & Scaling',
     icon: <Server className="w-6 h-6 text-cyan-400" />,
     title: 'Load Balancing',
     desc: 'See how horizontal scaling distributes traffic to prevent single points of failure.',
     link: '/learn/load-balancing',
-    color: 'from-cyan-500/20 to-blue-500/5'
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-teal-400/40',
+    tags: ['load balancer', 'round robin', 'traffic', 'scaling']
   },
   {
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
-    title: 'Scaling',
-    desc: 'Compare vertical and horizontal scaling and see their impact on performance.',
-    link: '/learn/scaling',
-    color: 'from-emerald-500/20 to-green-500/5'
-  },
-  {
-    icon: <Layers className="w-6 h-6 text-purple-400" />,
-    title: 'Microservices vs Monolith',
-    desc: 'Explore the trade-offs between monolithic architectures and microservices.',
-    link: '/learn/microservices',
-    color: 'from-purple-500/20 to-fuchsia-500/5'
-  },
-  {
-    icon: <Database className="w-6 h-6 text-pink-400" />,
-    title: 'SQL vs NoSQL',
-    desc: 'Understand the differences between relational and document databases.',
-    link: '/learn/databases',
-    color: 'from-pink-500/20 to-rose-500/5'
-  },
-  {
-    icon: <Network className="w-6 h-6 text-rose-400" />,
-    title: 'Consistent Hashing',
-    desc: 'See how distributed caches minimize data rebalancing when nodes fail.',
-    link: '/learn/consistent-hashing',
-    color: 'from-rose-500/20 to-pink-500/5'
-  },
-  {
-    icon: <Lock className="w-6 h-6 text-yellow-400" />,
-    title: 'Distributed Locking',
-    desc: 'Prevent race conditions when multiple clients modify the same data concurrently.',
-    link: '/learn/distributed-locking',
-    color: 'from-yellow-500/20 to-amber-500/5'
-  },
-  {
-    icon: <ArrowRightLeft className="w-6 h-6 text-rose-400" />,
-    title: 'Reverse Proxies',
+    category: 'Compute & Scaling',
+    icon: <ArrowRightLeft className="w-6 h-6 text-cyan-400" />,
+    title: 'Reverse Proxy',
     desc: 'Learn how reverse proxies handle routing, caching, and load distribution.',
     link: '/learn/reverse-proxies',
-    color: 'from-rose-500/20 to-red-500/5'
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-blue-400/40',
+    tags: ['reverse proxy', 'nginx', 'routing', 'caching']
   },
   {
-    icon: <GitBranch className="w-6 h-6 text-orange-400" />,
+    category: 'Compute & Scaling',
+    icon: <GitBranch className="w-6 h-6 text-cyan-400" />,
     title: 'API Gateway',
     desc: 'See how an API Gateway manages authentication, rate limiting, and routing.',
     link: '/learn/api-gateway',
-    color: 'from-orange-500/20 to-amber-500/5'
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-sky-400/40',
+    tags: ['gateway', 'api', 'auth', 'rate limit', 'routing']
+  },
+
+  // 3. Data & Storage
+  {
+    category: 'Data & Storage',
+    icon: <Database className="w-6 h-6 text-purple-400" />,
+    title: 'SQL vs NoSQL',
+    desc: 'Understand the differences between relational and document databases.',
+    link: '/learn/databases',
+    color: 'from-purple-500/20 to-fuchsia-500/5',
+    borderColor: 'group-hover:border-purple-500/40',
+    tags: ['sql', 'nosql', 'relational', 'document', 'database']
   },
   {
-    icon: <Triangle className="w-6 h-6 text-yellow-400" />,
+    category: 'Data & Storage',
+    icon: <Network className="w-6 h-6 text-purple-400" />,
+    title: 'B-Tree Indexing',
+    desc: 'Visualize index traversals and see how B-Trees accelerate query lookup speeds.',
+    link: '/learn/b-tree',
+    color: 'from-purple-500/20 to-fuchsia-500/5',
+    borderColor: 'group-hover:border-pink-500/40',
+    tags: ['b-tree', 'indexing', 'database', 'search', 'query']
+  },
+  {
+    category: 'Data & Storage',
+    icon: <Shield className="w-6 h-6 text-purple-400" />,
+    title: 'ACID Transactions',
+    desc: 'Simulate isolation levels and learn how Atomicity, Consistency, Isolation, and Durability protect data.',
+    link: '/learn/acid',
+    color: 'from-purple-500/20 to-fuchsia-500/5',
+    borderColor: 'group-hover:border-fuchsia-500/40',
+    tags: ['acid', 'transactions', 'isolation', 'concurrency', 'database']
+  },
+  {
+    category: 'Data & Storage',
+    icon: <Triangle className="w-6 h-6 text-purple-400" />,
     title: 'CAP Theorem',
     desc: 'Visualize the trade-offs between Consistency, Availability, and Partition Tolerance.',
     link: '/learn/cap-theorem',
-    color: 'from-yellow-500/20 to-amber-500/5'
+    color: 'from-purple-500/20 to-fuchsia-500/5',
+    borderColor: 'group-hover:border-purple-400/40',
+    tags: ['cap', 'consistency', 'availability', 'partition']
   },
   {
-    icon: <Database className="w-6 h-6 text-purple-400" />,
+    category: 'Data & Storage',
+    icon: <Layers className="w-6 h-6 text-purple-400" />,
     title: 'Database Replication',
     desc: 'Learn Leader-Follower replication, sync vs async lag, write availability, and failovers.',
     link: '/learn/replication',
-    color: 'from-purple-500/20 to-indigo-500/5'
+    color: 'from-purple-500/20 to-indigo-500/5',
+    borderColor: 'group-hover:border-violet-500/40',
+    tags: ['replication', 'leader', 'follower', 'failover', 'lag']
   },
   {
-    icon: <Layers className="w-6 h-6 text-blue-400" />,
-    title: 'Database Sharding',
+    category: 'Data & Storage',
+    icon: <Database className="w-6 h-6 text-purple-400" />,
+    title: 'Sharding & Partitioning',
     desc: 'Explore Range-based, Hash-based, and Directory-based sharding along with Scatter-Gather queries.',
     link: '/learn/sharding',
-    color: 'from-blue-500/20 to-indigo-500/5'
+    color: 'from-purple-500/20 to-indigo-500/5',
+    borderColor: 'group-hover:border-fuchsia-400/40',
+    tags: ['sharding', 'partitioning', 'horizontal partitioning', 'scatter-gather']
   },
+
+  // 4. Performance
   {
-    icon: <Mail className="w-6 h-6 text-emerald-400" />,
-    title: 'Message Queues',
-    desc: 'Buffer spike traffic, scale with competing consumers, and isolate failures with Dead Letter Queues (DLQ).',
-    link: '/learn/message-queues',
-    color: 'from-emerald-500/20 to-teal-500/5'
-  },
-  {
-    icon: <Radio className="w-6 h-6 text-emerald-400" />,
-    title: 'Pub/Sub Systems',
-    desc: 'Learn about fan-out broadcasting where events are distributed simultaneously to all subscribed consumers.',
-    link: '/learn/pub-sub',
-    color: 'from-emerald-500/20 to-teal-500/5'
-  },
-  {
-    icon: <Layers className="w-6 h-6 text-pink-400" />,
-    title: 'Event-Driven Design',
-    desc: 'Explore CQRS command-query path segregation, immutable event store logs, and full state replays.',
-    link: '/learn/event-driven',
-    color: 'from-pink-500/20 to-rose-500/5'
-  },
-  {
-    icon: <Lock className="w-6 h-6 text-teal-400" />,
-    title: 'JSON Web Tokens (JWT)',
-    desc: 'Deconstruct a JWT token into Header, Payload, and Signature. Simulate stateless verification and signature tampering.',
-    link: '/learn/jwt',
-    color: 'from-teal-500/20 to-emerald-500/5'
-  },
-  {
-    icon: <MessageSquare className="w-6 h-6 text-emerald-400" />,
-    title: 'Chat Application',
-    desc: 'Architecture of a real-time chat app using WebSockets and Pub/Sub.',
-    link: '/learn/case-chat-app',
-    color: 'from-emerald-500/20 to-teal-500/5'
-  },
-  {
+    category: 'Performance',
     icon: <Zap className="w-6 h-6 text-yellow-400" />,
     title: 'Caching Strategies',
     desc: 'Learn how Cache-Aside (lazy loading), Write-Through, and asynchronous Write-Back caching work.',
     link: '/learn/caching',
-    color: 'from-yellow-500/20 to-orange-500/5'
+    color: 'from-yellow-500/20 to-orange-500/5',
+    borderColor: 'group-hover:border-yellow-500/40',
+    tags: ['cache', 'write-through', 'write-back', 'cache-aside', 'redis']
   },
   {
-    icon: <Globe className="w-6 h-6 text-pink-400" />,
+    category: 'Performance',
+    icon: <Globe className="w-6 h-6 text-yellow-400" />,
     title: 'Content Delivery (CDN)',
     desc: 'See how anycast routing directs global users to Edge PoPs, and watch Cache hits/misses in action.',
     link: '/learn/cdn',
-    color: 'from-pink-500/20 to-rose-500/5'
+    color: 'from-yellow-500/20 to-orange-500/5',
+    borderColor: 'group-hover:border-orange-500/40',
+    tags: ['cdn', 'edge', 'anycast', 'pop', 'latency']
   },
+
+  // 5. Messaging & Events
+  {
+    category: 'Messaging & Events',
+    icon: <Mail className="w-6 h-6 text-emerald-400" />,
+    title: 'Message Queues',
+    desc: 'Buffer spike traffic, scale with competing consumers, and isolate failures with Dead Letter Queues (DLQ).',
+    link: '/learn/message-queues',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-500/40',
+    tags: ['message queue', 'dlq', 'rabbitmq', 'decoupling', 'buffer']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Radio className="w-6 h-6 text-emerald-400" />,
+    title: 'Pub/Sub Systems',
+    desc: 'Learn about fan-out broadcasting where events are distributed simultaneously to all subscribed consumers.',
+    link: '/learn/pub-sub',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-teal-500/40',
+    tags: ['pub/sub', 'publish', 'subscribe', 'kafka', 'broadcast']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Zap className="w-6 h-6 text-emerald-400" />,
+    title: 'Event-Driven Design',
+    desc: 'Explore CQRS command-query path segregation, immutable event store logs, and full state replays.',
+    link: '/learn/event-driven',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['event-driven', 'cqrs', 'event store', 'replay', 'logs']
+  },
+
+  // 6. Advanced Concepts
+  {
+    category: 'Advanced Concepts',
+    icon: <Activity className="w-6 h-6 text-rose-400" />,
+    title: 'Rate Limiting',
+    desc: 'Understand Token Bucket algorithms used to protect services from resource abuse and DDoS attacks.',
+    link: '/learn/rate-limiting',
+    color: 'from-rose-500/20 to-red-500/5',
+    borderColor: 'group-hover:border-rose-500/40',
+    tags: ['rate limit', 'token bucket', 'security', 'api protection']
+  },
+  {
+    category: 'Advanced Concepts',
+    icon: <Network className="w-6 h-6 text-rose-400" />,
+    title: 'Consistent Hashing',
+    desc: 'See how distributed caches minimize data rebalancing when nodes fail or are added.',
+    link: '/learn/consistent-hashing',
+    color: 'from-rose-500/20 to-red-500/5',
+    borderColor: 'group-hover:border-rose-400/40',
+    tags: ['consistent hashing', 'distributed hashing', 'ring', 'cache routing']
+  },
+  {
+    category: 'Advanced Concepts',
+    icon: <Lock className="w-6 h-6 text-rose-400" />,
+    title: 'Distributed Locking',
+    desc: 'Prevent race conditions when multiple clients modify the same data concurrently.',
+    link: '/learn/distributed-locking',
+    color: 'from-rose-500/20 to-red-500/5',
+    borderColor: 'group-hover:border-red-500/40',
+    tags: ['distributed lock', 'race condition', 'mutex', 'redis lock']
+  },
+
+  // 7. System Cases
+  {
+    category: 'System Cases',
+    icon: <Globe className="w-6 h-6 text-indigo-400" />,
+    title: 'URL Shortener',
+    desc: 'Design a highly scalable tinyURL system from hashing algorithms to redirect caching.',
+    link: '/learn/case-url-shortener',
+    color: 'from-indigo-500/20 to-purple-500/5',
+    borderColor: 'group-hover:border-indigo-500/40',
+    tags: ['url shortener', 'tinyurl', 'hashing', 'base62', 'redirect']
+  },
+  {
+    category: 'System Cases',
+    icon: <MessageSquare className="w-6 h-6 text-indigo-400" />,
+    title: 'Chat Application',
+    desc: 'Architecture of a real-time chat app using WebSockets, Pub/Sub, and connection servers.',
+    link: '/learn/case-chat-app',
+    color: 'from-indigo-500/20 to-purple-500/5',
+    borderColor: 'group-hover:border-purple-400/40',
+    tags: ['chat', 'websockets', 'pub/sub', 'real-time', 'scalability']
+  },
+
+  // 8. Algorithms (DSA)
+  {
+    category: 'Algorithms (DSA)',
+    icon: <Network className="w-6 h-6 text-orange-400" />,
+    title: 'Pathfinding',
+    desc: 'Visualize pathfinding algorithms like Dijkstra and A* navigating through grid obstacles.',
+    link: '/learn/pathfinding',
+    color: 'from-orange-500/20 to-amber-500/5',
+    borderColor: 'group-hover:border-orange-500/40',
+    tags: ['pathfinding', 'dijkstra', 'a*', 'shortest path', 'graph']
+  },
+  {
+    category: 'Algorithms (DSA)',
+    icon: <GitBranch className="w-6 h-6 text-orange-400" />,
+    title: 'Tree Traversals',
+    desc: 'Interactively explore Pre-order, In-order, Post-order, and Level-order tree traversals.',
+    link: '/learn/tree-traversals',
+    color: 'from-orange-500/20 to-amber-500/5',
+    borderColor: 'group-hover:border-amber-500/40',
+    tags: ['tree', 'traversal', 'dfs', 'bfs', 'binary tree']
+  },
+
+  // 9. Security & Auth
+  {
+    category: 'Security & Auth',
+    icon: <Lock className="w-6 h-6 text-teal-400" />,
+    title: 'JSON Web Tokens (JWT)',
+    desc: 'Deconstruct a JWT token into Header, Payload, and Signature. Simulate stateless verification and signature tampering.',
+    link: '/learn/jwt',
+    color: 'from-teal-500/20 to-emerald-500/5',
+    borderColor: 'group-hover:border-teal-500/40',
+    tags: ['jwt', 'token', 'auth', 'stateless', 'crypto']
+  },
+  {
+    category: 'Security & Auth',
+    icon: <Shield className="w-6 h-6 text-teal-400" />,
+    title: 'OAuth 2.0 Flow',
+    desc: 'Step through authorization grant flows between Client, Resource Owner, Auth Server, and API.',
+    link: '/learn/oauth',
+    color: 'from-teal-500/20 to-emerald-500/5',
+    borderColor: 'group-hover:border-emerald-500/40',
+    tags: ['oauth', 'auth', 'authorization', 'grant', 'tokens']
+  },
+  {
+    category: 'Security & Auth',
+    icon: <Lock className="w-6 h-6 text-teal-400" />,
+    title: 'TLS Handshake',
+    desc: 'Visualize asymmetric/symmetric encryption handshakes that secure client-server communications.',
+    link: '/learn/tls',
+    color: 'from-teal-500/20 to-emerald-500/5',
+    borderColor: 'group-hover:border-teal-400/40',
+    tags: ['tls', 'ssl', 'handshake', 'encryption', 'https']
+  },
+
+  // 10. Dev Workflows
+  {
+    category: 'Dev Workflows',
+    icon: <GitBranch className="w-6 h-6 text-fuchsia-400" />,
+    title: 'CI/CD Pipelines',
+    desc: 'Simulate automated integration, building, testing, and deployment pipelines.',
+    link: '/learn/ci-cd',
+    color: 'from-fuchsia-500/20 to-pink-500/5',
+    borderColor: 'group-hover:border-fuchsia-500/40',
+    tags: ['ci/cd', 'pipeline', 'github actions', 'testing', 'deployment']
+  },
+
+  // 11. Challenges
+  {
+    category: 'Challenges',
+    icon: <Activity className="w-6 h-6 text-red-500" />,
+    title: 'Fix the SPOF',
+    desc: 'Identify single points of failure in an interactive topology and fix them to build highly available systems.',
+    link: '/learn/challenge-spof',
+    color: 'from-red-500/20 to-rose-500/5',
+    borderColor: 'group-hover:border-red-500/40',
+    tags: ['spof', 'high availability', 'failover', 'redundancy', 'challenge']
+  }
 ];
 
 export default function Home() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  // Filter and search logic
+  const filteredLabs = useMemo(() => {
+    return labsData.filter((lab) => {
+      const matchesCategory = selectedCategory === 'All' || lab.category === selectedCategory;
+      const cleanQuery = searchQuery.trim().toLowerCase();
+      
+      if (!cleanQuery) return matchesCategory;
+
+      const matchesTitle = lab.title.toLowerCase().includes(cleanQuery);
+      const matchesDesc = lab.desc.toLowerCase().includes(cleanQuery);
+      const matchesTags = lab.tags.some(tag => tag.toLowerCase().includes(cleanQuery));
+      const matchesCat = lab.category.toLowerCase().includes(cleanQuery);
+
+      return matchesCategory && (matchesTitle || matchesDesc || matchesTags || matchesCat);
+    });
+  }, [searchQuery, selectedCategory]);
+
   return (
-    <div className="h-full overflow-y-auto w-full bg-[#050510] relative">
+    <div className="h-full overflow-y-auto w-full bg-[#050510] relative custom-scrollbar">
       {/* Background Grid Pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20 pointer-events-none" />
       
       <div className="max-w-6xl mx-auto px-6 pt-24 pb-20 relative z-10">
         
         {/* Hero Section */}
-        <div className="text-center max-w-3xl mx-auto mb-20">
+        <div className="text-center max-w-3xl mx-auto mb-16">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -192,66 +413,128 @@ export default function Home() {
           >
             <Link 
               to="/learn/dns"
-              className="bg-cyan-500 hover:bg-cyan-400 text-black px-8 py-4 rounded-lg font-bold text-lg transition-all shadow-[0_0_20px_rgba(0,255,255,0.3)] hover:shadow-[0_0_30px_rgba(0,255,255,0.5)] w-full sm:w-auto"
+              className="bg-cyan-500 hover:bg-cyan-400 text-black px-8 py-4 rounded-lg font-bold text-lg transition-all shadow-[0_0_20px_rgba(0,255,255,0.3)] hover:shadow-[0_0_30px_rgba(0,255,255,0.5)] w-full sm:w-auto text-center"
             >
               Start First Lab
             </Link>
             <a 
               href="#curriculum"
-              className="bg-[#0f172a] hover:bg-[#1e293b] text-white border border-slate-700 px-8 py-4 rounded-lg font-bold text-lg transition-all w-full sm:w-auto"
+              className="bg-[#0f172a] hover:bg-[#1e293b] text-white border border-slate-700 px-8 py-4 rounded-lg font-bold text-lg transition-all w-full sm:w-auto text-center"
             >
-              View Curriculum
+              Explore curriculum
             </a>
           </motion.div>
         </div>
 
         {/* Labs Grid */}
-        <div id="curriculum" className="mt-32">
-          <div className="mb-10 text-center md:text-left flex items-end justify-between border-b border-slate-800 pb-4">
+        <div id="curriculum" className="mt-20 scroll-mt-24">
+          <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-slate-800 pb-6">
             <div>
               <h2 className="text-3xl font-black text-white tracking-tight">Interactive Modules</h2>
-              <p className="text-slate-500 mt-2">Pick a topic to start simulating.</p>
+              <p className="text-slate-500 mt-2">Pick a topic to start simulating. ({filteredLabs.length} modules found)</p>
+            </div>
+
+            {/* Neon Search Input */}
+            <div className="relative w-full md:w-80">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search labs, technologies..."
+                className="w-full pl-10 pr-4 py-2.5 bg-black/40 border border-slate-800 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all shadow-inner"
+              />
+              {searchQuery && (
+                <button 
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs bg-slate-800/80 hover:bg-slate-700 px-1.5 py-0.5 rounded font-bold"
+                >
+                  CLEAR
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Categories Pill Filters */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 max-w-full no-scrollbar select-none">
+            <SlidersHorizontal className="w-4 h-4 text-slate-500 shrink-0 hidden md:block mr-2" />
+            <div className="flex gap-2 shrink-0">
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide border cursor-pointer transition-all ${
+                    selectedCategory === category
+                      ? 'bg-cyan-500/10 border-cyan-500 text-cyan-400 shadow-[0_0_10px_rgba(0,255,255,0.2)]'
+                      : 'bg-[#0a0f1e]/40 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-white'
+                  }`}
+                >
+                  {category}
+                </button>
+              ))}
             </div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.4 + (idx * 0.1) }}
-              >
-                {feature.link !== '#' ? (
-                  <Link 
-                    to={feature.link}
-                    className={`block h-full bg-gradient-to-br ${feature.color} border border-slate-800 rounded-2xl p-8 hover:border-slate-600 transition-all group`}
+          {/* Labs Cards List with Layout Animations */}
+          <motion.div 
+            layout
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredLabs.length > 0 ? (
+                filteredLabs.map((lab) => (
+                  <motion.div
+                    key={lab.link}
+                    layout
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.3 }}
                   >
-                    <div className="w-12 h-12 bg-black/40 rounded-xl flex items-center justify-center border border-white/5 mb-6 group-hover:scale-110 transition-transform">
-                      {feature.icon}
-                    </div>
-                    <h3 className="text-xl font-bold text-white mb-3">{feature.title}</h3>
-                    <p className="text-slate-400 leading-relaxed text-sm">
-                      {feature.desc}
-                    </p>
-                  </Link>
-                ) : (
-                  <div className={`h-full bg-[#0a0f1e]/50 border border-slate-800/50 rounded-2xl p-8 opacity-60 cursor-not-allowed`}>
-                    <div className="w-12 h-12 bg-black/40 rounded-xl flex items-center justify-center border border-white/5 mb-6 grayscale">
-                      {feature.icon}
-                    </div>
-                    <h3 className="text-xl font-bold text-white mb-3 flex items-center gap-3">
-                      {feature.title}
-                      <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-medium uppercase tracking-widest">Soon</span>
-                    </h3>
-                    <p className="text-slate-500 leading-relaxed text-sm">
-                      {feature.desc}
-                    </p>
-                  </div>
-                )}
-              </motion.div>
-            ))}
-          </div>
+                    <Link 
+                      to={lab.link}
+                      className={`block h-full bg-gradient-to-br ${lab.color} border border-slate-800 rounded-2xl p-8 hover:border-slate-600 transition-all group relative overflow-hidden`}
+                    >
+                      {/* Active glow hover effect */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                      
+                      <div className="w-12 h-12 bg-black/40 rounded-xl flex items-center justify-center border border-white/5 mb-6 group-hover:scale-110 transition-transform">
+                        {lab.icon}
+                      </div>
+                      
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-[10px] text-cyan-500/70 uppercase tracking-widest font-bold">
+                          {lab.category}
+                        </span>
+                      </div>
+                      
+                      <h3 className="text-xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors">
+                        {lab.title}
+                      </h3>
+                      
+                      <p className="text-slate-400 leading-relaxed text-sm">
+                        {lab.desc}
+                      </p>
+                    </Link>
+                  </motion.div>
+                ))
+              ) : (
+                <motion.div 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="col-span-full py-16 text-center bg-[#0a0f1e]/20 border border-dashed border-slate-800 rounded-2xl"
+                >
+                  <p className="text-slate-500 font-mono">No matching labs found for "{searchQuery}"</p>
+                  <button 
+                    onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }}
+                    className="mt-4 text-cyan-400 hover:text-cyan-300 font-bold text-sm underline cursor-pointer"
+                  >
+                    Reset all filters
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         </div>
 
       </div>
