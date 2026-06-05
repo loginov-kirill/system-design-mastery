@@ -107,6 +107,8 @@ const topics = [
       { name: 'Agentic ReAct', path: '/learn/agent-react', disabled: false },
       { name: 'Hybrid Search & Reranking', path: '/learn/hybrid-search', disabled: false },
       { name: 'AI Guardrails & Safety', path: '/learn/ai-guardrails', disabled: false },
+      { name: 'Mixture of Experts (MoE)', path: '/learn/moe-routing', disabled: false },
+      { name: 'Speculative Decoding', path: '/learn/speculative-decoding', disabled: false },
     ]
   }
 ];

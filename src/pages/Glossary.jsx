@@ -289,6 +289,24 @@ const glossaryTerms = [
     lab: '/learn/ai-guardrails',
     labName: 'AI Guardrails Lab',
     icon: <BookOpen className="w-5 h-5 text-blue-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'Mixture of Experts (MoE)',
+    definition: 'An LLM architecture that partitions parameters into specialized Expert sub-networks, activating only a subset for each query.',
+    details: 'Instead of computing a full model forward pass (activating trillions of weights), a Gating Router predicts which specialized sub-networks (Experts like coding, mathematics, or translation) are most suitable for the input tokens. This introduces "sparse activation," delivering massive model performance at a fraction of the hardware compute cost.',
+    lab: '/learn/moe-routing',
+    labName: 'MoE Routing Lab',
+    icon: <BookOpen className="w-5 h-5 text-emerald-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'Speculative Decoding',
+    definition: 'An inference optimization practice that accelerates LLM token generation speed through draft-and-parallel-verify loops.',
+    details: 'Auto-regressive LLM token generation is slow because it is memory-bandwidth bound, processing one token at a time. Speculative Decoding addresses this by having an extremely small, fast Draft Model draft a batch of candidate tokens, and then a large Target Model verifies the whole batch simultaneously in a single, parallelized forward pass, triggering 3x to 4x throughput gains.',
+    lab: '/learn/speculative-decoding',
+    labName: 'Speculative Decoding Lab',
+    icon: <BookOpen className="w-5 h-5 text-yellow-400" />
   }
 ];
 
