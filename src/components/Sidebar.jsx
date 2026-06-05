@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Server, Database, Globe, Cpu, X, Mail, Shield, LayoutGrid } from 'lucide-react';
+import { Server, Database, Globe, Cpu, X, Mail, Shield, LayoutGrid, CheckCircle2, Lock, GitBranch, TerminalSquare, Code2, Network } from 'lucide-react';
 
 const topics = [
   {
@@ -26,24 +26,26 @@ const topics = [
     icon: <Database className="w-4 h-4 text-purple-400" />,
     items: [
       { name: 'SQL vs NoSQL', path: '/learn/databases', disabled: false },
+      { name: 'B-Tree Indexing', path: '/learn/b-tree', disabled: false },
+      { name: 'ACID Transactions', path: '/learn/acid', disabled: false },
       { name: 'CAP Theorem', path: '/learn/cap-theorem', disabled: false },
-      { name: 'Replication', path: '/learn/replication', disabled: true },
-      { name: 'Sharding & Partitioning', path: '/learn/sharding', disabled: true },
+      { name: 'Replication', path: '/learn/replication', disabled: false },
+      { name: 'Sharding & Partitioning', path: '/learn/sharding', disabled: false },
     ]
   },
   {
     category: '4. Performance',
     icon: <Cpu className="w-4 h-4 text-yellow-400" />,
     items: [
-      { name: 'Caching Strategies', path: '/learn/caching', disabled: true },
-      { name: 'Content Delivery (CDN)', path: '/learn/cdn', disabled: true },
+      { name: 'Caching Strategies', path: '/learn/caching', disabled: false },
+      { name: 'Content Delivery (CDN)', path: '/learn/cdn', disabled: false },
     ]
   },
   {
     category: '5. Messaging & Events',
     icon: <Mail className="w-4 h-4 text-emerald-400" />,
     items: [
-      { name: 'Message Queues', path: '/learn/message-queues', disabled: true },
+      { name: 'Message Queues', path: '/learn/message-queues', disabled: false },
       { name: 'Pub/Sub Systems', path: '/learn/pub-sub', disabled: true },
       { name: 'Event-Driven Design', path: '/learn/event-driven', disabled: true },
     ]
@@ -63,6 +65,36 @@ const topics = [
     items: [
       { name: 'URL Shortener', path: '/learn/case-url-shortener', disabled: false },
       { name: 'Chat Application', path: '/learn/case-chat-app', disabled: false },
+    ]
+  },
+  {
+    category: '8. Algorithms (DSA)',
+    icon: <Code2 className="w-4 h-4 text-orange-400" />,
+    items: [
+      { name: 'Pathfinding', path: '/learn/pathfinding', disabled: false },
+      { name: 'Tree Traversals', path: '/learn/tree-traversals', disabled: false },
+    ]
+  },
+  {
+    category: '9. Security & Auth',
+    icon: <Lock className="w-4 h-4 text-teal-400" />,
+    items: [
+      { name: 'OAuth 2.0 Flow', path: '/learn/oauth', disabled: false },
+      { name: 'TLS Handshake', path: '/learn/tls', disabled: false },
+    ]
+  },
+  {
+    category: '10. Dev Workflows',
+    icon: <GitBranch className="w-4 h-4 text-fuchsia-400" />,
+    items: [
+      { name: 'CI/CD Pipelines', path: '/learn/ci-cd', disabled: false },
+    ]
+  },
+  {
+    category: '11. Challenges',
+    icon: <TerminalSquare className="w-4 h-4 text-red-500" />,
+    items: [
+      { name: 'Fix the SPOF', path: '/learn/challenge-spof', disabled: false },
     ]
   }
 ];

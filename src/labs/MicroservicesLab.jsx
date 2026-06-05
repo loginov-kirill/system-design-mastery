@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react';
-import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
+import ReactFlow, { Background, useNodesState, useEdgesState, Handle, Position } from 'reactflow';
+import { LayoutTemplate } from 'lucide-react';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import LabControlPanel from '../components/LabControlPanel';
@@ -244,20 +245,16 @@ export default function MicroservicesLab() {
         footer={
           <div className="space-y-3">
               <button
-                onClick={evolveArchitecture}
-                disabled={isEvolved}
+                onClick={migrateToMicroservices}
+                disabled={isMicroservices}
                 className="w-full bg-cyan-500 text-black font-bold py-3 rounded-lg hover:bg-cyan-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(0,255,255,0.3)]"
               >
-                {isEvolved ? 'Architecture Evolved' : 'Split into Microservices'}
+                {isMicroservices ? 'Architecture Evolved' : 'Split into Microservices'}
               </button>
               
               <button
-                onClick={() => {
-                   setIsEvolved(false);
-                   setNodes(initialMonolithNodes);
-                   setEdges(initialMonolithEdges);
-                }}
-                disabled={!isEvolved}
+                onClick={resetToMonolith}
+                disabled={!isMicroservices}
                 className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Revert to Monolith
@@ -270,15 +267,15 @@ export default function MicroservicesLab() {
                   <button onClick={() => simulateTraffic('Auth')} className="bg-rose-500/20 hover:bg-rose-500/40 text-rose-400 border border-rose-500/30 py-2 rounded text-[11px] font-bold transition-colors">
                       Auth Req
                   </button>
-                  <button onClick={() => simulateTraffic('Products')} className="bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-400 border border-emerald-500/30 py-2 rounded text-[11px] font-bold transition-colors">
-                      Prod Req
-                  </button>
-                  <button onClick={() => simulateTraffic('Orders')} className="bg-amber-500/20 hover:bg-amber-500/40 text-amber-400 border border-amber-500/30 py-2 rounded text-[11px] font-bold transition-colors">
+                  <button onClick={() => simulateTraffic('Order')} className="bg-blue-500/20 hover:bg-blue-500/40 text-blue-400 border border-blue-500/30 py-2 rounded text-[11px] font-bold transition-colors">
                       Order Req
+                  </button>
+                  <button onClick={() => simulateTraffic('Billing')} className="bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-400 border border-emerald-500/30 py-2 rounded text-[11px] font-bold transition-colors">
+                      Bill Req
                   </button>
               </div>
 
-              {!isEvolved ? (
+              {!isMicroservices ? (
                   <div className="p-4 rounded-xl border border-slate-700 bg-slate-800/30">
                       <h4 className="font-bold text-sm text-white mb-2">The Monolith Problem</h4>
                       <ul className="text-xs text-slate-400 space-y-2 list-disc pl-4">

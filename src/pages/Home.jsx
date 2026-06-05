@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare } from 'lucide-react';
+import { Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, Mail } from 'lucide-react';
 
 const features = [
   {
@@ -81,6 +81,27 @@ const features = [
     color: 'from-yellow-500/20 to-amber-500/5'
   },
   {
+    icon: <Database className="w-6 h-6 text-purple-400" />,
+    title: 'Database Replication',
+    desc: 'Learn Leader-Follower replication, sync vs async lag, write availability, and failovers.',
+    link: '/learn/replication',
+    color: 'from-purple-500/20 to-indigo-500/5'
+  },
+  {
+    icon: <Layers className="w-6 h-6 text-blue-400" />,
+    title: 'Database Sharding',
+    desc: 'Explore Range-based, Hash-based, and Directory-based sharding along with Scatter-Gather queries.',
+    link: '/learn/sharding',
+    color: 'from-blue-500/20 to-indigo-500/5'
+  },
+  {
+    icon: <Mail className="w-6 h-6 text-emerald-400" />,
+    title: 'Message Queues',
+    desc: 'Buffer spike traffic, scale with competing consumers, and isolate failures with Dead Letter Queues (DLQ).',
+    link: '/learn/message-queues',
+    color: 'from-emerald-500/20 to-teal-500/5'
+  },
+  {
     icon: <MessageSquare className="w-6 h-6 text-emerald-400" />,
     title: 'Chat Application',
     desc: 'Architecture of a real-time chat app using WebSockets and Pub/Sub.',
@@ -90,9 +111,16 @@ const features = [
   {
     icon: <Zap className="w-6 h-6 text-yellow-400" />,
     title: 'Caching Strategies',
-    desc: 'Coming Soon: Learn how Redis and Memcached dramatically reduce latency.',
-    link: '#',
+    desc: 'Learn how Cache-Aside (lazy loading), Write-Through, and asynchronous Write-Back caching work.',
+    link: '/learn/caching',
     color: 'from-yellow-500/20 to-orange-500/5'
+  },
+  {
+    icon: <Globe className="w-6 h-6 text-pink-400" />,
+    title: 'Content Delivery (CDN)',
+    desc: 'See how anycast routing directs global users to Edge PoPs, and watch Cache hits/misses in action.',
+    link: '/learn/cdn',
+    color: 'from-pink-500/20 to-rose-500/5'
   },
 ];
 
