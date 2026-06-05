@@ -436,6 +436,16 @@ const labsData = [
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-purple-400/40',
     tags: ['graphrag', 'knowledge graph', 'relationships', 'traversal', 'neo4j', 'global view']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Brain className="w-6 h-6 text-cyan-400" />,
+    title: 'Reasoning Paths (CoT-SC)',
+    desc: 'Explore intermediate reasoning steps using Chain of Thought and resolve complex arithmetic or logical decisions with Majority Vote consensus.',
+    link: '/learn/reasoning-paths',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-cyan-400/40',
+    tags: ['cot', 'chain of thought', 'self-consistency', 'consensus', 'majority vote', 'logic']
   }
 ];
 

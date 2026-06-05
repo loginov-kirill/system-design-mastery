@@ -111,6 +111,7 @@ const topics = [
       { name: 'Speculative Decoding', path: '/learn/speculative-decoding', disabled: false },
       { name: 'LoRA PEFT Architecture', path: '/learn/lora-peft', disabled: false },
       { name: 'GraphRAG Knowledge Retrieval', path: '/learn/graph-rag', disabled: false },
+      { name: 'Reasoning Paths (CoT-SC)', path: '/learn/reasoning-paths', disabled: false },
     ]
   }
 ];

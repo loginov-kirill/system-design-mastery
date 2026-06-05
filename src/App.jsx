@@ -11,6 +11,7 @@ import MoeRoutingLab from './labs/MoeRoutingLab';
 import SpeculativeDecodingLab from './labs/SpeculativeDecodingLab';
 import LoraPeftLab from './labs/LoraPeftLab';
 import GraphRagLab from './labs/GraphRagLab';
+import ReasoningPathsLab from './labs/ReasoningPathsLab';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
@@ -98,6 +99,7 @@ function App() {
             <Route path="speculative-decoding" element={<SpeculativeDecodingLab />} />
             <Route path="lora-peft" element={<LoraPeftLab />} />
             <Route path="graph-rag" element={<GraphRagLab />} />
+            <Route path="reasoning-paths" element={<ReasoningPathsLab />} />
             
           </Route>
           

@@ -325,6 +325,15 @@ const glossaryTerms = [
     lab: '/learn/graph-rag',
     labName: 'GraphRAG Lab',
     icon: <BookOpen className="w-5 h-5 text-purple-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'Chain of Thought (CoT)',
+    definition: 'A prompting methodology that guides LLMs to output step-by-step intermediate logical reasoning prior to formulating answers.',
+    details: 'By decomposing a complex logical, math, or translation task into sequential, discrete steps ("thinking out loud"), CoT dramatically boosts logical deduction accuracy. When paired with Self-Consistency (CoT-SC), the system triggers multiple reasoning paths in parallel and resolves outcomes using a Majority Vote consensus, automatically filtering out logic anomalies or hallucinated pathways.',
+    lab: '/learn/reasoning-paths',
+    labName: 'Reasoning Paths Lab',
+    icon: <BookOpen className="w-5 h-5 text-cyan-400" />
   }
 ];
 
