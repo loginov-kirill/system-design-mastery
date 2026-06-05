@@ -18,6 +18,7 @@ import AgentSwarmLab from './labs/AgentSwarmLab';
 import StructuredOutputsLab from './labs/StructuredOutputsLab';
 import LlmJudgeLab from './labs/LlmJudgeLab';
 import DspyOptimizerLab from './labs/DspyOptimizerLab';
+import SelfCorrectionLab from './labs/SelfCorrectionLab';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
@@ -112,6 +113,7 @@ function App() {
             <Route path="structured-outputs" element={<StructuredOutputsLab />} />
             <Route path="llm-judge" element={<LlmJudgeLab />} />
             <Route path="dspy-optimizer" element={<DspyOptimizerLab />} />
+            <Route path="self-correction" element={<SelfCorrectionLab />} />
             
           </Route>
           

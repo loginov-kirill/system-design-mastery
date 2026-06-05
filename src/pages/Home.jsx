@@ -506,6 +506,16 @@ const labsData = [
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-yellow-400/40',
     tags: ['dspy', 'prompt optimization', 'bootstrapfewshot', 'teleprompter', 'evaluation', 'declarative']
+  },
+  {
+    category: 'AI Engineering',
+    icon: <Cpu className="w-6 h-6 text-cyan-400" />,
+    title: 'Agentic Self-Correction',
+    desc: 'Simulate automated reflexion and repair loops where coding agents compile draft scripts, capture stack traces, and iteratively correct syntax errors.',
+    link: '/learn/self-correction',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-purple-400/40',
+    tags: ['self-correction', 'reflexion', 'auto-repair', 'coding agent', 'unit testing', 'compiler']
   }
 ];
 
