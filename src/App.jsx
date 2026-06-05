@@ -12,6 +12,7 @@ import SpeculativeDecodingLab from './labs/SpeculativeDecodingLab';
 import LoraPeftLab from './labs/LoraPeftLab';
 import GraphRagLab from './labs/GraphRagLab';
 import ReasoningPathsLab from './labs/ReasoningPathsLab';
+import DpoAlignmentLab from './labs/DpoAlignmentLab';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
@@ -100,6 +101,7 @@ function App() {
             <Route path="lora-peft" element={<LoraPeftLab />} />
             <Route path="graph-rag" element={<GraphRagLab />} />
             <Route path="reasoning-paths" element={<ReasoningPathsLab />} />
+            <Route path="dpo-alignment" element={<DpoAlignmentLab />} />
             
           </Route>
           
