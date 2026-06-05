@@ -15,7 +15,8 @@ const categories = [
   'Caching & Performance',
   'Messaging & Integration',
   'Security & Auth',
-  'Advanced Distributed Systems'
+  'Advanced Distributed Systems',
+  'AI Engineering'
 ];
 
 const glossaryTerms = [
@@ -243,6 +244,33 @@ const glossaryTerms = [
     lab: '/learn/challenge-spof',
     labName: 'Fix the SPOF Challenge',
     icon: <Network className="w-5 h-5 text-red-500" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'Retrieval-Augmented Generation (RAG)',
+    definition: 'An architectural pattern that enriches LLM queries with context retrieved from external vector datastores to reduce hallucinations.',
+    details: 'Because LLMs are static and have token length limits, RAG dynamically retrieves only the most relevant document chunks based on semantic similarity search, injecting them into the system prompt. This guides the LLM to write precise, grounded responses verified by actual company files.',
+    lab: '/learn/rag-pipeline',
+    labName: 'RAG Pipeline Lab',
+    icon: <BookOpen className="w-5 h-5 text-cyan-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'Semantic Vector Caching',
+    definition: 'A caching mechanism that maps natural language queries to high-dimensional embedding coordinates to determine semantic equivalence.',
+    details: 'Unlike traditional key-value caches that require exact string matches (e.g., "what is cache" != "explain caches"), semantic caches evaluate the Cosine Distance between query vectors. If two queries share a similarity score above a set threshold, the cache returns the prior LLM response instantly, bypassing expensive upstream inference.',
+    lab: '/learn/ai-gateway',
+    labName: 'AI Gateway Lab',
+    icon: <BookOpen className="w-5 h-5 text-emerald-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'Agentic Workflows (ReAct)',
+    definition: 'An autonomous execution loop combining Reasoning (Thought) and Acting (Tool Calling) to solve complex, non-linear instructions.',
+    details: 'Based on the Synergizing Reasoning and Acting (ReAct) paradigm, agents split a complex request into a loop of discrete tasks. The LLM generates a Thought, elects an Action (e.g., executing a database query or invoking stock calculators), reviews the Tool Observation, and continues this iterative loop until a Final Answer is solved.',
+    lab: '/learn/agent-react',
+    labName: 'Agentic ReAct Lab',
+    icon: <BookOpen className="w-5 h-5 text-purple-400" />
   }
 ];
 
