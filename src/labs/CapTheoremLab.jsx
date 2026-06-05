@@ -3,6 +3,7 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ShieldAlert, CheckCircle2, XCircle, Unplug, Zap } from 'lucide-react';
+import { ClientTabs } from '../components/SharedUI';
 
 // Bank Account scenario for CAP Theorem
 const initialNodes = [
@@ -328,22 +329,23 @@ export default function CapTheoremLab() {
                       2. Choose Trade-off
                       {!isPartitioned && <span className="text-[10px] font-normal text-slate-500">(Only matters when broken)</span>}
                   </h4>
-                  <div className="flex bg-black/50 p-1 rounded-lg border border-slate-800">
-                      <button
-                          onClick={() => setSystemMode('AP')}
-                          disabled={isRunning || !isPartitioned}
-                          className={`flex-1 py-2 text-xs font-bold rounded-md transition-colors ${systemMode === 'AP' && isPartitioned ? 'bg-cyan-500 text-black shadow-[0_0_10px_rgba(34,211,238,0.4)]' : 'text-slate-500 hover:text-white'}`}
-                      >
-                          AP (Availability)
-                      </button>
-                      <button
-                          onClick={() => setSystemMode('CP')}
-                          disabled={isRunning || !isPartitioned}
-                          className={`flex-1 py-2 text-xs font-bold rounded-md transition-colors ${systemMode === 'CP' && isPartitioned ? 'bg-purple-500 text-black shadow-[0_0_10px_rgba(168,85,247,0.4)]' : 'text-slate-500 hover:text-white'}`}
-                      >
-                          CP (Consistency)
-                      </button>
-                  </div>
+                  {isPartitioned ? (
+                    <ClientTabs
+                      tabs={[
+                        { id: 'AP', label: 'AP (Availability)' },
+                        { id: 'CP', label: 'CP (Consistency)' }
+                      ]}
+                      activeTab={systemMode}
+                      onTabChange={(tabId) => {
+                        if (!isRunning) setSystemMode(tabId);
+                      }}
+                    />
+                  ) : (
+                    <div className="flex bg-[#050510]/80 p-1 rounded-lg border border-slate-800/50 opacity-40 select-none">
+                      <span className="flex-1 text-center py-1.5 text-xs text-slate-500 font-mono">AP (Availability)</span>
+                      <span className="flex-1 text-center py-1.5 text-xs text-slate-500 font-mono">CP (Consistency)</span>
+                    </div>
+                  )}
               </div>
 
               <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">

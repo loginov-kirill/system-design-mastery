@@ -3,6 +3,7 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { Lock, Unlock, Database, Clock, Zap } from 'lucide-react';
+import { TerminalLog } from '../components/SharedUI';
 
 const initialNodes = [
   { id: 'clientA', type: 'client', data: { status: 'Idle', color: '#0ff', label: 'Client A' }, position: { x: 50, y: 100 } },
@@ -29,8 +30,12 @@ export default function DistributedLockingLab() {
   const packetsRef = useRef([]); 
   const requestRef = useRef();
 
-  const addLog = (msg) => {
-    setLogs(prev => [...prev, { time: new Date().toLocaleTimeString(), msg }].slice(-6));
+  const addLog = (text, type = 'info') => {
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    setLogs(prev => [
+      { id: Date.now() + Math.random().toString(), text, type, timestamp },
+      ...prev
+    ].slice(0, 50));
   };
 
   // Animation Loop
@@ -323,17 +328,7 @@ export default function DistributedLockingLab() {
         </div>
 
         <div className="mt-auto">
-          <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-            <Clock className="w-4 h-4" /> Activity Log
-          </h3>
-          <div className="bg-black/50 border border-slate-800 rounded-lg p-3 h-48 overflow-y-auto font-mono text-xs">
-            {logs.length === 0 && <div className="text-slate-600 italic">Waiting for events...</div>}
-            {logs.map((l, i) => (
-              <div key={i} className="mb-1 text-slate-300">
-                <span className="text-slate-500">[{l.time}]</span> {l.msg}
-              </div>
-            ))}
-          </div>
+          <TerminalLog logs={logs} onClear={() => setLogs([])} maxH="h-44" />
         </div>
       </div>
     </div>

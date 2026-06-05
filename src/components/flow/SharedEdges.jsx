@@ -1,5 +1,5 @@
 import React from 'react';
-import { getStraightPath } from 'reactflow';
+import { getStraightPath, BaseEdge, getBezierPath } from 'reactflow';
 
 export const PacketEdge = ({
   id, sourceX, sourceY, targetX, targetY, style = {}, data
@@ -46,6 +46,42 @@ export const PacketEdge = ({
   );
 };
 
+export const AnimatedBezierEdge = ({
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  style = {},
+  data,
+  markerEnd,
+}) => {
+  const [edgePath] = getBezierPath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
+  });
+
+  return (
+    <>
+      <BaseEdge path={edgePath} markerEnd={markerEnd} style={style} />
+      <circle r="4" fill={style.stroke || '#06b6d4'}>
+        <animateMotion 
+          dur="2s" 
+          repeatCount="indefinite" 
+          path={edgePath}
+        />
+      </circle>
+    </>
+  );
+};
+
 export const SharedEdgeTypes = {
   packetEdge: PacketEdge,
+  animated: AnimatedBezierEdge,
 };

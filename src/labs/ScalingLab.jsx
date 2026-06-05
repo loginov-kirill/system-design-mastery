@@ -218,13 +218,13 @@ export default function ScalingLab() {
               {scalingMode === 'base' ? (
                  <>
                   <button
-                    onClick={scaleVertical}
+                    onClick={() => setMode('vertical')}
                     className="w-full bg-purple-600/30 text-purple-400 font-bold py-3 rounded-lg border border-purple-500/50 hover:bg-purple-600/50 transition-colors shadow-[0_0_15px_rgba(168,85,247,0.2)]"
                   >
                     Scale Up (Vertical)
                   </button>
                   <button
-                    onClick={scaleHorizontal}
+                    onClick={() => setMode('horizontal')}
                     className="w-full bg-cyan-600/30 text-cyan-400 font-bold py-3 rounded-lg border border-cyan-500/50 hover:bg-cyan-600/50 transition-colors shadow-[0_0_15px_rgba(0,255,255,0.2)]"
                   >
                     Scale Out (Horizontal)
@@ -232,7 +232,7 @@ export default function ScalingLab() {
                  </>
               ) : (
                   <button
-                    onClick={resetSimulation}
+                    onClick={() => setMode('base')}
                     className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors"
                   >
                     Reset Environment

@@ -15,6 +15,19 @@ import ConsistentHashingLab from './labs/ConsistentHashingLab';
 import DistributedLockingLab from './labs/DistributedLockingLab';
 import RateLimitingLab from './labs/RateLimitingLab';
 import UrlShortenerLab from './labs/UrlShortenerLab';
+import BTreeLab from './labs/BTreeLab';
+import AcidLab from './labs/AcidLab';
+import PathfindingLab from './labs/PathfindingLab';
+import TreeTraversalLab from './labs/TreeTraversalLab';
+import OAuthLab from './labs/OAuthLab';
+import TlsLab from './labs/TlsLab';
+import CiCdLab from './labs/CiCdLab';
+import ChallengeSpofLab from './labs/ChallengeSpofLab';
+import ReplicationLab from './labs/ReplicationLab';
+import ShardingLab from './labs/ShardingLab';
+import MessageQueuesLab from './labs/MessageQueuesLab';
+import CachingLab from './labs/CachingLab';
+import CdnLab from './labs/CdnLab';
 
 function App() {
   return (
@@ -38,12 +51,25 @@ function App() {
             <Route path="reverse-proxies" element={<ReverseProxyLab />} />
             <Route path="api-gateway" element={<ApiGatewayLab />} />
             <Route path="cap-theorem" element={<CapTheoremLab />} />
+            <Route path="replication" element={<ReplicationLab />} />
+            <Route path="sharding" element={<ShardingLab />} />
             <Route path="databases" element={<SqlVsNoSqlLab />} />
+            <Route path="b-tree" element={<BTreeLab />} />
+            <Route path="acid" element={<AcidLab />} />
+            <Route path="caching" element={<CachingLab />} />
+            <Route path="cdn" element={<CdnLab />} />
             <Route path="rate-limiting" element={<RateLimitingLab />} />
             <Route path="consistent-hashing" element={<ConsistentHashingLab />} />
             <Route path="distributed-locking" element={<DistributedLockingLab />} />
+            <Route path="message-queues" element={<MessageQueuesLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
+            <Route path="pathfinding" element={<PathfindingLab />} />
+            <Route path="tree-traversals" element={<TreeTraversalLab />} />
+            <Route path="oauth" element={<OAuthLab />} />
+            <Route path="tls" element={<TlsLab />} />
+            <Route path="ci-cd" element={<CiCdLab />} />
+            <Route path="challenge-spof" element={<ChallengeSpofLab />} />
             
           </Route>
           
