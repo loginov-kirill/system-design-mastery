@@ -352,6 +352,24 @@ const glossaryTerms = [
     lab: '/learn/vector-indexing',
     labName: 'HNSW Vector Indexing Lab',
     icon: <BookOpen className="w-5 h-5 text-yellow-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'Agent Swarm Orchestration',
+    definition: 'An agentic design pattern that structures multiple specialized AI agents into a coordinated, cooperative worker pool managed by a central Supervisor Agent.',
+    details: 'Unlike linear single-agent workflows that struggle with broad objectives, Swarm Orchestration splits massive tasks into modular sub-tasks (e.g., separate researcher, draft writer, and quality auditor agents). Coordinated by a master Supervisor, agents collaborate, performing structured sequential or parallel handoffs, ensuring high-fidelity outputs verified by multi-agent checks.',
+    lab: '/learn/agent-swarm',
+    labName: 'Agent Swarm Lab',
+    icon: <BookOpen className="w-5 h-5 text-emerald-400" />
+  },
+  {
+    category: 'AI Engineering',
+    term: 'Structured Outputs',
+    definition: 'An inference constraint practice that forces token generation to strictly match target JSON Schemas or regex boundaries.',
+    details: 'Raw LLM generation of JSON is prone to syntactic errors, unclosed brackets, or conversational padding that crashes downstream databases. Structured Outputs compiles schemas into a state machine regex, and token-by-token during inference, overlays negative-infinity logit biases on any tokens violating the schema, guaranteeing 100% valid parsing compliance in production.',
+    lab: '/learn/structured-outputs',
+    labName: 'Structured Outputs Lab',
+    icon: <BookOpen className="w-5 h-5 text-pink-400" />
   }
 ];
 

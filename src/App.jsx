@@ -14,6 +14,8 @@ import GraphRagLab from './labs/GraphRagLab';
 import ReasoningPathsLab from './labs/ReasoningPathsLab';
 import DpoAlignmentLab from './labs/DpoAlignmentLab';
 import HnswIndexLab from './labs/HnswIndexLab';
+import AgentSwarmLab from './labs/AgentSwarmLab';
+import StructuredOutputsLab from './labs/StructuredOutputsLab';
 import LoadBalancerLab from './labs/LoadBalancerLab';
 import ReverseProxyLab from './labs/ReverseProxyLab';
 import ApiGatewayLab from './labs/ApiGatewayLab';
@@ -104,6 +106,8 @@ function App() {
             <Route path="reasoning-paths" element={<ReasoningPathsLab />} />
             <Route path="dpo-alignment" element={<DpoAlignmentLab />} />
             <Route path="vector-indexing" element={<HnswIndexLab />} />
+            <Route path="agent-swarm" element={<AgentSwarmLab />} />
+            <Route path="structured-outputs" element={<StructuredOutputsLab />} />
             
           </Route>
           
