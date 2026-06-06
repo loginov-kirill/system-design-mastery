@@ -1,5 +1,5 @@
 import React from 'react';
-import { getStraightPath, BaseEdge, getBezierPath, getSmoothStepPath } from 'reactflow';
+import { getStraightPath, BaseEdge, getBezierPath, getSmoothStepPath, Position } from 'reactflow';
 
 const renderPacketShape = (packet, packetColor, glowColor) => {
   const type = String(packet.type || '').toLowerCase();
@@ -139,6 +139,78 @@ const renderPacketShape = (packet, packetColor, glowColor) => {
   );
 };
 
+const getEdgePoint = (sx, sy, tx, ty, sourcePosition, targetPosition, t, pathType) => {
+  if (pathType === 'straight') {
+    return {
+      x: sx + (tx - sx) * t,
+      y: sy + (ty - sy) * t
+    };
+  } else if (pathType === 'smoothstep') {
+    const mx = sx + (tx - sx) / 2;
+    if (t < 0.33) {
+      const tPrime = t / 0.33;
+      return {
+        x: sx + (mx - sx) * tPrime,
+        y: sy
+      };
+    } else if (t < 0.66) {
+      const tPrime = (t - 0.33) / 0.33;
+      return {
+        x: mx,
+        y: sy + (ty - sy) * tPrime
+      };
+    } else {
+      const tPrime = (t - 0.66) / 0.34;
+      return {
+        x: mx + (tx - mx) * tPrime,
+        y: ty
+      };
+    }
+  } else {
+    // Default: Bezier curve
+    // Calculate control points based on connection positions
+    const dx = Math.abs(tx - sx);
+    const dy = Math.abs(ty - sy);
+    
+    let p1x = sx;
+    let p1y = sy;
+    let p2x = tx;
+    let p2y = ty;
+    
+    // Determine direction vectors based on position handles
+    const isHorizontal = sourcePosition === Position.Left || sourcePosition === Position.Right || 
+                         targetPosition === Position.Left || targetPosition === Position.Right ||
+                         !sourcePosition; // Fallback
+                         
+    if (isHorizontal) {
+      const offset = Math.max(dx / 2, 30);
+      const sDir = sourcePosition === Position.Left ? -1 : 1;
+      const tDir = targetPosition === Position.Left ? -1 : 1;
+      p1x = sx + sDir * offset;
+      p2x = tx + tDir * offset;
+    } else {
+      const offset = Math.max(dy / 2, 30);
+      const sDir = sourcePosition === Position.Top ? -1 : 1;
+      const tDir = targetPosition === Position.Top ? -1 : 1;
+      p1y = sy + sDir * offset;
+      p2y = ty + tDir * offset;
+    }
+    
+    // Cubic Bezier interpolation formula:
+    // B(t) = (1-t)^3 * P0 + 3*(1-t)^2 * t * P1 + 3*(1-t)*t^2 * P2 + t^3 * P3
+    const mt = 1 - t;
+    const mt2 = mt * mt;
+    const mt3 = mt2 * mt;
+    const t2 = t * t;
+    const t3 = t2 * t;
+    
+    const x = mt3 * sx + 3 * mt2 * t * p1x + 3 * mt * t2 * p2x + t3 * tx;
+    const y = mt3 * sy + 3 * mt2 * t * p1y + 3 * mt * t2 * p2y + t3 * ty;
+    
+    return { x, y };
+  }
+};
+
 export const PacketEdge = ({
   id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {}, markerEnd, data
 }) => {
@@ -167,44 +239,27 @@ export const PacketEdge = ({
       />
       
       {data?.packets?.map((packet) => {
+         const prog = packet.reverse ? 1 - packet.progress : packet.progress;
+         const point = getEdgePoint(sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, prog, data?.pathType);
+         
          const packetColor = packet.isError ? '#ff0055' : packet.color || data?.color || '#0ff';
          const glowColor = packet.isError ? 'rgba(255, 0, 85, 0.8)' : packetColor;
 
          return (
-            <g key={packet.id}>
-                {/* Custom glowing semantic shape centered with animateMotion */}
-                <g>
-                  <g transform="translate(-8, -8)">
-                    {renderPacketShape(packet, packetColor, glowColor)}
-                  </g>
-                  <animateMotion
-                    dur="1.5s"
-                    repeatCount="1"
-                    fill="freeze"
-                    path={edgePath}
-                    keyPoints={packet.reverse ? "1;0" : "0;1"}
-                    keyTimes="0;1"
-                    calcMode="linear"
-                  />
+            <g key={packet.id} style={{ transition: 'none' }}>
+                {/* Custom glowing semantic shape centered dynamically */}
+                <g transform={`translate(${point.x - 8}, ${point.y - 8})`}>
+                  {renderPacketShape(packet, packetColor, glowColor)}
                 </g>
                 
                 {packet.label && (
                     <text
-                        x="0" y="-15"
+                        x={point.x} y={point.y - 15}
                         fill="#fff" fontSize="10px" fontFamily="monospace"
                         textAnchor="middle"
                         style={{ filter: 'drop-shadow(0px 2px 2px rgba(0,0,0,0.8))' }}
                     >
                         {packet.label}
-                        <animateMotion
-                          dur="1.5s"
-                          repeatCount="1"
-                          fill="freeze"
-                          path={edgePath}
-                          keyPoints={packet.reverse ? "1;0" : "0;1"}
-                          keyTimes="0;1"
-                          calcMode="linear"
-                        />
                     </text>
                 )}
             </g>
