@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Server, Database, Globe, Cpu, X, Mail, Shield, LayoutGrid, CheckCircle2, Lock, GitBranch, TerminalSquare, Code2, Network, Brain } from 'lucide-react';
+import { Server, Database, Globe, Cpu, X, Mail, Shield, LayoutGrid, CheckCircle2, Lock, GitBranch, TerminalSquare, Code2, Network, Brain, Activity } from 'lucide-react';
 
 const topics = [
   {
@@ -108,14 +108,15 @@ const topics = [
     ]
   },
   {
-      category: '6. Advanced Concepts',
-      icon: <Shield className="w-4 h-4 text-rose-400" />,
-      items: [
+    category: '6. Advanced Concepts',
+    icon: <Shield className="w-4 h-4 text-rose-400" />,
+    items: [
       { name: 'Rate Limiting', path: '/learn/rate-limiting', disabled: false },
       { name: 'Token Bucket Limiter', path: '/learn/token-bucket', disabled: false },
       { name: 'Leaky Bucket Limiter', path: '/learn/leaky-bucket', disabled: false },
+      { name: 'Sliding Window Log', path: '/learn/sliding-window-log', disabled: false },
       { name: 'Consistent Hashing', path: '/learn/consistent-hashing', disabled: false },
-        { name: 'Distributed Locking', path: '/learn/distributed-locking', disabled: false },
+      { name: 'Distributed Locking', path: '/learn/distributed-locking', disabled: false },
     ]
   },
   {
@@ -145,13 +146,22 @@ const topics = [
       { name: 'Attribute-Based (ABAC)', path: '/learn/abac-engine', disabled: false },
       { name: 'Token Introspection', path: '/learn/token-introspection', disabled: false },
       { name: 'Mutual TLS (mTLS) Sync', path: '/learn/mtls-handshake', disabled: false },
+      { name: 'WAF Traffic Filtering', path: '/learn/waf-filtering', disabled: false },
     ]
   },
   {
-    category: '10. Dev Workflows',
+    category: '10. Deployment & DevOps',
     icon: <GitBranch className="w-4 h-4 text-fuchsia-400" />,
     items: [
       { name: 'CI/CD Pipelines', path: '/learn/ci-cd', disabled: false },
+      { name: 'Blue-Green Deployment', path: '/learn/blue-green-deploy', disabled: false },
+      { name: 'Canary Deployment', path: '/learn/canary-deploy', disabled: false },
+      { name: 'Rolling Deployment', path: '/learn/rolling-deploy', disabled: false },
+      { name: 'GitOps Sync Loop', path: '/learn/gitops-sync', disabled: false },
+      { name: 'Shadow Deployments', path: '/learn/shadow-deploy', disabled: false },
+      { name: 'Feature Toggling', path: '/learn/feature-toggles', disabled: false },
+      { name: 'Database Migrations', path: '/learn/db-migrations', disabled: false },
+      { name: 'IaC Drift Detection', path: '/learn/iac-drift', disabled: false },
     ]
   },
   {
@@ -182,6 +192,29 @@ const topics = [
       { name: 'LLM-as-a-Judge Evaluation', path: '/learn/llm-judge', disabled: false },
       { name: 'DSPy Prompt Optimization', path: '/learn/dspy-optimizer', disabled: false },
       { name: 'Agentic Self-Correction', path: '/learn/self-correction', disabled: false },
+      { name: 'Dynamic Router Agent', path: '/learn/dynamic-router-agent', disabled: false },
+      { name: 'Evaluator-Optimizer', path: '/learn/evaluator-optimizer', disabled: false },
+      { name: 'Orchestrator-Workers', path: '/learn/orchestrator-workers', disabled: false },
+      { name: 'Multi-Agent Debate', path: '/learn/multi-agent-debate', disabled: false },
+      { name: 'RAG Semantic Cache', path: '/learn/semantic-cache', disabled: false },
+      { name: 'IVF Vector Indexing', path: '/learn/ivf-vector', disabled: false },
+      { name: 'GraphRAG Triplet Traversal', path: '/learn/graph-rag-triplet', disabled: false },
+      { name: 'Prompt Injection Defenses', path: '/learn/prompt-injection-defenses', disabled: false },
+      { name: 'LLM Output Repair', path: '/learn/output-repair', disabled: false },
+      { name: 'Tree of Thoughts Search', path: '/learn/tree-of-thoughts', disabled: false },
+      { name: 'RAG Query Transformation', path: '/learn/query-transformation', disabled: false },
+      { name: 'Prompt Ensembling', path: '/learn/prompt-ensembling', disabled: false },
+    ]
+  },
+  {
+    category: '13. Observability & Chaos',
+    icon: <Activity className="w-4 h-4 text-emerald-400" />,
+    items: [
+      { name: 'Distributed Tracing', path: '/learn/distributed-tracing', disabled: false },
+      { name: 'Logging Aggregation', path: '/learn/logging-pipeline', disabled: false },
+      { name: 'Metrics Collection', path: '/learn/metrics-collection', disabled: false },
+      { name: 'Health Check Aggregator', path: '/learn/health-check-aggregation', disabled: false },
+      { name: 'Chaos Monkey', path: '/learn/chaos-monkey', disabled: false },
     ]
   }
 ];
