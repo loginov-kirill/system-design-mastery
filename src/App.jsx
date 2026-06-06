@@ -64,6 +64,10 @@ import SagaOrchestrationLab from './labs/SagaOrchestrationLab';
 import SagaChoreographyLab from './labs/SagaChoreographyLab';
 import TwoPhaseCommitLab from './labs/TwoPhaseCommitLab';
 import ThreePhaseCommitLab from './labs/ThreePhaseCommitLab';
+import TransactionalOutboxLab from './labs/TransactionalOutboxLab';
+import CdcDebeziumLab from './labs/CdcDebeziumLab';
+import ReadReplicaSyncLab from './labs/ReadReplicaSyncLab';
+import MaterializedViewLab from './labs/MaterializedViewLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -124,6 +128,10 @@ function App() {
             <Route path="saga-choreography" element={<SagaChoreographyLab />} />
             <Route path="two-phase-commit" element={<TwoPhaseCommitLab />} />
             <Route path="three-phase-commit" element={<ThreePhaseCommitLab />} />
+            <Route path="transactional-outbox" element={<TransactionalOutboxLab />} />
+            <Route path="cdc-debezium" element={<CdcDebeziumLab />} />
+            <Route path="read-replica-sync" element={<ReadReplicaSyncLab />} />
+            <Route path="materialized-view" element={<MaterializedViewLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />

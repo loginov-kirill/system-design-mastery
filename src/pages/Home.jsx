@@ -393,6 +393,46 @@ const labsData = [
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['3pc', 'three-phase commit', 'non-blocking', 'cooperative commit', 'timeout']
   },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Transactional Outbox',
+    desc: 'Guarantee atomic message publishing inside local database transactions. Prevent dual-write inconsistencies via background pollers.',
+    link: '/learn/transactional-outbox',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['outbox', 'transactional outbox', 'dual-write', 'eventual consistency', 'message publisher']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    title: 'CDC Debezium Log Tailing',
+    desc: 'Stream database updates dynamically. Observe Debezium reading logical WAL offset changes and pushing JSON events to Kafka.',
+    link: '/learn/cdc-debezium',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['cdc', 'change data capture', 'debezium', 'wal tailing', 'binlog']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    title: 'Database Read Replica Sync',
+    desc: 'Scale queries horizontally. Analyze Synchronous vs Asynchronous database replication lag, availability, and eventual stale reads.',
+    link: '/learn/read-replica-sync',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['replication', 'sync replication', 'async replication', 'semi-sync', 'replica lag']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Materialized View Pattern',
+    desc: 'Optimize heavy aggregate dashboard query speeds. Observe pre-computed disk caches, manual batch view refreshes, and incremental triggers.',
+    link: '/learn/materialized-view',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['materialized view', 'precomputation', 'query performance', 'index refresh', 'trigger sync']
+  },
 
   // 6. Advanced Concepts
   {
