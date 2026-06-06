@@ -99,6 +99,11 @@ import ClaimCheckLab from './labs/ClaimCheckLab';
 import ContentRouterLab from './labs/ContentRouterLab';
 import MessageAggregatorLab from './labs/MessageAggregatorLab';
 import SseStreamLab from './labs/SseStreamLab';
+import WebSocketsLab from './labs/WebSocketsLab';
+import LongPollingLab from './labs/LongPollingLab';
+import GraphQlFederationLab from './labs/GraphQlFederationLab';
+import BffPatternLab from './labs/BffPatternLab';
+import RbacVerificationLab from './labs/RbacVerificationLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -194,6 +199,11 @@ function App() {
             <Route path="content-router" element={<ContentRouterLab />} />
             <Route path="message-aggregator" element={<MessageAggregatorLab />} />
             <Route path="sse-stream" element={<SseStreamLab />} />
+            <Route path="websockets" element={<WebSocketsLab />} />
+            <Route path="long-polling" element={<LongPollingLab />} />
+            <Route path="graphql-federation" element={<GraphQlFederationLab />} />
+            <Route path="bff-pattern" element={<BffPatternLab />} />
+            <Route path="rbac-verification" element={<RbacVerificationLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />

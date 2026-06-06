@@ -101,6 +101,10 @@ const topics = [
       { name: 'Content-Based Router', path: '/learn/content-router', disabled: false },
       { name: 'Message Aggregator', path: '/learn/message-aggregator', disabled: false },
       { name: 'SSE Unidirectional Stream', path: '/learn/sse-stream', disabled: false },
+      { name: 'WebSockets Full-Duplex', path: '/learn/websockets', disabled: false },
+      { name: 'Long Polling Lifecycle', path: '/learn/long-polling', disabled: false },
+      { name: 'GraphQL Federation', path: '/learn/graphql-federation', disabled: false },
+      { name: 'BFF Pattern Gateway', path: '/learn/bff-pattern', disabled: false },
     ]
   },
   {
@@ -135,6 +139,7 @@ const topics = [
       { name: 'JSON Web Tokens (JWT)', path: '/learn/jwt', disabled: false },
       { name: 'OAuth 2.0 Flow', path: '/learn/oauth', disabled: false },
       { name: 'TLS Handshake', path: '/learn/tls', disabled: false },
+      { name: 'Role-Based Access (RBAC)', path: '/learn/rbac-verification', disabled: false },
     ]
   },
   {

@@ -743,6 +743,46 @@ const labsData = [
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['sse', 'server-sent events', 'unidirectional stream', 'http streaming', 'reconnection']
   },
+  {
+    category: 'Messaging & Events',
+    icon: <RefreshCw className="w-6 h-6 text-emerald-400" />,
+    title: 'WebSockets Full-Duplex',
+    desc: 'Establish a persistent, long-lived, full-duplex connection. Experience initial protocol switching upgrade handshakes and live bidirectional chat exchanges.',
+    link: '/learn/websockets',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['websockets', 'full-duplex', 'handshake', 'tcp socket', 'bidirectional']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    title: 'Long Polling Lifecycle',
+    desc: 'Bypass short-polling database lock contention. Observe long-poll server thread suspensions and event-driven held socket flushes.',
+    link: '/learn/long-polling',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['long polling', 'short polling', 'held connection', 'socket suspension', 'real-time']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'GraphQL Federation',
+    desc: 'Decouple monolithic API gateways. Compose schemas across independent user, product, and reviews subgraphs dynamically on startup.',
+    link: '/learn/graphql-federation',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['graphql', 'federation', 'apollo', 'subgraph', 'schema composition', 'query plan']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    title: 'BFF Pattern Gateway',
+    desc: 'Tailor dedicated API gateways to distinct frontends. Compare high-resolution Web payloads with trimmed, compressed Mobile payloads.',
+    link: '/learn/bff-pattern',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['bff', 'backend for frontend', 'gateway', 'payload compression', 'payload trimming']
+  },
 
   // 6. Advanced Concepts
   {
@@ -850,6 +890,16 @@ const labsData = [
     color: 'from-teal-500/20 to-emerald-500/5',
     borderColor: 'group-hover:border-teal-400/40',
     tags: ['tls', 'ssl', 'handshake', 'encryption', 'https']
+  },
+  {
+    category: 'Security & Auth',
+    icon: <ShieldCheck className="w-6 h-6 text-teal-400" />,
+    title: 'Role-Based Access (RBAC)',
+    desc: 'Secure distributed resources. Verify user claims from signed JWT role tokens against a cached gatekeeper permission table, blocking unauthorized transactions.',
+    link: '/learn/rbac-verification',
+    color: 'from-teal-500/20 to-emerald-500/5',
+    borderColor: 'group-hover:border-teal-500/40',
+    tags: ['rbac', 'role-based access control', 'security', 'gateway interceptor', 'permission rule']
   },
 
   // 10. Dev Workflows
