@@ -97,6 +97,10 @@ const topics = [
       { name: 'Fan-Out / Fan-In Flow', path: '/learn/fan-out-in', disabled: false },
       { name: 'Edge Route Optimization', path: '/learn/edge-routing', disabled: false },
       { name: 'Competing Consumers', path: '/learn/competing-consumers', disabled: false },
+      { name: 'Claim Check Pattern', path: '/learn/claim-check', disabled: false },
+      { name: 'Content-Based Router', path: '/learn/content-router', disabled: false },
+      { name: 'Message Aggregator', path: '/learn/message-aggregator', disabled: false },
+      { name: 'SSE Unidirectional Stream', path: '/learn/sse-stream', disabled: false },
     ]
   },
   {
