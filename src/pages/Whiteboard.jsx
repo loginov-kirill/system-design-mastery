@@ -7,7 +7,8 @@ import ReactFlow, {
   Position, 
   Handle,
   Controls,
-  Panel
+  Panel,
+  MarkerType
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
@@ -35,7 +36,13 @@ import {
   SlidersHorizontal,
   ChevronRight,
   Undo,
-  Redo
+  Redo,
+  Cloud,
+  ShieldAlert,
+  Globe,
+  Mail,
+  HardDrive,
+  CreditCard
 } from 'lucide-react';
 
 // Custom local whiteboard node (Note)
@@ -78,8 +85,8 @@ const templates = {
       { id: 'db-1', type: 'db', data: { label: 'Primary DB', subLabel: 'PostgreSQL', color: '#eab308', isInteractive: true }, position: { x: 520, y: 220 } }
     ],
     edges: [
-      { id: 'e-c-s', source: 'client-1', target: 'srv-1', type: 'packetEdge', style: { stroke: '#06b6d4', strokeWidth: 2 }, data: { isAnimated: true, color: '#0ff', packets: [] } },
-      { id: 'e-s-d', source: 'srv-1', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, data: { isAnimated: true, color: '#eab308', packets: [] } }
+      { id: 'e-c-s', source: 'client-1', target: 'srv-1', type: 'packetEdge', style: { stroke: '#06b6d4', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#06b6d4' }, data: { isAnimated: true, color: '#0ff', packets: [] } },
+      { id: 'e-s-d', source: 'srv-1', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#eab308' }, data: { isAnimated: true, color: '#eab308', packets: [] } }
     ]
   },
   highAvailability: {
@@ -92,12 +99,12 @@ const templates = {
       { id: 'db-2', type: 'replicaDb', data: { label: 'Replica DB', subLabel: 'Read-Only', color: '#a855f7', isInteractive: true, lag: 1 }, position: { x: 650, y: 340 } }
     ],
     edges: [
-      { id: 'e-c-lb', source: 'client-1', target: 'lb-1', type: 'packetEdge', style: { stroke: '#0ff', strokeWidth: 2 }, data: { isAnimated: true, color: '#0ff', packets: [] } },
-      { id: 'e-lb-s1', source: 'lb-1', target: 'srv-1', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, data: { isAnimated: true, color: '#10b981', packets: [] } },
-      { id: 'e-lb-s2', source: 'lb-1', target: 'srv-2', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, data: { isAnimated: true, color: '#10b981', packets: [] } },
-      { id: 'e-s1-db1', source: 'srv-1', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, data: { isAnimated: true, color: '#eab308', packets: [] } },
-      { id: 'e-s2-db1', source: 'srv-2', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, data: { isAnimated: true, color: '#eab308', packets: [] } },
-      { id: 'e-db1-db2', source: 'db-1', target: 'db-2', type: 'packetEdge', style: { stroke: '#a855f7', strokeWidth: 2 }, data: { isAnimated: true, color: '#a855f7', packets: [] } }
+      { id: 'e-c-lb', source: 'client-1', target: 'lb-1', type: 'packetEdge', style: { stroke: '#0ff', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ff' }, data: { isAnimated: true, color: '#0ff', packets: [] } },
+      { id: 'e-lb-s1', source: 'lb-1', target: 'srv-1', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#10b981' }, data: { isAnimated: true, color: '#10b981', packets: [] } },
+      { id: 'e-lb-s2', source: 'lb-1', target: 'srv-2', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#10b981' }, data: { isAnimated: true, color: '#10b981', packets: [] } },
+      { id: 'e-s1-db1', source: 'srv-1', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#eab308' }, data: { isAnimated: true, color: '#eab308', packets: [] } },
+      { id: 'e-s2-db1', source: 'srv-2', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#eab308' }, data: { isAnimated: true, color: '#eab308', packets: [] } },
+      { id: 'e-db1-db2', source: 'db-1', target: 'db-2', type: 'packetEdge', style: { stroke: '#a855f7', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#a855f7' }, data: { isAnimated: true, color: '#a855f7', packets: [] } }
     ]
   },
   microservices: {
@@ -111,12 +118,12 @@ const templates = {
       { id: 'db-1', type: 'db', data: { label: 'Orders Store', subLabel: 'MongoDB', color: '#eab308', isInteractive: true }, position: { x: 580, y: 220 } }
     ],
     edges: [
-      { id: 'e-c-gw', source: 'c-1', target: 'gw-1', type: 'packetEdge', style: { stroke: '#0ff', strokeWidth: 2 }, data: { isAnimated: true, color: '#0ff', packets: [] } },
-      { id: 'e-gw-s1', source: 'gw-1', target: 'svc-1', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, data: { isAnimated: true, color: '#10b981', packets: [] } },
-      { id: 'e-gw-s2', source: 'gw-1', target: 'svc-2', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, data: { isAnimated: true, color: '#10b981', packets: [] } },
-      { id: 'e-gw-s3', source: 'gw-1', target: 'svc-3', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, data: { isAnimated: true, color: '#10b981', packets: [] } },
-      { id: 'e-s1-c', source: 'svc-1', target: 'cache-1', type: 'packetEdge', style: { stroke: '#ec4899', strokeWidth: 2 }, data: { isAnimated: true, color: '#ec4899', packets: [] } },
-      { id: 'e-s2-d', source: 'svc-2', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, data: { isAnimated: true, color: '#eab308', packets: [] } }
+      { id: 'e-c-gw', source: 'c-1', target: 'gw-1', type: 'packetEdge', style: { stroke: '#0ff', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ff' }, data: { isAnimated: true, color: '#0ff', packets: [] } },
+      { id: 'e-gw-s1', source: 'gw-1', target: 'svc-1', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#10b981' }, data: { isAnimated: true, color: '#10b981', packets: [] } },
+      { id: 'e-gw-s2', source: 'gw-1', target: 'svc-2', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#10b981' }, data: { isAnimated: true, color: '#10b981', packets: [] } },
+      { id: 'e-gw-s3', source: 'gw-1', target: 'svc-3', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#10b981' }, data: { isAnimated: true, color: '#10b981', packets: [] } },
+      { id: 'e-s1-c', source: 'svc-1', target: 'cache-1', type: 'packetEdge', style: { stroke: '#ec4899', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#ec4899' }, data: { isAnimated: true, color: '#ec4899', packets: [] } },
+      { id: 'e-s2-d', source: 'svc-2', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#eab308' }, data: { isAnimated: true, color: '#eab308', packets: [] } }
     ]
   },
   aiPipeline: {
@@ -127,9 +134,9 @@ const templates = {
       { id: 'srv-2', type: 'server', data: { label: 'LLM Inference', subLabel: 'vLLM - Llama 3', load: 0, maxLoad: 20, color: '#a855f7', isInteractive: true, showSpecs: true }, position: { x: 480, y: 320 } }
     ],
     edges: [
-      { id: 'e-c-orch', source: 'c-1', target: 'srv-1', type: 'packetEdge', style: { stroke: '#0ff', strokeWidth: 2 }, data: { isAnimated: true, color: '#0ff', packets: [] } },
-      { id: 'e-orch-vec', source: 'srv-1', target: 'db-1', type: 'packetEdge', style: { stroke: '#ec4899', strokeWidth: 2 }, data: { isAnimated: true, color: '#ec4899', packets: [] } },
-      { id: 'e-orch-llm', source: 'srv-1', target: 'srv-2', type: 'packetEdge', style: { stroke: '#a855f7', strokeWidth: 2 }, data: { isAnimated: true, color: '#a855f7', packets: [] } }
+      { id: 'e-c-orch', source: 'c-1', target: 'srv-1', type: 'packetEdge', style: { stroke: '#0ff', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ff' }, data: { isAnimated: true, color: '#0ff', packets: [] } },
+      { id: 'e-orch-vec', source: 'srv-1', target: 'db-1', type: 'packetEdge', style: { stroke: '#ec4899', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#ec4899' }, data: { isAnimated: true, color: '#ec4899', packets: [] } },
+      { id: 'e-orch-llm', source: 'srv-1', target: 'srv-2', type: 'packetEdge', style: { stroke: '#a855f7', strokeWidth: 2 }, markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#a855f7' }, data: { isAnimated: true, color: '#a855f7', packets: [] } }
     ]
   }
 };
@@ -142,6 +149,10 @@ export default function Whiteboard() {
   const [selectedEdge, setSelectedEdge] = useState(null);
   const [activeTemplate, setActiveTemplate] = useState('basic');
   const [isSimulating, setIsSimulating] = useState(false);
+
+  // Drag and Drop canvas refs
+  const reactFlowWrapper = useRef(null);
+  const [reactFlowInstance, setReactFlowInstance] = useState(null);
 
   // Undo/Redo & Hotkeys state
   const [history, setHistory] = useState([]);
@@ -231,6 +242,55 @@ export default function Whiteboard() {
   const onNodeDragStart = useCallback(() => {
     pushStateToHistory(nodes, edges);
   }, [nodes, edges, pushStateToHistory]);
+
+  // HTML5 Drag and Drop handlers
+  const onDragStart = (event, nodeType, defaultData) => {
+    event.dataTransfer.setData('application/reactflow/type', nodeType);
+    event.dataTransfer.setData('application/reactflow/data', JSON.stringify(defaultData));
+    event.dataTransfer.effectAllowed = 'move';
+  };
+
+  const onDrop = useCallback(
+    (event) => {
+      event.preventDefault();
+
+      if (!reactFlowWrapper.current || !reactFlowInstance) return;
+
+      const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+      const type = event.dataTransfer.getData('application/reactflow/type');
+      const rawData = event.dataTransfer.getData('application/reactflow/data');
+
+      if (!type) return;
+
+      const parsedData = rawData ? JSON.parse(rawData) : {};
+      
+      // Project client offset directly onto the custom canvas coordinates!
+      const position = reactFlowInstance.project({
+        x: event.clientX - reactFlowBounds.left,
+        y: event.clientY - reactFlowBounds.top,
+      });
+
+      pushStateToHistory(nodes, edges);
+
+      const id = `${type}-${Date.now()}`;
+      const newNode = {
+        id,
+        type,
+        position,
+        data: {
+          ...parsedData,
+          isInteractive: true
+        }
+      };
+
+      setNodes((nds) => [...nds, newNode]);
+      setSelectedNode(newNode);
+      setSelectedEdge(null);
+      setActiveTemplate('custom');
+      showToast(`Dropped: ${parsedData.label || type}`);
+    },
+    [reactFlowInstance, nodes, edges, pushStateToHistory, showToast, setNodes]
+  );
 
   // Load initial board or save on localStorage
   useEffect(() => {
@@ -409,6 +469,12 @@ export default function Whiteboard() {
         id: `e-${connection.source}-${connection.target}-${Date.now()}`,
         type: 'packetEdge',
         style: { stroke: '#06b6d4', strokeWidth: 2 },
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          width: 14,
+          height: 14,
+          color: '#06b6d4',
+        },
         data: { isAnimated: true, color: '#06b6d4', packets: [] }
       };
       const updated = addEdge(newEdge, eds);
@@ -506,6 +572,13 @@ export default function Whiteboard() {
           return {
             ...e,
             style: { ...e.style, stroke: color },
+            markerEnd: {
+              ...e.markerEnd,
+              type: MarkerType.ArrowClosed,
+              width: 14,
+              height: 14,
+              color: color
+            },
             data: { ...e.data, color, label, pathType }
           };
         }
@@ -581,6 +654,8 @@ export default function Whiteboard() {
             <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">User & Entry Nodes</h3>
             <div className="grid grid-cols-2 gap-2">
               <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'client', { label: 'Browser App', color: '#00ffff' })}
                 onClick={() => addComponent('client', { label: 'Browser App', color: '#00ffff' })}
                 className="flex flex-col items-center justify-center p-3 bg-black/30 border border-cyan-500/10 hover:border-cyan-500/40 hover:bg-cyan-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
@@ -588,6 +663,8 @@ export default function Whiteboard() {
                 <span className="font-mono text-[10px]">Client</span>
               </button>
               <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'loadBalancer', { label: 'Load Balancer', subLabel: 'L7 Nginx', color: '#10b981' })}
                 onClick={() => addComponent('loadBalancer', { label: 'Load Balancer', subLabel: 'L7 Nginx', color: '#10b981' })}
                 className="flex flex-col items-center justify-center p-3 bg-black/30 border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
@@ -595,11 +672,40 @@ export default function Whiteboard() {
                 <span className="font-mono text-[10px]">Balancer</span>
               </button>
               <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'proxy', { label: 'API Gateway', subLabel: 'OAuth Gate', color: '#10b981', size: 90 })}
                 onClick={() => addComponent('proxy', { label: 'API Gateway', subLabel: 'OAuth Gate', color: '#10b981', size: 90 })}
-                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2 bg-black/30 border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-black/30 border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <ArrowRightLeft className="w-5 h-5 text-emerald-400 group-hover:rotate-180 transition-transform duration-500" />
                 <span className="font-mono text-[10px]">API Gateway / Proxy</span>
+              </button>
+              <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'proxy', { label: 'Cloud CDN', subLabel: 'Edge Cache', color: '#00ffff', size: 90 })}
+                onClick={() => addComponent('proxy', { label: 'Cloud CDN', subLabel: 'Edge Cache', color: '#00ffff', size: 90 })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-cyan-500/10 hover:border-cyan-500/40 hover:bg-cyan-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <Cloud className="w-5 h-5 text-cyan-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Cloud CDN</span>
+              </button>
+              <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'proxy', { label: 'Firewall / WAF', subLabel: 'Traffic Filter', color: '#ff0055', size: 90 })}
+                onClick={() => addComponent('proxy', { label: 'Firewall / WAF', subLabel: 'Traffic Filter', color: '#ff0055', size: 90 })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-red-500/10 hover:border-red-500/40 hover:bg-red-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <ShieldAlert className="w-5 h-5 text-red-500 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Firewall / WAF</span>
+              </button>
+              <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'server', { label: 'DNS Server', subLabel: 'Anycast DNS', color: '#3b82f6' })}
+                onClick={() => addComponent('server', { label: 'DNS Server', subLabel: 'Anycast DNS', color: '#3b82f6' })}
+                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-black/30 border border-blue-500/10 hover:border-blue-500/40 hover:bg-blue-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <Globe className="w-5 h-5 text-blue-400 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">DNS Resolver</span>
               </button>
             </div>
           </div>
@@ -608,6 +714,8 @@ export default function Whiteboard() {
             <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">Compute & Logic</h3>
             <div className="grid grid-cols-2 gap-2">
               <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'server', { label: 'App Server', subLabel: 'API Node', load: 0, maxLoad: 10, color: '#3b82f6', showSpecs: false })}
                 onClick={() => addComponent('server', { label: 'App Server', subLabel: 'API Node', load: 0, maxLoad: 10, color: '#3b82f6', showSpecs: false })}
                 className="flex flex-col items-center justify-center p-3 bg-black/30 border border-blue-500/10 hover:border-blue-500/40 hover:bg-blue-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
@@ -615,19 +723,32 @@ export default function Whiteboard() {
                 <span className="font-mono text-[10px]">Web Server</span>
               </button>
               <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'service', { label: 'Auth Service', load: 0, maxLoad: 100, color: '#8b5cf6' })}
                 onClick={() => addComponent('service', { label: 'Auth Service', load: 0, maxLoad: 100, color: '#8b5cf6' })}
                 className="flex flex-col items-center justify-center p-3 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Blocks className="w-5 h-5 text-purple-400 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Microservice</span>
               </button>
+              <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'service', { label: 'Payment Gateway', subLabel: 'Third-Party API', load: 0, maxLoad: 100, color: '#a855f7' })}
+                onClick={() => addComponent('service', { label: 'Payment Gateway', subLabel: 'Third-Party API', load: 0, maxLoad: 100, color: '#a855f7' })}
+                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <CreditCard className="w-5 h-5 text-purple-400 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Third-Party API</span>
+              </button>
             </div>
           </div>
 
           <div>
-            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">Data & Memory</h3>
+            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">Data, Queue & Storage</h3>
             <div className="grid grid-cols-2 gap-2">
               <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'db', { label: 'Postgres DB', subLabel: 'SQL Store', color: '#eab308' })}
                 onClick={() => addComponent('db', { label: 'Postgres DB', subLabel: 'SQL Store', color: '#eab308' })}
                 className="flex flex-col items-center justify-center p-3 bg-black/30 border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
@@ -635,11 +756,31 @@ export default function Whiteboard() {
                 <span className="font-mono text-[10px]">Database</span>
               </button>
               <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'cache', { label: 'Redis Cache', subLabel: 'KV Cache', color: '#ec4899' })}
                 onClick={() => addComponent('cache', { label: 'Redis Cache', subLabel: 'KV Cache', color: '#ec4899' })}
                 className="flex flex-col items-center justify-center p-3 bg-black/30 border border-pink-500/10 hover:border-pink-500/40 hover:bg-pink-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Database className="w-5 h-5 text-pink-400 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Cache</span>
+              </button>
+              <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'service', { label: 'Kafka Queue', subLabel: 'Event Log', load: 0, maxLoad: 100, color: '#10b981' })}
+                onClick={() => addComponent('service', { label: 'Kafka Queue', subLabel: 'Event Log', load: 0, maxLoad: 100, color: '#10b981' })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <Mail className="w-5 h-5 text-emerald-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Message Queue</span>
+              </button>
+              <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'db', { label: 'S3 Storage', subLabel: 'Object Store', color: '#eab308' })}
+                onClick={() => addComponent('db', { label: 'S3 Storage', subLabel: 'Object Store', color: '#eab308' })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <HardDrive className="w-5 h-5 text-yellow-500 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Object Store</span>
               </button>
             </div>
           </div>
@@ -648,6 +789,8 @@ export default function Whiteboard() {
             <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">Specialized nodes</h3>
             <div className="grid grid-cols-2 gap-2">
               <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'leaderDb', { label: 'Master DB', subLabel: 'Write Node', color: '#eab308' })}
                 onClick={() => addComponent('leaderDb', { label: 'Master DB', subLabel: 'Write Node', color: '#eab308' })}
                 className="flex flex-col items-center justify-center p-3.5 bg-black/30 border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-[10px] cursor-pointer group text-center"
               >
@@ -655,6 +798,8 @@ export default function Whiteboard() {
                 <span className="font-mono leading-none">Leader DB</span>
               </button>
               <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'replicaDb', { label: 'Replica DB', subLabel: 'Read Replica', color: '#a855f7', lag: 0 })}
                 onClick={() => addComponent('replicaDb', { label: 'Replica DB', subLabel: 'Read Replica', color: '#a855f7', lag: 0 })}
                 className="flex flex-col items-center justify-center p-3.5 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-[10px] cursor-pointer group text-center"
               >
@@ -662,6 +807,8 @@ export default function Whiteboard() {
                 <span className="font-mono leading-none">Replica DB</span>
               </button>
               <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'note', { label: 'Notes...', subLabel: 'Architectural note', color: '#94a3b8' })}
                 onClick={() => addComponent('note', { label: 'Notes...', subLabel: 'Architectural note', color: '#94a3b8' })}
                 className="col-span-2 flex items-center justify-center gap-2 p-2 bg-black/30 border border-dashed border-slate-700 hover:border-slate-500 hover:bg-white/5 rounded-lg transition-all text-xs cursor-pointer"
               >
@@ -751,7 +898,7 @@ export default function Whiteboard() {
         </header>
 
         {/* Interactive React Flow Area */}
-        <div className="flex-1 w-full h-full relative bg-[#050510]">
+        <div className="flex-1 w-full h-full relative bg-[#050510]" ref={reactFlowWrapper} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -764,6 +911,7 @@ export default function Whiteboard() {
             onEdgeClick={onEdgeClick}
             onPaneClick={onPaneClick}
             onNodeDragStart={onNodeDragStart}
+            onInit={setReactFlowInstance}
             fitView
             fitViewOptions={{ padding: 0.15 }}
             className="whiteboard-flow"

@@ -140,7 +140,7 @@ const renderPacketShape = (packet, packetColor, glowColor) => {
 };
 
 export const PacketEdge = ({
-  id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {}, data
+  id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {}, markerEnd, data
 }) => {
   let edgePath = '';
   
@@ -162,6 +162,7 @@ export const PacketEdge = ({
         id={id}
         className="react-flow__edge-path"
         d={edgePath}
+        markerEnd={markerEnd}
         style={{ ...style, strokeWidth: 2, stroke: data?.color || '#475569', opacity: 0.3 }}
       />
       
