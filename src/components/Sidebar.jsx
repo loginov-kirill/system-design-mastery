@@ -70,6 +70,10 @@ const topics = [
       { name: 'CDC Debezium Log Tailing', path: '/learn/cdc-debezium', disabled: false },
       { name: 'Database Read Replica Sync', path: '/learn/read-replica-sync', disabled: false },
       { name: 'Materialized View Pattern', path: '/learn/materialized-view', disabled: false },
+      { name: 'Database Connection Pool', path: '/learn/connection-pooling', disabled: false },
+      { name: 'Sharding Key Routing', path: '/learn/sharding-key-routing', disabled: false },
+      { name: 'Vector Clocks Consistency', path: '/learn/vector-clocks', disabled: false },
+      { name: 'Multi-Leader Conflict Resolve', path: '/learn/multi-leader-conflict', disabled: false },
     ]
   },
   {

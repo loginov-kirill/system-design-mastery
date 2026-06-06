@@ -68,6 +68,10 @@ import TransactionalOutboxLab from './labs/TransactionalOutboxLab';
 import CdcDebeziumLab from './labs/CdcDebeziumLab';
 import ReadReplicaSyncLab from './labs/ReadReplicaSyncLab';
 import MaterializedViewLab from './labs/MaterializedViewLab';
+import ConnectionPoolingLab from './labs/ConnectionPoolingLab';
+import ShardingKeyRoutingLab from './labs/ShardingKeyRoutingLab';
+import VectorClocksLab from './labs/VectorClocksLab';
+import MultiLeaderConflictLab from './labs/MultiLeaderConflictLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -132,6 +136,10 @@ function App() {
             <Route path="cdc-debezium" element={<CdcDebeziumLab />} />
             <Route path="read-replica-sync" element={<ReadReplicaSyncLab />} />
             <Route path="materialized-view" element={<MaterializedViewLab />} />
+            <Route path="connection-pooling" element={<ConnectionPoolingLab />} />
+            <Route path="sharding-key-routing" element={<ShardingKeyRoutingLab />} />
+            <Route path="vector-clocks" element={<VectorClocksLab />} />
+            <Route path="multi-leader-conflict" element={<MultiLeaderConflictLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />
