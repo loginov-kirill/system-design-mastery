@@ -76,6 +76,11 @@ import CircuitBreakerLab from './labs/CircuitBreakerLab';
 import BulkheadLab from './labs/BulkheadLab';
 import RetryPatternLab from './labs/RetryPatternLab';
 import IdempotencyLab from './labs/IdempotencyLab';
+import FallbackLab from './labs/FallbackLab';
+import IdempotentConsumerLab from './labs/IdempotentConsumerLab';
+import DlqRedriveLab from './labs/DlqRedriveLab';
+import HeartbeatHealthLab from './labs/HeartbeatHealthLab';
+import RaftConsensusLab from './labs/RaftConsensusLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -148,6 +153,11 @@ function App() {
             <Route path="bulkhead" element={<BulkheadLab />} />
             <Route path="retry-pattern" element={<RetryPatternLab />} />
             <Route path="idempotency" element={<IdempotencyLab />} />
+            <Route path="fallback" element={<FallbackLab />} />
+            <Route path="idempotent-consumer" element={<IdempotentConsumerLab />} />
+            <Route path="dlq-redrive" element={<DlqRedriveLab />} />
+            <Route path="heartbeat-health" element={<HeartbeatHealthLab />} />
+            <Route path="raft-consensus" element={<RaftConsensusLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />

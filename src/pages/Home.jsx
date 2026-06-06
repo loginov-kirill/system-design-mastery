@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
   Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users, Award, Code, RefreshCw, Timer 
+  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users, Award, Code, RefreshCw, Timer, Heart 
 } from 'lucide-react';
 
 const categories = [
@@ -512,6 +512,56 @@ const labsData = [
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['idempotency', 'idempotency key', 'timeout', 'redis cache', 'double charge']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Graceful Fallback Engine',
+    desc: 'Swaps failing primary requests to static stubs, stale cached values, or backup services on the fly to avoid page crashes.',
+    link: '/learn/fallback',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['fallback', 'resilience', 'graceful degradation', 'stale cache', 'backup server']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    title: 'Idempotent Consumer',
+    desc: 'Protect database state from duplicate events. Query and write unique message IDs in Redis to discard duplicate packets safely.',
+    link: '/learn/idempotent-consumer',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['idempotence', 'idempotent consumer', 'at-least-once', 'deduplication', 'redis']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    title: 'DLQ Re-drive Mechanics',
+    desc: 'Isolate failed poison pill messages to avoid Head-of-Line blocking. Deploy software hotfixes and trigger automated log re-drives.',
+    link: '/learn/dlq-redrive',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['dlq', 'dead letter queue', 're-drive', 'poison pill', 'blocking']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Heart className="w-6 h-6 text-emerald-400" />,
+    title: 'Heartbeat Health Checking',
+    desc: 'Monitor server availability. Observe active load-balancer HTTP ping-pong checks and passive node heartbeat TTL expirations.',
+    link: '/learn/heartbeat-health',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['heartbeat', 'ping-pong', 'health check', 'discovery', 'load balancer']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <RefreshCw className="w-6 h-6 text-emerald-400" />,
+    title: 'Raft Consensus Visualizer',
+    desc: 'Explore distributed leader election. Observe follower randomized timeout expirations, candidate promotion, and quorum vote collections.',
+    link: '/learn/raft-consensus',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['raft', 'consensus', 'leader election', 'quorum', 'state machine']
   },
 
   // 6. Advanced Concepts

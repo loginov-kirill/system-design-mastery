@@ -78,6 +78,11 @@ const topics = [
       { name: 'Bulkhead Resource Isolation', path: '/learn/bulkhead', disabled: false },
       { name: 'Retry Backoff & Jitter', path: '/learn/retry-pattern', disabled: false },
       { name: 'Idempotency Key Handling', path: '/learn/idempotency', disabled: false },
+      { name: 'Graceful Fallback Engine', path: '/learn/fallback', disabled: false },
+      { name: 'Idempotent Consumer', path: '/learn/idempotent-consumer', disabled: false },
+      { name: 'DLQ Re-drive Mechanics', path: '/learn/dlq-redrive', disabled: false },
+      { name: 'Heartbeat Health Checking', path: '/learn/heartbeat-health', disabled: false },
+      { name: 'Raft Consensus Visualizer', path: '/learn/raft-consensus', disabled: false },
     ]
   },
   {
