@@ -213,6 +213,36 @@ const labsData = [
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['event-driven', 'cqrs', 'event store', 'replay', 'logs']
   },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'DDD Bounded Contexts',
+    desc: 'Visualize decomposing legacy monoliths into DDD Bounded Contexts, logical boundaries, and Anti-Corruption Layers.',
+    link: '/learn/ddd-bounded-contexts',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['ddd', 'domain-driven design', 'bounded contexts', 'acl', 'context map']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <ArrowRightLeft className="w-6 h-6 text-emerald-400" />,
+    title: 'CQRS Engine',
+    desc: 'Isolate Command and Query models. Explore projection engines, eventual consistency lag, stale reads, and read scaling.',
+    link: '/learn/cqrs',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['cqrs', 'separated paths', 'projection', 'eventual consistency', 'stale reads']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    title: 'Event Sourcing Engine',
+    desc: 'Learn append-only event store journals, snapshot checkpoint optimization, and Optimistic Concurrency Control (OCC).',
+    link: '/learn/event-sourcing',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['event sourcing', 'append-only log', 'immutability', 'reconstitution', 'snapshot']
+  },
 
   // 6. Advanced Concepts
   {
