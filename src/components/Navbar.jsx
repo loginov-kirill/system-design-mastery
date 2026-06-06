@@ -49,10 +49,10 @@ export default function Navbar({ toggleSidebar }) {
       </div>
 
       <div className="flex items-center gap-4 text-slate-400">
-        <a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
+        <a href="https://github.com/loginov-kirill" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
           <TerminalSquare className="w-5 h-5" />
         </a>
-        <a href="https://twitter.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors hidden sm:block">
+        <a href="https://x.com/solotounicorn" target="_blank" rel="noreferrer" className="hover:text-white transition-colors hidden sm:block">
           <MessageSquare className="w-5 h-5" />
         </a>
       </div>
