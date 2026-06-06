@@ -1,5 +1,6 @@
+import { useState, useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Server, Database, Globe, Cpu, X, Mail, Shield, LayoutGrid, CheckCircle2, Lock, GitBranch, TerminalSquare, Code2, Network, Brain, Activity } from 'lucide-react';
+import { Server, Database, Globe, Cpu, X, Mail, Shield, LayoutGrid, CheckCircle2, Lock, GitBranch, TerminalSquare, Code2, Network, Brain, Activity, Search } from 'lucide-react';
 
 const topics = [
   {
@@ -220,6 +221,33 @@ const topics = [
 ];
 
 export default function Sidebar({ isOpen, closeSidebar }) {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredTopics = useMemo(() => {
+    if (!searchQuery.trim()) return topics;
+    
+    const query = searchQuery.toLowerCase().trim();
+    return topics
+      .map(topic => {
+        // Filter items within this topic
+        const filteredItems = topic.items.filter(item => 
+          item.name.toLowerCase().includes(query)
+        );
+        // If the category itself matches the query, keep all its items
+        const isCategoryMatch = topic.category.toLowerCase().includes(query);
+        const finalItems = isCategoryMatch ? topic.items : filteredItems;
+
+        if (finalItems.length > 0) {
+          return {
+            ...topic,
+            items: finalItems
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+  }, [searchQuery]);
+
   return (
     <>
       {/* Mobile Overlay Backdrop */}
@@ -240,41 +268,73 @@ export default function Sidebar({ isOpen, closeSidebar }) {
           </div>
           <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-6 hidden md:block">Course Curriculum</h3>
           
-          <div className="space-y-8">
-            {topics.map((module, idx) => (
-              <div key={idx}>
-                <div className="flex items-center gap-2 text-white font-bold text-[13px] tracking-wide mb-3 uppercase">
-                  {module.icon}
-                  <span>{module.category}</span>
-                </div>
-                <ul className="space-y-1 border-l border-slate-800 ml-2 pl-4">
-                  {module.items.map((item, i) => (
-                    <li key={i}>
-                      {item.disabled ? (
-                        <span className="flex items-center py-1.5 text-[13px] text-slate-600 cursor-not-allowed">
-                          <span className="truncate">{item.name}</span>
-                          <span className="ml-2 text-[9px] bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">Soon</span>
-                        </span>
-                      ) : (
-                        <NavLink
-                          to={item.path}
-                          className={({ isActive }) =>
-                            `block py-1.5 text-[13px] transition-all ${
-                              isActive 
-                                ? 'text-cyan-400 font-bold' 
-                                : 'text-slate-400 hover:text-white'
-                            }`
-                          }
-                        >
-                          {item.name}
-                        </NavLink>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          {/* Sidebar Search Input */}
+          <div className="relative mb-6">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search curriculum..."
+              className="w-full pl-9 pr-8 py-2 bg-black/40 border border-slate-800/80 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-[10px] bg-slate-800/60 hover:bg-slate-700/80 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider"
+              >
+                Clear
+              </button>
+            )}
           </div>
+
+          {filteredTopics.length > 0 ? (
+            <div className="space-y-8">
+              {filteredTopics.map((module, idx) => (
+                <div key={idx}>
+                  <div className="flex items-center gap-2 text-white font-bold text-[13px] tracking-wide mb-3 uppercase">
+                    {module.icon}
+                    <span>{module.category}</span>
+                  </div>
+                  <ul className="space-y-1 border-l border-slate-800 ml-2 pl-4">
+                    {module.items.map((item, i) => (
+                      <li key={i}>
+                        {item.disabled ? (
+                          <span className="flex items-center py-1.5 text-[13px] text-slate-600 cursor-not-allowed">
+                            <span className="truncate">{item.name}</span>
+                            <span className="ml-2 text-[9px] bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">Soon</span>
+                          </span>
+                        ) : (
+                          <NavLink
+                            to={item.path}
+                            className={({ isActive }) =>
+                              `block py-1.5 text-[13px] transition-all ${
+                                isActive 
+                                  ? 'text-cyan-400 font-bold' 
+                                  : 'text-slate-400 hover:text-white'
+                              }`
+                            }
+                          >
+                            {item.name}
+                          </NavLink>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-8 text-center bg-[#0a0f1e]/20 border border-dashed border-slate-800/60 rounded-xl">
+              <p className="text-slate-500 text-xs font-mono">No matching labs found</p>
+              <button 
+                onClick={() => setSearchQuery('')}
+                className="mt-2 text-cyan-400 hover:text-cyan-300 font-bold text-xs underline cursor-pointer"
+              >
+                Reset Search
+              </button>
+            </div>
+          )}
         </div>
       </aside>
     </>
