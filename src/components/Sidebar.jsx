@@ -51,6 +51,9 @@ const topics = [
       { name: 'DDD Bounded Contexts', path: '/learn/ddd-bounded-contexts', disabled: false },
       { name: 'CQRS Engine', path: '/learn/cqrs', disabled: false },
       { name: 'Event Sourcing Engine', path: '/learn/event-sourcing', disabled: false },
+      { name: 'Hexagonal Architecture', path: '/learn/hexagonal-architecture', disabled: false },
+      { name: 'Clean Architecture Layers', path: '/learn/clean-architecture', disabled: false },
+      { name: 'Service Mesh Sidecar', path: '/learn/service-mesh', disabled: false },
     ]
   },
   {
