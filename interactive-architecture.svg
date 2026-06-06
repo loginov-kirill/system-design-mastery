@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" width="100%" height="100%">
+  <defs>
+    <!-- Background Grid Pattern -->
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(6, 182, 212, 0.05)" stroke-width="1" />
+    </pattern>
+
+    <!-- Glowing Filters -->
+    <filter id="glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="glow-emerald" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="glow-blue" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="glow-pink" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="glow-yellow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Arrowheads -->
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#00ffff" />
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981" />
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ec4899" />
+    </marker>
+    <marker id="arrow-yellow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#eab308" />
+    </marker>
+  </defs>
+
+  <style>
+    /* Global Styles */
+    rect, circle, path, text {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+
+    /* Interactive Hover Effects */
+    .node-group {
+      cursor: pointer;
+      pointer-events: all;
+    }
+    
+    .node-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .node-group:hover .node-card {
+      fill: #0d152d !important;
+      stroke-width: 2.5px !important;
+    }
+
+    .node-group:hover .node-title {
+      fill: #ffffff !important;
+    }
+
+    /* Packet flow animation */
+    .traffic-line {
+      stroke-dasharray: 6, 6;
+      animation: flow 30s linear infinite;
+    }
+
+    .traffic-line-fast {
+      stroke-dasharray: 6, 6;
+      animation: flow 15s linear infinite;
+    }
+
+    @keyframes flow {
+      from {
+        stroke-dashoffset: 360;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Individual packet pulse animation */
+    .pulse-packet {
+      animation: pulse-travel 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes pulse-travel {
+      0% {
+        offset-distance: 0%;
+      }
+      100% {
+        offset-distance: 100%;
+      }
+    }
+
+    .tooltip {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .node-group:hover .tooltip {
+      opacity: 1;
+    }
+  </style>
+
+  <!-- 1. Background Grid -->
+  <rect width="100%" height="100%" fill="#050510" />
+  <rect width="100%" height="100%" fill="url(#grid)" />
+  
+  <!-- Outer glowing border for the whole scheme -->
+  <rect x="2" y="2" width="796" height="346" rx="12" fill="none" stroke="rgba(6, 182, 212, 0.15)" stroke-width="1.5" />
+
+  <!-- ==================== CONNECTION CHANNELS (EDGES) ==================== -->
+  
+  <!-- 1. Client ➔ API Gateway (Straight) -->
+  <path id="path-c-gw" d="M 170 175 L 290 175" fill="none" stroke="#00ffff" stroke-width="2" class="traffic-line" marker-end="url(#arrow-cyan)" opacity="0.8" />
+  <circle r="4" fill="#ffffff" filter="url(#glow-cyan)" class="pulse-packet" style="offset-path: path('M 170 175 L 290 175');" />
+
+  <!-- 2. API Gateway ➔ Web Server (Straight) -->
+  <path id="path-gw-srv" d="M 410 175 L 530 175" fill="none" stroke="#10b981" stroke-width="2" class="traffic-line-fast" marker-end="url(#arrow-emerald)" opacity="0.8" />
+  <circle r="4" fill="#ffffff" filter="url(#glow-emerald)" class="pulse-packet" style="offset-path: path('M 410 175 L 530 175'); animation-delay: 1.5s;" />
+
+  <!-- 3. Web Server ➔ Redis Cache (Curved Up) -->
+  <path id="path-srv-cache" d="M 650 150 C 690 110, 690 90, 720 90" fill="none" stroke="#ec4899" stroke-width="1.8" class="traffic-line" marker-end="url(#arrow-pink)" opacity="0.7" />
+  <circle r="3.5" fill="#ffffff" filter="url(#glow-pink)" class="pulse-packet" style="offset-path: path('M 650 150 C 690 110, 690 90, 720 90');" />
+
+  <!-- 4. Web Server ➔ Postgres DB (Curved Down) -->
+  <path id="path-srv-db" d="M 650 200 C 690 240, 690 260, 720 260" fill="none" stroke="#eab308" stroke-width="1.8" class="traffic-line" marker-end="url(#arrow-yellow)" opacity="0.7" />
+  <circle r="3.5" fill="#ffffff" filter="url(#glow-yellow)" class="pulse-packet" style="offset-path: path('M 650 200 C 690 240, 690 260, 720 260'); animation-delay: 0.8s;" />
+
+
+  <!-- ==================== ARCHITECTURE NODES ==================== -->
+
+  <!-- NODE 1: Browser Client -->
+  <a xlink:href="https://your-domain.com/whiteboard?node=client" target="_blank" class="node-group">
+    <g>
+      <!-- Base Card with glowing filter on hover -->
+      <rect x="30" y="115" width="140" height="120" rx="10" fill="#0a0f1e" stroke="#00ffff" stroke-width="1.5" class="node-card" filter="url(#glow-cyan)" />
+      
+      <!-- Icon (Monitor) -->
+      <g stroke="#00ffff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(85, 135)">
+        <rect x="-12" y="-12" width="24" height="16" rx="2" />
+        <path d="M -6 10 L 6 10" />
+        <path d="M 0 4 L 0 10" />
+      </g>
+      
+      <!-- Typography -->
+      <text x="100" y="185" fill="#00ffff" font-size="12" font-weight="bold" text-anchor="middle" class="node-title">Browser Client</text>
+      <text x="100" y="205" fill="#64748b" font-size="9" text-anchor="middle">Click to Inspect</text>
+      
+      <!-- Mini connection handles representation -->
+      <circle cx="170" cy="175" r="4" fill="#050510" stroke="#00ffff" stroke-width="1.5" />
+
+      <!-- Interactive tooltip banner -->
+      <g class="tooltip" transform="translate(30, 80)">
+        <rect width="140" height="24" rx="4" fill="#0c1527" stroke="#00ffff" stroke-width="1" />
+        <text x="70" y="15" fill="#00ffff" font-size="9" text-anchor="middle" font-weight="bold">WEBAPP CLIENT</text>
+      </g>
+    </g>
+  </a>
+
+  <!-- NODE 2: API Gateway / Proxy -->
+  <a xlink:href="https://your-domain.com/whiteboard?node=gateway" target="_blank" class="node-group">
+    <g>
+      <rect x="290" y="115" width="120" height="120" rx="10" fill="#0a0f1e" stroke="#10b981" stroke-width="1.5" class="node-card" filter="url(#glow-emerald)" />
+      
+      <!-- Icon (Shield/Proxy) -->
+      <g stroke="#10b981" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(350, 135)">
+        <path d="M -10 -12 L 0 -15 L 10 -12 L 10 -2 C 10 4, 4 10, 0 12 C -4 10, -10 4, -10 -2 z" />
+      </g>
+      
+      <text x="350" y="185" fill="#10b981" font-size="12" font-weight="bold" text-anchor="middle" class="node-title">API Gateway</text>
+      <text x="350" y="205" fill="#64748b" font-size="9" text-anchor="middle">Reverse Proxy</text>
+      
+      <circle cx="290" cy="175" r="4" fill="#050510" stroke="#10b981" stroke-width="1.5" />
+      <circle cx="410" cy="175" r="4" fill="#050510" stroke="#10b981" stroke-width="1.5" />
+
+      <g class="tooltip" transform="translate(280, 80)">
+        <rect width="140" height="24" rx="4" fill="#0c1527" stroke="#10b981" stroke-width="1" />
+        <text x="70" y="15" fill="#10b981" font-size="9" text-anchor="middle" font-weight="bold">REVERSE PROXY</text>
+      </g>
+    </g>
+  </a>
+
+  <!-- NODE 3: Web Application Server -->
+  <a xlink:href="https://your-domain.com/whiteboard?node=server" target="_blank" class="node-group">
+    <g>
+      <rect x="530" y="115" width="120" height="120" rx="10" fill="#0a0f1e" stroke="#3b82f6" stroke-width="1.5" class="node-card" filter="url(#glow-blue)" />
+      
+      <!-- Icon (Server stack) -->
+      <g stroke="#3b82f6" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(590, 135)">
+        <rect x="-10" y="-12" width="20" height="6" rx="1" />
+        <rect x="-10" y="-3" width="20" height="6" rx="1" />
+        <rect x="-10" y="6" width="20" height="6" rx="1" />
+        <circle cx="-5" cy="-9" r="1" fill="#3b82f6" />
+        <circle cx="-5" cy="0" r="1" fill="#3b82f6" />
+        <circle cx="-5" cy="9" r="1" fill="#3b82f6" />
+      </g>
+      
+      <text x="590" y="185" fill="#3b82f6" font-size="12" font-weight="bold" text-anchor="middle" class="node-title">App Server</text>
+      <text x="590" y="205" fill="#64748b" font-size="9" text-anchor="middle">API Node-01</text>
+      
+      <circle cx="530" cy="175" r="4" fill="#050510" stroke="#3b82f6" stroke-width="1.5" />
+      <circle cx="650" cy="150" r="4" fill="#050510" stroke="#3b82f6" stroke-width="1.5" />
+      <circle cx="650" cy="200" r="4" fill="#050510" stroke="#3b82f6" stroke-width="1.5" />
+
+      <g class="tooltip" transform="translate(520, 80)">
+        <rect width="140" height="24" rx="4" fill="#0c1527" stroke="#3b82f6" stroke-width="1" />
+        <text x="70" y="15" fill="#3b82f6" font-size="9" text-anchor="middle" font-weight="bold">API MICROSERVICE</text>
+      </g>
+    </g>
+  </a>
+
+  <!-- NODE 4: Redis Cache -->
+  <a xlink:href="https://your-domain.com/whiteboard?node=cache" target="_blank" class="node-group">
+    <g>
+      <rect x="680" y="45" width="100" height="70" rx="8" fill="#0a0f1e" stroke="#ec4899" stroke-width="1.5" class="node-card" filter="url(#glow-pink)" />
+      
+      <text x="730" y="80" fill="#ec4899" font-size="11" font-weight="bold" text-anchor="middle" class="node-title">Redis Cache</text>
+      <text x="730" y="98" fill="#64748b" font-size="8" text-anchor="middle">In-Memory</text>
+      
+      <circle cx="720" cy="90" r="3" fill="#050510" stroke="#ec4899" stroke-width="1.2" />
+
+      <g class="tooltip" transform="translate(660, 10)">
+        <rect width="140" height="24" rx="4" fill="#0c1527" stroke="#ec4899" stroke-width="1" />
+        <text x="70" y="15" fill="#ec4899" font-size="9" text-anchor="middle" font-weight="bold">REDIS IN-MEMORY CACHE</text>
+      </g>
+    </g>
+  </a>
+
+  <!-- NODE 5: PostgreSQL Database -->
+  <a xlink:href="https://your-domain.com/whiteboard?node=database" target="_blank" class="node-group">
+    <g>
+      <rect x="680" y="215" width="100" height="70" rx="8" fill="#0a0f1e" stroke="#eab308" stroke-width="1.5" class="node-card" filter="url(#glow-yellow)" />
+      
+      <text x="730" y="250" fill="#eab308" font-size="11" font-weight="bold" text-anchor="middle" class="node-title">Postgres DB</text>
+      <text x="730" y="268" fill="#64748b" font-size="8" text-anchor="middle">Relational SQL</text>
+      
+      <circle cx="720" cy="260" r="3" fill="#050510" stroke="#eab308" stroke-width="1.2" />
+
+      <g class="tooltip" transform="translate(660, 295)">
+        <rect width="140" height="24" rx="4" fill="#0c1527" stroke="#eab308" stroke-width="1" />
+        <text x="70" y="15" fill="#eab308" font-size="9" text-anchor="middle" font-weight="bold">SQL DATABASE STORE</text>
+      </g>
+    </g>
+  </a>
+
+</svg>
