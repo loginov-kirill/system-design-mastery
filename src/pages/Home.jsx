@@ -653,6 +653,56 @@ const labsData = [
     borderColor: 'group-hover:border-yellow-500/40',
     tags: ['bloom filter', 'probabilistic structure', 'cache penetration', 'disk reads', 'query shield']
   },
+  {
+    category: 'Performance',
+    icon: <Cpu className="w-6 h-6 text-yellow-400" />,
+    title: 'Protobuf vs JSON Serialization',
+    desc: 'Compare data compression and parsing speeds. Contrast text-string JSON structures against compressed binary Protobuf streams.',
+    link: '/learn/serialization',
+    color: 'from-yellow-500/20 to-orange-500/5',
+    borderColor: 'group-hover:border-yellow-500/40',
+    tags: ['serialization', 'protobuf', 'json', 'compression', 'binary']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    title: 'Backpressure Stream Handling',
+    desc: 'Explore reactive stream flow control. Observe how slow consumers trigger feedback throttle signals to prevent buffer overflows.',
+    link: '/learn/backpressure',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['backpressure', 'stream handling', 'reactive streams', 'buffer queue', 'concurrency control']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Fan-Out / Fan-In Messaging',
+    desc: 'Leverage concurrent MapReduce batching. Split tasks concurrently across workers and compile results inside a single aggregator.',
+    link: '/learn/fan-out-in',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['fan-out', 'fan-in', 'concurrency', 'mapreduce', 'parallel processing']
+  },
+  {
+    category: 'Compute & Scaling',
+    icon: <Globe className="w-6 h-6 text-cyan-400" />,
+    title: 'Edge Route Optimization',
+    desc: 'Offload intelligence closer to users. Observe edge Workers serving cached static assets or dynamically optimizing core routes.',
+    link: '/learn/edge-routing',
+    color: 'from-cyan-500/20 to-blue-500/5',
+    borderColor: 'group-hover:border-cyan-500/40',
+    tags: ['edge computing', 'cdn', 'cloudflare workers', 'latency routing', 'anycast']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    title: 'Competing Consumers',
+    desc: 'Scale messaging throughput horizontally. Observe queue brokers load-balancing tasks across concurrent workers to resolve lag.',
+    link: '/learn/competing-consumers',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['competing consumers', 'message queue', 'scalability', 'load balancing', 'rabbitmq']
+  },
 
   // 6. Advanced Concepts
   {

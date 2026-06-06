@@ -90,6 +90,11 @@ import WriteBehindLab from './labs/WriteBehindLab';
 import RefreshAheadLab from './labs/RefreshAheadLab';
 import CacheStampedeLab from './labs/CacheStampedeLab';
 import BloomFilterLab from './labs/BloomFilterLab';
+import SerializationLab from './labs/SerializationLab';
+import BackpressureLab from './labs/BackpressureLab';
+import FanOutInLab from './labs/FanOutInLab';
+import EdgeRoutingLab from './labs/EdgeRoutingLab';
+import CompetingConsumersLab from './labs/CompetingConsumersLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -176,6 +181,11 @@ function App() {
             <Route path="refresh-ahead" element={<RefreshAheadLab />} />
             <Route path="cache-stampede" element={<CacheStampedeLab />} />
             <Route path="bloom-filter" element={<BloomFilterLab />} />
+            <Route path="serialization" element={<SerializationLab />} />
+            <Route path="backpressure" element={<BackpressureLab />} />
+            <Route path="fan-out-in" element={<FanOutInLab />} />
+            <Route path="edge-routing" element={<EdgeRoutingLab />} />
+            <Route path="competing-consumers" element={<CompetingConsumersLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />

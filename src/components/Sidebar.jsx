@@ -92,6 +92,11 @@ const topics = [
       { name: 'Load Shedding Prioritize', path: '/learn/load-shedding', disabled: false },
       { name: 'Active-Active Failover', path: '/learn/active-active-failover', disabled: false },
       { name: 'Active-Passive Standby', path: '/learn/active-passive-failover', disabled: false },
+      { name: 'Protobuf vs JSON Sync', path: '/learn/serialization', disabled: false },
+      { name: 'Backpressure Handling', path: '/learn/backpressure', disabled: false },
+      { name: 'Fan-Out / Fan-In Flow', path: '/learn/fan-out-in', disabled: false },
+      { name: 'Edge Route Optimization', path: '/learn/edge-routing', disabled: false },
+      { name: 'Competing Consumers', path: '/learn/competing-consumers', disabled: false },
     ]
   },
   {
