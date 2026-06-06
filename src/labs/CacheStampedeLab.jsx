@@ -1,0 +1,300 @@
+import React, { useCallback, useState, useRef, useEffect } from 'react';
+import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
+import 'reactflow/dist/style.css';
+import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import { ClientTabs, TerminalLog } from '../components/SharedUI';
+import { Layers, Play, RefreshCw, Send, Database, Server, Timer, ShieldAlert, Cpu } from 'lucide-react';
+
+export default function CacheStampedeLab() {
+  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+
+  const [scenario, setScenario] = useState('STAMPEDE_HAZARD');
+  const [isRunning, setIsRunning] = useState(false);
+
+  // States
+  const [cacheTTL, setCacheTTL] = useState(0); // Cache initially expired
+  const [isLocked, setIsLocked] = useState(false); // Mutex lock state
+
+  // Analytics
+  const [dbQueriesCount, setDbQueriesCount] = useState(0);
+  const [dbCpuLoad, setDbCpuLoad] = useState(5); // % CPU load on Database
+
+  const [logs, setLogs] = useState([
+    { id: 'init', text: "Cache Stampede Mitigation Lab initialized. Cache key 'hot_trending_news' is currently expired.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+  ]);
+
+  const packetsRef = useRef([]);
+  const packetIdCounter = useRef(0);
+  const requestRef = useRef();
+
+  const addLog = useCallback((text, type = 'info') => {
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    setLogs(prev => [
+      { id: Date.now() + Math.random().toString(), text, type, timestamp },
+      ...prev
+    ].slice(0, 50));
+  }, []);
+
+  const animate = useCallback(() => {
+    let stateChanged = false;
+    const activePackets = [];
+
+    for (let i = 0; i < packetsRef.current.length; i++) {
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.025;
+      
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) {
+          try { p.onComplete(); } catch (e) { console.error(e); }
+        }
+      } else {
+        activePackets.push(p);
+      }
+    }
+
+    packetsRef.current = activePackets;
+
+    if (activePackets.length > 0 || stateChanged) {
+      setEdges(eds => 
+        eds.map(edge => {
+          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
+    }
+
+    requestRef.current = requestAnimationFrame(animate);
+  }, [setEdges]);
+
+  useEffect(() => {
+    requestRef.current = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(requestRef.current);
+  }, [animate]);
+
+  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+    packetsRef.current.push({
+      id: packetIdCounter.current++,
+      edgeId,
+      progress: 0,
+      color,
+      reverse,
+      onComplete,
+      label,
+      speed
+    });
+  }, []);
+
+  useEffect(() => {
+    const layoutNodes = [
+      { id: 'client_app', type: 'client', data: { label: 'Web Clients', subLabel: 'Concurrent query flood', color: '#22d3ee', isInteractive: true }, position: { x: 30, y: 190 } },
+      { id: 'app_service', type: 'server', data: { label: 'App Server', subLabel: isRunning ? '⚡ Processing...' : 'Status: Standing by', color: '#3b82f6', isInteractive: true }, position: { x: 260, y: 190 } },
+      { id: 'redis_cache', type: 'cache', data: { label: 'Redis Cache', subLabel: isLocked ? '🔒 MUTEX: LOCKED' : cacheTTL <= 0 ? 'EXPIRED' : `Val: HotNews • TTL: ${cacheTTL}s`, color: isLocked ? '#eab308' : cacheTTL <= 0 ? '#64748b' : '#ec4899' }, position: { x: 550, y: 50 } },
+      { id: 'db_node', type: 'db', data: { label: 'PostgreSQL DB', subLabel: `CPU Load: ${dbCpuLoad}% • Queries: ${dbQueriesCount}`, color: dbCpuLoad > 50 ? '#f43f5e' : '#eab308' }, position: { x: 550, y: 310 } }
+    ];
+
+    const layoutEdges = [
+      { id: 'e-client-app', source: 'client_app', target: 'app_service', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
+      { id: 'e-app-cache', source: 'app_service', target: 'redis_cache', type: 'packetEdge', style: { stroke: '#ec4899' }, data: { color: '#ec4899', packets: [] } },
+      { id: 'e-app-db', source: 'app_service', target: 'db_node', type: 'packetEdge', style: { stroke: dbCpuLoad > 50 ? '#f43f5e' : '#eab308' }, data: { color: dbCpuLoad > 50 ? '#f43f5e' : '#eab308', packets: [] } }
+    ];
+
+    setNodes(layoutNodes);
+    setEdges(layoutEdges);
+  }, [cacheTTL, isLocked, dbQueriesCount, dbCpuLoad, isRunning, setNodes, setEdges]);
+
+  // Execute thread queries
+  const handleQuery = (threadId = 'Thread #1', delay = 1500) => {
+    pushPacket('e-client-app', '#22d3ee', false, () => {
+      pushPacket('e-app-cache', '#ec4899', false, () => {
+        const isHit = cacheTTL > 0;
+
+        if (isHit) {
+          addLog(`🟢 [Redis Cache] ${threadId} CACHE HIT! Bypassing database (1ms).`, "success");
+          pushPacket('e-app-cache', '#10b981', true, () => {
+            pushPacket('e-client-app', '#10b981', true);
+          });
+          return;
+        }
+
+        // Cache Miss!
+        addLog(`❌ [Redis Cache] ${threadId} CACHE MISS! Cache expired.`, "error");
+
+        if (scenario === 'MUTEX_LOCK') {
+          // Mutex/Single-Flight Protection active
+          addLog(`[App Server] ${threadId} attempting to acquire Mutex lock 'lock:hot_trending' in Redis...`, 'system');
+          
+          // Check if lock already held by another thread
+          setIsLocked(locked => {
+            if (locked) {
+              addLog(`🔒 [Mutex Blocked] ${threadId} lock acquisition failed (Lock already held). Polling-sleeping for cache warm-up...`, 'error');
+              
+              // Polling sleep loop
+              setTimeout(() => {
+                addLog(`[App Server] ${threadId} waking up. Re-checking cache...`, 'system');
+                setCacheTTL(ttl => {
+                  if (ttl > 0) {
+                    addLog(`🟢 [Redis Cache] ${threadId} secondary query: CACHE HIT! Bypassed database successfully.`, 'success');
+                  }
+                  return ttl;
+                });
+              }, 2000);
+              return true;
+            }
+
+            // Fresh Lock Acquired!
+            addLog(`🔓 [Mutex Success] ${threadId} acquired lock! Permitted to query Database.`, 'success');
+            
+            // Execute slow query
+            setDbCpuLoad(30);
+            setDbQueriesCount(q => q + 1);
+
+            pushPacket('e-app-db', '#eab308', false, () => {
+              addLog(`[PostgreSQL DB] ${threadId} processed SQL aggregate calculation.`, 'system');
+
+              pushPacket('e-app-db', '#eab308', true, () => {
+                setCacheTTL(15); // Warm Cache
+                setIsLocked(false); // release lock
+                setDbCpuLoad(5);
+                addLog(`[Redis Cache] ${threadId} warmed cache key 'hot_trending_news' (TTL = 15s) and released lock.`, 'success');
+
+                pushPacket('e-app-cache', '#ec4899', true, () => {
+                  pushPacket('e-client-app', '#10b981', true);
+                });
+              });
+            }, 'SELECT_ROW');
+
+            return true;
+          });
+
+        } else {
+          // Stampede Hazard: No Locks (all threads query database concurrently!)
+          setDbQueriesCount(q => q + 1);
+          setDbCpuLoad(load => {
+            const nextLoad = Math.min(100, load + 25);
+            if (nextLoad >= 85) {
+              addLog("💥 [Database Thrashing] CRITICAL OUTAGE: Concurrent Cache Misses saturated Database Thread Pool! Sockets exhausted.", "error");
+            }
+            return nextLoad;
+          });
+
+          pushPacket('e-app-db', '#f43f5e', false, () => {
+            addLog(`[PostgreSQL DB] ${threadId} executed slow select query directly on transactional disk blocks.`, 'system');
+
+            setTimeout(() => {
+              setCacheTTL(15); // Warm cache eventually
+              setDbCpuLoad(5);
+              pushPacket('e-app-db', '#eab308', true, () => {
+                pushPacket('e-app-cache', '#ec4899', true, () => {
+                  pushPacket('e-client-app', '#10b981', true);
+                });
+              });
+            }, delay);
+          }, 'SELECT_HEAVY');
+        }
+      });
+    });
+  };
+
+  const handleTriggerStampedeSpike = () => {
+    if (isRunning) return;
+    setIsRunning(true);
+    setCacheTTL(0); // enforce expiration
+
+    addLog("🚨 [Load Generator] Directing thundering herd: firing 4 concurrent user requests concurrently...", "write");
+
+    handleQuery('Thread #1', 3000);
+    setTimeout(() => handleQuery('Thread #2', 3000), 100);
+    setTimeout(() => handleQuery('Thread #3', 3000), 200);
+    setTimeout(() => handleQuery('Thread #4', 3000), 300);
+
+    setTimeout(() => {
+      setIsRunning(false);
+    }, 4500);
+  };
+
+  const handleReset = () => {
+    packetsRef.current = [];
+    setCacheTTL(0);
+    setIsLocked(false);
+    setDbQueriesCount(0);
+    setDbCpuLoad(5);
+    setIsRunning(false);
+    addLog("Cache Stampede simulator reset.", "system");
+  };
+
+  return (
+    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+      <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
+        <ReactFlow nodes={nodes} edges={edges} nodeTypes={SharedNodeTypes} edgeTypes={SharedEdgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} fitView fitViewOptions={{ padding: 0.15 }} className="bg-[#050510]" nodesDraggable zoomOnScroll panOnDrag>
+          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+        </ReactFlow>
+      </div>
+
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto custom-scrollbar">
+        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+          <Layers className="text-cyan-400" size={24} /> Stampede Mitigation
+        </h2>
+        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+          CONCEPT: THUNDERING HERD MUTEX LOCKS
+        </p>
+        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+          When a highly popular cached key expires, thousands of concurrent client requests encounter a Cache Miss at the same instant. Without safeguards, they all query the slow database concurrently, causing <strong>Cache Stampede (Thundering Herd)</strong> outages. Mitigation requires a distributed <strong>Mutex Lock</strong>, forcing subsequent requests to sleep-wait while only one thread queries the DB to warm the cache.
+        </p>
+
+        <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Mitigation Strategy</h4>
+            <ClientTabs tabs={[{ id: 'STAMPEDE_HAZARD', label: 'Bypass (Hazard)' }, { id: 'MUTEX_LOCK', label: 'Mutex Lock ON' }]} activeTab={scenario} onTabChange={(tab) => !isRunning && setScenario(tab)} />
+          </div>
+
+          {scenario === 'STAMPEDE_HAZARD' && (
+            <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
+              <h4 className="font-bold text-xs text-rose-500 uppercase tracking-wide flex items-center gap-1.5"><ShieldAlert size={14} /> Database Thread Starvation</h4>
+              <p className="text-[11px] text-slate-400">
+                With Mutex locks OFF, fire a thundering herd spike. Observe how all concurrent queries bypass the expired cache, slamming the PostgreSQL DB simultaneously and driving CPU load to 100%!
+              </p>
+            </div>
+          )}
+
+          {scenario === 'MUTEX_LOCK' && (
+            <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide flex items-center gap-1.5">Single-Flight Execution</h4>
+              <p className="text-[11px] text-slate-400 leading-normal">
+                With Mutex Locks ON, fire the spike. Thread #1 acquires the lock and queries the DB, while other concurrent threads sleep-wait. Once Thread #1 warms the cache and releases the lock, waiting threads read from memory cleanly!
+              </p>
+            </div>
+          )}
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Simulation Controls</h4>
+            <div className="grid grid-cols-2 gap-2 text-[10px] font-mono bg-slate-950 p-2 rounded border border-slate-800 mb-2">
+              <div className="flex justify-between col-span-2">
+                <span className="text-slate-500">Database Queries:</span>
+                <span className="text-cyan-400 font-bold">{dbQueriesCount} SQL Statements</span>
+              </div>
+              <div className="flex justify-between col-span-2 border-t border-slate-900 pt-1">
+                <span className="text-rose-500 font-bold">Database CPU Load:</span>
+                <span className={`font-black ${dbCpuLoad > 50 ? 'text-red-500 animate-pulse' : 'text-slate-400'}`}>{dbCpuLoad}% CPU</span>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <button onClick={handleTriggerStampedeSpike} disabled={isRunning} className="flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 font-mono">
+                <Cpu size={12} /> Trigger Thundering Herd (4x Calls)
+              </button>
+              <button onClick={handleReset} className="px-4 py-2 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-1 min-h-[150px]">
+          <TerminalLog logs={logs} onClear={() => setLogs([])} maxH="h-44" />
+        </div>
+      </div>
+    </div>
+  );
+}

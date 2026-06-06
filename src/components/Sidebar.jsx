@@ -39,6 +39,12 @@ const topics = [
     items: [
       { name: 'Caching Strategies', path: '/learn/caching', disabled: false },
       { name: 'Content Delivery (CDN)', path: '/learn/cdn', disabled: false },
+      { name: 'Cache-Aside Lazy Load', path: '/learn/cache-aside', disabled: false },
+      { name: 'Write-Through Caching', path: '/learn/write-through', disabled: false },
+      { name: 'Write-Behind Caching', path: '/learn/write-behind', disabled: false },
+      { name: 'Refresh-Ahead Caching', path: '/learn/refresh-ahead', disabled: false },
+      { name: 'Cache Stampede Machine', path: '/learn/cache-stampede', disabled: false },
+      { name: 'Bloom Filter DB Shield', path: '/learn/bloom-filter', disabled: false },
     ]
   },
   {
@@ -86,7 +92,6 @@ const topics = [
       { name: 'Load Shedding Prioritize', path: '/learn/load-shedding', disabled: false },
       { name: 'Active-Active Failover', path: '/learn/active-active-failover', disabled: false },
       { name: 'Active-Passive Standby', path: '/learn/active-passive-failover', disabled: false },
-      { name: 'Cache-Aside Lazy Load', path: '/learn/cache-aside', disabled: false },
     ]
   },
   {

@@ -603,6 +603,56 @@ const labsData = [
     borderColor: 'group-hover:border-yellow-500/40',
     tags: ['cache-aside', 'lazy loading', 'redis', 'key eviction', 'stale cache']
   },
+  {
+    category: 'Performance',
+    icon: <Database className="w-6 h-6 text-yellow-400" />,
+    title: 'Write-Through Caching',
+    desc: 'Guarantee strict data consistency synchronously. Write modifications to both Cache and DB before returning success.',
+    link: '/learn/write-through',
+    color: 'from-yellow-500/20 to-orange-500/5',
+    borderColor: 'group-hover:border-yellow-500/40',
+    tags: ['write-through', 'synchronous cache', 'redis', 'acid', 'consistency']
+  },
+  {
+    category: 'Performance',
+    icon: <Database className="w-6 h-6 text-yellow-400" />,
+    title: 'Write-Behind Caching',
+    desc: 'Unleash sub-millisecond writes. Write asynchronously to memory first, and let background flushers commit to disk in batches.',
+    link: '/learn/write-behind',
+    color: 'from-yellow-500/20 to-orange-500/5',
+    borderColor: 'group-hover:border-yellow-500/40',
+    tags: ['write-behind', 'write-back', 'asynchronous cache', 'batch flush', 'performance']
+  },
+  {
+    category: 'Performance',
+    icon: <Timer className="w-6 h-6 text-yellow-400" />,
+    title: 'Refresh-Ahead Caching',
+    desc: 'Eliminate cache-miss latency. Trigger asynchronous background refreshes when hot keys are read close to expiration TTL bounds.',
+    link: '/learn/refresh-ahead',
+    color: 'from-yellow-500/20 to-orange-500/5',
+    borderColor: 'group-hover:border-yellow-500/40',
+    tags: ['refresh-ahead', 'preemptive cache', 'asynchronous refresh', 'ttl', 'hot key']
+  },
+  {
+    category: 'Performance',
+    icon: <RefreshCw className="w-6 h-6 text-yellow-400" />,
+    title: 'Cache Stampede Machine',
+    desc: 'Mitigate thundering herds on hot keys. Deploy distributed Mutex Locks to force concurrent threads to wait while cache warms.',
+    link: '/learn/cache-stampede',
+    color: 'from-yellow-500/20 to-orange-500/5',
+    borderColor: 'group-hover:border-yellow-500/40',
+    tags: ['cache stampede', 'thundering herd', 'mutex lock', 'single flight', 'concurrency control']
+  },
+  {
+    category: 'Performance',
+    icon: <Layers className="w-6 h-6 text-yellow-400" />,
+    title: 'Bloom Filter DB Shield',
+    desc: 'Optimize database lookups against cache penetration. Leverage probabilistic bit arrays to discard non-existent queries in 1ms.',
+    link: '/learn/bloom-filter',
+    color: 'from-yellow-500/20 to-orange-500/5',
+    borderColor: 'group-hover:border-yellow-500/40',
+    tags: ['bloom filter', 'probabilistic structure', 'cache penetration', 'disk reads', 'query shield']
+  },
 
   // 6. Advanced Concepts
   {
