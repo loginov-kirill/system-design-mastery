@@ -329,14 +329,14 @@ export default function Whiteboard() {
   };
 
   // Edge updates
-  const updateEdgeData = (edgeId, color, label) => {
+  const updateEdgeData = (edgeId, color, label, pathType) => {
     setEdges((eds) => {
       const nextEdges = eds.map((e) => {
         if (e.id === edgeId) {
           return {
             ...e,
             style: { ...e.style, stroke: color },
-            data: { ...e.data, color, label }
+            data: { ...e.data, color, label, pathType }
           };
         }
         return e;
@@ -776,10 +776,24 @@ export default function Whiteboard() {
                 <input
                   type="text"
                   value={selectedEdge.data?.label || ''}
-                  onChange={(e) => updateEdgeData(selectedEdge.id, selectedEdge.data?.color, e.target.value)}
+                  onChange={(e) => updateEdgeData(selectedEdge.id, selectedEdge.data?.color, e.target.value, selectedEdge.data?.pathType)}
                   placeholder="e.g. GET /users, SQL Query"
                   className="w-full bg-black/40 border border-slate-800 focus:border-cyan-500 focus:outline-none px-3 py-2 text-sm text-white rounded-lg font-mono"
                 />
+              </div>
+
+              {/* Route Geometry */}
+              <div className="space-y-2">
+                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest font-mono block">Route Geometry</label>
+                <select
+                  value={selectedEdge.data?.pathType || 'bezier'}
+                  onChange={(e) => updateEdgeData(selectedEdge.id, selectedEdge.data?.color, selectedEdge.data?.label, e.target.value)}
+                  className="w-full bg-black/40 border border-slate-800 focus:border-cyan-500 focus:outline-none px-3 py-2 text-sm text-cyan-400 rounded-lg font-mono cursor-pointer"
+                >
+                  <option value="bezier">Bezier Curve (Avoids Blocks)</option>
+                  <option value="smoothstep">Smooth Step (Orthogonal)</option>
+                  <option value="straight">Straight Line</option>
+                </select>
               </div>
 
               {/* Connection Color */}
@@ -789,7 +803,7 @@ export default function Whiteboard() {
                   {['#00ffff', '#10b981', '#3b82f6', '#a855f7', '#ec4899', '#eab308', '#94a3b8'].map((colorHex) => (
                     <button
                       key={colorHex}
-                      onClick={() => updateEdgeData(selectedEdge.id, colorHex, selectedEdge.data?.label)}
+                      onClick={() => updateEdgeData(selectedEdge.id, colorHex, selectedEdge.data?.label, selectedEdge.data?.pathType)}
                       style={{ background: `${colorHex}15`, borderColor: colorHex }}
                       className={`w-6 h-6 border rounded-full cursor-pointer transition-all ${
                         (selectedEdge.data?.color || selectedEdge.style?.stroke) === colorHex ? 'ring-2 ring-white scale-110 shadow-[0_0_10px_rgba(255,255,255,0.2)]' : 'opacity-60'

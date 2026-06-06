@@ -1,5 +1,5 @@
 import React from 'react';
-import { getStraightPath, BaseEdge, getBezierPath } from 'reactflow';
+import { getStraightPath, BaseEdge, getBezierPath, getSmoothStepPath } from 'reactflow';
 
 const renderPacketShape = (packet, packetColor, glowColor) => {
   const type = String(packet.type || '').toLowerCase();
@@ -140,9 +140,21 @@ const renderPacketShape = (packet, packetColor, glowColor) => {
 };
 
 export const PacketEdge = ({
-  id, sourceX, sourceY, targetX, targetY, style = {}, data
+  id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {}, data
 }) => {
-  const [edgePath] = getStraightPath({ sourceX, sourceY, targetX, targetY });
+  let edgePath = '';
+  
+  if (data?.pathType === 'straight') {
+    const [path] = getStraightPath({ sourceX, sourceY, targetX, targetY });
+    edgePath = path;
+  } else if (data?.pathType === 'smoothstep') {
+    const [path] = getSmoothStepPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition });
+    edgePath = path;
+  } else {
+    // Default is beautiful bezier curve
+    const [path] = getBezierPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition });
+    edgePath = path;
+  }
   
   return (
     <>
@@ -154,28 +166,44 @@ export const PacketEdge = ({
       />
       
       {data?.packets?.map((packet) => {
-         const prog = packet.reverse ? 1 - packet.progress : packet.progress;
-         const currentX = sourceX + (targetX - sourceX) * prog;
-         const currentY = sourceY + (targetY - sourceY) * prog;
-         
          const packetColor = packet.isError ? '#ff0055' : packet.color || data?.color || '#0ff';
          const glowColor = packet.isError ? 'rgba(255, 0, 85, 0.8)' : packetColor;
 
          return (
-            <g key={packet.id} style={{ transition: 'none' }}>
-                {/* Custom glowing semantic shape centered at (currentX, currentY) */}
-                <g transform={`translate(${currentX - 8}, ${currentY - 8})`}>
-                  {renderPacketShape(packet, packetColor, glowColor)}
+            <g key={packet.id}>
+                {/* Custom glowing semantic shape centered with animateMotion */}
+                <g>
+                  <g transform="translate(-8, -8)">
+                    {renderPacketShape(packet, packetColor, glowColor)}
+                  </g>
+                  <animateMotion
+                    dur="1.5s"
+                    repeatCount="1"
+                    fill="freeze"
+                    path={edgePath}
+                    keyPoints={packet.reverse ? "1;0" : "0;1"}
+                    keyTimes="0;1"
+                    calcMode="linear"
+                  />
                 </g>
                 
                 {packet.label && (
                     <text
-                        x={currentX} y={currentY - 15}
+                        x="0" y="-15"
                         fill="#fff" fontSize="10px" fontFamily="monospace"
                         textAnchor="middle"
                         style={{ filter: 'drop-shadow(0px 2px 2px rgba(0,0,0,0.8))' }}
                     >
                         {packet.label}
+                        <animateMotion
+                          dur="1.5s"
+                          repeatCount="1"
+                          fill="freeze"
+                          path={edgePath}
+                          keyPoints={packet.reverse ? "1;0" : "0;1"}
+                          keyTimes="0;1"
+                          calcMode="linear"
+                        />
                     </text>
                 )}
             </g>
