@@ -62,6 +62,10 @@ const topics = [
       { name: 'Kappa Architecture', path: '/learn/kappa-architecture', disabled: false },
       { name: 'WAL Storage Durability', path: '/learn/wal-system', disabled: false },
       { name: 'LSM-Tree MemTable Sync', path: '/learn/lsm-tree', disabled: false },
+      { name: 'Saga Orchestration', path: '/learn/saga-orchestration', disabled: false },
+      { name: 'Saga Choreography', path: '/learn/saga-choreography', disabled: false },
+      { name: 'Two-Phase Commit (2PC)', path: '/learn/two-phase-commit', disabled: false },
+      { name: 'Three-Phase Commit (3PC)', path: '/learn/three-phase-commit', disabled: false },
     ]
   },
   {
