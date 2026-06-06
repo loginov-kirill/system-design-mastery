@@ -60,6 +60,10 @@ import LambdaArchitectureLab from './labs/LambdaArchitectureLab';
 import KappaArchitectureLab from './labs/KappaArchitectureLab';
 import WalSystemLab from './labs/WalSystemLab';
 import LsmTreeLab from './labs/LsmTreeLab';
+import SagaOrchestrationLab from './labs/SagaOrchestrationLab';
+import SagaChoreographyLab from './labs/SagaChoreographyLab';
+import TwoPhaseCommitLab from './labs/TwoPhaseCommitLab';
+import ThreePhaseCommitLab from './labs/ThreePhaseCommitLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -116,6 +120,10 @@ function App() {
             <Route path="kappa-architecture" element={<KappaArchitectureLab />} />
             <Route path="wal-system" element={<WalSystemLab />} />
             <Route path="lsm-tree" element={<LsmTreeLab />} />
+            <Route path="saga-orchestration" element={<SagaOrchestrationLab />} />
+            <Route path="saga-choreography" element={<SagaChoreographyLab />} />
+            <Route path="two-phase-commit" element={<TwoPhaseCommitLab />} />
+            <Route path="three-phase-commit" element={<ThreePhaseCommitLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />

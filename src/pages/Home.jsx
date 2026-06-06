@@ -353,6 +353,46 @@ const labsData = [
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['lsm-tree', 'memtable', 'sstable', 'compaction', 'nosql']
   },
+  {
+    category: 'Messaging & Events',
+    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    title: 'Saga Orchestration',
+    desc: 'Coordinate distributed transactions via a central coordinator. Experience happy path success and cascading compensating rollbacks.',
+    link: '/learn/saga-orchestration',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['saga', 'orchestration', 'distributed transaction', 'compensation', 'microservices']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    title: 'Saga Choreography',
+    desc: 'Integrate distributed microservices reactively without a central coordinator. Observe decentralized events, pub/sub triggers, and fanouts.',
+    link: '/learn/saga-choreography',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['saga', 'choreography', 'pub-sub', 'event bus', 'decentralized']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    title: 'Two-Phase Commit (2PC)',
+    desc: 'Guarantee immediate strong ACID consistency across multiple nodes. Analyze Phase 1 Prepare, Phase 2 Commit, and coordinator crash blocking.',
+    link: '/learn/two-phase-commit',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['2pc', 'two-phase commit', 'acid', 'coordination', 'distributed transaction']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Three-Phase Commit (3PC)',
+    desc: 'Explore non-blocking atomic distributed commits. Learn Can-Commit, Pre-Commit, Do-Commit, and autonomous cohort recovery via timeout states.',
+    link: '/learn/three-phase-commit',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['3pc', 'three-phase commit', 'non-blocking', 'cooperative commit', 'timeout']
+  },
 
   // 6. Advanced Concepts
   {
