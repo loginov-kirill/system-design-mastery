@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
+import LabNavigation from './LabNavigation';
 
 export default function Layout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
+  const isLearnPage = location.pathname.startsWith('/learn');
 
   // Automatically close sidebar when route changes on mobile
   useEffect(() => {
@@ -22,6 +24,7 @@ export default function Layout() {
         {/* Main Content Area */}
         <main className="flex-1 relative overflow-hidden flex flex-col w-full h-full">
           <Outlet />
+          {isLearnPage && <LabNavigation />}
         </main>
       </div>
     </div>

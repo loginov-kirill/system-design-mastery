@@ -4,7 +4,6 @@ import { Network, TerminalSquare, MessageSquare, Menu } from 'lucide-react';
 export default function Navbar({ toggleSidebar }) {
   const location = useLocation();
   const isHome = location.pathname === '/';
-  const isLearn = location.pathname.startsWith('/learn');
   const isWhiteboard = location.pathname === '/whiteboard';
 
   return (
@@ -44,7 +43,6 @@ export default function Navbar({ toggleSidebar }) {
       {/* Centered Desktop Links */}
       <div className="hidden md:flex items-center gap-6 text-sm font-medium absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
         <Link to="/" className={`hover:text-cyan-400 transition-colors ${isHome ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Home</Link>
-        <Link to="/learn" className={`hover:text-cyan-400 transition-colors ${isLearn ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Interactive Labs</Link>
         <Link to="/whiteboard" className={`hover:text-cyan-400 transition-colors ${isWhiteboard ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Whiteboard</Link>
       </div>
 

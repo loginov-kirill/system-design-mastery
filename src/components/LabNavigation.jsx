@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
-import { topics } from './Sidebar';
+import { topics } from './topics';
 import { useAppContext } from '../context/AppContext';
 
 const getEnabledLabs = () => {
@@ -10,7 +10,7 @@ const getEnabledLabs = () => {
   }, []);
 };
 
-export default function LabNavigation({ isCompleted = false }) {
+export default function LabNavigation() {
   const location = useLocation();
   const navigate = useNavigate();
   const { markLabCompleted, isLabCompleted } = useAppContext();
@@ -31,50 +31,46 @@ export default function LabNavigation({ isCompleted = false }) {
   const nextLab = currentIndex < enabledLabs.length - 1 ? enabledLabs[currentIndex + 1] : null;
 
   return (
-    <div className='mt-8 border-t border-slate-800 pt-6'>
-      {!alreadyCompleted && isCompleted && (
-        <div className='mb-6 flex justify-center'>
-          <button
-            onClick={handleComplete}
-            className='flex items-center gap-2 bg-emerald-500/20 text-emerald-400 font-bold py-3 px-6 rounded-lg border border-emerald-500/30 hover:bg-emerald-500/30 transition-colors animate-pulse'
-          >
-            <CheckCircle2 className='w-5 h-5' />
-            Mark Lab as Complete
-          </button>
+    <div className="absolute bottom-4 right-4 md:right-[340px] z-40 flex items-center gap-1.5 bg-[#0a0f1e]/90 border border-cyan-500/20 hover:border-cyan-500/40 p-1.5 rounded-xl shadow-[0_0_20px_rgba(0,255,255,0.12)] backdrop-blur-md transition-all duration-300 select-none">
+      {/* Previous Link */}
+      {prevLab ? (
+        <button
+          onClick={() => navigate(prevLab.path)}
+          title={`Previous System: ${prevLab.name}`}
+          className="p-2 rounded-lg bg-white/5 hover:bg-cyan-500/10 text-slate-400 hover:text-cyan-400 transition-all cursor-pointer group"
+        >
+          <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+        </button>
+      ) : null}
+
+      {/* Complete Status */}
+      {alreadyCompleted ? (
+        <div
+          title="System Completed"
+          className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center"
+        >
+          <CheckCircle2 className="w-4 h-4" />
         </div>
-      )}
-      
-      {alreadyCompleted && (
-        <div className='mb-6 flex justify-center'>
-          <span className='flex items-center gap-2 text-emerald-500 font-bold py-2 px-4 rounded-lg bg-emerald-500/10 border border-emerald-500/20'>
-            <CheckCircle2 className='w-5 h-5' />
-            Completed
-          </span>
-        </div>
+      ) : (
+        <button
+          onClick={handleComplete}
+          title="Mark System as Complete"
+          className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20 hover:border-cyan-400/40 text-cyan-400 hover:bg-cyan-500/20 transition-all cursor-pointer flex items-center justify-center hover:shadow-[0_0_12px_rgba(6,182,212,0.15)]"
+        >
+          <CheckCircle2 className="w-4 h-4 animate-pulse" />
+        </button>
       )}
 
-      <div className='flex flex-col sm:flex-row items-center justify-between gap-4'>
-        {prevLab ? (
-          <button
-            onClick={() => navigate(prevLab.path)}
-            className='flex items-center gap-2 text-slate-400 hover:text-white transition-colors py-2 px-4 rounded hover:bg-white/5 w-full sm:w-auto justify-center'
-          >
-            <ChevronLeft className='w-4 h-4' />
-            <span className='text-sm truncate max-w-[150px]'>{prevLab.name}</span>
-          </button>
-        ) : <div className='w-[150px] hidden sm:block'></div>}
-
-        {nextLab ? (
-          <button
-            onClick={() => navigate(nextLab.path)}
-            className='flex items-center gap-2 text-cyan-400 hover:text-cyan-300 font-bold transition-colors py-2 px-4 rounded hover:bg-cyan-900/20 w-full sm:w-auto justify-center border border-cyan-500/20 sm:border-none'
-          >
-            <span className='text-sm truncate max-w-[150px]'>{nextLab.name}</span>
-            <ChevronRight className='w-4 h-4' />
-          </button>
-        ) : <div className='w-[150px] hidden sm:block'></div>}
-      </div>
+      {/* Next Link */}
+      {nextLab ? (
+        <button
+          onClick={() => navigate(nextLab.path)}
+          title={`Next System: ${nextLab.name}`}
+          className="p-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 transition-all cursor-pointer border border-cyan-500/15 hover:border-cyan-500/30 group"
+        >
+          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+        </button>
+      ) : null}
     </div>
   );
 }
-
