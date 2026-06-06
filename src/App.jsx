@@ -104,6 +104,11 @@ import LongPollingLab from './labs/LongPollingLab';
 import GraphQlFederationLab from './labs/GraphQlFederationLab';
 import BffPatternLab from './labs/BffPatternLab';
 import RbacVerificationLab from './labs/RbacVerificationLab';
+import AbacEngineLab from './labs/AbacEngineLab';
+import TokenIntrospectionLab from './labs/TokenIntrospectionLab';
+import MtlsHandshakeLab from './labs/MtlsHandshakeLab';
+import TokenBucketLab from './labs/TokenBucketLab';
+import LeakyBucketLab from './labs/LeakyBucketLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -204,6 +209,11 @@ function App() {
             <Route path="graphql-federation" element={<GraphQlFederationLab />} />
             <Route path="bff-pattern" element={<BffPatternLab />} />
             <Route path="rbac-verification" element={<RbacVerificationLab />} />
+            <Route path="abac-engine" element={<AbacEngineLab />} />
+            <Route path="token-introspection" element={<TokenIntrospectionLab />} />
+            <Route path="mtls-handshake" element={<MtlsHandshakeLab />} />
+            <Route path="token-bucket" element={<TokenBucketLab />} />
+            <Route path="leaky-bucket" element={<LeakyBucketLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />
