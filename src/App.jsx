@@ -72,6 +72,10 @@ import ConnectionPoolingLab from './labs/ConnectionPoolingLab';
 import ShardingKeyRoutingLab from './labs/ShardingKeyRoutingLab';
 import VectorClocksLab from './labs/VectorClocksLab';
 import MultiLeaderConflictLab from './labs/MultiLeaderConflictLab';
+import CircuitBreakerLab from './labs/CircuitBreakerLab';
+import BulkheadLab from './labs/BulkheadLab';
+import RetryPatternLab from './labs/RetryPatternLab';
+import IdempotencyLab from './labs/IdempotencyLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -140,6 +144,10 @@ function App() {
             <Route path="sharding-key-routing" element={<ShardingKeyRoutingLab />} />
             <Route path="vector-clocks" element={<VectorClocksLab />} />
             <Route path="multi-leader-conflict" element={<MultiLeaderConflictLab />} />
+            <Route path="circuit-breaker" element={<CircuitBreakerLab />} />
+            <Route path="bulkhead" element={<BulkheadLab />} />
+            <Route path="retry-pattern" element={<RetryPatternLab />} />
+            <Route path="idempotency" element={<IdempotencyLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />
