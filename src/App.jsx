@@ -49,6 +49,9 @@ import EventDrivenLab from './labs/EventDrivenLab';
 import DddBoundedContextsLab from './labs/DddBoundedContextsLab';
 import CqrsLab from './labs/CqrsLab';
 import EventSourcingLab from './labs/EventSourcingLab';
+import HexagonalArchitectureLab from './labs/HexagonalArchitectureLab';
+import CleanArchitectureLab from './labs/CleanArchitectureLab';
+import ServiceMeshLab from './labs/ServiceMeshLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -94,6 +97,9 @@ function App() {
             <Route path="ddd-bounded-contexts" element={<DddBoundedContextsLab />} />
             <Route path="cqrs" element={<CqrsLab />} />
             <Route path="event-sourcing" element={<EventSourcingLab />} />
+            <Route path="hexagonal-architecture" element={<HexagonalArchitectureLab />} />
+            <Route path="clean-architecture" element={<CleanArchitectureLab />} />
+            <Route path="service-mesh" element={<ServiceMeshLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />

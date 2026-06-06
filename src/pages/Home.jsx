@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
   Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users, Award 
+  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users, Award, Code 
 } from 'lucide-react';
 
 const categories = [
@@ -242,6 +242,36 @@ const labsData = [
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['event sourcing', 'append-only log', 'immutability', 'reconstitution', 'snapshot']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Code className="w-6 h-6 text-emerald-400" />,
+    title: 'Hexagonal Architecture',
+    desc: 'Isolate business domain code from external infrastructure via defined Port interfaces and pluggable Adapters.',
+    link: '/learn/hexagonal-architecture',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['hexagonal', 'ports and adapters', 'decoupling', 'domain-centric', 'testing']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Clean Architecture Layers',
+    desc: 'Structure codebases in concentric rings. Validate inward dependency flows, DIP, and boundary DTO insulation.',
+    link: '/learn/clean-architecture',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['clean architecture', 'dependency rule', 'dto mapper', 'entities', 'usecase']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Network className="w-6 h-6 text-emerald-400" />,
+    title: 'Service Mesh Sidecars',
+    desc: 'Offload cross-cutting network features (mutual TLS, canary routing weight, and circuit breaking) to sidecar proxies.',
+    link: '/learn/service-mesh',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['service mesh', 'envoy proxy', 'sidecar', 'mtls', 'circuit breaker', 'canary']
   },
 
   // 6. Advanced Concepts
