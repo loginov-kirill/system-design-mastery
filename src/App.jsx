@@ -112,6 +112,33 @@ import LeakyBucketLab from './labs/LeakyBucketLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
+import SlidingWindowLogLab from './labs/SlidingWindowLogLab';
+import WafFilteringLab from './labs/WafFilteringLab';
+import DistributedTracingLab from './labs/DistributedTracingLab';
+import LoggingAggregationLab from './labs/LoggingAggregationLab';
+import MetricsCollectionLab from './labs/MetricsCollectionLab';
+import HealthCheckAggregationLab from './labs/HealthCheckAggregationLab';
+import ChaosMonkeyLab from './labs/ChaosMonkeyLab';
+import DynamicRouterAgentLab from './labs/DynamicRouterAgentLab';
+import EvaluatorOptimizerLab from './labs/EvaluatorOptimizerLab';
+import OrchestratorWorkersLab from './labs/OrchestratorWorkersLab';
+import MultiAgentDebateLab from './labs/MultiAgentDebateLab';
+import SemanticCacheLab from './labs/SemanticCacheLab';
+import IvfVectorAccelerationLab from './labs/IvfVectorAccelerationLab';
+import KnowledgeGraphRagLab from './labs/KnowledgeGraphRagLab';
+import PromptInjectionDefensesLab from './labs/PromptInjectionDefensesLab';
+import OutputRepairLab from './labs/OutputRepairLab';
+import TreeOfThoughtsLab from './labs/TreeOfThoughtsLab';
+import QueryTransformationLab from './labs/QueryTransformationLab';
+import PromptEnsemblingLab from './labs/PromptEnsemblingLab';
+import BlueGreenDeploymentLab from './labs/BlueGreenDeploymentLab';
+import CanaryDeploymentLab from './labs/CanaryDeploymentLab';
+import RollingDeploymentLab from './labs/RollingDeploymentLab';
+import GitOpsSyncLab from './labs/GitOpsSyncLab';
+import ShadowDeploymentLab from './labs/ShadowDeploymentLab';
+import FeatureToggleLab from './labs/FeatureToggleLab';
+import DbMigrationLab from './labs/DbMigrationLab';
+import IacDriftLab from './labs/IacDriftLab';
 
 function App() {
   return (
@@ -214,6 +241,25 @@ function App() {
             <Route path="mtls-handshake" element={<MtlsHandshakeLab />} />
             <Route path="token-bucket" element={<TokenBucketLab />} />
             <Route path="leaky-bucket" element={<LeakyBucketLab />} />
+            <Route path="sliding-window-log" element={<SlidingWindowLogLab />} />
+            <Route path="waf-filtering" element={<WafFilteringLab />} />
+            <Route path="distributed-tracing" element={<DistributedTracingLab />} />
+            <Route path="logging-pipeline" element={<LoggingAggregationLab />} />
+            <Route path="metrics-collection" element={<MetricsCollectionLab />} />
+            <Route path="health-check-aggregation" element={<HealthCheckAggregationLab />} />
+            <Route path="chaos-monkey" element={<ChaosMonkeyLab />} />
+            <Route path="dynamic-router-agent" element={<DynamicRouterAgentLab />} />
+            <Route path="evaluator-optimizer" element={<EvaluatorOptimizerLab />} />
+            <Route path="orchestrator-workers" element={<OrchestratorWorkersLab />} />
+            <Route path="multi-agent-debate" element={<MultiAgentDebateLab />} />
+            <Route path="semantic-cache" element={<SemanticCacheLab />} />
+            <Route path="ivf-vector" element={<IvfVectorAccelerationLab />} />
+            <Route path="graph-rag-triplet" element={<KnowledgeGraphRagLab />} />
+            <Route path="prompt-injection-defenses" element={<PromptInjectionDefensesLab />} />
+            <Route path="output-repair" element={<OutputRepairLab />} />
+            <Route path="tree-of-thoughts" element={<TreeOfThoughtsLab />} />
+            <Route path="query-transformation" element={<QueryTransformationLab />} />
+            <Route path="prompt-ensembling" element={<PromptEnsemblingLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />
@@ -222,6 +268,14 @@ function App() {
             <Route path="oauth" element={<OAuthLab />} />
             <Route path="tls" element={<TlsLab />} />
             <Route path="ci-cd" element={<CiCdLab />} />
+            <Route path="blue-green-deploy" element={<BlueGreenDeploymentLab />} />
+            <Route path="canary-deploy" element={<CanaryDeploymentLab />} />
+            <Route path="rolling-deploy" element={<RollingDeploymentLab />} />
+            <Route path="gitops-sync" element={<GitOpsSyncLab />} />
+            <Route path="shadow-deploy" element={<ShadowDeploymentLab />} />
+            <Route path="feature-toggles" element={<FeatureToggleLab />} />
+            <Route path="db-migrations" element={<DbMigrationLab />} />
+            <Route path="iac-drift" element={<IacDriftLab />} />
             <Route path="challenge-spof" element={<ChallengeSpofLab />} />
             <Route path="rag-pipeline" element={<RagLab />} />
             <Route path="ai-gateway" element={<AiGatewayLab />} />
