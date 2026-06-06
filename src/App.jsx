@@ -85,6 +85,11 @@ import LoadSheddingLab from './labs/LoadSheddingLab';
 import ActiveActiveFailoverLab from './labs/ActiveActiveFailoverLab';
 import ActivePassiveFailoverLab from './labs/ActivePassiveFailoverLab';
 import CacheAsideLab from './labs/CacheAsideLab';
+import WriteThroughLab from './labs/WriteThroughLab';
+import WriteBehindLab from './labs/WriteBehindLab';
+import RefreshAheadLab from './labs/RefreshAheadLab';
+import CacheStampedeLab from './labs/CacheStampedeLab';
+import BloomFilterLab from './labs/BloomFilterLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -166,6 +171,11 @@ function App() {
             <Route path="active-active-failover" element={<ActiveActiveFailoverLab />} />
             <Route path="active-passive-failover" element={<ActivePassiveFailoverLab />} />
             <Route path="cache-aside" element={<CacheAsideLab />} />
+            <Route path="write-through" element={<WriteThroughLab />} />
+            <Route path="write-behind" element={<WriteBehindLab />} />
+            <Route path="refresh-ahead" element={<RefreshAheadLab />} />
+            <Route path="cache-stampede" element={<CacheStampedeLab />} />
+            <Route path="bloom-filter" element={<BloomFilterLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />
