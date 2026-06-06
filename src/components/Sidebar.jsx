@@ -54,6 +54,14 @@ const topics = [
       { name: 'Hexagonal Architecture', path: '/learn/hexagonal-architecture', disabled: false },
       { name: 'Clean Architecture Layers', path: '/learn/clean-architecture', disabled: false },
       { name: 'Service Mesh Sidecar', path: '/learn/service-mesh', disabled: false },
+      { name: 'Serverless Cold Starts', path: '/learn/serverless-scaling', disabled: false },
+      { name: 'Micro-Frontends Composition', path: '/learn/micro-frontends', disabled: false },
+      { name: 'P2P Gossip Protocols', path: '/learn/p2p-gossip', disabled: false },
+      { name: 'Space-Based Architecture', path: '/learn/space-based', disabled: false },
+      { name: 'Lambda Architecture', path: '/learn/lambda-architecture', disabled: false },
+      { name: 'Kappa Architecture', path: '/learn/kappa-architecture', disabled: false },
+      { name: 'WAL Storage Durability', path: '/learn/wal-system', disabled: false },
+      { name: 'LSM-Tree MemTable Sync', path: '/learn/lsm-tree', disabled: false },
     ]
   },
   {

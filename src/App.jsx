@@ -52,6 +52,14 @@ import EventSourcingLab from './labs/EventSourcingLab';
 import HexagonalArchitectureLab from './labs/HexagonalArchitectureLab';
 import CleanArchitectureLab from './labs/CleanArchitectureLab';
 import ServiceMeshLab from './labs/ServiceMeshLab';
+import ServerlessScalingLab from './labs/ServerlessScalingLab';
+import MicroFrontendsLab from './labs/MicroFrontendsLab';
+import P2pGossipLab from './labs/P2pGossipLab';
+import SpaceBasedArchitectureLab from './labs/SpaceBasedArchitectureLab';
+import LambdaArchitectureLab from './labs/LambdaArchitectureLab';
+import KappaArchitectureLab from './labs/KappaArchitectureLab';
+import WalSystemLab from './labs/WalSystemLab';
+import LsmTreeLab from './labs/LsmTreeLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -100,6 +108,14 @@ function App() {
             <Route path="hexagonal-architecture" element={<HexagonalArchitectureLab />} />
             <Route path="clean-architecture" element={<CleanArchitectureLab />} />
             <Route path="service-mesh" element={<ServiceMeshLab />} />
+            <Route path="serverless-scaling" element={<ServerlessScalingLab />} />
+            <Route path="micro-frontends" element={<MicroFrontendsLab />} />
+            <Route path="p2p-gossip" element={<P2pGossipLab />} />
+            <Route path="space-based" element={<SpaceBasedArchitectureLab />} />
+            <Route path="lambda-architecture" element={<LambdaArchitectureLab />} />
+            <Route path="kappa-architecture" element={<KappaArchitectureLab />} />
+            <Route path="wal-system" element={<WalSystemLab />} />
+            <Route path="lsm-tree" element={<LsmTreeLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />

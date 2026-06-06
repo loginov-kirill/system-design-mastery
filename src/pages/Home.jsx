@@ -273,6 +273,86 @@ const labsData = [
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['service mesh', 'envoy proxy', 'sidecar', 'mtls', 'circuit breaker', 'canary']
   },
+  {
+    category: 'Messaging & Events',
+    icon: <Zap className="w-6 h-6 text-emerald-400" />,
+    title: 'Serverless Scaling Mechanics',
+    desc: 'Simulate on-demand MicroVM provisioning. Analyze cold starts vs warm starts, concurrency limits, and automatic scale-to-zero.',
+    link: '/learn/serverless-scaling',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['serverless', 'cold start', 'keep alive', 'microvm', 'autoscaling']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <LayoutGrid className="w-6 h-6 text-emerald-400" />,
+    title: 'Micro-Frontends Composition',
+    desc: 'Decompose frontends into sub-apps. Contrast Module Federation (runtime), Build-Time npm, and Server-Side Includes (SSI).',
+    link: '/learn/micro-frontends',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['micro-frontends', 'module federation', 'webpack', 'ssi', 'decoupled deployment']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Share2 className="w-6 h-6 text-emerald-400" />,
+    title: 'P2P Gossip Protocols',
+    desc: 'Visualize decentralized cluster consensus. Explore epidemic data propagation, anti-entropy healing, and SWIM membership checks.',
+    link: '/learn/p2p-gossip',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['peer-to-peer', 'gossip protocol', 'consensus', 'swim protocol', 'decentralized']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    title: 'Space-Based Architecture',
+    desc: 'Bypass databases via In-Memory Data Grids (IMDG). Explore near-cache writes, active replication grids, and write-behind mirror services.',
+    link: '/learn/space-based',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['space-based', 'imdg', 'in-memory data grid', 'write-behind', 'mirror service']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Lambda Architecture',
+    desc: 'Solve big data velocity and correctness. Isolate low-latency Speed (stream) paths and high-fidelity Batch paths.',
+    link: '/learn/lambda-architecture',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['lambda', 'big data', 'hadoop', 'spark', 'flink', 'speed layer']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    title: 'Kappa Architecture',
+    desc: 'Unify real-time and historical big data processing. Process everything inside a single stream-recomputation engine.',
+    link: '/learn/kappa-architecture',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['kappa', 'stream processing', 'kafka', 'flink', 'log replay']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    title: 'WAL Storage Durability',
+    desc: 'Understand transactional ACID durability. Observe WAL-first sequential disk writes, RAM dirty pages, and lazy checkpoints.',
+    link: '/learn/wal-system',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['wal', 'write-ahead logging', 'storage engine', 'checkpoint', 'recovery']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    title: 'LSM-Tree MemTable Sync',
+    desc: 'Demystify write-optimized storage engines. Observe volatile SkipList MemTable RAM inserts, immutable SSTable flushes, and background compactions.',
+    link: '/learn/lsm-tree',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['lsm-tree', 'memtable', 'sstable', 'compaction', 'nosql']
+  },
 
   // 6. Advanced Concepts
   {
