@@ -703,6 +703,46 @@ const labsData = [
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['competing consumers', 'message queue', 'scalability', 'load balancing', 'rabbitmq']
   },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Claim Check Pattern',
+    desc: 'Bypass message queue payload size limits. Offload heavy binaries to S3 and route only a tiny reference token through SQS.',
+    link: '/learn/claim-check',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['claim check', 'blob storage', 'payload size', 'sqs', 'decoupling']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Sliders className="w-6 h-6 text-emerald-400" />,
+    title: 'Content-Based Router',
+    desc: 'Route messages dynamically on-the-fly. Inspect JSON payload fields and re-direct requests to dedicated isolated queues.',
+    link: '/learn/content-router',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['content-based routing', 'eip', 'message headers', 'payload inspect', 'broker']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    title: 'Message Aggregator',
+    desc: 'Buffer and consolidate high-frequency writes in RAM. Execute high-speed single bulk SQL flushes to PostgreSQL DB.',
+    link: '/learn/message-aggregator',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['aggregator', 'batching', 'buffer pool', 'write consolidation', 'bulk flush']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    title: 'SSE Unidirectional Stream',
+    desc: 'Stream server updates unidirectionally over a single persistent HTTP connection, featuring automatic browser re-connections.',
+    link: '/learn/sse-stream',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['sse', 'server-sent events', 'unidirectional stream', 'http streaming', 'reconnection']
+  },
 
   // 6. Advanced Concepts
   {

@@ -95,6 +95,10 @@ import BackpressureLab from './labs/BackpressureLab';
 import FanOutInLab from './labs/FanOutInLab';
 import EdgeRoutingLab from './labs/EdgeRoutingLab';
 import CompetingConsumersLab from './labs/CompetingConsumersLab';
+import ClaimCheckLab from './labs/ClaimCheckLab';
+import ContentRouterLab from './labs/ContentRouterLab';
+import MessageAggregatorLab from './labs/MessageAggregatorLab';
+import SseStreamLab from './labs/SseStreamLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -186,6 +190,10 @@ function App() {
             <Route path="fan-out-in" element={<FanOutInLab />} />
             <Route path="edge-routing" element={<EdgeRoutingLab />} />
             <Route path="competing-consumers" element={<CompetingConsumersLab />} />
+            <Route path="claim-check" element={<ClaimCheckLab />} />
+            <Route path="content-router" element={<ContentRouterLab />} />
+            <Route path="message-aggregator" element={<MessageAggregatorLab />} />
+            <Route path="sse-stream" element={<SseStreamLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />
