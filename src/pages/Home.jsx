@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
   Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users, Award, Code 
+  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users, Award, Code, RefreshCw, Timer 
 } from 'lucide-react';
 
 const categories = [
@@ -472,6 +472,46 @@ const labsData = [
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['multi-leader', 'active-active', 'split-brain', 'crdt', 'lww', 'operational transformation']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <RefreshCw className="w-6 h-6 text-emerald-400" />,
+    title: 'Circuit Breaker Machine',
+    desc: 'Prevent cascading system failures. Wrap remote microservice calls inside CLOSED, OPEN, and HALF_OPEN state machine conditions.',
+    link: '/learn/circuit-breaker',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['circuit breaker', 'resilience4j', 'fault tolerance', 'state machine', 'fallback']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Bulkhead Resource Isolation',
+    desc: 'Isolate resource pools to survive outages. Partition thread-pools or semaphore limits individually so slow features cannot crash the gateway.',
+    link: '/learn/bulkhead',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['bulkhead', 'thread pool', 'semaphore', 'starvation', 'cascading failure']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    title: 'Retry Backoff & Jitter',
+    desc: 'Survive transient network glitches. Observe double-time Exponential Backoff delays and randomized Jitter to prevent thundering herds.',
+    link: '/learn/retry-pattern',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['retry', 'exponential backoff', 'jitter', 'thundering herd', 'transient fault']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Timer className="w-6 h-6 text-emerald-400" />,
+    title: 'Idempotency Key Handling',
+    desc: 'Handle request timeouts without duplicate processing. Intercept client key headers in Redis, returning cached responses safely.',
+    link: '/learn/idempotency',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['idempotency', 'idempotency key', 'timeout', 'redis cache', 'double charge']
   },
 
   // 6. Advanced Concepts

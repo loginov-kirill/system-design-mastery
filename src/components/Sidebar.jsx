@@ -74,6 +74,10 @@ const topics = [
       { name: 'Sharding Key Routing', path: '/learn/sharding-key-routing', disabled: false },
       { name: 'Vector Clocks Consistency', path: '/learn/vector-clocks', disabled: false },
       { name: 'Multi-Leader Conflict Resolve', path: '/learn/multi-leader-conflict', disabled: false },
+      { name: 'Circuit Breaker Machine', path: '/learn/circuit-breaker', disabled: false },
+      { name: 'Bulkhead Resource Isolation', path: '/learn/bulkhead', disabled: false },
+      { name: 'Retry Backoff & Jitter', path: '/learn/retry-pattern', disabled: false },
+      { name: 'Idempotency Key Handling', path: '/learn/idempotency', disabled: false },
     ]
   },
   {
