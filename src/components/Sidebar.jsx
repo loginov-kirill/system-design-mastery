@@ -83,6 +83,10 @@ const topics = [
       { name: 'DLQ Re-drive Mechanics', path: '/learn/dlq-redrive', disabled: false },
       { name: 'Heartbeat Health Checking', path: '/learn/heartbeat-health', disabled: false },
       { name: 'Raft Consensus Visualizer', path: '/learn/raft-consensus', disabled: false },
+      { name: 'Load Shedding Prioritize', path: '/learn/load-shedding', disabled: false },
+      { name: 'Active-Active Failover', path: '/learn/active-active-failover', disabled: false },
+      { name: 'Active-Passive Standby', path: '/learn/active-passive-failover', disabled: false },
+      { name: 'Cache-Aside Lazy Load', path: '/learn/cache-aside', disabled: false },
     ]
   },
   {

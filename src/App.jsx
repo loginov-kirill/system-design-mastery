@@ -81,6 +81,10 @@ import IdempotentConsumerLab from './labs/IdempotentConsumerLab';
 import DlqRedriveLab from './labs/DlqRedriveLab';
 import HeartbeatHealthLab from './labs/HeartbeatHealthLab';
 import RaftConsensusLab from './labs/RaftConsensusLab';
+import LoadSheddingLab from './labs/LoadSheddingLab';
+import ActiveActiveFailoverLab from './labs/ActiveActiveFailoverLab';
+import ActivePassiveFailoverLab from './labs/ActivePassiveFailoverLab';
+import CacheAsideLab from './labs/CacheAsideLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -158,6 +162,10 @@ function App() {
             <Route path="dlq-redrive" element={<DlqRedriveLab />} />
             <Route path="heartbeat-health" element={<HeartbeatHealthLab />} />
             <Route path="raft-consensus" element={<RaftConsensusLab />} />
+            <Route path="load-shedding" element={<LoadSheddingLab />} />
+            <Route path="active-active-failover" element={<ActiveActiveFailoverLab />} />
+            <Route path="active-passive-failover" element={<ActivePassiveFailoverLab />} />
+            <Route path="cache-aside" element={<CacheAsideLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />

@@ -563,6 +563,46 @@ const labsData = [
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['raft', 'consensus', 'leader election', 'quorum', 'state machine']
   },
+  {
+    category: 'Messaging & Events',
+    icon: <Cpu className="w-6 h-6 text-emerald-400" />,
+    title: 'Load Shedding Prioritize',
+    desc: 'Protect server threads from thrashing. Intercept excess traffic at the gateway, and prioritize high-business transactions during spikes.',
+    link: '/learn/load-shedding',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['load shedding', 'priority', 'thread pool', 'thrashing', 'concurrency limit']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Active-Active Failover',
+    desc: 'Deploy geo-distributed active leaders. Observe geographic Anycast routing, cross-WAN replication, and instant regional disaster failovers.',
+    link: '/learn/active-active-failover',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['active-active', 'multi-master', 'anycast', 'cross-region', 'disaster recovery']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    title: 'Active-Passive Standby',
+    desc: 'Run a single active leader paired with an idle standby. Observe async database replication and standby leader promotion failover.',
+    link: '/learn/active-passive-failover',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['active-passive', 'warm standby', 'leader promotion', 'asynchronous replication', 'failover']
+  },
+  {
+    category: 'Performance',
+    icon: <Database className="w-6 h-6 text-yellow-400" />,
+    title: 'Cache-Aside Lazy Load',
+    desc: 'Understand the industry-standard caching pattern. Observe lazy cache hits and misses, DB transactions, and cache key eviction updates.',
+    link: '/learn/cache-aside',
+    color: 'from-yellow-500/20 to-orange-500/5',
+    borderColor: 'group-hover:border-yellow-500/40',
+    tags: ['cache-aside', 'lazy loading', 'redis', 'key eviction', 'stale cache']
+  },
 
   // 6. Advanced Concepts
   {
