@@ -46,6 +46,9 @@ import ShardingLab from './labs/ShardingLab';
 import MessageQueuesLab from './labs/MessageQueuesLab';
 import PubSubLab from './labs/PubSubLab';
 import EventDrivenLab from './labs/EventDrivenLab';
+import DddBoundedContextsLab from './labs/DddBoundedContextsLab';
+import CqrsLab from './labs/CqrsLab';
+import EventSourcingLab from './labs/EventSourcingLab';
 import JwtLab from './labs/JwtLab';
 import CachingLab from './labs/CachingLab';
 import CdnLab from './labs/CdnLab';
@@ -88,6 +91,9 @@ function App() {
             <Route path="message-queues" element={<MessageQueuesLab />} />
             <Route path="pub-sub" element={<PubSubLab />} />
             <Route path="event-driven" element={<EventDrivenLab />} />
+            <Route path="ddd-bounded-contexts" element={<DddBoundedContextsLab />} />
+            <Route path="cqrs" element={<CqrsLab />} />
+            <Route path="event-sourcing" element={<EventSourcingLab />} />
             <Route path="case-url-shortener" element={<UrlShortenerLab />} />
             <Route path="case-chat-app" element={<ChatAppLab />} />
             <Route path="pathfinding" element={<PathfindingLab />} />

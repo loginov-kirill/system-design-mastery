@@ -48,6 +48,9 @@ const topics = [
       { name: 'Message Queues', path: '/learn/message-queues', disabled: false },
       { name: 'Pub/Sub Systems', path: '/learn/pub-sub', disabled: false },
       { name: 'Event-Driven Design', path: '/learn/event-driven', disabled: false },
+      { name: 'DDD Bounded Contexts', path: '/learn/ddd-bounded-contexts', disabled: false },
+      { name: 'CQRS Engine', path: '/learn/cqrs', disabled: false },
+      { name: 'Event Sourcing Engine', path: '/learn/event-sourcing', disabled: false },
     ]
   },
   {
