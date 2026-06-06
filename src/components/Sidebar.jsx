@@ -66,6 +66,10 @@ const topics = [
       { name: 'Saga Choreography', path: '/learn/saga-choreography', disabled: false },
       { name: 'Two-Phase Commit (2PC)', path: '/learn/two-phase-commit', disabled: false },
       { name: 'Three-Phase Commit (3PC)', path: '/learn/three-phase-commit', disabled: false },
+      { name: 'Transactional Outbox', path: '/learn/transactional-outbox', disabled: false },
+      { name: 'CDC Debezium Log Tailing', path: '/learn/cdc-debezium', disabled: false },
+      { name: 'Database Read Replica Sync', path: '/learn/read-replica-sync', disabled: false },
+      { name: 'Materialized View Pattern', path: '/learn/materialized-view', disabled: false },
     ]
   },
   {
