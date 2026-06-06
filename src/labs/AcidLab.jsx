@@ -1,116 +1,505 @@
-import React, { useState } from 'react';
-import { Database, Lock, User } from 'lucide-react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import ReactFlow, { Background, Controls } from 'reactflow';
+import 'reactflow/dist/style.css';
+import { useSimulationSteps } from '../hooks/useSimulationSteps';
+import { ClientTabs, TerminalLog } from '../components/SharedUI';
+import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import { 
+  Database, Lock, Play, Pause, ChevronLeft, ChevronRight, 
+  RotateCcw, BarChart3, Compass, Layers 
+} from 'lucide-react';
+
+const acidQueries = {
+  DIRTY_READ: {
+    title: 'Read Uncommitted (Dirty Read)',
+    desc: 'Demonstrates a Dirty Read, where Transaction 2 reads modified data from Transaction 1 before Transaction 1 commits. If Transaction 1 aborts/rollbacks, the data Transaction 2 read is completely invalid.',
+    steps: [
+      {
+        desc: "Initial State: Both Transactions Idle",
+        t1: 'Idle',
+        t2: 'Idle',
+        dbValue: 'bal: 100',
+        dbColor: '#eab308',
+        lock: false,
+        edge1Active: false,
+        edge2Active: false,
+        log: "System online. Click Next to begin Transaction 1.",
+        metrics: { dirtyReads: 'No', repeatableReads: 'Yes', locking: 'None', state: 'Idle' }
+      },
+      {
+        desc: "Step 1: Transaction 1 Starts (BEGIN)",
+        t1: 'BEGIN',
+        t2: 'Idle',
+        dbValue: 'bal: 100',
+        dbColor: '#a855f7',
+        lock: false,
+        edge1Active: true,
+        edge1Color: '#a855f7',
+        edge2Active: false,
+        log: "Transaction 1 has issued BEGIN. Transaction session is now active.",
+        metrics: { dirtyReads: 'No', repeatableReads: 'Yes', locking: 'None', state: 'Tx 1 Active' }
+      },
+      {
+        desc: "Step 2: Transaction 1 Updates Balance (Uncommitted Write)",
+        t1: 'UPDATE balance = 150',
+        t2: 'Idle',
+        dbValue: 'bal: 150 (Uncommitted)',
+        dbColor: '#ec4899',
+        lock: true,
+        lockType: 'exclusive',
+        edge1Active: true,
+        edge1Color: '#ec4899',
+        edge2Active: false,
+        log: "Transaction 1 updates the row balance to 150. Under READ UNCOMMITTED, no lock blocks read queries.",
+        metrics: { dirtyReads: 'Threat Present', repeatableReads: 'No', locking: 'No block', state: 'Dirty Buffer Write' }
+      },
+      {
+        desc: "Step 3: Transaction 2 Performs Dirty Read",
+        t1: 'UPDATE balance = 150 (Uncommitted)',
+        t2: 'SELECT balance -> 150',
+        dbValue: 'bal: 150 (Uncommitted)',
+        dbColor: '#ec4899',
+        lock: true,
+        lockType: 'exclusive',
+        edge1Active: false,
+        edge2Active: true,
+        edge2Color: '#38bdf8',
+        log: "Transaction 2 executes a SELECT query and reads the uncommitted balance (150). This is a DIRTY READ!",
+        metrics: { dirtyReads: 'OCCURRED ⚠️', repeatableReads: 'No', locking: 'No block', state: 'Dirty Read' }
+      },
+      {
+        desc: "Step 4: Transaction 1 Aborts (ROLLBACK)",
+        t1: 'ROLLBACK',
+        t2: 'SELECT balance -> 150',
+        dbValue: 'bal: 100 (Reverted)',
+        dbColor: '#ef4444',
+        lock: false,
+        edge1Active: true,
+        edge1Color: '#ef4444',
+        edge2Active: false,
+        log: "Transaction 1 crashes or issues ROLLBACK. Row state reverts to committed value 100. Transaction 2 was reading phantom data!",
+        metrics: { dirtyReads: 'Data Invalidated ❌', repeatableReads: 'No', locking: 'None', state: 'Tx 1 Rollback' }
+      }
+    ]
+  },
+  READ_COMMITTED: {
+    title: 'Read Committed (Non-Repeatable Read)',
+    desc: 'Demonstrates how Read Committed prevents Dirty Reads by forcing queries to read committed snapshots, but fails to prevent Non-Repeatable Reads if data is committed mid-transaction.',
+    steps: [
+      {
+        desc: "Initial State: Both Transactions Idle",
+        t1: 'Idle',
+        t2: 'Idle',
+        dbValue: 'bal: 100',
+        dbColor: '#eab308',
+        lock: false,
+        edge1Active: false,
+        edge2Active: false,
+        log: "System online. Read Committed protects against dirty reads.",
+        metrics: { dirtyReads: 'Prevented', repeatableReads: 'No', locking: 'Write locks', state: 'Idle' }
+      },
+      {
+        desc: "Step 1: Transaction 1 Updates Row",
+        t1: 'BEGIN & UPDATE balance = 150',
+        t2: 'BEGIN',
+        dbValue: 'bal: 100 (Uncommitted: 150)',
+        dbColor: '#a855f7',
+        lock: true,
+        lockType: 'exclusive',
+        edge1Active: true,
+        edge1Color: '#a855f7',
+        edge2Active: false,
+        log: "Tx 1 updates balance to 150, acquiring an exclusive lock. Row is locked for write changes.",
+        metrics: { dirtyReads: 'Prevented', repeatableReads: 'No', locking: 'Write Lock Active', state: 'Exclusive Lock' }
+      },
+      {
+        desc: "Step 2: Transaction 2 Reads Committed MVCC Snapshot",
+        t1: 'Active (Holds Write Lock)',
+        t2: 'SELECT balance -> 100',
+        dbValue: 'bal: 100 (Uncommitted: 150)',
+        dbColor: '#a855f7',
+        lock: true,
+        lockType: 'exclusive',
+        edge1Active: false,
+        edge2Active: true,
+        edge2Color: '#38bdf8',
+        log: "Tx 2 queries balance. Under Read Committed, it cannot see dirty changes, so it reads the committed snapshot (100) from undo logs. No dirty read occurs!",
+        metrics: { dirtyReads: 'Prevented ✅', repeatableReads: 'Pending', locking: 'Write Lock Active', state: 'Committed Scan' }
+      },
+      {
+        desc: "Step 3: Transaction 1 Commits",
+        t1: 'COMMIT',
+        t2: 'Active (Holds Read Snapshot)',
+        dbValue: 'bal: 150 (Committed)',
+        dbColor: '#10b981',
+        lock: false,
+        edge1Active: true,
+        edge1Color: '#10b981',
+        edge2Active: false,
+        log: "Tx 1 commits successfully. Exclusive lock is released. New balance 150 is now committed.",
+        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Threat Present', locking: 'None', state: 'Tx 1 Committed' }
+      },
+      {
+        desc: "Step 4: Transaction 2 Suffers Non-Repeatable Read",
+        t1: 'Committed',
+        t2: 'SELECT balance -> 150',
+        dbValue: 'bal: 150 (Committed)',
+        dbColor: '#10b981',
+        lock: false,
+        edge1Active: false,
+        edge2Active: true,
+        edge2Color: '#ff0055',
+        log: "Tx 2 queries balance again inside the SAME transaction. It now sees the newly committed value of 150. Tx 2 read different values mid-transaction! (Non-Repeatable Read)",
+        metrics: { dirtyReads: 'Prevented ✅', repeatableReads: 'FAILED ⚠️', locking: 'None', state: 'Non-Repeatable Read' }
+      }
+    ]
+  },
+  SERIALIZABLE: {
+    title: 'Serializable Isolation (Two-Phase Locking)',
+    desc: 'Demonstrates Serializable isolation using Two-Phase Locking (2PL). Shared read locks block exclusive write requests completely, resolving concurrency conflicts in a strict serial sequence.',
+    steps: [
+      {
+        desc: "Initial State: Both Transactions Idle",
+        t1: 'Idle',
+        t2: 'Idle',
+        dbValue: 'bal: 100',
+        dbColor: '#eab308',
+        lock: false,
+        edge1Active: false,
+        edge2Active: false,
+        log: "System online. Serializable isolation guarantees absolute consistency.",
+        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Prevented', locking: '2PL Shared/Exclusive', state: 'Idle' }
+      },
+      {
+        desc: "Step 1: Transaction 1 Reads and Acquires Shared Lock",
+        t1: 'BEGIN & SELECT balance -> 100',
+        t2: 'Idle',
+        dbValue: 'bal: 100',
+        dbColor: '#3b82f6',
+        lock: true,
+        lockType: 'shared',
+        edge1Active: true,
+        edge1Color: '#3b82f6',
+        edge2Active: false,
+        log: "Tx 1 starts and reads row. Under Serializable 2PL, a Shared Read Lock is placed. Other transactions can read, but cannot modify this row.",
+        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Guaranteed', locking: 'Shared Lock Active', state: 'Shared Read Lock' }
+      },
+      {
+        desc: "Step 2: Transaction 2 Attempts Update and Gets Blocked",
+        t1: 'Active (Holds Shared Lock)',
+        t2: 'BEGIN & UPDATE balance = 150 (BLOCKED)',
+        dbValue: 'bal: 100',
+        dbColor: '#3b82f6',
+        lock: true,
+        lockType: 'shared',
+        edge1Active: false,
+        edge2Active: true,
+        edge2Color: '#f59e0b',
+        log: "Tx 2 begins and attempts to write/update balance to 150. Since Tx 1 holds a Shared Lock, Tx 2 is BLOCKED and put to sleep.",
+        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Guaranteed', locking: 'Write Request Blocked', state: 'Tx 2 Blocked' }
+      },
+      {
+        desc: "Step 3: Transaction 1 Commits and Releases Shared Lock",
+        t1: 'COMMIT',
+        t2: 'Active (Blocked Waiting...)',
+        dbValue: 'bal: 100',
+        dbColor: '#3b82f6',
+        lock: false,
+        edge1Active: true,
+        edge1Color: '#10b981',
+        edge2Active: false,
+        log: "Tx 1 commits its transaction, successfully releasing its Shared Lock. The database engine wakes up Tx 2.",
+        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Guaranteed', locking: 'Waking Up Tx 2', state: 'Shared Lock Released' }
+      },
+      {
+        desc: "Step 4: Transaction 2 Acquires Exclusive Lock and Updates",
+        t1: 'Inactive',
+        t2: 'UPDATE balance = 150 (SUCCESS)',
+        dbValue: 'bal: 150 (Uncommitted)',
+        dbColor: '#ff0055',
+        lock: true,
+        lockType: 'exclusive',
+        edge1Active: false,
+        edge2Active: true,
+        edge2Color: '#ff0055',
+        log: "Tx 2 is unblocked, immediately acquires an Exclusive write lock on Row #1, and writes balance of 150.",
+        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Guaranteed', locking: 'Exclusive Lock Active', state: 'Exclusive Lock' }
+      },
+      {
+        desc: "Step 5: Transaction 2 Commits and Finishes",
+        t1: 'Inactive',
+        t2: 'COMMIT',
+        dbValue: 'bal: 150 (Committed)',
+        dbColor: '#10b981',
+        lock: false,
+        edge1Active: false,
+        edge2Active: true,
+        edge2Color: '#10b981',
+        log: "Tx 2 commits, storing the balance of 150 permanently and releasing the exclusive lock. Strict serializable sequence complete!",
+        metrics: { dirtyReads: 'Prevented ✅', repeatableReads: 'Guaranteed ✅', locking: 'None', state: 'SUCCESS' }
+      }
+    ]
+  }
+};
 
 export default function AcidLab() {
-  const [step, setStep] = useState(0);
-  const [isolationLevel, setIsolationLevel] = useState('READ_COMMITTED');
+  const [activeScenario, setActiveScenario] = useState('READ_COMMITTED');
+  const scenarioData = acidQueries[activeScenario];
 
-  const scenarios = {
-    READ_COMMITTED: [
-      { id: 0, t1: 'BEGIN', t2: '', db: { bal: 100 }, msg: 'Tx 1 starts.' },
-      { id: 1, t1: 'UPDATE bal = 150', t2: 'BEGIN', db: { bal: 100 }, lock: true, msg: 'Tx 1 updates balance (uncommitted). Row is locked.' },
-      { id: 2, t1: '...', t2: 'SELECT bal', db: { bal: 100 }, lock: true, msg: 'Tx 2 tries to read. Blocked by Tx 1 lock. Reads old value (100).' },
-      { id: 3, t1: 'COMMIT', t2: '...', db: { bal: 150 }, lock: false, msg: 'Tx 1 commits. Lock released.' },
-      { id: 4, t1: '', t2: 'SELECT bal', db: { bal: 150 }, lock: false, msg: 'Tx 2 reads again. Sees new value (150). Non-repeatable read!' },
-    ],
-    SERIALIZABLE: [
-      { id: 0, t1: 'BEGIN', t2: '', db: { bal: 100 }, msg: 'Tx 1 starts.' },
-      { id: 1, t1: 'SELECT bal', t2: 'BEGIN', db: { bal: 100 }, lock: true, lockType: 'shared', msg: 'Tx 1 reads. Acquires shared lock.' },
-      { id: 2, t1: '...', t2: 'UPDATE bal=150', db: { bal: 100 }, lock: true, lockType: 'shared', blocked: 't2', msg: 'Tx 2 tries to update. Blocked by Tx 1 shared lock!' },
-      { id: 3, t1: 'COMMIT', t2: '(Waiting)', db: { bal: 100 }, lock: false, msg: 'Tx 1 commits. Releases lock.' },
-      { id: 4, t1: '', t2: 'UPDATE bal=150', db: { bal: 100 }, lock: true, lockType: 'exclusive', msg: 'Tx 2 unblocked. Acquires exclusive lock and updates.' },
-      { id: 5, t1: '', t2: 'COMMIT', db: { bal: 150 }, lock: false, msg: 'Tx 2 commits.' },
-    ]
+  const { 
+    currentStep, 
+    stepData, 
+    isPlaying, 
+    setIsPlaying, 
+    nextStep, 
+    prevStep, 
+    reset 
+  } = useSimulationSteps(scenarioData.steps, 1800);
+
+  const [logs, setLogs] = useState([]);
+
+  const handleScenarioChange = (scenarioId) => {
+    setActiveScenario(scenarioId);
+    reset();
   };
 
-  const currentScenario = scenarios[isolationLevel];
-  const currentData = currentScenario[step];
+  useEffect(() => {
+    if (stepData) {
+      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      setLogs(prev => [
+        {
+          id: `${currentStep}-${Date.now()}-${Math.random()}`,
+          text: stepData.log,
+          type: stepData.lock ? 'error' : stepData.isSuccess ? 'success' : 'system',
+          timestamp
+        },
+        ...prev
+      ]);
+    }
+  }, [currentStep, stepData]);
+
+  useEffect(() => {
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    setLogs([
+      {
+        id: 'init',
+        text: `ACID Lab loaded. Scenario initialized: ${scenarioData.title}`,
+        type: 'write',
+        timestamp
+      }
+    ]);
+  }, [activeScenario, scenarioData.title]);
+
+  const currentStepData = scenarioData.steps[currentStep];
+
+  // Map the live database and transaction clients into flow node nodes
+  const nodes = [
+    {
+      id: 'client1',
+      type: 'client',
+      position: { x: 40, y: 150 },
+      data: {
+        label: 'Transaction 1',
+        status: currentStepData.t1,
+        color: '#a855f7',
+        isInteractive: false
+      }
+    },
+    {
+      id: 'database',
+      type: 'db',
+      position: { x: 300, y: 150 },
+      data: {
+        label: 'Database Row #1',
+        subLabel: currentStepData.dbValue,
+        color: currentStepData.dbColor,
+        isInteractive: false,
+        icon: currentStepData.lock ? (
+          <Lock 
+            size={18} 
+            className={currentStepData.lockType === 'shared' ? 'text-blue-400' : 'text-rose-500 animate-pulse'} 
+          />
+        ) : undefined
+      }
+    },
+    {
+      id: 'client2',
+      type: 'client',
+      position: { x: 560, y: 150 },
+      data: {
+        label: 'Transaction 2',
+        status: currentStepData.t2,
+        color: '#38bdf8',
+        isInteractive: false
+      }
+    }
+  ];
+
+  // Map animated connection packets
+  const edges = [
+    {
+      id: 'e-client1-db',
+      source: 'client1',
+      target: 'database',
+      animated: currentStepData.edge1Active,
+      style: {
+        stroke: currentStepData.edge1Active ? (currentStepData.edge1Color || '#a855f7') : '#334155',
+        strokeWidth: currentStepData.edge1Active ? 3 : 2,
+        transition: 'all 0.3s ease'
+      }
+    },
+    {
+      id: 'e-client2-db',
+      source: 'client2',
+      target: 'database',
+      animated: currentStepData.edge2Active,
+      style: {
+        stroke: currentStepData.edge2Active ? (currentStepData.edge2Color || '#38bdf8') : '#334155',
+        strokeWidth: currentStepData.edge2Active ? 3 : 2,
+        transition: 'all 0.3s ease'
+      }
+    }
+  ];
 
   return (
-    <div className="h-full w-full bg-[#050510] text-white p-8 overflow-y-auto">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold mb-2 text-cyan-400">ACID Transactions & Isolation</h1>
-        <p className="text-slate-400 mb-8">Understand how databases handle concurrent operations.</p>
+    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+      
+      {/* 1. Transaction Flow Visualizer Canvas */}
+      <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={SharedNodeTypes}
+          edgeTypes={SharedEdgeTypes}
+          fitView
+          fitViewOptions={{ padding: 0.2 }}
+          className="bg-[#050510]"
+          nodesDraggable={true}
+          zoomOnScroll={true}
+          panOnDrag={true}
+        >
+          <Background color="#00ffff" gap={25} size={1} style={{ opacity: 0.08 }} />
+          <Controls className="bg-slate-800 border-slate-700 fill-white" />
+        </ReactFlow>
+      </div>
 
-        <div className="mb-6 flex gap-4">
-            <button 
-                onClick={() => { setIsolationLevel('READ_COMMITTED'); setStep(0); }}
-                className={`px-4 py-2 rounded font-bold ${isolationLevel === 'READ_COMMITTED' ? 'bg-cyan-600' : 'bg-slate-800'}`}
-            >
-                Read Committed
-            </button>
-            <button 
-                onClick={() => { setIsolationLevel('SERIALIZABLE'); setStep(0); }}
-                className={`px-4 py-2 rounded font-bold ${isolationLevel === 'SERIALIZABLE' ? 'bg-cyan-600' : 'bg-slate-800'}`}
-            >
-                Serializable
-            </button>
+      {/* 2. Educational Info Panel */}
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto custom-scrollbar">
+        
+        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+          <Layers className="text-cyan-400" size={24} /> ACID Transactions
+        </h2>
+        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+          CONCURRENCY & TRANSACTION ISOLATION
+        </p>
+
+        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+          The <strong>A.C.I.D.</strong> properties guarantee that database transactions are processed reliably:
+          <br /><br />
+          • <strong>Atomicity</strong>: All operations succeed, or none do (rollback).
+          <br />
+          • <strong>Consistency</strong>: Database transitions from one valid state to another.
+          <br />
+          • <strong>Isolation</strong>: Concurrent transactions do not interfere, controlled via isolation levels.
+          <br />
+          • <strong>Durability</strong>: Committed updates survive system crashes.
+          <br /><br />
+          Adjust isolation levels to watch how locking and snapshot policies solve dirty reads, non-repeatable reads, and serializable block conflicts!
+        </p>
+
+        {/* Live Safety Metrics */}
+        <div className="bg-black/40 border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
+          <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
+            <BarChart3 size={14} className="text-cyan-400" /> Transaction Isolation Metrics
+          </div>
+
+          <div className="space-y-1.5 text-slate-300">
+            <div className="flex justify-between">
+              <span>Dirty Reads Protection:</span>
+              <span className={currentStepData?.metrics?.dirtyReads.includes('OCCURRED') ? 'text-rose-500 font-black' : 'text-emerald-400 font-bold'}>
+                {currentStepData?.metrics?.dirtyReads || 'Yes'}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>Repeatable Reads Isolation:</span>
+              <span className={currentStepData?.metrics?.repeatableReads.includes('FAILED') ? 'text-rose-500 font-black' : 'text-emerald-400 font-bold'}>
+                {currentStepData?.metrics?.repeatableReads || 'Yes'}
+              </span>
+            </div>
+            <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
+              <span>Locking Policy:</span>
+              <span className="text-purple-400 font-bold">
+                {currentStepData?.metrics?.locking || 'None'}
+              </span>
+            </div>
+            <div className="flex justify-between pt-1.5 text-[11px]">
+              <span className="font-bold text-white flex items-center gap-1">
+                <Compass size={14} className="text-emerald-400" /> State:
+              </span>
+              <span className="text-cyan-400 font-black">
+                {currentStepData?.metrics?.state || 'Idle'}
+              </span>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-6 mb-8">
-            {/* Transaction 1 */}
-            <div className="bg-slate-900 border-2 border-purple-500/50 rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-4 text-purple-400 font-bold border-b border-slate-800 pb-2">
-                    <User size={18}/> Transaction 1
-                </div>
-                <div className="font-mono text-sm h-16 text-purple-200">
-                    {currentData.t1}
-                </div>
-            </div>
-
-            {/* Database */}
-            <div className="bg-slate-900 border-2 border-emerald-500/50 rounded-lg p-4 relative">
-                <div className="flex items-center justify-center gap-2 mb-4 text-emerald-400 font-bold border-b border-slate-800 pb-2">
-                    <Database size={18}/> Database row_id=1
-                </div>
-                <div className="flex flex-col items-center justify-center h-16">
-                    <span className="font-mono text-2xl text-emerald-200">bal: {currentData.db.bal}</span>
-                </div>
-                {currentData.lock && (
-                    <motion.div 
-                        initial={{ scale: 0 }} animate={{ scale: 1 }}
-                        className={`absolute top-14 right-4 ${currentData.lockType === 'shared' ? 'text-blue-400' : 'text-rose-500'}`}
-                    >
-                        <Lock size={24} />
-                    </motion.div>
-                )}
-            </div>
-
-            {/* Transaction 2 */}
-            <div className="bg-slate-900 border-2 border-orange-500/50 rounded-lg p-4">
-                <div className="flex items-center gap-2 mb-4 text-orange-400 font-bold border-b border-slate-800 pb-2">
-                    <User size={18}/> Transaction 2
-                </div>
-                <div className={`font-mono text-sm h-16 ${currentData.blocked === 't2' ? 'text-rose-400' : 'text-orange-200'}`}>
-                    {currentData.t2}
-                </div>
-            </div>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-700 rounded-lg p-6 text-center">
-            <p className="text-lg text-cyan-300 font-mono mb-6 min-h-[60px]">{currentData.msg}</p>
+        {/* Configuration / Scenarios */}
+        <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Select Isolation Level</h4>
             
-            <div className="flex justify-center gap-4">
-                <button 
-                    onClick={() => setStep(Math.max(0, step - 1))}
-                    disabled={step === 0}
-                    className="px-6 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 rounded"
-                >
-                    Previous
-                </button>
-                <div className="px-4 py-2 text-slate-400">
-                    Step {step + 1} / {currentScenario.length}
-                </div>
-                <button 
-                    onClick={() => setStep(Math.min(currentScenario.length - 1, step + 1))}
-                    disabled={step === currentScenario.length - 1}
-                    className="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 rounded text-white font-bold"
-                >
-                    Next Step
-                </button>
+            <div>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">Concurrency Scenario</label>
+              <ClientTabs
+                tabs={[
+                  { id: 'DIRTY_READ', label: 'Read Uncommitted' },
+                  { id: 'READ_COMMITTED', label: 'Read Committed' },
+                  { id: 'SERIALIZABLE', label: 'Serializable' }
+                ]}
+                activeTab={activeScenario}
+                onTabChange={handleScenarioChange}
+              />
             </div>
+          </div>
+
+          {/* Simulation Controls */}
+          <div className="flex gap-2">
+            <button
+              onClick={prevStep}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs font-bold transition-all"
+            >
+              Prev
+            </button>
+            <button
+              onClick={() => setIsPlaying(!isPlaying)}
+              className={`flex-1 font-black py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+                isPlaying ? 'bg-rose-500 hover:bg-rose-400 text-white animate-pulse' : 'bg-cyan-500 hover:bg-cyan-400 text-black'
+              }`}
+            >
+              {isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+              {isPlaying ? 'Pause' : 'Auto Play'}
+            </button>
+            <button
+              onClick={nextStep}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs font-bold transition-all"
+            >
+              Next
+            </button>
+            <button
+              onClick={reset}
+              title="Reset Simulation"
+              className="px-3 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
+            >
+              <RotateCcw size={14} />
+            </button>
+          </div>
         </div>
+
+        {/* Event Logger Terminal */}
+        <div className="flex-1 min-h-[150px]">
+          <TerminalLog logs={logs} onClear={() => setLogs([])} maxH="h-44" />
+        </div>
+
       </div>
     </div>
   );
