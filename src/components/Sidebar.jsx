@@ -111,8 +111,10 @@ const topics = [
       category: '6. Advanced Concepts',
       icon: <Shield className="w-4 h-4 text-rose-400" />,
       items: [
-        { name: 'Rate Limiting', path: '/learn/rate-limiting', disabled: false },
-        { name: 'Consistent Hashing', path: '/learn/consistent-hashing', disabled: false },
+      { name: 'Rate Limiting', path: '/learn/rate-limiting', disabled: false },
+      { name: 'Token Bucket Limiter', path: '/learn/token-bucket', disabled: false },
+      { name: 'Leaky Bucket Limiter', path: '/learn/leaky-bucket', disabled: false },
+      { name: 'Consistent Hashing', path: '/learn/consistent-hashing', disabled: false },
         { name: 'Distributed Locking', path: '/learn/distributed-locking', disabled: false },
     ]
   },
@@ -140,6 +142,9 @@ const topics = [
       { name: 'OAuth 2.0 Flow', path: '/learn/oauth', disabled: false },
       { name: 'TLS Handshake', path: '/learn/tls', disabled: false },
       { name: 'Role-Based Access (RBAC)', path: '/learn/rbac-verification', disabled: false },
+      { name: 'Attribute-Based (ABAC)', path: '/learn/abac-engine', disabled: false },
+      { name: 'Token Introspection', path: '/learn/token-introspection', disabled: false },
+      { name: 'Mutual TLS (mTLS) Sync', path: '/learn/mtls-handshake', disabled: false },
     ]
   },
   {

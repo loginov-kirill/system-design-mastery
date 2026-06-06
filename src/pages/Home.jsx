@@ -797,6 +797,26 @@ const labsData = [
   },
   {
     category: 'Advanced Concepts',
+    icon: <Cpu className="w-6 h-6 text-rose-400" />,
+    title: 'Token Bucket Limiter',
+    desc: 'Shape bursting API gateway traffic. Observe pre-warmed token consumption, background refills, and rate-limit drops.',
+    link: '/learn/token-bucket',
+    color: 'from-rose-500/20 to-red-500/5',
+    borderColor: 'group-hover:border-rose-500/40',
+    tags: ['rate limit', 'token bucket', 'traffic shaping', 'api protection', 'gateway']
+  },
+  {
+    category: 'Advanced Concepts',
+    icon: <Layers className="w-6 h-6 text-rose-400" />,
+    title: 'Leaky Bucket Limiter',
+    desc: 'Flatten traffic bursts into a steady, constant stream. Observe queue buffer capacity constraints and background leaks.',
+    link: '/learn/leaky-bucket',
+    color: 'from-rose-500/20 to-red-500/5',
+    borderColor: 'group-hover:border-rose-500/40',
+    tags: ['rate limit', 'leaky bucket', 'traffic shaping', 'smoothing', 'queue buffer']
+  },
+  {
+    category: 'Advanced Concepts',
     icon: <Network className="w-6 h-6 text-rose-400" />,
     title: 'Consistent Hashing',
     desc: 'See how distributed caches minimize data rebalancing when nodes fail or are added.',
@@ -900,6 +920,36 @@ const labsData = [
     color: 'from-teal-500/20 to-emerald-500/5',
     borderColor: 'group-hover:border-teal-500/40',
     tags: ['rbac', 'role-based access control', 'security', 'gateway interceptor', 'permission rule']
+  },
+  {
+    category: 'Security & Auth',
+    icon: <ShieldCheck className="w-6 h-6 text-teal-400" />,
+    title: 'Attribute-Based (ABAC)',
+    desc: 'Secure resources contextually. Combine Subject (role), Resource (class), and Environment (time/device) attributes to enforce fine-grained access policies.',
+    link: '/learn/abac-engine',
+    color: 'from-teal-500/20 to-emerald-500/5',
+    borderColor: 'group-hover:border-teal-500/40',
+    tags: ['abac', 'attribute-based access control', 'security', 'xacml', 'contextual auth']
+  },
+  {
+    category: 'Security & Auth',
+    icon: <Lock className="w-6 h-6 text-teal-400" />,
+    title: 'Token Introspection',
+    desc: 'Leverage instant, centralized token revocation. Query authorization server back-channels to verify opaque reference token session states dynamically.',
+    link: '/learn/token-introspection',
+    color: 'from-teal-500/20 to-emerald-500/5',
+    borderColor: 'group-hover:border-teal-500/40',
+    tags: ['introspection', 'oauth 2.0', 'opaque token', 'reference token', 'revocation']
+  },
+  {
+    category: 'Security & Auth',
+    icon: <RefreshCw className="w-6 h-6 text-teal-400" />,
+    title: 'Mutual TLS (mTLS) Sync',
+    desc: 'Enforce Zero-Trust cryptographic network boundaries. Step through bidirectional client-server X.509 certificate root CA verifications.',
+    link: '/learn/mtls-handshake',
+    color: 'from-teal-500/20 to-emerald-500/5',
+    borderColor: 'group-hover:border-teal-400/40',
+    tags: ['mtls', 'mutual tls', 'handshake', 'encryption', 'pki', 'zero-trust']
   },
 
   // 10. Dev Workflows
