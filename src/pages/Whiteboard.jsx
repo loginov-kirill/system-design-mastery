@@ -1,0 +1,849 @@
+import React, { useCallback, useState, useRef, useEffect } from 'react';
+import ReactFlow, { 
+  Background, 
+  useNodesState, 
+  useEdgesState, 
+  addEdge, 
+  Position, 
+  Handle,
+  Controls,
+  Panel
+} from 'reactflow';
+import 'reactflow/dist/style.css';
+import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import { 
+  MonitorSmartphone, 
+  Server, 
+  Database, 
+  ArrowRightLeft, 
+  Cpu, 
+  Blocks, 
+  Network, 
+  Trash2, 
+  Plus, 
+  Save, 
+  RotateCcw, 
+  BookOpen, 
+  Sparkles, 
+  HelpCircle, 
+  Sliders, 
+  Zap, 
+  Eye, 
+  Info,
+  Layers,
+  Power,
+  SlidersHorizontal,
+  ChevronRight
+} from 'lucide-react';
+
+// Custom local whiteboard node (Note)
+const NoteNode = ({ data }) => {
+  return (
+    <div style={{
+      background: '#0d1527',
+      color: data.color || '#94a3b8',
+      border: `2px dashed ${data.color || '#475569'}`,
+      borderRadius: '8px',
+      padding: '12px',
+      fontSize: '11px',
+      fontFamily: 'monospace',
+      width: 140,
+      textAlign: 'center',
+      boxShadow: `0 0 10px ${data.color ? data.color + '20' : 'rgba(148, 163, 184, 0.1)'}`,
+      position: 'relative'
+    }}>
+      <Handle type="target" position={Position.Left} style={{ opacity: data.isInteractive ? 1 : 0, width: 8, height: 8, background: '#1e293b', border: '2px solid #38bdf8' }} />
+      <div className="font-bold text-slate-300" style={{ color: data.color }}>{data.label || 'Note'}</div>
+      {data.subLabel && <div className="text-[10px] text-slate-500 mt-1">{data.subLabel}</div>}
+      <Handle type="source" position={Position.Right} style={{ opacity: data.isInteractive ? 1 : 0, width: 8, height: 8, background: '#1e293b', border: '2px solid #38bdf8' }} />
+    </div>
+  );
+};
+
+// Combine all custom nodes
+const nodeTypes = {
+  ...SharedNodeTypes,
+  note: NoteNode
+};
+
+// Standard templates definitions
+const templates = {
+  blank: { nodes: [], edges: [] },
+  basic: {
+    nodes: [
+      { id: 'client-1', type: 'client', data: { label: 'Client App', color: '#0ff', isInteractive: true }, position: { x: 80, y: 220 } },
+      { id: 'srv-1', type: 'server', data: { label: 'Node Server', subLabel: 'Node-01', load: 3, maxLoad: 10, color: '#3b82f6', isInteractive: true, showSpecs: false }, position: { x: 300, y: 220 } },
+      { id: 'db-1', type: 'db', data: { label: 'Primary DB', subLabel: 'PostgreSQL', color: '#eab308', isInteractive: true }, position: { x: 520, y: 220 } }
+    ],
+    edges: [
+      { id: 'e-c-s', source: 'client-1', target: 'srv-1', type: 'packetEdge', style: { stroke: '#06b6d4', strokeWidth: 2 }, data: { isAnimated: true, color: '#0ff', packets: [] } },
+      { id: 'e-s-d', source: 'srv-1', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, data: { isAnimated: true, color: '#eab308', packets: [] } }
+    ]
+  },
+  highAvailability: {
+    nodes: [
+      { id: 'client-1', type: 'client', data: { label: 'Browser Client', color: '#0ff', isInteractive: true }, position: { x: 40, y: 220 } },
+      { id: 'lb-1', type: 'loadBalancer', data: { label: 'Nginx LB', subLabel: 'Round-Robin', color: '#10b981', isInteractive: true }, position: { x: 220, y: 220 } },
+      { id: 'srv-1', type: 'server', data: { label: 'Web Srv 01', subLabel: 'v1.4.0', load: 1, maxLoad: 10, color: '#3b82f6', isInteractive: true, showSpecs: true }, position: { x: 420, y: 100 } },
+      { id: 'srv-2', type: 'server', data: { label: 'Web Srv 02', subLabel: 'v1.4.0', load: 2, maxLoad: 10, color: '#3b82f6', isInteractive: true, showSpecs: true }, position: { x: 420, y: 340 } },
+      { id: 'db-1', type: 'leaderDb', data: { label: 'Primary DB', subLabel: 'Active-Write', color: '#eab308', isInteractive: true }, position: { x: 650, y: 100 } },
+      { id: 'db-2', type: 'replicaDb', data: { label: 'Replica DB', subLabel: 'Read-Only', color: '#a855f7', isInteractive: true, lag: 1 }, position: { x: 650, y: 340 } }
+    ],
+    edges: [
+      { id: 'e-c-lb', source: 'client-1', target: 'lb-1', type: 'packetEdge', style: { stroke: '#0ff', strokeWidth: 2 }, data: { isAnimated: true, color: '#0ff', packets: [] } },
+      { id: 'e-lb-s1', source: 'lb-1', target: 'srv-1', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, data: { isAnimated: true, color: '#10b981', packets: [] } },
+      { id: 'e-lb-s2', source: 'lb-1', target: 'srv-2', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, data: { isAnimated: true, color: '#10b981', packets: [] } },
+      { id: 'e-s1-db1', source: 'srv-1', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, data: { isAnimated: true, color: '#eab308', packets: [] } },
+      { id: 'e-s2-db1', source: 'srv-2', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, data: { isAnimated: true, color: '#eab308', packets: [] } },
+      { id: 'e-db1-db2', source: 'db-1', target: 'db-2', type: 'packetEdge', style: { stroke: '#a855f7', strokeWidth: 2 }, data: { isAnimated: true, color: '#a855f7', packets: [] } }
+    ]
+  },
+  microservices: {
+    nodes: [
+      { id: 'c-1', type: 'client', data: { label: 'Mobile Client', color: '#0ff', isInteractive: true }, position: { x: 40, y: 220 } },
+      { id: 'gw-1', type: 'proxy', data: { label: 'API Gateway', subLabel: 'Routing Middleware', color: '#10b981', size: 90, isInteractive: true }, position: { x: 200, y: 220 } },
+      { id: 'svc-1', type: 'service', data: { label: 'Auth Service', load: 15, maxLoad: 100, color: '#3b82f6', isInteractive: true }, position: { x: 380, y: 80 } },
+      { id: 'svc-2', type: 'service', data: { label: 'Order Service', load: 42, maxLoad: 100, color: '#a855f7', isInteractive: true }, position: { x: 380, y: 220 } },
+      { id: 'svc-3', type: 'service', data: { label: 'Payment API', load: 5, maxLoad: 100, color: '#f43f5e', isInteractive: true }, position: { x: 380, y: 360 } },
+      { id: 'cache-1', type: 'cache', data: { label: 'Redis Cache', subLabel: 'Token Store', color: '#ec4899', isInteractive: true }, position: { x: 580, y: 80 } },
+      { id: 'db-1', type: 'db', data: { label: 'Orders Store', subLabel: 'MongoDB', color: '#eab308', isInteractive: true }, position: { x: 580, y: 220 } }
+    ],
+    edges: [
+      { id: 'e-c-gw', source: 'c-1', target: 'gw-1', type: 'packetEdge', style: { stroke: '#0ff', strokeWidth: 2 }, data: { isAnimated: true, color: '#0ff', packets: [] } },
+      { id: 'e-gw-s1', source: 'gw-1', target: 'svc-1', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, data: { isAnimated: true, color: '#10b981', packets: [] } },
+      { id: 'e-gw-s2', source: 'gw-1', target: 'svc-2', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, data: { isAnimated: true, color: '#10b981', packets: [] } },
+      { id: 'e-gw-s3', source: 'gw-1', target: 'svc-3', type: 'packetEdge', style: { stroke: '#10b981', strokeWidth: 2 }, data: { isAnimated: true, color: '#10b981', packets: [] } },
+      { id: 'e-s1-c', source: 'svc-1', target: 'cache-1', type: 'packetEdge', style: { stroke: '#ec4899', strokeWidth: 2 }, data: { isAnimated: true, color: '#ec4899', packets: [] } },
+      { id: 'e-s2-d', source: 'svc-2', target: 'db-1', type: 'packetEdge', style: { stroke: '#eab308', strokeWidth: 2 }, data: { isAnimated: true, color: '#eab308', packets: [] } }
+    ]
+  },
+  aiPipeline: {
+    nodes: [
+      { id: 'c-1', type: 'client', data: { label: 'User Chat Interface', color: '#0ff', isInteractive: true }, position: { x: 40, y: 220 } },
+      { id: 'srv-1', type: 'server', data: { label: 'Orchestrator', subLabel: 'Agentic router', load: 1, maxLoad: 10, color: '#3b82f6', isInteractive: true, showSpecs: true }, position: { x: 260, y: 220 } },
+      { id: 'db-1', type: 'db', data: { label: 'Vector Index', subLabel: 'Pinecone HNSW', color: '#ec4899', isInteractive: true }, position: { x: 480, y: 120 } },
+      { id: 'srv-2', type: 'server', data: { label: 'LLM Inference', subLabel: 'vLLM - Llama 3', load: 0, maxLoad: 20, color: '#a855f7', isInteractive: true, showSpecs: true }, position: { x: 480, y: 320 } }
+    ],
+    edges: [
+      { id: 'e-c-orch', source: 'c-1', target: 'srv-1', type: 'packetEdge', style: { stroke: '#0ff', strokeWidth: 2 }, data: { isAnimated: true, color: '#0ff', packets: [] } },
+      { id: 'e-orch-vec', source: 'srv-1', target: 'db-1', type: 'packetEdge', style: { stroke: '#ec4899', strokeWidth: 2 }, data: { isAnimated: true, color: '#ec4899', packets: [] } },
+      { id: 'e-orch-llm', source: 'srv-1', target: 'srv-2', type: 'packetEdge', style: { stroke: '#a855f7', strokeWidth: 2 }, data: { isAnimated: true, color: '#a855f7', packets: [] } }
+    ]
+  }
+};
+
+export default function Whiteboard() {
+  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  
+  const [selectedNode, setSelectedNode] = useState(null);
+  const [selectedEdge, setSelectedEdge] = useState(null);
+  const [activeTemplate, setActiveTemplate] = useState('basic');
+  const [isSimulating, setIsSimulating] = useState(false);
+
+  const packetsRef = useRef([]);
+  const packetIdCounter = useRef(0);
+  const animationFrameRef = useRef();
+
+  // Load initial board or save on localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem('sys_whiteboard');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.nodes && parsed.edges) {
+          setNodes(parsed.nodes);
+          setEdges(parsed.edges);
+          setActiveTemplate('custom');
+          return;
+        }
+      } catch (e) {
+        console.error('Error loading saved whiteboard', e);
+      }
+    }
+    // Fallback to basic template on fresh load
+    applyTemplate('basic');
+  }, []);
+
+  // Save changes to local storage when state changes
+  const saveToLocalStorage = useCallback((currentNodes, currentEdges) => {
+    localStorage.setItem('sys_whiteboard', JSON.stringify({ nodes: currentNodes, edges: currentEdges }));
+  }, []);
+
+  // Sync manual settings edits to local storage
+  useEffect(() => {
+    if (nodes.length > 0) {
+      saveToLocalStorage(nodes, edges);
+    }
+  }, [nodes, edges, saveToLocalStorage]);
+
+  // Request Simulation Loop
+  const animate = useCallback(() => {
+    let stateChanged = false;
+    const activePackets = [];
+
+    for (let i = 0; i < packetsRef.current.length; i++) {
+      const p = packetsRef.current[i];
+      p.progress += 0.015; // Speed factor
+      
+      if (p.progress >= 1) {
+        stateChanged = true;
+      } else {
+        activePackets.push(p);
+      }
+    }
+
+    packetsRef.current = activePackets;
+
+    if (activePackets.length > 0 || stateChanged) {
+      setEdges((eds) => 
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
+    }
+
+    animationFrameRef.current = requestAnimationFrame(animate);
+  }, [setEdges]);
+
+  useEffect(() => {
+    animationFrameRef.current = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animationFrameRef.current);
+  }, [animate]);
+
+  // Trigger custom packet flow
+  const triggerSimulationFlow = () => {
+    if (edges.length === 0) return;
+    setIsSimulating(true);
+    
+    // Spawn packets on all edges sequentially
+    edges.forEach((edge) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId: edge.id,
+        progress: 0,
+        color: edge.data?.color || edge.style?.stroke || '#0ff',
+        label: edge.data?.label || ''
+      });
+    });
+
+    setTimeout(() => {
+      setIsSimulating(false);
+    }, 1500);
+  };
+
+  // Connection Handler
+  const onConnect = useCallback((connection) => {
+    setEdges((eds) => {
+      const newEdge = {
+        ...connection,
+        id: `e-${connection.source}-${connection.target}-${Date.now()}`,
+        type: 'packetEdge',
+        style: { stroke: '#06b6d4', strokeWidth: 2 },
+        data: { isAnimated: true, color: '#06b6d4', packets: [] }
+      };
+      const updated = addEdge(newEdge, eds);
+      saveToLocalStorage(nodes, updated);
+      return updated;
+    });
+  }, [setEdges, nodes, saveToLocalStorage]);
+
+  // Click selectors
+  const onNodeClick = useCallback((event, node) => {
+    setSelectedNode(node);
+    setSelectedEdge(null);
+  }, []);
+
+  const onEdgeClick = useCallback((event, edge) => {
+    setSelectedEdge(edge);
+    setSelectedNode(null);
+  }, []);
+
+  const onPaneClick = useCallback(() => {
+    setSelectedNode(null);
+    setSelectedEdge(null);
+  }, []);
+
+  // Create Node Helper
+  const addComponent = (type, details) => {
+    const id = `${type}-${Date.now()}`;
+    const newNode = {
+      id,
+      type,
+      position: { 
+        x: 180 + Math.random() * 140, 
+        y: 120 + Math.random() * 140 
+      },
+      data: { 
+        ...details, 
+        isInteractive: true 
+      }
+    };
+    
+    setNodes((nds) => {
+      const updated = [...nds, newNode];
+      saveToLocalStorage(updated, edges);
+      return updated;
+    });
+    setSelectedNode(newNode);
+    setSelectedEdge(null);
+    setActiveTemplate('custom');
+  };
+
+  // Apply Predefined Template
+  const applyTemplate = (key) => {
+    const t = templates[key];
+    if (t) {
+      // Clear anims
+      packetsRef.current = [];
+      setNodes(t.nodes.map(n => JSON.parse(JSON.stringify(n))));
+      setEdges(t.edges.map(e => JSON.parse(JSON.stringify(e))));
+      setSelectedNode(null);
+      setSelectedEdge(null);
+      setActiveTemplate(key);
+      saveToLocalStorage(t.nodes, t.edges);
+    }
+  };
+
+  // Node updates
+  const updateNodeData = (nodeId, updatedFields) => {
+    setNodes((nds) => {
+      const nextNodes = nds.map((n) => {
+        if (n.id === nodeId) {
+          return {
+            ...n,
+            data: {
+              ...n.data,
+              ...updatedFields
+            }
+          };
+        }
+        return n;
+      });
+      // Keep selected sync'd
+      const updatedNode = nextNodes.find((n) => n.id === nodeId);
+      setSelectedNode(updatedNode);
+      return nextNodes;
+    });
+  };
+
+  // Edge updates
+  const updateEdgeData = (edgeId, color, label) => {
+    setEdges((eds) => {
+      const nextEdges = eds.map((e) => {
+        if (e.id === edgeId) {
+          return {
+            ...e,
+            style: { ...e.style, stroke: color },
+            data: { ...e.data, color, label }
+          };
+        }
+        return e;
+      });
+      const updatedEdge = nextEdges.find((e) => e.id === edgeId);
+      setSelectedEdge(updatedEdge);
+      return nextEdges;
+    });
+  };
+
+  // Delete node
+  const deleteNode = (nodeId) => {
+    setNodes((nds) => {
+      const updated = nds.filter((n) => n.id !== nodeId);
+      setSelectedNode(null);
+      return updated;
+    });
+    setEdges((eds) => eds.filter((e) => e.source !== nodeId && e.target !== nodeId));
+    setActiveTemplate('custom');
+  };
+
+  // Delete edge
+  const deleteEdge = (edgeId) => {
+    setEdges((eds) => {
+      const updated = eds.filter((e) => e.id !== edgeId);
+      setSelectedEdge(null);
+      return updated;
+    });
+    setActiveTemplate('custom');
+  };
+
+  // Reset/Clear board
+  const clearBoard = () => {
+    if (window.confirm('Clear your custom system design?')) {
+      packetsRef.current = [];
+      setNodes([]);
+      setEdges([]);
+      setSelectedNode(null);
+      setSelectedEdge(null);
+      setActiveTemplate('blank');
+      localStorage.removeItem('sys_whiteboard');
+    }
+  };
+
+  return (
+    <div className="h-full w-full bg-[#050510] text-slate-300 flex flex-col md:flex-row overflow-hidden relative select-none">
+      
+      {/* 1. COMPONENT TOOLBOX (LEFT SIDEBAR) */}
+      <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-cyan-500/10 bg-[#070b19] flex flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20">
+        <div className="p-4 border-b border-cyan-500/10 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
+            <h2 className="font-bold text-sm text-white tracking-widest uppercase font-mono">Toolbox</h2>
+          </div>
+          <span className="text-[10px] bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 px-2 py-0.5 rounded font-mono">DRAG & CLICK</span>
+        </div>
+
+        {/* Nodes Grid */}
+        <div className="p-4 space-y-5">
+          <div>
+            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">User & Entry Nodes</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => addComponent('client', { label: 'Browser App', color: '#00ffff' })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-cyan-500/10 hover:border-cyan-500/40 hover:bg-cyan-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <MonitorSmartphone className="w-5 h-5 text-cyan-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Client</span>
+              </button>
+              <button
+                onClick={() => addComponent('loadBalancer', { label: 'Load Balancer', subLabel: 'L7 Nginx', color: '#10b981' })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <Network className="w-5 h-5 text-emerald-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Balancer</span>
+              </button>
+              <button
+                onClick={() => addComponent('proxy', { label: 'API Gateway', subLabel: 'OAuth Gate', color: '#10b981', size: 90 })}
+                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2 bg-black/30 border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <ArrowRightLeft className="w-5 h-5 text-emerald-400 group-hover:rotate-180 transition-transform duration-500" />
+                <span className="font-mono text-[10px]">API Gateway / Proxy</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">Compute & Logic</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => addComponent('server', { label: 'App Server', subLabel: 'API Node', load: 0, maxLoad: 10, color: '#3b82f6', showSpecs: false })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-blue-500/10 hover:border-blue-500/40 hover:bg-blue-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <Server className="w-5 h-5 text-blue-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Web Server</span>
+              </button>
+              <button
+                onClick={() => addComponent('service', { label: 'Auth Service', load: 0, maxLoad: 100, color: '#8b5cf6' })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <Blocks className="w-5 h-5 text-purple-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Microservice</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">Data & Memory</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => addComponent('db', { label: 'Postgres DB', subLabel: 'SQL Store', color: '#eab308' })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <Database className="w-5 h-5 text-yellow-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Database</span>
+              </button>
+              <button
+                onClick={() => addComponent('cache', { label: 'Redis Cache', subLabel: 'KV Cache', color: '#ec4899' })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-pink-500/10 hover:border-pink-500/40 hover:bg-pink-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <Database className="w-5 h-5 text-pink-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Cache</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">Specialized nodes</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => addComponent('leaderDb', { label: 'Master DB', subLabel: 'Write Node', color: '#eab308' })}
+                className="flex flex-col items-center justify-center p-3.5 bg-black/30 border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-[10px] cursor-pointer group text-center"
+              >
+                <Database className="w-5 h-5 text-yellow-400 mb-1.5" />
+                <span className="font-mono leading-none">Leader DB</span>
+              </button>
+              <button
+                onClick={() => addComponent('replicaDb', { label: 'Replica DB', subLabel: 'Read Replica', color: '#a855f7', lag: 0 })}
+                className="flex flex-col items-center justify-center p-3.5 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-[10px] cursor-pointer group text-center"
+              >
+                <Database className="w-5 h-5 text-purple-400 mb-1.5" />
+                <span className="font-mono leading-none">Replica DB</span>
+              </button>
+              <button
+                onClick={() => addComponent('note', { label: 'Notes...', subLabel: 'Architectural note', color: '#94a3b8' })}
+                className="col-span-2 flex items-center justify-center gap-2 p-2 bg-black/30 border border-dashed border-slate-700 hover:border-slate-500 hover:bg-white/5 rounded-lg transition-all text-xs cursor-pointer"
+              >
+                <span className="font-mono text-[11px] text-slate-400">Add Text Annotation</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Board actions */}
+        <div className="p-4 mt-auto border-t border-cyan-500/10 space-y-2">
+          <button
+            onClick={clearBoard}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-mono font-bold border border-red-500/20 text-red-500 bg-red-950/20 hover:bg-red-500 hover:text-black rounded transition-all cursor-pointer shadow-[0_0_10px_rgba(239,68,68,0.05)] hover:shadow-[0_0_15px_rgba(239,68,68,0.2)]"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Clear Canvas
+          </button>
+        </div>
+      </aside>
+
+      {/* 2. MAIN CANVAS VIEWPORT (CENTER) */}
+      <main className="flex-1 relative h-full w-full overflow-hidden flex flex-col">
+        
+        {/* Top Control Bar */}
+        <header className="h-14 bg-[#0a0f1e] border-b border-cyan-500/10 flex items-center justify-between px-6 z-10 shrink-0">
+          <div className="flex items-center gap-4">
+            <div>
+              <h1 className="text-white font-black text-sm tracking-wider uppercase font-mono flex items-center gap-1.5">
+                <SlidersHorizontal className="w-4 h-4 text-cyan-400" />
+                SYSTEM DESIGN WHITEBOARD
+              </h1>
+            </div>
+
+            {/* Template Selector dropdown */}
+            <div className="flex items-center gap-2 bg-black/40 border border-slate-800 rounded-lg px-2 py-1 ml-4 text-xs font-mono">
+              <span className="text-slate-500">Template:</span>
+              <select
+                value={activeTemplate}
+                onChange={(e) => applyTemplate(e.target.value)}
+                className="bg-transparent text-cyan-400 focus:outline-none cursor-pointer pr-1 font-bold font-mono"
+              >
+                <option value="blank">Blank Slate</option>
+                <option value="basic">Three-Tier Architecture</option>
+                <option value="highAvailability">High Availability Setup</option>
+                <option value="microservices">Microservices & Cache</option>
+                <option value="aiPipeline">RAG AI Pipeline</option>
+                <option value="custom" disabled>Custom Drawing</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={triggerSimulationFlow}
+              disabled={edges.length === 0}
+              className={`flex items-center gap-2 px-4 py-1.5 text-xs font-mono font-bold rounded transition-all cursor-pointer ${
+                isSimulating 
+                  ? 'bg-amber-400 text-black shadow-[0_0_15px_rgba(251,191,36,0.5)]' 
+                  : 'bg-cyan-500 text-black hover:bg-cyan-400 disabled:opacity-30 disabled:cursor-not-allowed shadow-[0_0_10px_rgba(6,182,212,0.3)] hover:shadow-[0_0_20px_rgba(6,182,212,0.5)]'
+              }`}
+            >
+              <Zap className={`w-3.5 h-3.5 ${isSimulating ? 'animate-bounce' : ''}`} />
+              {isSimulating ? 'SIMULATING...' : 'SIMULATE REQUESTS'}
+            </button>
+          </div>
+        </header>
+
+        {/* Interactive React Flow Area */}
+        <div className="flex-1 w-full h-full relative bg-[#050510]">
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            nodeTypes={nodeTypes}
+            edgeTypes={SharedEdgeTypes}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            onNodeClick={onNodeClick}
+            onEdgeClick={onEdgeClick}
+            onPaneClick={onPaneClick}
+            fitView
+            fitViewOptions={{ padding: 0.15 }}
+            className="whiteboard-flow"
+          >
+            <Background color="#00ffff" gap={25} size={1} style={{ opacity: 0.07 }} />
+            <Controls className="!bg-[#070b19] !border-cyan-500/10 !shadow-[0_0_15px_rgba(0,0,0,0.5)] [&>button]:!bg-transparent [&>button]:!border-cyan-500/10 [&>button]:!text-cyan-400 [&>button]:hover:!bg-cyan-500/10 [&>svg]:!fill-current" />
+            
+            {/* Help/Instruction Panel Layer inside Canvas */}
+            {nodes.length === 0 && (
+              <Panel position="top-center" className="bg-black/60 backdrop-blur-md border border-dashed border-cyan-500/20 rounded-xl p-5 max-w-sm text-center select-none shadow-[0_10px_30px_rgba(0,0,0,0.5)] mt-12 pointer-events-none">
+                <Info className="w-6 h-6 text-cyan-400 mx-auto mb-2 animate-bounce" />
+                <h4 className="text-white text-xs font-black uppercase tracking-widest mb-1.5 font-mono">Empty Canvas</h4>
+                <p className="text-slate-400 text-[11px] leading-relaxed">
+                  Use the left **Toolbox** to instantiate components, or select a predefined template to jumpstart. Connect them by dragging handles!
+                </p>
+              </Panel>
+            )}
+          </ReactFlow>
+        </div>
+      </main>
+
+      {/* 3. INSPECTOR Drawer & Control Panel (RIGHT SIDEBAR) */}
+      <aside className="w-full md:w-80 border-t md:border-t-0 md:border-l border-cyan-500/10 bg-[#070b19] flex flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20">
+        
+        {/* Title bar */}
+        <div className="p-4 border-b border-cyan-500/10 flex items-center gap-2">
+          <Sliders className="w-4 h-4 text-cyan-400" />
+          <h2 className="font-bold text-sm text-white tracking-widest uppercase font-mono">Inspector</h2>
+        </div>
+
+        {/* Dynamic content rendering based on what is selected */}
+        <div className="p-5 flex-1 flex flex-col gap-6">
+          
+          {selectedNode ? (
+            <div className="space-y-6">
+              {/* Header Details */}
+              <div className="flex items-center gap-3 bg-black/40 border border-slate-800 p-3.5 rounded-lg">
+                <div className="w-9 h-9 rounded bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                  <Server className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-[9px] text-cyan-500 font-mono font-bold uppercase tracking-widest">
+                    NODE: {selectedNode.type.toUpperCase()}
+                  </span>
+                  <div className="text-[10px] text-slate-500 font-mono truncate max-w-[150px]">
+                    ID: {selectedNode.id}
+                  </div>
+                </div>
+              </div>
+
+              {/* Title / Label Input */}
+              <div className="space-y-2">
+                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest font-mono block">Node Title</label>
+                <input
+                  type="text"
+                  value={selectedNode.data.label || ''}
+                  onChange={(e) => updateNodeData(selectedNode.id, { label: e.target.value })}
+                  placeholder="e.g. Orders Service"
+                  className="w-full bg-black/40 border border-slate-800 focus:border-cyan-500 focus:outline-none px-3 py-2 text-sm text-white rounded-lg font-mono"
+                />
+              </div>
+
+              {/* Subtitle / Spec Input */}
+              <div className="space-y-2">
+                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest font-mono block">Subtitle / Description</label>
+                <input
+                  type="text"
+                  value={selectedNode.data.subLabel || ''}
+                  onChange={(e) => updateNodeData(selectedNode.id, { subLabel: e.target.value })}
+                  placeholder="e.g. v1.2.0, PostgreSQL"
+                  className="w-full bg-black/40 border border-slate-800 focus:border-cyan-500 focus:outline-none px-3 py-2 text-sm text-white rounded-lg font-mono"
+                />
+              </div>
+
+              {/* Node Custom Color Theme */}
+              <div className="space-y-2.5">
+                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest font-mono block">Neon Theme Color</label>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { hex: '#00ffff', name: 'Cyan' },
+                    { hex: '#10b981', name: 'Emerald' },
+                    { hex: '#3b82f6', name: 'Blue' },
+                    { hex: '#a855f7', name: 'Purple' },
+                    { hex: '#ec4899', name: 'Pink' },
+                    { hex: '#eab308', name: 'Yellow' },
+                    { hex: '#ff0055', name: 'Crimson' },
+                    { hex: '#94a3b8', name: 'Slate' }
+                  ].map((colorObj) => (
+                    <button
+                      key={colorObj.hex}
+                      onClick={() => updateNodeData(selectedNode.id, { color: colorObj.hex })}
+                      style={{ background: `${colorObj.hex}15`, borderColor: colorObj.hex, color: colorObj.hex }}
+                      className={`px-2 py-1 border text-[9px] font-mono font-bold uppercase rounded cursor-pointer transition-all ${
+                        selectedNode.data.color === colorObj.hex ? 'ring-2 ring-white/40 shadow-[0_0_10px_rgba(255,255,255,0.1)] font-black' : 'opacity-60'
+                      }`}
+                    >
+                      {colorObj.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Interactive State toggles for Server / Service Nodes */}
+              {(selectedNode.type === 'server' || selectedNode.type === 'service' || selectedNode.type === 'replicaDb') && (
+                <div className="space-y-4 border-t border-slate-800/60 pt-4">
+                  
+                  {/* Load bar configuration */}
+                  {selectedNode.data.maxLoad > 0 && (
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center text-[10px] font-mono uppercase font-bold text-slate-400">
+                        <span>Simulated Server Load</span>
+                        <span className="text-cyan-400">{Math.floor(selectedNode.data.load || 0)} / {selectedNode.data.maxLoad}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max={selectedNode.data.maxLoad}
+                        step="1"
+                        value={selectedNode.data.load || 0}
+                        onChange={(e) => updateNodeData(selectedNode.id, { load: Number(e.target.value) })}
+                        className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-black rounded"
+                      />
+                    </div>
+                  )}
+
+                  {/* Specification overlay toggling */}
+                  {selectedNode.type === 'server' && (
+                    <div className="flex items-center justify-between bg-black/20 p-2.5 rounded border border-slate-800">
+                      <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono">
+                        <Cpu className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Display Core Specs</span>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={!!selectedNode.data.showSpecs}
+                        onChange={(e) => updateNodeData(selectedNode.id, { showSpecs: e.target.checked })}
+                        className="accent-cyan-400 w-4 h-4 cursor-pointer"
+                      />
+                    </div>
+                  )}
+
+                  {/* Replication lag config for replica db */}
+                  {selectedNode.type === 'replicaDb' && (
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center text-[10px] font-mono uppercase font-bold text-slate-400">
+                        <span>Replication Lag</span>
+                        <span className="text-purple-400">{selectedNode.data.lag || 0}s</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="10"
+                        step="1"
+                        value={selectedNode.data.lag || 0}
+                        onChange={(e) => updateNodeData(selectedNode.id, { lag: Number(e.target.value) })}
+                        className="w-full accent-purple-400 cursor-pointer h-1.5 bg-black rounded"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Online/Offline Crash Sim for Crashable nodes */}
+              {(selectedNode.type === 'server' || selectedNode.type === 'leaderDb' || selectedNode.type === 'replicaDb') && (
+                <div className="border-t border-slate-800/60 pt-4">
+                  <button
+                    onClick={() => updateNodeData(selectedNode.id, { isCrashed: !selectedNode.data.isCrashed })}
+                    className={`w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-bold rounded border transition-all cursor-pointer ${
+                      selectedNode.data.isCrashed
+                        ? 'border-emerald-500/20 text-emerald-400 bg-emerald-950/20 hover:bg-emerald-500 hover:text-black shadow-[0_0_10px_rgba(16,185,129,0.1)]'
+                        : 'border-red-500/20 text-red-400 bg-red-950/20 hover:bg-red-500 hover:text-black shadow-[0_0_10px_rgba(239,68,68,0.1)]'
+                    }`}
+                  >
+                    <Power className="w-3.5 h-3.5" />
+                    {selectedNode.data.isCrashed ? 'POWER ON SERVER' : 'POWER DOWN / CRASH'}
+                  </button>
+                </div>
+              )}
+
+              {/* Remove Component action */}
+              <div className="border-t border-slate-800/60 pt-4">
+                <button
+                  onClick={() => deleteNode(selectedNode.id)}
+                  className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-bold bg-red-600/10 hover:bg-red-600 border border-red-500/20 text-red-500 hover:text-black rounded transition-all cursor-pointer shadow-[0_0_10px_rgba(239,68,68,0.05)] hover:shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  DELETE COMPONENT
+                </button>
+              </div>
+
+            </div>
+          ) : selectedEdge ? (
+            <div className="space-y-6">
+              {/* Connection Details */}
+              <div className="flex items-center gap-3 bg-black/40 border border-slate-800 p-3.5 rounded-lg">
+                <div className="w-9 h-9 rounded bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-mono font-black text-xs">
+                  ➔
+                </div>
+                <div>
+                  <span className="text-[9px] text-cyan-500 font-mono font-bold uppercase tracking-widest block">
+                    CONNECTION
+                  </span>
+                  <div className="text-[10px] text-slate-500 font-mono truncate max-w-[150px]">
+                    {selectedEdge.id}
+                  </div>
+                </div>
+              </div>
+
+              {/* Connection Label */}
+              <div className="space-y-2">
+                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest font-mono block">Request Label</label>
+                <input
+                  type="text"
+                  value={selectedEdge.data?.label || ''}
+                  onChange={(e) => updateEdgeData(selectedEdge.id, selectedEdge.data?.color, e.target.value)}
+                  placeholder="e.g. GET /users, SQL Query"
+                  className="w-full bg-black/40 border border-slate-800 focus:border-cyan-500 focus:outline-none px-3 py-2 text-sm text-white rounded-lg font-mono"
+                />
+              </div>
+
+              {/* Connection Color */}
+              <div className="space-y-2">
+                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest font-mono block">Line & Packet Color</label>
+                <div className="flex flex-wrap gap-2">
+                  {['#00ffff', '#10b981', '#3b82f6', '#a855f7', '#ec4899', '#eab308', '#94a3b8'].map((colorHex) => (
+                    <button
+                      key={colorHex}
+                      onClick={() => updateEdgeData(selectedEdge.id, colorHex, selectedEdge.data?.label)}
+                      style={{ background: `${colorHex}15`, borderColor: colorHex }}
+                      className={`w-6 h-6 border rounded-full cursor-pointer transition-all ${
+                        (selectedEdge.data?.color || selectedEdge.style?.stroke) === colorHex ? 'ring-2 ring-white scale-110 shadow-[0_0_10px_rgba(255,255,255,0.2)]' : 'opacity-60'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Delete Connection */}
+              <div className="border-t border-slate-800/60 pt-4">
+                <button
+                  onClick={() => deleteEdge(selectedEdge.id)}
+                  className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-bold bg-red-600/10 hover:bg-red-600 border border-red-500/20 text-red-500 hover:text-black rounded transition-all cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  DELETE CONNECTION
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* Standard Help guidelines if nothing is selected */
+            <div className="space-y-6 flex-1 flex flex-col justify-center">
+              <div className="text-center p-4 bg-black/30 border border-dashed border-slate-800/60 rounded-xl relative">
+                <HelpCircle className="w-8 h-8 text-slate-500 mx-auto mb-3 animate-pulse" />
+                <h4 className="text-white text-[11px] font-black uppercase tracking-widest mb-1 font-mono">No Selection</h4>
+                <p className="text-slate-400 text-[10px] leading-relaxed max-w-[200px] mx-auto mb-4">
+                  Select any component, server, or connection line to inspect and adjust properties in real-time.
+                </p>
+                <div className="text-left space-y-2 border-t border-slate-800/60 pt-4 text-[10px] font-mono text-slate-500">
+                  <div className="flex gap-2">
+                    <span className="text-cyan-400 font-bold">1.</span>
+                    <span>Click components to rename or style them.</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <span className="text-cyan-400 font-bold">2.</span>
+                    <span>Set load values, or turn servers offline.</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <span className="text-cyan-400 font-bold">3.</span>
+                    <span>Connect nodes by pulling lines between handle circles.</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <span className="text-cyan-400 font-bold">4.</span>
+                    <span>Simulate request flow with neon packets!</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+      </aside>
+
+    </div>
+  );
+}

@@ -5,7 +5,7 @@ export default function Navbar({ toggleSidebar }) {
   const location = useLocation();
   const isHome = location.pathname === '/';
   const isLearn = location.pathname.startsWith('/learn');
-  const isGlossary = location.pathname === '/glossary';
+  const isWhiteboard = location.pathname === '/whiteboard';
 
   return (
     <nav className="h-16 border-b border-cyan-500/20 bg-[#0a0f1e] flex items-center justify-between px-4 md:px-6 z-50 relative shrink-0">
@@ -27,7 +27,7 @@ export default function Navbar({ toggleSidebar }) {
       <div className="hidden md:flex items-center gap-6 text-sm font-medium absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
         <Link to="/" className={`hover:text-cyan-400 transition-colors ${isHome ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Home</Link>
         <Link to="/learn" className={`hover:text-cyan-400 transition-colors ${isLearn ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Interactive Labs</Link>
-        <Link to="/glossary" className={`hover:text-cyan-400 transition-colors ${isGlossary ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Glossary</Link>
+        <Link to="/whiteboard" className={`hover:text-cyan-400 transition-colors ${isWhiteboard ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Whiteboard</Link>
       </div>
 
       <div className="flex items-center gap-4 text-slate-400">
