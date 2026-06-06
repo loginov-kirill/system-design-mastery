@@ -33,7 +33,9 @@ import {
   Layers,
   Power,
   SlidersHorizontal,
-  ChevronRight
+  ChevronRight,
+  Undo,
+  Redo
 } from 'lucide-react';
 
 // Custom local whiteboard node (Note)
@@ -141,9 +143,94 @@ export default function Whiteboard() {
   const [activeTemplate, setActiveTemplate] = useState('basic');
   const [isSimulating, setIsSimulating] = useState(false);
 
+  // Undo/Redo & Hotkeys state
+  const [history, setHistory] = useState([]);
+  const [redoStack, setRedoStack] = useState([]);
+  const copiedNodeRef = useRef(null);
+  const [toastMessage, setToastMessage] = useState('');
+
   const packetsRef = useRef([]);
   const packetIdCounter = useRef(0);
   const animationFrameRef = useRef();
+
+  // Show disappearing notification toast
+  const showToast = useCallback((msg) => {
+    setToastMessage(msg);
+    const timer = setTimeout(() => setToastMessage(''), 2500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Save changes to local storage when state changes
+  const saveToLocalStorage = useCallback((currentNodes, currentEdges) => {
+    localStorage.setItem('sys_whiteboard', JSON.stringify({ nodes: currentNodes, edges: currentEdges }));
+  }, []);
+
+  // Undo/Redo tracking functions
+  const pushStateToHistory = useCallback((currentNodes, currentEdges) => {
+    setHistory((prev) => [
+      ...prev.slice(-49), // Max 50 states
+      { 
+        nodes: JSON.parse(JSON.stringify(currentNodes)), 
+        edges: JSON.parse(JSON.stringify(currentEdges)) 
+      }
+    ]);
+    setRedoStack([]);
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    if (history.length === 0) {
+      showToast('Nothing to undo');
+      return;
+    }
+    const previous = history[history.length - 1];
+    const remaining = history.slice(0, -1);
+    
+    setRedoStack((prev) => [
+      ...prev, 
+      { 
+        nodes: JSON.parse(JSON.stringify(nodes)), 
+        edges: JSON.parse(JSON.stringify(edges)) 
+      }
+    ]);
+    
+    setHistory(remaining);
+    setNodes(previous.nodes);
+    setEdges(previous.edges);
+    setSelectedNode(null);
+    setSelectedEdge(null);
+    saveToLocalStorage(previous.nodes, previous.edges);
+    showToast('Undo performed');
+  }, [history, nodes, edges, setNodes, setEdges, saveToLocalStorage, showToast]);
+
+  const handleRedo = useCallback(() => {
+    if (redoStack.length === 0) {
+      showToast('Nothing to redo');
+      return;
+    }
+    const next = redoStack[redoStack.length - 1];
+    const remaining = redoStack.slice(0, -1);
+    
+    setHistory((prev) => [
+      ...prev, 
+      { 
+        nodes: JSON.parse(JSON.stringify(nodes)), 
+        edges: JSON.parse(JSON.stringify(edges)) 
+      }
+    ]);
+    
+    setRedoStack(remaining);
+    setNodes(next.nodes);
+    setEdges(next.edges);
+    setSelectedNode(null);
+    setSelectedEdge(null);
+    saveToLocalStorage(next.nodes, next.edges);
+    showToast('Redo performed');
+  }, [redoStack, nodes, edges, setNodes, setEdges, saveToLocalStorage, showToast]);
+
+  // Handle drag started to record pre-drag history
+  const onNodeDragStart = useCallback(() => {
+    pushStateToHistory(nodes, edges);
+  }, [nodes, edges, pushStateToHistory]);
 
   // Load initial board or save on localStorage
   useEffect(() => {
@@ -165,10 +252,90 @@ export default function Whiteboard() {
     applyTemplate('basic');
   }, []);
 
-  // Save changes to local storage when state changes
-  const saveToLocalStorage = useCallback((currentNodes, currentEdges) => {
-    localStorage.setItem('sys_whiteboard', JSON.stringify({ nodes: currentNodes, edges: currentEdges }));
-  }, []);
+  // Keyboard Hotkeys Event Listener
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Avoid firing hotkeys when typing in forms/inputs
+      const activeEl = document.activeElement;
+      if (
+        activeEl && 
+        (activeEl.tagName === 'INPUT' || 
+         activeEl.tagName === 'TEXTAREA' || 
+         activeEl.isContentEditable)
+      ) {
+        return;
+      }
+
+      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+      const cmdOrCtrl = isMac ? e.metaKey : e.ctrlKey;
+
+      // 1. DELETE Component (Delete or Backspace)
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selectedNode) {
+          pushStateToHistory(nodes, edges);
+          deleteNode(selectedNode.id);
+          e.preventDefault();
+        } else if (selectedEdge) {
+          pushStateToHistory(nodes, edges);
+          deleteEdge(selectedEdge.id);
+          e.preventDefault();
+        }
+      }
+
+      // 2. UNDO / REDO (Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z)
+      if (cmdOrCtrl && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleRedo();
+        } else {
+          handleUndo();
+        }
+      }
+      if (cmdOrCtrl && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        handleRedo();
+      }
+
+      // 3. COPY / PASTE (Ctrl+C / Ctrl+V)
+      if (cmdOrCtrl && e.key.toLowerCase() === 'c') {
+        if (selectedNode) {
+          copiedNodeRef.current = JSON.parse(JSON.stringify(selectedNode));
+          showToast(`Copied: ${selectedNode.data.label || selectedNode.type}`);
+          e.preventDefault();
+        }
+      }
+      if (cmdOrCtrl && e.key.toLowerCase() === 'v') {
+        if (copiedNodeRef.current) {
+          e.preventDefault();
+          pushStateToHistory(nodes, edges);
+          const copied = copiedNodeRef.current;
+          const id = `${copied.type}-${Date.now()}`;
+          const newNode = {
+            ...copied,
+            id,
+            position: {
+              x: copied.position.x + 45,
+              y: copied.position.y + 45
+            }
+          };
+          setNodes((nds) => [...nds, newNode]);
+          setSelectedNode(newNode);
+          setSelectedEdge(null);
+          showToast(`Pasted Component`);
+        }
+      }
+
+      // 4. MANUAL SAVE (Ctrl+S)
+      if (cmdOrCtrl && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveToLocalStorage(nodes, edges);
+        showToast('Board saved successfully!');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedNode, selectedEdge, nodes, edges, handleUndo, handleRedo, pushStateToHistory, saveToLocalStorage, showToast]);
 
   // Sync manual settings edits to local storage
   useEffect(() => {
@@ -235,6 +402,7 @@ export default function Whiteboard() {
 
   // Connection Handler
   const onConnect = useCallback((connection) => {
+    pushStateToHistory(nodes, edges);
     setEdges((eds) => {
       const newEdge = {
         ...connection,
@@ -247,7 +415,7 @@ export default function Whiteboard() {
       saveToLocalStorage(nodes, updated);
       return updated;
     });
-  }, [setEdges, nodes, saveToLocalStorage]);
+  }, [setEdges, nodes, saveToLocalStorage, pushStateToHistory]);
 
   // Click selectors
   const onNodeClick = useCallback((event, node) => {
@@ -267,6 +435,7 @@ export default function Whiteboard() {
 
   // Create Node Helper
   const addComponent = (type, details) => {
+    pushStateToHistory(nodes, edges);
     const id = `${type}-${Date.now()}`;
     const newNode = {
       id,
@@ -295,6 +464,7 @@ export default function Whiteboard() {
   const applyTemplate = (key) => {
     const t = templates[key];
     if (t) {
+      pushStateToHistory(nodes, edges);
       // Clear anims
       packetsRef.current = [];
       setNodes(t.nodes.map(n => JSON.parse(JSON.stringify(n))));
@@ -349,6 +519,7 @@ export default function Whiteboard() {
 
   // Delete node
   const deleteNode = (nodeId) => {
+    pushStateToHistory(nodes, edges);
     setNodes((nds) => {
       const updated = nds.filter((n) => n.id !== nodeId);
       setSelectedNode(null);
@@ -360,6 +531,7 @@ export default function Whiteboard() {
 
   // Delete edge
   const deleteEdge = (edgeId) => {
+    pushStateToHistory(nodes, edges);
     setEdges((eds) => {
       const updated = eds.filter((e) => e.id !== edgeId);
       setSelectedEdge(null);
@@ -371,6 +543,7 @@ export default function Whiteboard() {
   // Reset/Clear board
   const clearBoard = () => {
     if (window.confirm('Clear your custom system design?')) {
+      pushStateToHistory(nodes, edges);
       packetsRef.current = [];
       setNodes([]);
       setEdges([]);
@@ -383,6 +556,14 @@ export default function Whiteboard() {
 
   return (
     <div className="h-full w-full bg-[#050510] text-slate-300 flex flex-col md:flex-row overflow-hidden relative select-none">
+      
+      {/* Toast Notification popup */}
+      {toastMessage && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#070b19]/90 border border-cyan-500/30 shadow-[0_0_20px_rgba(0,255,255,0.25)] text-cyan-400 font-mono text-xs font-bold px-4 py-2.5 rounded-xl backdrop-blur-md flex items-center gap-2 animate-bounce">
+          <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
       
       {/* 1. COMPONENT TOOLBOX (LEFT SIDEBAR) */}
       <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-cyan-500/10 bg-[#070b19] flex flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20">
@@ -531,6 +712,26 @@ export default function Whiteboard() {
                 <option value="custom" disabled>Custom Drawing</option>
               </select>
             </div>
+
+            {/* Undo/Redo Buttons */}
+            <div className="flex items-center gap-1.5 ml-2">
+              <button
+                onClick={handleUndo}
+                disabled={history.length === 0}
+                title="Undo (Ctrl+Z)"
+                className="p-1.5 rounded bg-black/40 border border-slate-800 hover:border-cyan-500/30 text-slate-400 hover:text-cyan-400 disabled:opacity-20 disabled:hover:text-slate-400 disabled:hover:border-slate-800 cursor-pointer transition-all"
+              >
+                <Undo className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={handleRedo}
+                disabled={redoStack.length === 0}
+                title="Redo (Ctrl+Y)"
+                className="p-1.5 rounded bg-black/40 border border-slate-800 hover:border-cyan-500/30 text-slate-400 hover:text-cyan-400 disabled:opacity-20 disabled:hover:text-slate-400 disabled:hover:border-slate-800 cursor-pointer transition-all"
+              >
+                <Redo className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -562,6 +763,7 @@ export default function Whiteboard() {
             onNodeClick={onNodeClick}
             onEdgeClick={onEdgeClick}
             onPaneClick={onPaneClick}
+            onNodeDragStart={onNodeDragStart}
             fitView
             fitViewOptions={{ padding: 0.15 }}
             className="whiteboard-flow"
@@ -851,6 +1053,43 @@ export default function Whiteboard() {
                     <span>Simulate request flow with neon packets!</span>
                   </div>
                 </div>
+
+                {/* Hotkeys Legend panel */}
+                <div className="border-t border-slate-800/80 mt-5 pt-4 text-left">
+                  <h5 className="text-[10px] text-slate-400 font-black uppercase tracking-wider mb-2.5 font-mono">Whiteboard Hotkeys</h5>
+                  <div className="grid grid-cols-2 gap-y-2 text-[10px] font-mono text-slate-500">
+                    <div className="flex items-center gap-1">
+                      <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">Del</kbd> / <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">⌫</kbd>
+                    </div>
+                    <div className="flex items-center">Delete Selection</div>
+                    
+                    <div className="flex items-center">
+                      <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">Ctrl</kbd> + <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">Z</kbd>
+                    </div>
+                    <div className="flex items-center">Undo Action</div>
+
+                    <div className="flex items-center">
+                      <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">Ctrl</kbd> + <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">Y</kbd>
+                    </div>
+                    <div className="flex items-center">Redo Action</div>
+
+                    <div className="flex items-center">
+                      <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">Ctrl</kbd> + <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">C</kbd>
+                    </div>
+                    <div className="flex items-center">Copy Node</div>
+
+                    <div className="flex items-center">
+                      <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">Ctrl</kbd> + <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">V</kbd>
+                    </div>
+                    <div className="flex items-center">Paste Node</div>
+
+                    <div className="flex items-center">
+                      <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">Ctrl</kbd> + <kbd className="px-1.5 py-0.5 rounded bg-black border border-slate-800 text-slate-400">S</kbd>
+                    </div>
+                    <div className="flex items-center">Save Board</div>
+                  </div>
+                </div>
+
               </div>
             </div>
           )}
