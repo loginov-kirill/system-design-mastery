@@ -433,6 +433,46 @@ const labsData = [
     borderColor: 'group-hover:border-emerald-400/40',
     tags: ['materialized view', 'precomputation', 'query performance', 'index refresh', 'trigger sync']
   },
+  {
+    category: 'Messaging & Events',
+    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    title: 'Database Connection Pool',
+    desc: 'Bypass TCP/SSL socket handshakes. Borrow warmed pre-allocated connections instantly, analyze pool exhaustion queues and timeouts.',
+    link: '/learn/connection-pooling',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['pooling', 'hikaricp', 'database sockets', 'queue wait', 'concurrency']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    title: 'Sharding Key Routing',
+    desc: 'Scale datastores horizontally. Contrast Range-Based sharding hotspots, Modulo re-mapping outages, and Consistent Hashing ring stability.',
+    link: '/learn/sharding-key-routing',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['sharding', 'partition key', 'consistent hashing', 'modulo', 'outage migration']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    title: 'Vector Clocks Consistency',
+    desc: 'Map decentralized logical causality. Analyze how physical clock drifts fail, detect concurrent conflicts, and resolve siblings.',
+    link: '/learn/vector-clocks',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['vector clock', 'causality', 'eventual consistency', 'sibling conflicts', 'merge resolver']
+  },
+  {
+    category: 'Messaging & Events',
+    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    title: 'Multi-Leader Conflict Resolve',
+    desc: 'Scale geographically write-active multi-leader clusters. Contrast Last-Write-Wins (LWW) data loss, CRDT PN-counters, and collaborative OT merges.',
+    link: '/learn/multi-leader-conflict',
+    color: 'from-emerald-500/20 to-teal-500/5',
+    borderColor: 'group-hover:border-emerald-400/40',
+    tags: ['multi-leader', 'active-active', 'split-brain', 'crdt', 'lww', 'operational transformation']
+  },
 
   // 6. Advanced Concepts
   {
