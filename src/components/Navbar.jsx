@@ -13,12 +13,30 @@ export default function Navbar({ toggleSidebar }) {
         <button onClick={toggleSidebar} className="md:hidden text-slate-400 hover:text-cyan-400 transition-colors cursor-pointer p-1 -ml-1 rounded-md hover:bg-white/5">
           <Menu className="w-6 h-6" />
         </button>
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-[0_0_15px_rgba(0,255,255,0.4)] group-hover:shadow-[0_0_25px_rgba(0,255,255,0.6)] transition-all">
-            <Network className="text-white w-5 h-5" />
+        <Link to="/" className="flex items-center gap-2.5 group">
+          <div className="w-8 h-8 rounded-lg bg-[#070b19] border border-cyan-500/20 flex items-center justify-center shadow-[0_0_12px_rgba(0,255,255,0.25)] group-hover:shadow-[0_0_20px_rgba(0,255,255,0.45)] group-hover:border-cyan-400/40 transition-all overflow-hidden p-1 shrink-0">
+            <svg viewBox="0 0 128 128" width="100%" height="100%" className="group-hover:scale-110 transition-transform duration-300">
+              <g transform="translate(64, 64)">
+                <g transform="translate(0, -30)">
+                  <path d="M 0 -18 L 30 -4 L 0 10 L -30 -4 Z" fill="#00ffff" opacity="0.8" />
+                  <path d="M -30 -4 L 0 10 L 0 28 L -30 14 Z" fill="#00b3b3" />
+                  <path d="M 0 10 L 30 -4 L 30 14 L 0 28 Z" fill="#008080" />
+                </g>
+                <g transform="translate(-24, 12)">
+                  <path d="M 0 -18 L 30 -4 L 0 10 L -30 -4 Z" fill="#10b981" opacity="0.8" />
+                  <path d="M -30 -4 L 0 10 L 0 28 L -30 14 Z" fill="#0c8a58" />
+                  <path d="M 0 10 L 30 -4 L 30 14 L 0 28 Z" fill="#086340" />
+                </g>
+                <g transform="translate(24, 12)">
+                  <path d="M 0 -18 L 30 -4 L 0 10 L -30 -4 Z" fill="#ec4899" opacity="0.8" />
+                  <path d="M -30 -4 L 0 10 L 0 28 L -30 14 Z" fill="#b82a6f" />
+                  <path d="M 0 10 L 30 -4 L 30 14 L 0 28 Z" fill="#8f1a52" />
+                </g>
+              </g>
+            </svg>
           </div>
-          <span className="font-black text-xl tracking-tighter text-white">
-            SYS<span className="text-cyan-400">.ARCH</span>
+          <span className="font-black text-lg tracking-tight text-white uppercase font-sans">
+            SYSTEM<span className="text-cyan-400">BLOCKS</span>
           </span>
         </Link>
       </div>

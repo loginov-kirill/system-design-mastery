@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%">
+  <defs>
+    <!-- Glowing filters for neon blocks -->
+    <filter id="glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="glow-pink" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="glow-emerald" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g transform="translate(64, 64)">
+    <!-- ==================== ISOMETRIC BLOCKS (STACED IN S-SHAPE) ==================== -->
+
+    <!-- BLOCK 1: TOP (Cyan / Network) -->
+    <g transform="translate(0, -32)" filter="url(#glow-cyan)">
+      <!-- Top Face -->
+      <path d="M 0 -18 L 30 -4 L 0 10 L -30 -4 Z" fill="#002d3a" stroke="#00ffff" stroke-width="1.8" stroke-linejoin="round" />
+      <!-- Left Face -->
+      <path d="M -30 -4 L 0 10 L 0 28 L -30 14 Z" fill="#001d27" stroke="#00ffff" stroke-width="1.8" stroke-linejoin="round" />
+      <!-- Right Face -->
+      <path d="M 0 10 L 30 -4 L 30 14 L 0 28 Z" fill="#002230" stroke="#00ffff" stroke-width="1.8" stroke-linejoin="round" />
+      <!-- Inner Core Node -->
+      <circle cx="0" cy="-4" r="3" fill="#00ffff" />
+    </g>
+
+    <!-- BLOCK 2: BOTTOM-LEFT (Emerald / Compute) -->
+    <g transform="translate(-24, 12)" filter="url(#glow-emerald)">
+      <!-- Top Face -->
+      <path d="M 0 -18 L 30 -4 L 0 10 L -30 -4 Z" fill="#002a18" stroke="#10b981" stroke-width="1.8" stroke-linejoin="round" />
+      <!-- Left Face -->
+      <path d="M -30 -4 L 0 10 L 0 28 L -30 14 Z" fill="#00180f" stroke="#10b981" stroke-width="1.8" stroke-linejoin="round" />
+      <!-- Right Face -->
+      <path d="M 0 10 L 30 -4 L 30 14 L 0 28 Z" fill="#002013" stroke="#10b981" stroke-width="1.8" stroke-linejoin="round" />
+      <!-- Connection Traces -->
+      <line x1="-15" y1="-11" x2="15" y2="3" stroke="#10b981" stroke-width="1.2" opacity="0.6" />
+    </g>
+
+    <!-- BLOCK 3: BOTTOM-RIGHT (Pink / Storage) -->
+    <g transform="translate(24, 12)" filter="url(#glow-pink)">
+      <!-- Top Face -->
+      <path d="M 0 -18 L 30 -4 L 0 10 L -30 -4 Z" fill="#300320" stroke="#ec4899" stroke-width="1.8" stroke-linejoin="round" />
+      <!-- Left Face -->
+      <path d="M -30 -4 L 0 10 L 0 28 L -30 14 Z" fill="#1d0012" stroke="#ec4899" stroke-width="1.8" stroke-linejoin="round" />
+      <!-- Right Face -->
+      <path d="M 0 10 L 30 -4 L 30 14 L 0 28 Z" fill="#240018" stroke="#ec4899" stroke-width="1.8" stroke-linejoin="round" />
+      <!-- Database cylinders inside stack -->
+      <ellipse cx="0" cy="-6" rx="10" ry="4" fill="none" stroke="#ec4899" stroke-width="1.2" />
+      <ellipse cx="0" cy="0" rx="10" ry="4" fill="none" stroke="#ec4899" stroke-width="1.2" />
+    </g>
+
+    <!-- ==================== SYSTEM INTERCONNECTIONS ==================== -->
+    <!-- Network traces looping the blocks together -->
+    <path d="M 0 -22 L -24 22 L 24 22 Z" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="4, 4" opacity="0.4" />
+    <circle cx="0" cy="-22" r="2.5" fill="#ffffff" />
+    <circle cx="-24" cy="22" r="2.5" fill="#ffffff" />
+    <circle cx="24" cy="22" r="2.5" fill="#ffffff" />
+  </g>
+</svg>
