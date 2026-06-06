@@ -151,6 +151,9 @@ export const ServiceNode = ({ data }) => {
           {data.icon || <Blocks size={18} />}
       </div>
       <div className="font-bold mb-1 text-[11px]" style={{ color: data.color || '#3b82f6' }}>{data.label}</div>
+      {data.subLabel && (
+         <div className="text-[9px] text-slate-400 bg-black/50 p-1 rounded mb-1 min-h-[16px]">{data.subLabel}</div>
+      )}
       {data.maxLoad > 0 && (
          <div className="w-full h-[3px] bg-slate-800 rounded overflow-hidden mt-1">
             <div style={{ height: '3px', width: `${loadPercentage}%`, background: isOverloaded && !data.ignoreWarning ? '#ff0055' : data.color || '#3b82f6', transition: 'width 0.2s' }} />
