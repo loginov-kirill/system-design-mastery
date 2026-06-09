@@ -14,9 +14,31 @@ export default function BackpressureLab() {
   const [isRunning, setIsRunning] = useState(false);
 
   // Streaming Buffer Queue State
-  const [queue, setQueue] = useState([]); // In-flight packets queue
-  const [isThrottled, setIsThrottled] = useState(false);
-  const [isCrashed, setIsCrashed] = useState(false);
+  const [queue, setQueueState] = useState([]); // In-flight packets queue
+  const [isThrottled, setIsThrottledState] = useState(false);
+  const [isCrashed, setIsCrashedState] = useState(false);
+
+  const queueRef = useRef([]);
+  const isThrottledRef = useRef(false);
+  const isCrashedRef = useRef(false);
+
+  const setQueue = (valOrFn) => {
+    setQueueState(prev => {
+      const next = typeof valOrFn === 'function' ? valOrFn(prev) : valOrFn;
+      queueRef.current = next;
+      return next;
+    });
+  };
+
+  const setIsThrottled = (val) => {
+    isThrottledRef.current = val;
+    setIsThrottledState(val);
+  };
+
+  const setIsCrashed = (val) => {
+    isCrashedRef.current = val;
+    setIsCrashedState(val);
+  };
 
   const [dbCommits, setDbCommits] = useState(0);
 
@@ -123,92 +145,79 @@ export default function BackpressureLab() {
 
   // Start fast streaming producer and slow consumer
   const handleStartStream = () => {
-    if (isRunning || isCrashed) return;
+    if (isRunning || isCrashedRef.current) return;
     setIsRunning(true);
     addLog("[Stream Controller] Fast stream ingestion started.", "system");
 
-    // 1. Fast Producer Interval (Emits 1 item every 1000ms)
+    // 1. Fast Producer Interval (Emits 1 item every 800ms)
     producerIntervalRef.current = setInterval(() => {
-      // Check backpressure throttles
-      setLogs(prevLogs => {
-        setIsThrottled(throttled => {
-          if (throttled) {
-            // Emitting paused!
-            return true;
+      if (isCrashedRef.current || isThrottledRef.current) {
+        return;
+      }
+
+      if (queueRef.current.length >= 12) {
+        setIsCrashed(true);
+        addLog("💥 [Stream Buffer] Buffer overflowed! Max limit exceeded (12/12). OutOfMemoryError thrown.", "error");
+        clearInterval(producerIntervalRef.current);
+        clearInterval(consumerIntervalRef.current);
+        return;
+      }
+
+      const nextId = 'packet_' + Date.now();
+      pushPacket('e-producer-broker', '#22d3ee', false, () => {
+        setQueue(prev => {
+          const updatedQueue = [...prev, { id: nextId }];
+          
+          // Check High Watermark in Backpressure Mode
+          if (scenario === 'BACKPRESSURE_ON' && updatedQueue.length >= 8) {
+            setIsThrottled(true);
+            addLog("⚠️ [Backpressure] High Watermark (8/12) reached! Consumer sending PAUSE signal back to Producer...", "error");
+            
+            // Send feedback reverse packet to producer
+            pushPacket('e-feedback-throttle', '#f43f5e', false, () => {
+              addLog("[Fast Producer] Received PAUSE feedback throttle. Emitting suspended immediately.", "error");
+            }, 'PAUSE_THROTTLE');
           }
-
-          setQueue(currentQueue => {
-            if (currentQueue.length >= 12) {
-              // BUFFER OVERFLOW!
-              setIsCrashed(true);
-              addLog("💥 [Stream Buffer] Buffer overflowed! Max limit exceeded (12/12). OutOfMemoryError thrown.", "error");
-              clearInterval(producerIntervalRef.current);
-              clearInterval(consumerIntervalRef.current);
-              return [];
-            }
-
-            const nextId = 'packet_' + Date.now();
-            pushPacket('e-producer-broker', '#22d3ee', false, () => {
-              setQueue(prev => [...prev, { id: nextId }]);
-              addLog(`[Stream Buffer] Received packet. Current queue: ${currentQueue.length + 1} items.`, 'system');
-
-              // Check High Watermark in Backpressure Mode
-              if (scenario === 'BACKPRESSURE_ON' && currentQueue.length + 1 >= 8) {
-                setIsThrottled(true);
-                addLog("⚠️ [Backpressure] High Watermark (8/12) reached! Consumer sending PAUSE signal back to Producer...", "error");
-                
-                // Send feedback reverse packet to producer
-                pushPacket('e-feedback-throttle', '#f43f5e', false, () => {
-                  addLog("[Fast Producer] Received PAUSE feedback throttle. Emitting suspended immediately.", "error");
-                }, 'PAUSE_THROTTLE');
-              }
-            }, 'DATA');
-
-            return currentQueue;
-          });
-          return false;
+          
+          return updatedQueue;
         });
-        return prevLogs;
-      });
+
+        addLog(`[Stream Buffer] Received packet. Current queue: ${queueRef.current.length} items.`, 'system');
+      }, 'DATA');
     }, 800);
 
-    // 2. Slow Consumer Interval (Drains 1 item every 2000ms)
+    // 2. Slow Consumer Interval (Drains 1 item every 2200ms)
     consumerIntervalRef.current = setInterval(() => {
-      setQueue(currentQueue => {
-        if (currentQueue.length === 0) return [];
+      if (isCrashedRef.current) return;
+      if (queueRef.current.length === 0) return;
 
-        const packet = currentQueue[0];
-        addLog(`[Slow Consumer] Pulling and processing next packet: ${packet.id}...`, 'system');
+      const packet = queueRef.current[0];
+      addLog(`[Slow Consumer] Pulling and processing next packet: ${packet.id}...`, 'system');
 
-        pushPacket('e-broker-consumer', '#a855f7', false, () => {
-          pushPacket('e-consumer-db', '#eab308', false, () => {
-            setDbCommits(c => c + 1);
-            addLog("[PostgreSQL DB] Log transaction committed safely.", "success");
+      pushPacket('e-broker-consumer', '#a855f7', false, () => {
+        pushPacket('e-consumer-db', '#eab308', false, () => {
+          setDbCommits(c => c + 1);
+          addLog("[PostgreSQL DB] Log transaction committed safely.", "success");
 
-            setQueue(prev => {
-              const remaining = prev.slice(1);
-              
-              // Check Low Watermark in Backpressure Mode to RESUME
-              if (scenario === 'BACKPRESSURE_ON' && remaining.length <= 2) {
-                setIsThrottled(throttled => {
-                  if (throttled) {
-                    addLog("🟢 [Backpressure] Low Watermark (2/12) reached. Consumer sending RESUME signal back to Producer...", "replicate");
-                    
-                    pushPacket('e-feedback-throttle', '#10b981', false, () => {
-                      addLog("[Fast Producer] Received RESUME feedback. Resuming fast emissions.", "success");
-                      setIsThrottled(false);
-                    }, 'RESUME_EMISSION');
-                  }
-                  return throttled;
-                });
+          setQueue(prev => {
+            if (prev.length === 0) return prev;
+            const remaining = prev.slice(1);
+            
+            // Check Low Watermark in Backpressure Mode to RESUME
+            if (scenario === 'BACKPRESSURE_ON' && remaining.length <= 2) {
+              if (isThrottledRef.current) {
+                addLog("🟢 [Backpressure] Low Watermark (2/12) reached. Consumer sending RESUME signal back to Producer...", "replicate");
+                
+                pushPacket('e-feedback-throttle', '#10b981', false, () => {
+                  addLog("[Fast Producer] Received RESUME feedback. Resuming fast emissions.", "success");
+                  setIsThrottled(false);
+                }, 'RESUME_EMISSION');
               }
+            }
 
-              return remaining;
-            });
-          }, 'SQL_COMMIT');
-        });
-
-        return currentQueue;
+            return remaining;
+          });
+        }, 'SQL_COMMIT');
       });
     }, 2200);
   };

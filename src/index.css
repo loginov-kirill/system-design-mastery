@@ -77,3 +77,44 @@ html, body, #root {
     stroke-dashoffset: 10;
   }
 }
+
+/* Responsive Mobile Split Screen Layout for all Labs */
+@media (max-width: 767px) {
+  /* On mobile viewports under a learn page lab, force a vertical split screen */
+  main .flex-col.md\:flex-row {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  /* Interactive Canvas Area (Top half - 38% height) */
+  main .flex-col.md\:flex-row > div:first-child {
+    height: 38vh !important;
+    flex: none !important;
+    width: 100% !important;
+    border-bottom: 2px solid rgba(6, 182, 212, 0.15) !important;
+  }
+
+  /* Educational Info & Controls (Bottom half - remaining height, fully scrollable) */
+  main .flex-col.md\:flex-row > div:nth-child(2),
+  main .flex-col.md\:flex-row > aside {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-top: none !important;
+    border-left: none !important;
+    overflow-y: hidden !important; /* Let inner content handle scroll */
+  }
+
+  /* Ensure the main panel's body is fully scrollable inside */
+  main .flex-col.md\:flex-row > div:nth-child(2) > div:nth-child(2),
+  main .flex-col.md\:flex-row > aside > div:nth-child(2) {
+    overflow-y: auto !important;
+    flex: 1 1 0% !important;
+  }
+}

@@ -149,6 +149,7 @@ export default function Whiteboard() {
   const [selectedEdge, setSelectedEdge] = useState(null);
   const [activeTemplate, setActiveTemplate] = useState('basic');
   const [isSimulating, setIsSimulating] = useState(false);
+  const [mobileTab, setMobileTab] = useState('canvas'); // 'toolbox' | 'canvas' | 'inspector'
 
   // Drag and Drop canvas refs
   const reactFlowWrapper = useRef(null);
@@ -487,11 +488,13 @@ export default function Whiteboard() {
   const onNodeClick = useCallback((event, node) => {
     setSelectedNode(node);
     setSelectedEdge(null);
+    setMobileTab('inspector');
   }, []);
 
   const onEdgeClick = useCallback((event, edge) => {
     setSelectedEdge(edge);
     setSelectedNode(null);
+    setMobileTab('inspector');
   }, []);
 
   const onPaneClick = useCallback(() => {
@@ -524,6 +527,7 @@ export default function Whiteboard() {
     setSelectedNode(newNode);
     setSelectedEdge(null);
     setActiveTemplate('custom');
+    setMobileTab('canvas');
   };
 
   // Apply Predefined Template
@@ -539,6 +543,7 @@ export default function Whiteboard() {
       setSelectedEdge(null);
       setActiveTemplate(key);
       saveToLocalStorage(t.nodes, t.edges);
+      setMobileTab('canvas');
     }
   };
 
@@ -639,7 +644,7 @@ export default function Whiteboard() {
       )}
       
       {/* 1. COMPONENT TOOLBOX (LEFT SIDEBAR) */}
-      <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-cyan-500/10 bg-[#070b19] flex flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20">
+      <aside className={`${mobileTab === 'toolbox' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:w-64 border-b md:border-b-0 md:border-r border-cyan-500/10 bg-[#070b19] flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20`}>
         <div className="p-4 border-b border-cyan-500/10 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
@@ -831,7 +836,7 @@ export default function Whiteboard() {
       </aside>
 
       {/* 2. MAIN CANVAS VIEWPORT (CENTER) */}
-      <main className="flex-1 relative h-full w-full overflow-hidden flex flex-col">
+      <main className={`${mobileTab === 'canvas' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:flex-1 relative h-full w-full overflow-hidden flex-col`}>
         
         {/* Top Control Bar */}
         <header className="h-14 bg-[#0a0f1e] border-b border-cyan-500/10 flex items-center justify-between px-6 z-10 shrink-0">
@@ -934,7 +939,7 @@ export default function Whiteboard() {
       </main>
 
       {/* 3. INSPECTOR Drawer & Control Panel (RIGHT SIDEBAR) */}
-      <aside className="w-full md:w-80 border-t md:border-t-0 md:border-l border-cyan-500/10 bg-[#070b19] flex flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20">
+      <aside className={`${mobileTab === 'inspector' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:w-80 border-t md:border-t-0 md:border-l border-cyan-500/10 bg-[#070b19] flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20`}>
         
         {/* Title bar */}
         <div className="p-4 border-b border-cyan-500/10 flex items-center gap-2">
@@ -1244,6 +1249,49 @@ export default function Whiteboard() {
 
         </div>
       </aside>
+
+      {/* Sleek Mobile Bottom Tab Bar for Whiteboard */}
+      <div className="md:hidden flex border-t border-cyan-500/10 bg-[#0a0f1e] text-xs h-14 shrink-0 z-40">
+        <button 
+          onClick={() => setMobileTab('toolbox')}
+          className={`flex-1 flex flex-col items-center justify-center gap-1 font-bold transition-all cursor-pointer ${
+            mobileTab === 'toolbox' 
+              ? 'text-cyan-400 bg-cyan-500/5 shadow-[inset_0_-2px_0_0_#22d3ee]' 
+              : 'text-slate-500 hover:text-slate-300'
+          }`}
+        >
+          <Blocks className="w-5 h-5" />
+          <span>Toolbox</span>
+        </button>
+        
+        <div className="w-[1px] bg-cyan-500/10 my-3" />
+        
+        <button 
+          onClick={() => setMobileTab('canvas')}
+          className={`flex-1 flex flex-col items-center justify-center gap-1 font-bold transition-all cursor-pointer ${
+            mobileTab === 'canvas' 
+              ? 'text-cyan-400 bg-cyan-500/5 shadow-[inset_0_-2px_0_0_#22d3ee]' 
+              : 'text-slate-500 hover:text-slate-300'
+          }`}
+        >
+          <Sparkles className="w-5 h-5" />
+          <span>Whiteboard</span>
+        </button>
+        
+        <div className="w-[1px] bg-cyan-500/10 my-3" />
+        
+        <button 
+          onClick={() => setMobileTab('inspector')}
+          className={`flex-1 flex flex-col items-center justify-center gap-1 font-bold transition-all cursor-pointer ${
+            mobileTab === 'inspector' 
+              ? 'text-cyan-400 bg-cyan-500/5 shadow-[inset_0_-2px_0_0_#22d3ee]' 
+              : 'text-slate-500 hover:text-slate-300'
+          }`}
+        >
+          <Sliders className="w-5 h-5" />
+          <span>Inspector</span>
+        </button>
+      </div>
 
     </div>
   );
