@@ -45,7 +45,11 @@ import {
   CreditCard,
   Box,
   Settings,
-  ShieldCheck
+  ShieldCheck,
+  PanelLeftClose,
+  PanelLeft,
+  PanelRightClose,
+  PanelRight
 } from 'lucide-react';
 
 // Custom local whiteboard node (Note)
@@ -155,6 +159,10 @@ export default function Whiteboard() {
   const [activeTemplate, setActiveTemplate] = useState('basic');
   const [isSimulating, setIsSimulating] = useState(false);
   const [mobileTab, setMobileTab] = useState('canvas'); // 'toolbox' | 'canvas' | 'inspector'
+  
+  // Sidebar visibility states
+  const [showLeftSidebar, setShowLeftSidebar] = useState(true);
+  const [showRightSidebar, setShowRightSidebar] = useState(true);
 
   // Drag and Drop canvas refs
   const reactFlowWrapper = useRef(null);
@@ -337,7 +345,27 @@ export default function Whiteboard() {
 
       // 1. DELETE Component (Delete or Backspace)
       if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (selectedNode) {
+        const selectedNodes = nodes.filter(n => n.selected);
+        const selectedEdges = edges.filter(e => e.selected);
+        
+        if (selectedNodes.length > 0 || selectedEdges.length > 0) {
+          pushStateToHistory(nodes, edges);
+          
+          if (selectedNodes.length > 0) {
+            const deletedNodeIds = new Set(selectedNodes.map(n => n.id));
+            setNodes((nds) => nds.filter((n) => !deletedNodeIds.has(n.id)));
+            setEdges((eds) => eds.filter((e) => !deletedNodeIds.has(e.source) && !deletedNodeIds.has(e.target)));
+          }
+          if (selectedEdges.length > 0) {
+            const deletedEdgeIds = new Set(selectedEdges.map(e => e.id));
+            setEdges((eds) => eds.filter((e) => !deletedEdgeIds.has(e.id)));
+          }
+          
+          setSelectedNode(null);
+          setSelectedEdge(null);
+          setActiveTemplate('custom');
+          e.preventDefault();
+        } else if (selectedNode) {
           pushStateToHistory(nodes, edges);
           deleteNode(selectedNode.id);
           e.preventDefault();
@@ -364,30 +392,47 @@ export default function Whiteboard() {
 
       // 3. COPY / PASTE (Ctrl+C / Ctrl+V)
       if (cmdOrCtrl && e.key.toLowerCase() === 'c') {
-        if (selectedNode) {
-          copiedNodeRef.current = JSON.parse(JSON.stringify(selectedNode));
+        const selectedNodes = nodes.filter(n => n.selected);
+        if (selectedNodes.length > 0) {
+          copiedNodeRef.current = JSON.parse(JSON.stringify(selectedNodes));
+          showToast(`Copied ${selectedNodes.length} Components`);
+          e.preventDefault();
+        } else if (selectedNode) {
+          copiedNodeRef.current = [JSON.parse(JSON.stringify(selectedNode))];
           showToast(`Copied: ${selectedNode.data.label || selectedNode.type}`);
           e.preventDefault();
         }
       }
       if (cmdOrCtrl && e.key.toLowerCase() === 'v') {
-        if (copiedNodeRef.current) {
+        if (copiedNodeRef.current && copiedNodeRef.current.length > 0) {
           e.preventDefault();
           pushStateToHistory(nodes, edges);
-          const copied = copiedNodeRef.current;
-          const id = `${copied.type}-${Date.now()}`;
-          const newNode = {
-            ...copied,
-            id,
-            position: {
-              x: copied.position.x + 45,
-              y: copied.position.y + 45
-            }
-          };
-          setNodes((nds) => [...nds, newNode]);
-          setSelectedNode(newNode);
+          
+          const newNodes = copiedNodeRef.current.map((copied) => {
+            const id = `${copied.type}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+            return {
+              ...copied,
+              id,
+              selected: true,
+              position: {
+                x: copied.position.x + 45,
+                y: copied.position.y + 45
+              }
+            };
+          });
+          
+          setNodes((nds) => {
+            const updated = nds.map(n => ({ ...n, selected: false })).concat(newNodes);
+            return updated;
+          });
+          
+          if (newNodes.length === 1) {
+            setSelectedNode(newNodes[0]);
+          } else {
+            setSelectedNode(null);
+          }
           setSelectedEdge(null);
-          showToast(`Pasted Component`);
+          showToast(`Pasted ${newNodes.length} Component(s)`);
         }
       }
 
@@ -488,6 +533,43 @@ export default function Whiteboard() {
       return updated;
     });
   }, [setEdges, nodes, saveToLocalStorage, pushStateToHistory]);
+
+  // Handle dropping connection anywhere on a node
+  const onConnectEnd = useCallback(
+    (event, connectionState) => {
+      // If the connection didn't land on a valid handle
+      if (!connectionState.isValid && connectionState.fromNodeId) {
+        // Find the element under the cursor
+        const clientX = 'changedTouches' in event ? event.changedTouches[0].clientX : event.clientX;
+        const clientY = 'changedTouches' in event ? event.changedTouches[0].clientY : event.clientY;
+        const target = document.elementFromPoint(clientX, clientY);
+        const nodeElement = target?.closest('.react-flow__node');
+        
+        if (nodeElement) {
+          const toNodeId = nodeElement.getAttribute('data-id');
+          // Don't connect a node to itself
+          if (toNodeId && toNodeId !== connectionState.fromNodeId) {
+            const toNode = nodes.find((n) => n.id === toNodeId);
+            if (toNode) {
+              let targetHandle = null;
+              // Nodes with multiple target handles require specific IDs
+              if (['client', 'db', 'database', 'leaderDb', 'replicaDb', 'storage'].includes(toNode.type)) {
+                targetHandle = 'target-left';
+              }
+              
+              onConnect({
+                source: connectionState.fromNodeId,
+                sourceHandle: connectionState.fromHandleId,
+                target: toNodeId,
+                targetHandle: targetHandle
+              });
+            }
+          }
+        }
+      }
+    },
+    [nodes, onConnect]
+  );
 
   // Click selectors
   const onNodeClick = useCallback((event, node) => {
@@ -649,7 +731,7 @@ export default function Whiteboard() {
       )}
       
       {/* 1. COMPONENT TOOLBOX (LEFT SIDEBAR) */}
-      <aside className={`${mobileTab === 'toolbox' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:w-64 border-b md:border-b-0 md:border-r border-slate-800/50 bg-slate-900/40 backdrop-blur-xl flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 shadow-[4px_0_24px_rgba(0,0,0,0.4)]`}>
+      <aside className={`${mobileTab === 'toolbox' ? 'flex flex-1 h-full' : 'hidden'} ${showLeftSidebar ? 'md:flex md:w-64' : 'md:hidden'} border-b md:border-b-0 md:border-r border-slate-800/50 bg-slate-900/40 backdrop-blur-xl flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 shadow-[4px_0_24px_rgba(0,0,0,0.4)]`}>
         <div className="p-4 border-b border-slate-800/50 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
@@ -870,11 +952,17 @@ export default function Whiteboard() {
         {/* Top Control Bar */}
         <header className="h-14 bg-slate-900/40 backdrop-blur-xl border-b border-slate-800/50 flex items-center justify-between px-3 md:px-6 z-10 shrink-0 shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
           <div className="flex items-center gap-2 md:gap-4">
-            <div className="hidden md:block">
-              <h1 className="text-white font-black text-sm tracking-wider uppercase font-mono flex items-center gap-1.5">
+            <div className="hidden md:flex items-center gap-2">
+              <button onClick={() => setShowLeftSidebar(!showLeftSidebar)} className="text-slate-400 hover:text-cyan-400 transition-colors p-1.5 rounded hover:bg-slate-800/50" title="Toggle Toolbox">
+                {showLeftSidebar ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeft className="w-4 h-4" />}
+              </button>
+              <h1 className="text-white font-black text-sm tracking-wider uppercase font-mono flex items-center gap-1.5 ml-1">
                 <SlidersHorizontal className="w-4 h-4 text-cyan-400" />
                 SYSTEM DESIGN WHITEBOARD
               </h1>
+              <button onClick={() => setShowRightSidebar(!showRightSidebar)} className="text-slate-400 hover:text-cyan-400 transition-colors p-1.5 rounded hover:bg-slate-800/50" title="Toggle Inspector">
+                {showRightSidebar ? <PanelRightClose className="w-4 h-4" /> : <PanelRight className="w-4 h-4" />}
+              </button>
             </div>
 
             {/* Template Selector dropdown */}
@@ -942,6 +1030,7 @@ export default function Whiteboard() {
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
+            onConnectEnd={onConnectEnd}
             onNodeClick={onNodeClick}
             onEdgeClick={onEdgeClick}
             onPaneClick={onPaneClick}
@@ -970,7 +1059,7 @@ export default function Whiteboard() {
       </main>
 
       {/* 3. INSPECTOR Drawer & Control Panel (RIGHT SIDEBAR) */}
-      <aside className={`${mobileTab === 'inspector' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:w-80 border-t md:border-t-0 md:border-l border-slate-800/50 bg-slate-900/40 backdrop-blur-xl flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 shadow-[-4px_0_24px_rgba(0,0,0,0.4)]`}>
+      <aside className={`${mobileTab === 'inspector' ? 'flex flex-1 h-full' : 'hidden'} ${showRightSidebar ? 'md:flex md:w-80' : 'md:hidden'} border-t md:border-t-0 md:border-l border-slate-800/50 bg-slate-900/40 backdrop-blur-xl flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 shadow-[-4px_0_24px_rgba(0,0,0,0.4)]`}>
         
         {/* Title bar */}
         <div className="p-4 border-b border-slate-800/50 flex items-center gap-2">
@@ -981,7 +1070,32 @@ export default function Whiteboard() {
         {/* Dynamic content rendering based on what is selected */}
         <div className="p-5 flex-1 flex flex-col gap-6">
           
-          {selectedNode ? (
+          {nodes.filter(n => n.selected).length > 1 ? (
+            <div className="space-y-6 flex-1 flex flex-col justify-center">
+              <div className="text-center p-4 bg-black/30 border border-dashed border-cyan-500/30 rounded-xl relative">
+                <Layers className="w-8 h-8 text-cyan-500 mx-auto mb-3 animate-pulse" />
+                <h4 className="text-white text-[11px] font-black uppercase tracking-widest mb-1 font-mono">Multiple Nodes Selected</h4>
+                <p className="text-slate-400 text-[10px] leading-relaxed max-w-[200px] mx-auto mb-4">
+                  {nodes.filter(n => n.selected).length} components selected. You can move, copy, or delete them together.
+                </p>
+                <div className="border-t border-slate-800/60 pt-4">
+                  <button
+                    onClick={() => {
+                      const selectedNodes = nodes.filter(n => n.selected);
+                      const deletedNodeIds = new Set(selectedNodes.map(n => n.id));
+                      setNodes((nds) => nds.filter((n) => !deletedNodeIds.has(n.id)));
+                      setEdges((eds) => eds.filter((e) => !deletedNodeIds.has(e.source) && !deletedNodeIds.has(e.target)));
+                      setSelectedNode(null);
+                    }}
+                    className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-bold bg-red-600/10 hover:bg-red-600 border border-red-500/20 text-red-500 hover:text-black rounded transition-all cursor-pointer shadow-[0_0_10px_rgba(239,68,68,0.05)] hover:shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    DELETE {nodes.filter(n => n.selected).length} COMPONENTS
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : selectedNode ? (
             <div className="space-y-6">
               {/* Header Details */}
               <div className="flex items-center gap-3 bg-black/40 border border-slate-800 p-3.5 rounded-lg">
