@@ -4,8 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
   Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users, Award, Code, RefreshCw, Timer, Heart, LayoutGrid 
+  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users, Award, Code, RefreshCw, Timer, Heart, LayoutGrid, Star 
 } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
 
 const categories = [
   'All',
@@ -1150,6 +1151,7 @@ const labsData = [
 ];
 
 export default function Home() {
+  const { isLabFavorite, toggleFavoriteLab } = useAppContext();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
@@ -1309,6 +1311,19 @@ export default function Home() {
                         <span className="text-[10px] text-cyan-500/70 uppercase tracking-widest font-bold">
                           {lab.category}
                         </span>
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            toggleFavoriteLab(lab.link);
+                          }}
+                          className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                            isLabFavorite(lab.link) 
+                              ? 'text-amber-400 bg-amber-400/10 hover:bg-amber-400/20' 
+                              : 'text-slate-500 hover:text-amber-400 hover:bg-white/5'
+                          }`}
+                        >
+                          <Star className="w-4 h-4" fill={isLabFavorite(lab.link) ? "currentColor" : "none"} />
+                        </button>
                       </div>
                       
                       <h3 className="text-xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors">

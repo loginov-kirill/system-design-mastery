@@ -1,11 +1,11 @@
 import { useState, useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
-import { X, CheckCircle2, Search, Home as HomeIcon, Edit3 } from 'lucide-react';
+import { X, CheckCircle2, Search, Home as HomeIcon, Edit3, Star } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { topics } from './topics';
 
 export default function Sidebar({ isOpen, closeSidebar }) {
-  const { isLabCompleted } = useAppContext();
+  const { isLabCompleted, favoriteLabs } = useAppContext();
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredTopics = useMemo(() => {
@@ -32,6 +32,32 @@ export default function Sidebar({ isOpen, closeSidebar }) {
       })
       .filter(Boolean);
   }, [searchQuery]);
+
+  const favoriteTopics = useMemo(() => {
+    if (favoriteLabs.length === 0) return null;
+    const items = [];
+    topics.forEach((topic) => {
+      topic.items.forEach((item) => {
+        if (favoriteLabs.includes(item.path)) {
+          items.push(item);
+        }
+      });
+    });
+    if (items.length === 0) return null;
+    
+    // Apply search filter to favorites too
+    const filteredItems = searchQuery.trim() 
+      ? items.filter(item => item.name.toLowerCase().includes(searchQuery.toLowerCase().trim()))
+      : items;
+
+    if (filteredItems.length === 0) return null;
+
+    return {
+      category: 'Favorites',
+      icon: <Star className="w-4 h-4 text-amber-400" />,
+      items: filteredItems
+    };
+  }, [favoriteLabs, searchQuery]);
 
   return (
     <>
@@ -69,6 +95,7 @@ export default function Sidebar({ isOpen, closeSidebar }) {
             >
               <Edit3 className="w-4 h-4" />
               <span>Whiteboard</span>
+              <span className="ml-auto text-[9px] bg-amber-500/20 text-amber-500 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">WIP</span>
             </NavLink>
           </div>
 
@@ -95,8 +122,38 @@ export default function Sidebar({ isOpen, closeSidebar }) {
             )}
           </div>
 
-          {filteredTopics.length > 0 ? (
+          {filteredTopics.length > 0 || favoriteTopics ? (
             <div className="space-y-8">
+              {favoriteTopics && (
+                <div>
+                  <div className="flex items-center gap-2 text-amber-400 font-bold text-[13px] tracking-wide mb-3 uppercase">
+                    {favoriteTopics.icon}
+                    <span>{favoriteTopics.category}</span>
+                  </div>
+                  <ul className="space-y-1 border-l border-amber-500/20 ml-2 pl-4">
+                    {favoriteTopics.items.map((item, i) => (
+                      <li key={`fav-${i}`}>
+                        <NavLink
+                          to={item.path}
+                          className={({ isActive }) =>
+                            `flex items-center justify-between py-1.5 text-[13px] transition-all ${
+                              isActive 
+                                ? 'text-cyan-400 font-bold' 
+                                : 'text-slate-400 hover:text-white'
+                            }`
+                          }
+                        >
+                          <span className="truncate pr-2">{item.name}</span>
+                          {isLabCompleted(item.path) && (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          )}
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              
               {filteredTopics.map((module, idx) => (
                 <div key={idx}>
                   <div className="flex items-center gap-2 text-white font-bold text-[13px] tracking-wide mb-3 uppercase">
