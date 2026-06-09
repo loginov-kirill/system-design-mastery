@@ -290,16 +290,20 @@ export default function CiCdLab() {
       </div>
 
       {/* 2. Educational Control Panel */}
-      <LabControlPanel
-        title="CI/CD Pipelines (Automation)"
-        description={
-          <>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <GitCommit className="text-cyan-400" size={24} /> CI/CD Pipelines
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+              CONCEPT: AUTOMATION
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
             Continuous Integration (CI) and Continuous Delivery (CD) automate the build, test, and release processes, 
             ensuring all commits are thoroughly verified before getting shipped to production.
-          </>
-        }
-      >
-        <div className="space-y-4">
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
           
           {/* Information banner */}
           <div className="bg-slate-900/40 p-3 rounded border border-slate-800 text-[10px] text-slate-400 leading-relaxed font-mono">
@@ -318,7 +322,7 @@ export default function CiCdLab() {
             <button
               onClick={executePipeline}
               disabled={isSending}
-              className="w-full bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-mono text-xs font-bold py-2.5 rounded transition-all shadow-[0_0_10px_rgba(6,182,212,0.15)] hover:shadow-[0_0_15px_rgba(6,182,212,0.3)]"
+              className="w-full bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-mono text-xs font-bold py-2.5 rounded transition-all shadow-[0_0_10px_rgba(6,182,212,0.15)] hover:shadow-[0_0_15px_rgba(6,182,212,0.3)] cursor-pointer"
             >
               {isSending ? 'Pipeline Running...' : 'Trigger Pipeline Run (git push)'}
             </button>
@@ -337,7 +341,7 @@ export default function CiCdLab() {
             <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
               <button
                 onClick={() => setFailBuild(!failBuild)}
-                className={`py-1.5 rounded transition-all border font-bold ${
+                className={`py-1.5 rounded transition-all border font-bold cursor-pointer ${
                   failBuild
                     ? 'bg-rose-500/15 border-rose-500/40 text-rose-400'
                     : 'bg-slate-800/40 border-slate-700 text-slate-500'
@@ -348,7 +352,7 @@ export default function CiCdLab() {
               
               <button
                 onClick={() => setFailTest(!failTest)}
-                className={`py-1.5 rounded transition-all border font-bold ${
+                className={`py-1.5 rounded transition-all border font-bold cursor-pointer ${
                   failTest
                     ? 'bg-rose-500/15 border-rose-500/40 text-rose-400'
                     : 'bg-slate-800/40 border-slate-700 text-slate-500'
@@ -369,13 +373,13 @@ export default function CiCdLab() {
           <button
             onClick={resetPipeline}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
           >
             Reset Pipeline Environment
           </button>
 
         </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

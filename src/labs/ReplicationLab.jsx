@@ -569,18 +569,22 @@ export default function ReplicationLab() {
       </div>
 
       {/* 2. Educational & Control Panel */}
-      <LabControlPanel
-        title="Database Replication"
-        description={
-          <>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Database className="text-blue-400" size={24} /> Database Replication
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-black mb-4">
+              CONCEPT: DATA REDUNDANCY
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
             Replication keeps identical copies of your database across several servers. 
-            This lab models the standard <b>Leader-Follower (Master-Slave)</b> pattern, demonstrating 
+            This lab models the standard <strong>Leader-Follower (Master-Slave)</strong> pattern, demonstrating 
             crucial trade-offs like sync vs async lag, write-availability, and automatic failovers.
-          </>
-        }
-      >
+          </p>
+
         {/* Core Simulation Controls */}
-        <div className="space-y-4">
+        <div className="space-y-4 mb-6 flex-1">
           
           {/* Write Data Box */}
           <div className="bg-slate-900/50 border border-slate-800 rounded p-4">
@@ -600,7 +604,7 @@ export default function ReplicationLab() {
               <button
                 onClick={randomizeWriteInput}
                 title="Randomize input"
-                className="px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition-colors"
+                className="px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition-colors cursor-pointer"
               >
                 🎲
               </button>
@@ -609,7 +613,7 @@ export default function ReplicationLab() {
             <button
               onClick={() => handleWrite(writeInput)}
               disabled={isSending || !nodesStatus[leaderId]}
-              className="mt-3.5 w-full bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(6,182,212,0.15)] hover:shadow-[0_0_15px_rgba(6,182,212,0.3)]"
+              className="mt-3.5 w-full bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(6,182,212,0.15)] hover:shadow-[0_0_15px_rgba(6,182,212,0.3)] cursor-pointer"
             >
               {!nodesStatus[leaderId] 
                 ? 'Leader Offline - Writes Blocked' 
@@ -628,7 +632,7 @@ export default function ReplicationLab() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setReplicationMode('ASYNC')}
-                className={`py-2 px-3 rounded text-center transition-all ${
+                className={`py-2 px-3 rounded text-center transition-all cursor-pointer ${
                   replicationMode === 'ASYNC'
                     ? 'bg-purple-600 border border-purple-400 text-white font-bold'
                     : 'bg-slate-800/60 text-slate-400 hover:text-slate-200 border border-transparent'
@@ -640,7 +644,7 @@ export default function ReplicationLab() {
               
               <button
                 onClick={() => setReplicationMode('SYNC')}
-                className={`py-2 px-3 rounded text-center transition-all ${
+                className={`py-2 px-3 rounded text-center transition-all cursor-pointer ${
                   replicationMode === 'SYNC'
                     ? 'bg-blue-600 border border-blue-400 text-white font-bold'
                     : 'bg-slate-800/60 text-slate-400 hover:text-slate-200 border border-transparent'
@@ -683,28 +687,28 @@ export default function ReplicationLab() {
               <button
                 onClick={() => handleRead(leaderId)}
                 disabled={isSending || !nodesStatus[leaderId]}
-                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-mono text-[10px] py-1.5 rounded transition-all"
+                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
               >
                 Read from Leader
               </button>
               <button
                 onClick={() => handleRead('db_f1')}
                 disabled={isSending || !nodesStatus.db_f1}
-                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-mono text-[10px] py-1.5 rounded transition-all"
+                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
               >
                 Read from Replica B ({lags.db_f1}s)
               </button>
               <button
                 onClick={() => handleRead('db_f2')}
                 disabled={isSending || !nodesStatus.db_f2}
-                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-mono text-[10px] py-1.5 rounded transition-all"
+                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
               >
                 Read from Replica C ({lags.db_f2}s)
               </button>
               <button
                 onClick={handleLoadBalancedRead}
                 disabled={isSending}
-                className="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 font-bold text-[10px] py-1.5 rounded transition-all"
+                className="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 font-bold text-[10px] py-1.5 rounded transition-all cursor-pointer"
               >
                 Load-Balanced Read
               </button>
@@ -774,7 +778,7 @@ export default function ReplicationLab() {
           />
 
         </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

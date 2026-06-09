@@ -2,7 +2,7 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
+import { TrendingUp, Play, Zap } from 'lucide-react';
 
 // Initial States
 const baseNodes = [
@@ -210,22 +210,70 @@ export default function ScalingLab() {
       </div>
 
       {/* Educational Info Panel */}
-      <LabControlPanel
-        title="Scaling Strategies"
-        description={<>When a single server gets overwhelmed by traffic, you have two choices: buy a bigger machine (<strong>Vertical</strong>), or buy more small machines (<strong>Horizontal</strong>).</>}
-        footer={
-          <div className="space-y-3">
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <TrendingUp className="text-blue-400" size={24} /> Scaling Strategies
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-black mb-4">
+              CONCEPT: VERTICAL VS HORIZONTAL
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+              When a single server gets overwhelmed by traffic, you have two choices: buy a bigger machine (<strong>Vertical</strong>), or buy more small machines (<strong>Horizontal</strong>).
+          </p>
+          
+          <div className="space-y-4 mb-6 flex-1">
+              <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex flex-col gap-2">
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">Traffic Controls</h4>
+                  <button onClick={() => simulateTraffic(1)} className="w-full border border-slate-700 hover:bg-slate-800 text-slate-300 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5">
+                      <Play fill="currentColor" size={12} /> Send 1 Request
+                  </button>
+                  <button onClick={() => simulateTraffic(15)} className="w-full bg-cyan-500 hover:bg-cyan-400 text-black border border-cyan-500/30 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5">
+                      <Zap fill="currentColor" size={12} /> Spike Traffic
+                  </button>
+              </div>
+
+              {scalingMode === 'base' && (
+                  <div className="text-xs text-slate-500 text-center italic my-2">Your app is struggling. Pick a strategy:</div>
+              )}
+
+              {scalingMode === 'vertical' && (
+                  <div className="p-4 rounded-xl border border-purple-500/30 bg-purple-900/10">
+                      <h4 className="font-bold text-xs text-purple-400 mb-2 uppercase tracking-wide">Vertical Scaling (Scale Up)</h4>
+                      <p className="text-[11px] text-slate-300 mb-2">You upgraded the RAM and CPU of the server. It can handle more load now!</p>
+                      <ul className="text-[11px] text-slate-400 space-y-1 list-disc pl-4">
+                          <li><span className="text-emerald-400 font-bold">Pro:</span> Easy to do, no code changes.</li>
+                          <li><span className="text-rose-400 font-bold">Con:</span> Hardware has a hard limit. You can't buy infinite RAM.</li>
+                          <li><span className="text-rose-400 font-bold">Con:</span> Still a Single Point of Failure.</li>
+                      </ul>
+                  </div>
+              )}
+
+              {scalingMode === 'horizontal' && (
+                  <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-900/10">
+                      <h4 className="font-bold text-xs text-cyan-400 mb-2 uppercase tracking-wide">Horizontal Scaling (Scale Out)</h4>
+                      <p className="text-[11px] text-slate-300 mb-2">You added a Load Balancer and cloned the server. Traffic is distributed!</p>
+                      <ul className="text-[11px] text-slate-400 space-y-1 list-disc pl-4">
+                          <li><span className="text-emerald-400 font-bold">Pro:</span> Infinite scaling potential.</li>
+                          <li><span className="text-emerald-400 font-bold">Pro:</span> High availability (if one dies, others survive).</li>
+                          <li><span className="text-rose-400 font-bold">Con:</span> Complex. Requires load balancing and stateless apps.</li>
+                      </ul>
+                  </div>
+              )}
+          </div>
+
+          <div className="mt-auto pt-4 border-t border-slate-800 space-y-2">
               {scalingMode === 'base' ? (
                  <>
                   <button
                     onClick={() => setMode('vertical')}
-                    className="w-full bg-purple-600/30 text-purple-400 font-bold py-3 rounded-lg border border-purple-500/50 hover:bg-purple-600/50 transition-colors shadow-[0_0_15px_rgba(168,85,247,0.2)]"
+                    className="w-full bg-purple-600/30 text-purple-400 font-bold py-2.5 rounded-lg border border-purple-500/50 hover:bg-purple-600/50 transition-colors cursor-pointer"
                   >
                     Scale Up (Vertical)
                   </button>
                   <button
                     onClick={() => setMode('horizontal')}
-                    className="w-full bg-cyan-600/30 text-cyan-400 font-bold py-3 rounded-lg border border-cyan-500/50 hover:bg-cyan-600/50 transition-colors shadow-[0_0_15px_rgba(0,255,255,0.2)]"
+                    className="w-full bg-cyan-600/30 text-cyan-400 font-bold py-2.5 rounded-lg border border-cyan-500/50 hover:bg-cyan-600/50 transition-colors cursor-pointer"
                   >
                     Scale Out (Horizontal)
                   </button>
@@ -233,54 +281,13 @@ export default function ScalingLab() {
               ) : (
                   <button
                     onClick={() => setMode('base')}
-                    className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors"
+                    className="w-full border border-slate-700 hover:bg-slate-800 text-slate-400 text-xs font-bold py-2.5 rounded-lg transition-colors cursor-pointer"
                   >
                     Reset Environment
                   </button>
               )}
           </div>
-        }
-      >
-          <div className="space-y-4 flex-1">
-              <div className="bg-slate-900/50 border border-slate-800 p-4 rounded-xl flex flex-col gap-2">
-                  <button onClick={() => simulateTraffic(1)} className="bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 py-2 rounded text-[12px] font-bold transition-colors">
-                      Send 1 Request
-                  </button>
-                  <button onClick={() => simulateTraffic(15)} className="bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-400 border border-cyan-500/30 py-2 rounded text-[12px] font-bold transition-colors">
-                      ⚡ Spike Traffic
-                  </button>
-              </div>
-
-              {scalingMode !== 'vertical' && scalingMode !== 'horizontal' && (
-                  <div className="text-xs text-slate-500 text-center italic my-2">Your app is struggling. Pick a strategy:</div>
-              )}
-
-              {scalingMode === 'vertical' && (
-                  <div className="p-4 rounded-xl border border-purple-500/30 bg-purple-900/10">
-                      <h4 className="font-bold text-sm text-purple-400 mb-2">Vertical Scaling (Scale Up)</h4>
-                      <p className="text-xs text-slate-300 mb-2">You upgraded the RAM and CPU of the server. It can handle more load now!</p>
-                      <ul className="text-[11px] text-slate-400 space-y-1 list-disc pl-4">
-                          <li><span className="text-emerald-400">Pro:</span> Easy to do, no code changes.</li>
-                          <li><span className="text-rose-400">Con:</span> Hardware has a hard limit. You can't buy infinite RAM.</li>
-                          <li><span className="text-rose-400">Con:</span> Still a Single Point of Failure.</li>
-                      </ul>
-                  </div>
-              )}
-
-              {scalingMode === 'horizontal' && (
-                  <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-900/10">
-                      <h4 className="font-bold text-sm text-cyan-400 mb-2">Horizontal Scaling (Scale Out)</h4>
-                      <p className="text-xs text-slate-300 mb-2">You added a Load Balancer and cloned the server. Traffic is distributed!</p>
-                      <ul className="text-[11px] text-slate-400 space-y-1 list-disc pl-4">
-                          <li><span className="text-emerald-400">Pro:</span> Infinite scaling potential.</li>
-                          <li><span className="text-emerald-400">Pro:</span> High availability (if one dies, others survive).</li>
-                          <li><span className="text-rose-400">Con:</span> Complex. Requires load balancing and stateless apps.</li>
-                      </ul>
-                  </div>
-              )}
-          </div>
-      </LabControlPanel>
-
+      </div>
     </div>
   );
 }

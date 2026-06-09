@@ -2,6 +2,7 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import { Shield, Zap, Activity, ShieldAlert } from 'lucide-react';
 
 const initialNodes = [
   { id: 'client', type: 'client', data: { status: 'USER' }, position: { x: 50, y: 200 } },
@@ -149,88 +150,98 @@ const RateLimitingLab = () => {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative">
-      <div className="absolute top-0 left-0 w-full h-full z-10 p-3 lg:p-6 pointer-events-none flex flex-col justify-between">
-        
-        <header className="bg-[#0a0f1e]/85 backdrop-blur-md border-b border-cyan-500/20 rounded-xl p-4 lg:p-6 flex flex-col md:flex-row justify-between items-center shadow-[0_0_30px_rgba(0,255,255,0.05)] pointer-events-auto gap-4 md:gap-0">
-          <div className="text-center md:text-left w-full md:w-auto">
-            <h1 className="text-xl md:text-3xl font-black tracking-tighter">
-              SYS<span className="text-cyan-400 drop-shadow-[0_0_10px_rgba(0,255,255,0.8)]">.ADV</span>
-            </h1>
-            <p className="text-[10px] md:text-xs tracking-widest text-cyan-500/70 mt-1 uppercase font-bold">
-              CONCEPT: RATE LIMITING (TOKEN BUCKET)
-            </p>
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={SharedNodeTypes}
+          edgeTypes={SharedEdgeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          fitView
+          fitViewOptions={{ padding: 0.3 }}
+          className="bg-[#050510]"
+          nodesDraggable={true}
+          zoomOnScroll={true}
+          zoomOnPinch={true}
+          panOnDrag={true}
+        >
+          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.15 }} />
+        </ReactFlow>
+      </div>
+
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <ShieldAlert className="text-rose-500" size={24} /> Rate Limiting
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-rose-500/70 uppercase font-black mb-4">
+              CONCEPT: TOKEN BUCKET
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+             Rate limiting controls the rate of traffic sent or received by a network. It protects the backend from being overwhelmed.
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
+          <div className="bg-slate-900/40 p-3 rounded border border-slate-800 text-[10px] text-slate-400 leading-relaxed font-mono">
+            <span>
+              💡 <b>Token Bucket Algorithm:</b>
+              <ul className="list-disc pl-4 mt-2 space-y-1">
+                 <li><strong className="text-white">Bucket Capacity:</strong> Maximum burst allowed (5 tokens).</li>
+                 <li><strong className="text-white">Refill Rate:</strong> Adds 1 token per second.</li>
+                 <li><strong className="text-white">Condition:</strong> If bucket is empty, requests are dropped (HTTP 429 Too Many Requests).</li>
+              </ul>
+            </span>
           </div>
-          
-          <div className="flex flex-col sm:flex-row items-center gap-3 md:gap-6 w-full md:w-auto justify-center md:justify-end">
-            <div className="flex gap-2 text-[10px] md:text-xs font-mono bg-black/40 px-3 py-1.5 md:px-4 md:py-2 rounded-lg border border-slate-800">
-                <div className="text-center px-2 border-r border-slate-700">
-                    <div className="text-slate-500">TOKENS</div>
-                    <div className="text-cyan-400 font-bold text-sm md:text-lg">{metrics.tokens}/{MAX_TOKENS}</div>
-                </div>
-                <div className="text-center px-2 border-r border-slate-700">
-                    <div className="text-slate-500">ALLOWED</div>
-                    <div className="text-emerald-400 font-bold text-sm md:text-lg">{metrics.allowed}</div>
-                </div>
-                <div className="text-center px-2">
-                    <div className="text-slate-500">DROPPED</div>
-                    <div className="text-rose-400 font-bold text-sm md:text-lg">{metrics.dropped}</div>
-                </div>
+
+          <div className="flex gap-2 text-[10px] font-mono bg-black/40 px-3 py-2 rounded-lg border border-slate-800 w-full justify-between">
+              <div className="text-center px-2 flex-1 border-r border-slate-700">
+                  <div className="text-slate-500">TOKENS</div>
+                  <div className="text-cyan-400 font-bold text-lg">{metrics.tokens}/{MAX_TOKENS}</div>
+              </div>
+              <div className="text-center px-2 flex-1 border-r border-slate-700">
+                  <div className="text-slate-500">ALLOWED</div>
+                  <div className="text-emerald-400 font-bold text-lg">{metrics.allowed}</div>
+              </div>
+              <div className="text-center px-2 flex-1">
+                  <div className="text-slate-500">DROPPED</div>
+                  <div className="text-rose-400 font-bold text-lg">{metrics.dropped}</div>
+              </div>
+          </div>
+
+          <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-3">
+            <div className="text-cyan-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
+              <Zap size={14} /> Send Requests
             </div>
-            
-            <div className="flex flex-wrap justify-center gap-2">
+
+            <p className="text-[10px] text-slate-400 leading-normal">
+              Simulate traffic to observe rate limiting in action.
+            </p>
+
+            <div className="grid grid-cols-1 gap-2">
               <button
                 onClick={() => sendRequest(1)}
-                className="bg-gradient-to-br from-[#0a0f1e] to-[#002233] border border-cyan-400 text-cyan-400 shadow-[0_0_10px_rgba(0,255,255,0.3)] hover:bg-cyan-400 hover:text-black transition-all px-3 py-2 md:px-5 md:py-2.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-500/20 py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
               >
                 1 Request
               </button>
               <button
                 onClick={() => sendRequest(5)}
-                className="bg-gradient-to-br from-[#0a0f1e] to-[#332200] border border-[#f59e0b] text-[#f59e0b] shadow-[0_0_10px_rgba(245,158,11,0.3)] hover:bg-[#f59e0b] hover:text-black transition-all px-3 py-2 md:px-5 md:py-2.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/20 py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
               >
                 Burst (5 Req)
               </button>
               <button
                 onClick={() => sendRequest(15)}
-                className="bg-gradient-to-br from-[#0a0f1e] to-[#330011] border border-[#ff0055] text-[#ff0055] shadow-[0_0_10px_rgba(255,0,85,0.3)] hover:bg-[#ff0055] hover:text-white transition-all px-3 py-2 md:px-5 md:py-2.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="bg-rose-900/30 hover:bg-rose-900/50 text-rose-400 border border-rose-500/30 py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
               >
                 Flood (15 Req)
               </button>
             </div>
           </div>
-        </header>
-        
-        <div className="mt-auto mb-2 md:mb-6 md:ml-auto md:mr-0 bg-[#0a0f1e]/85 backdrop-blur-md border border-cyan-500/20 w-full md:w-96 rounded-xl p-4 md:p-6 shadow-[0_0_30px_rgba(0,255,255,0.05)] pointer-events-auto">
-            <h3 className="text-cyan-400 font-black tracking-widest text-xs md:text-sm mb-2">TOKEN BUCKET ALGORITHM</h3>
-            <p className="text-[10px] md:text-sm text-slate-300 leading-relaxed mb-2 md:mb-3">
-                Rate limiting controls the rate of traffic sent or received by a network. It protects the backend from being overwhelmed.
-            </p>
-            <ul className="text-[9px] md:text-xs text-slate-400 space-y-1 md:space-y-2 list-disc pl-4 marker:text-cyan-500">
-                <li><strong className="text-white">Bucket Capacity:</strong> Maximum burst allowed (5 tokens).</li>
-                <li><strong className="text-white">Refill Rate:</strong> Adds 1 token per second.</li>
-                <li><strong className="text-white">Condition:</strong> If bucket is empty, requests are dropped (HTTP 429 Too Many Requests).</li>
-            </ul>
         </div>
       </div>
-
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={SharedNodeTypes}
-        edgeTypes={SharedEdgeTypes}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        fitView
-        fitViewOptions={{ padding: 0.3 }}
-        className="bg-[#050510]"
-        nodesDraggable={true}
-        zoomOnScroll={true}
-        zoomOnPinch={true}
-        panOnDrag={true}
-      >
-        <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.15 }} />
-      </ReactFlow>
     </div>
   );
 };

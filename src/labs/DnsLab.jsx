@@ -2,8 +2,7 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import { Globe } from 'lucide-react';
-import LabControlPanel from '../components/LabControlPanel';
+import { Globe, Play, RotateCcw } from 'lucide-react';
 
 const initialNodes = [
   { id: 'client', type: 'client', data: { status: 'Waiting...', subLabel: 'No IP yet' }, position: { x: 50, y: 200 } },
@@ -138,48 +137,56 @@ export default function DnsLab() {
       </div>
 
       {/* Educational Info Panel */}
-      <LabControlPanel
-        title="DNS & Networking"
-        description="Before a browser can connect to a server, it needs an IP address. The Domain Name System (DNS) translates human-readable domains into machine IP addresses."
-        footer={
-          <div className="space-y-3">
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Globe className="text-purple-400" size={24} /> DNS & Networking
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-black mb-4">
+              CONCEPT: DOMAIN NAME SYSTEM
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+              Before a browser can connect to a server, it needs an IP address. The Domain Name System (DNS) translates human-readable domains into machine IP addresses.
+          </p>
+
+          <div className="space-y-4 mb-6 flex-1">
+              <div className={`p-4 rounded-xl border ${simulationState === 'dns-req' || simulationState === 'dns-res' ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}>
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-full bg-slate-800 text-[10px] flex items-center justify-center font-bold">1</span>
+                      DNS Resolution
+                  </h4>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">The browser asks a DNS server (like Google's 8.8.8.8) "What is the IP for example.com?"</p>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${simulationState === 'http-req' || simulationState === 'http-res' ? 'border-blue-500 bg-blue-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}>
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-full bg-slate-800 text-[10px] flex items-center justify-center font-bold">2</span>
+                      HTTP Request
+                  </h4>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">Armed with the IP (104.21.5.12), the browser connects to the Web Server and requests the webpage.</p>
+              </div>
+          </div>
+
+          <div className="mt-auto pt-4 border-t border-slate-800 space-y-2">
             <button
               onClick={startSimulation}
               disabled={simulationState !== 'idle' && simulationState !== 'done'}
-              className="w-full bg-cyan-500 text-black font-bold py-3 rounded-lg hover:bg-cyan-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-400 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
+              <Play fill="currentColor" size={12} />
               {simulationState === 'idle' ? 'Visit example.com' : simulationState === 'done' ? 'Replay Animation' : 'Simulating...'}
             </button>
             
             {simulationState === 'done' && (
                 <button
                   onClick={resetSimulation}
-                  className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors"
+                  className="w-full border border-slate-700 hover:bg-slate-800 text-slate-400 text-xs font-bold py-2.5 rounded-lg transition-colors cursor-pointer flex justify-center items-center gap-1.5"
                 >
-                  Reset
+                  <RotateCcw size={12} /> Reset Environment
                 </button>
             )}
           </div>
-        }
-      >
-          <div className="space-y-4">
-              <div className={`p-4 rounded-xl border ${simulationState === 'dns-req' || simulationState === 'dns-res' ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}>
-                  <h4 className="font-bold text-sm text-white mb-1 flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-800 text-xs flex items-center justify-center">1</span>
-                      DNS Resolution
-                  </h4>
-                  <p className="text-xs text-slate-400">The browser asks a DNS server (like Google's 8.8.8.8) "What is the IP for example.com?"</p>
-              </div>
-
-              <div className={`p-4 rounded-xl border ${simulationState === 'http-req' || simulationState === 'http-res' ? 'border-blue-500 bg-blue-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}>
-                  <h4 className="font-bold text-sm text-white mb-1 flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-800 text-xs flex items-center justify-center">2</span>
-                      HTTP Request
-                  </h4>
-                  <p className="text-xs text-slate-400">Armed with the IP (104.21.5.12), the browser connects to the Web Server and requests the webpage.</p>
-              </div>
-          </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

@@ -396,16 +396,20 @@ export default function JwtLab() {
       </div>
 
       {/* 2. Educational Control Panel */}
-      <LabControlPanel
-        title="JSON Web Tokens (JWT)"
-        description={
-          <>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Lock className="text-emerald-400" size={24} /> JSON Web Tokens (JWT)
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
+              CONCEPT: STATELESS AUTHENTICATION
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
             JSON Web Tokens (JWT) are open, standard tokens used to securely transmit information statelessly. 
             Because they are cryptographically signed, the API server can trust the claims without querying a database.
-          </>
-        }
-      >
-        <div className="space-y-4">
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
           
           {/* Active Tab Scenario */}
           <div className="space-y-1">
@@ -498,7 +502,7 @@ export default function JwtLab() {
               <button
                 onClick={handleLogin}
                 disabled={isSending}
-                className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-xs font-bold py-2 rounded transition-all"
+                className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-xs font-bold py-2 rounded transition-all cursor-pointer"
               >
                 Log In & Sign Token (POST /login)
               </button>
@@ -507,7 +511,7 @@ export default function JwtLab() {
                 <button
                   onClick={handleQueryApi}
                   disabled={isSending}
-                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(16,185,129,0.15)]"
+                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(16,185,129,0.15)] cursor-pointer"
                 >
                   Query Dashboard (GET /dashboard)
                 </button>
@@ -516,7 +520,7 @@ export default function JwtLab() {
                   <button
                     onClick={handleTamperToken}
                     disabled={isSending}
-                    className="w-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-mono text-xs font-bold py-2 rounded transition-all"
+                    className="w-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-mono text-xs font-bold py-2 rounded transition-all cursor-pointer"
                   >
                     Tamper Claims Payload (Elevate Role)
                   </button>
@@ -535,13 +539,13 @@ export default function JwtLab() {
           <button
             onClick={handleReset}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
           >
             Clear / Reset Token
           </button>
 
         </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

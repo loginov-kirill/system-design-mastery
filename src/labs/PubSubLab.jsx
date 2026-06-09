@@ -337,16 +337,20 @@ export default function PubSubLab() {
       </div>
 
       {/* 2. Educational Control Panel */}
-      <LabControlPanel
-        title="Pub/Sub Systems (Fan-Out)"
-        description={
-          <>
-            Publish-Subscribe is a messaging pattern where publishers broadcast events to named <b>Topics</b>. 
-            The Broker duplicates and pushes those events to all active <b>Subscribers</b> in parallel.
-          </>
-        }
-      >
-        <div className="space-y-4">
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Radio className="text-yellow-500" size={24} /> Pub/Sub Systems
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-yellow-500/70 uppercase font-black mb-4">
+              CONCEPT: FAN-OUT MESSAGING
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+            Publish-Subscribe is a messaging pattern where publishers broadcast events to named <strong>Topics</strong>. 
+            The Broker duplicates and pushes those events to all active <strong>Subscribers</strong> in parallel.
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
           
           {/* Client scenarios */}
           <div className="space-y-1">
@@ -393,7 +397,7 @@ export default function PubSubLab() {
               <button
                 onClick={() => publishEvent('topic_orders')}
                 disabled={isSending}
-                className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-mono text-[10px] py-2 rounded font-bold transition-all shadow-[0_0_10px_rgba(16,185,129,0.15)]"
+                className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-mono text-[10px] py-2 rounded font-bold transition-all shadow-[0_0_10px_rgba(16,185,129,0.15)] cursor-pointer"
               >
                 Publish on "orders"
               </button>
@@ -401,7 +405,7 @@ export default function PubSubLab() {
               <button
                 onClick={() => publishEvent('topic_auth')}
                 disabled={isSending}
-                className="bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-mono text-[10px] py-2 rounded font-bold transition-all shadow-[0_0_10px_rgba(168,85,247,0.15)]"
+                className="bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-mono text-[10px] py-2 rounded font-bold transition-all shadow-[0_0_10px_rgba(168,85,247,0.15)] cursor-pointer"
               >
                 Publish on "auth"
               </button>
@@ -426,7 +430,7 @@ export default function PubSubLab() {
                   <button
                     onClick={() => toggleSubscription('sub_email', 'topic_orders')}
                     disabled={isSending}
-                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border ${
+                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border cursor-pointer ${
                       subscriptions.sub_email?.includes('topic_orders')
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                         : 'bg-slate-800/40 border-slate-700 text-slate-500'
@@ -437,7 +441,7 @@ export default function PubSubLab() {
                   <button
                     onClick={() => toggleSubscription('sub_email', 'topic_auth')}
                     disabled={isSending}
-                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border ${
+                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border cursor-pointer ${
                       subscriptions.sub_email?.includes('topic_auth')
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                         : 'bg-slate-800/40 border-slate-700 text-slate-500'
@@ -455,7 +459,7 @@ export default function PubSubLab() {
                   <button
                     onClick={() => toggleSubscription('sub_analytics', 'topic_orders')}
                     disabled={isSending}
-                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border ${
+                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border cursor-pointer ${
                       subscriptions.sub_analytics?.includes('topic_orders')
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                         : 'bg-slate-800/40 border-slate-700 text-slate-500'
@@ -466,7 +470,7 @@ export default function PubSubLab() {
                   <button
                     onClick={() => toggleSubscription('sub_analytics', 'topic_auth')}
                     disabled={isSending}
-                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border ${
+                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border cursor-pointer ${
                       subscriptions.sub_analytics?.includes('topic_auth')
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                         : 'bg-slate-800/40 border-slate-700 text-slate-500'
@@ -484,7 +488,7 @@ export default function PubSubLab() {
                   <button
                     onClick={() => toggleSubscription('sub_inventory', 'topic_orders')}
                     disabled={isSending}
-                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border ${
+                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border cursor-pointer ${
                       subscriptions.sub_inventory?.includes('topic_orders')
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                         : 'bg-slate-800/40 border-slate-700 text-slate-500'
@@ -495,7 +499,7 @@ export default function PubSubLab() {
                   <button
                     onClick={() => toggleSubscription('sub_inventory', 'topic_auth')}
                     disabled={isSending}
-                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border ${
+                    className={`px-1.5 py-0.5 rounded text-[9px] flex items-center gap-1 border cursor-pointer ${
                       subscriptions.sub_inventory?.includes('topic_auth')
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                         : 'bg-slate-800/40 border-slate-700 text-slate-500'
@@ -518,13 +522,13 @@ export default function PubSubLab() {
           <button
             onClick={handleReset}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
           >
             Reset Lab Simulation
           </button>
 
         </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

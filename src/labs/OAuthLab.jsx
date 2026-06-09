@@ -277,16 +277,20 @@ export default function OAuthLab() {
       </div>
 
       {/* 2. Educational Control Panel */}
-      <LabControlPanel
-        title="OAuth 2.0 Authorization Flow"
-        description={
-          <>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Shield className="text-purple-400" size={24} /> OAuth 2.0 Flow
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-black mb-4">
+              CONCEPT: AUTHORIZATION
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
             OAuth 2.0 is an authorization framework that enables third-party applications (Client App) to obtain limited 
             access to user account resources on an API service on behalf of the user.
-          </>
-        }
-      >
-        <div className="space-y-4">
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
           
           {/* Active Flow description block */}
           <div className="bg-slate-900/40 p-3 rounded border border-slate-800 text-[10px] text-slate-400 leading-relaxed font-mono">
@@ -437,13 +441,13 @@ export default function OAuthLab() {
           <button
             onClick={resetLab}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
           >
             Reset Handshake Flow
           </button>
 
         </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

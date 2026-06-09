@@ -375,16 +375,20 @@ export default function CachingLab() {
       </div>
 
       {/* 2. Educational Info Panel */}
-      <LabControlPanel
-        title="Database Caching Strategies"
-        description={
-          <>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Zap className="text-pink-400" size={24} /> Database Caching Strategies
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-pink-500/70 uppercase font-black mb-4">
+              CONCEPT: DATA RETRIEVAL OPTIMIZATION
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
             Caching stores active data inside high-speed, volatile RAM memory (like Redis) to bypass heavy disk 
             database reads, dramatically increasing read throughput and lowering latency.
-          </>
-        }
-      >
-        <div className="space-y-4">
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
           
           {/* Strategy tab selector */}
           <div className="space-y-1">
@@ -444,7 +448,7 @@ export default function CachingLab() {
             <button
               onClick={handleRead}
               disabled={isSending}
-              className="w-full bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-mono py-2 rounded flex items-center justify-center gap-1.5 transition-all"
+              className="w-full bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-mono py-2 rounded flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
               <Search size={12} /> GET status (Read Key)
             </button>
@@ -455,14 +459,14 @@ export default function CachingLab() {
                 <button
                   onClick={() => handleWrite('Premium')}
                   disabled={isSending}
-                  className="bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-[10px] py-1.5 rounded transition-all"
+                  className="bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
                 >
                   SET status = "Premium"
                 </button>
                 <button
                   onClick={() => handleWrite('Inactive')}
                   disabled={isSending}
-                  className="bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-[10px] py-1.5 rounded transition-all"
+                  className="bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
                 >
                   SET status = "Inactive"
                 </button>
@@ -488,7 +492,7 @@ export default function CachingLab() {
 
             <button
               onClick={toggleCacheStatus}
-              className={`w-full py-2 rounded text-xs font-mono font-bold transition-all border ${
+              className={`w-full py-2 rounded text-xs font-mono font-bold transition-all border cursor-pointer ${
                 isCacheCrashed
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
                   : 'bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20'
@@ -508,13 +512,13 @@ export default function CachingLab() {
           <button
             onClick={handleReset}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
           >
             Reset Lab Simulation
           </button>
 
         </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

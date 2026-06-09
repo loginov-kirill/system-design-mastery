@@ -2,6 +2,7 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import { ArrowRightLeft, Play } from 'lucide-react';
 
 const initialNodes = [
   { id: 'client-1', type: 'client', data: { label: 'User 1', status: 'Idle', color: '#0ff' }, position: { x: 50, y: 150 } },
@@ -181,45 +182,41 @@ export default function ReverseProxyLab() {
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[400px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-2">Reverse Proxy</h2>
-          <p className="text-[13px] text-slate-400 mb-6 leading-relaxed">
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <ArrowRightLeft className="text-emerald-400" size={24} /> Reverse Proxy
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
+              CONCEPT: CONCEALMENT & CACHING
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
               Unlike a Forward Proxy (which hides client IPs from the internet), a <strong>Reverse Proxy</strong> sits in front of your servers and hides your backend architecture from clients.
           </p>
           
           <div className="space-y-4 mb-6 flex-1">
               
-              <div className={`p-4 rounded-xl border ${activeStep >= 1 && activeStep <= 3 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800'} transition-all`}>
-                  <h4 className="font-bold text-sm text-white mb-2 flex items-center justify-between">
-                      <span className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-slate-800 text-xs flex items-center justify-center">1</span>
-                        Security & Concealment
-                      </span>
-                  </h4>
-                  <p className="text-xs text-slate-400 mb-3">Clients only see the Proxy's IP address. They cannot directly access or attack the internal Web Server running on Port 3000.</p>
+              <div className={`p-4 rounded-xl border ${activeStep >= 1 && activeStep <= 3 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-slate-900/50'} transition-all`}>
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Security & Concealment</h4>
+                  <p className="text-[11px] text-slate-400 mb-3">Clients only see the Proxy's IP address. They cannot directly access or attack the internal Web Server running on Port 3000.</p>
                   <button
                     onClick={simulateConcealment}
                     disabled={isRunning}
-                    className="w-full bg-cyan-500/20 text-cyan-400 font-bold py-2 rounded border border-cyan-500/30 hover:bg-cyan-500/40 transition-colors disabled:opacity-50"
+                    className="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all cursor-pointer"
                   >
-                    Simulate Standard Request
+                    <Play fill="currentColor" size={12} /> Simulate Standard Request
                   </button>
               </div>
 
-              <div className={`p-4 rounded-xl border ${activeStep >= 4 && activeStep <= 6 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800'} transition-all`}>
-                  <h4 className="font-bold text-sm text-white mb-2 flex items-center justify-between">
-                      <span className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-slate-800 text-xs flex items-center justify-center">2</span>
-                        Static Caching
-                      </span>
-                  </h4>
-                  <p className="text-xs text-slate-400 mb-3">Reverse proxies (like Nginx) can cache static assets (images, CSS). They serve these directly without ever bothering the backend server.</p>
+              <div className={`p-4 rounded-xl border ${activeStep >= 4 && activeStep <= 6 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-all`}>
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">2. Static Caching</h4>
+                  <p className="text-[11px] text-slate-400 mb-3">Reverse proxies (like Nginx) can cache static assets (images, CSS). They serve these directly without ever bothering the backend server.</p>
                   <button
                     onClick={simulateCaching}
                     disabled={isRunning}
-                    className="w-full bg-purple-500/20 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/40 transition-colors disabled:opacity-50"
+                    className="w-full bg-purple-500 hover:bg-purple-400 text-white font-bold py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all cursor-pointer"
                   >
-                    Simulate Static Asset Request
+                    <Play fill="currentColor" size={12} /> Simulate Static Asset Request
                   </button>
               </div>
 
@@ -228,7 +225,7 @@ export default function ReverseProxyLab() {
           <div className="mt-auto pt-4 border-t border-slate-800">
               <button
                 onClick={resetSimulation}
-                className="w-full bg-transparent border border-slate-700 text-slate-400 text-xs font-bold py-3 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
+                className="w-full border border-slate-700 hover:bg-slate-800 text-slate-400 text-xs font-bold py-2.5 rounded-lg transition-colors cursor-pointer"
               >
                 Reset Environment
               </button>

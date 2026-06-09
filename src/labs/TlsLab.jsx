@@ -320,16 +320,20 @@ export default function TlsLab() {
       </div>
 
       {/* 2. Educational Control Panel */}
-      <LabControlPanel
-        title="TLS 1.2 Cryptographic Handshake"
-        description={
-          <>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Lock className="text-emerald-400" size={24} /> TLS Handshake
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
+              CONCEPT: TRANSPORT LAYER SECURITY
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
             Transport Layer Security (TLS) establishes an encrypted transport layer session over TCP. It uses asymmetric cryptography 
             to safely exchange a pre-master secret, which is then used to derive symmetric keys for ultra-fast session encryption.
-          </>
-        }
-      >
-        <div className="space-y-4">
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
           
           {/* Active Flow description block */}
           <div className="bg-slate-900/40 p-3 rounded border border-slate-800 text-[10px] text-slate-400 leading-relaxed font-mono">
@@ -480,13 +484,13 @@ export default function TlsLab() {
           <button
             onClick={resetLab}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
           >
             Reset Handshake Flow
           </button>
 
         </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

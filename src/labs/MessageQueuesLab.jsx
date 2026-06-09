@@ -389,16 +389,20 @@ export default function MessageQueuesLab() {
       </div>
 
       {/* 2. Educational & Controls Sidebar */}
-      <LabControlPanel
-        title="Message Queues (Buffer & Scale)"
-        description={
-          <>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Mail className="text-emerald-400" size={24} /> Message Queues
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
+              CONCEPT: ASYNCHRONOUS DECOUPLING
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
             Message Queues provide asynchronous decoupling. Producers push messages onto a point-to-point buffer, 
             letting workers consume tasks at a stable pace.
-          </>
-        }
-      >
-        <div className="space-y-4">
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
           
           {/* Tab Selection */}
           <div className="space-y-1">
@@ -436,7 +440,7 @@ export default function MessageQueuesLab() {
             {scenario === 'LOAD_LEVELING' && (
               <span>
                 💡 <b>Load Leveling:</b> Downstream servers can crash during traffic spikes. The queue acts as a giant sponge (buffer), absorbing traffic peaks while a single worker drains them safely. 
-                <button onClick={triggerTrafficSpike} className="mt-2 text-cyan-400 hover:text-cyan-300 block font-bold hover:underline">
+                <button onClick={triggerTrafficSpike} className="mt-2 text-cyan-400 hover:text-cyan-300 block font-bold hover:underline cursor-pointer">
                   🔥 Trigger Traffic Spike (Try Me!)
                 </button>
               </span>
@@ -465,14 +469,14 @@ export default function MessageQueuesLab() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => publishJob('prod_a')}
-                className="bg-slate-800 hover:bg-slate-700 text-white font-mono text-[10px] py-2 rounded transition-all"
+                className="bg-slate-800 hover:bg-slate-700 text-white font-mono text-[10px] py-2 rounded transition-all cursor-pointer"
               >
                 Publish Job (A)
               </button>
               
               <button
                 onClick={() => publishJob('prod_b')}
-                className="bg-slate-800 hover:bg-slate-700 text-white font-mono text-[10px] py-2 rounded transition-all"
+                className="bg-slate-800 hover:bg-slate-700 text-white font-mono text-[10px] py-2 rounded transition-all cursor-pointer"
               >
                 Publish Job (B)
               </button>
@@ -481,7 +485,7 @@ export default function MessageQueuesLab() {
             <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
               <button
                 onClick={() => setIsAutoPublishing(!isAutoPublishing)}
-                className={`text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1 transition-all ${
+                className={`text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1 transition-all cursor-pointer ${
                   isAutoPublishing 
                     ? 'bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25' 
                     : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25'
@@ -525,7 +529,7 @@ export default function MessageQueuesLab() {
                     setWorkerCount(1);
                     addLog("De-provisioned Worker B. Remaining: 1 worker.", "system");
                   }}
-                  className={`px-2.5 py-1 text-[10px] font-bold font-mono rounded ${workerCount === 1 ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}
+                  className={`px-2.5 py-1 text-[10px] font-bold font-mono rounded cursor-pointer ${workerCount === 1 ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}
                 >
                   1 Worker
                 </button>
@@ -534,7 +538,7 @@ export default function MessageQueuesLab() {
                     setWorkerCount(2);
                     addLog("Provisioned horizontal Worker B. Competing Consumers Active.", "system");
                   }}
-                  className={`px-2.5 py-1 text-[10px] font-bold font-mono rounded ${workerCount === 2 ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}
+                  className={`px-2.5 py-1 text-[10px] font-bold font-mono rounded cursor-pointer ${workerCount === 2 ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}
                 >
                   2 Workers
                 </button>
@@ -622,7 +626,7 @@ export default function MessageQueuesLab() {
           <div className="flex gap-2">
             <button
               onClick={handleResetSimulation}
-              className="flex-1 py-1.5 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors"
+              className="flex-1 py-1.5 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
             >
               Reset Queue
             </button>
@@ -632,7 +636,7 @@ export default function MessageQueuesLab() {
                   setDlq([]);
                   addLog("Purged and cleared Dead-Letter Queue.", "system");
                 }}
-                className="flex items-center gap-1 py-1.5 px-3 bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[10px] font-mono rounded hover:bg-rose-500/20 transition-all"
+                className="flex items-center gap-1 py-1.5 px-3 bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[10px] font-mono rounded hover:bg-rose-500/20 transition-all cursor-pointer"
               >
                 <Trash size={12} /> Purge DLQ
               </button>
@@ -640,7 +644,7 @@ export default function MessageQueuesLab() {
           </div>
 
         </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

@@ -338,16 +338,20 @@ export default function CdnLab() {
       </div>
 
       {/* 2. Educational Info Panel */}
-      <LabControlPanel
-        title="Content Delivery Network (CDN)"
-        description={
-          <>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Globe className="text-cyan-400" size={24} /> Content Delivery Network
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+              CONCEPT: GLOBAL ASSET DISTRIBUTION
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
             A Content Delivery Network (CDN) is a globally distributed network of proxy servers (Edge PoPs) 
             that cache static assets closer to users, slashing geographic round-trip latency.
-          </>
-        }
-      >
-        <div className="space-y-4">
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
           
           {/* Scenario selector */}
           <div className="space-y-1">
@@ -391,28 +395,28 @@ export default function CdnLab() {
             </div>
 
             <p className="text-[10px] text-slate-400 leading-normal">
-              Click a client region to fetch "hero.png" and observe the network path and cash status.
+              Click a client region to fetch "hero.png" and observe the network path and cache status.
             </p>
 
             <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
               <button
                 onClick={() => handleRequestAsset('us')}
                 disabled={isSending}
-                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 py-2 rounded transition-all text-center"
+                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 py-2 rounded transition-all text-center cursor-pointer"
               >
                 USA West
               </button>
               <button
                 onClick={() => handleRequestAsset('eu')}
                 disabled={isSending}
-                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 py-2 rounded transition-all text-center"
+                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 py-2 rounded transition-all text-center cursor-pointer"
               >
                 Europe
               </button>
               <button
                 onClick={() => handleRequestAsset('as')}
                 disabled={isSending}
-                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 py-2 rounded transition-all text-center"
+                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 py-2 rounded transition-all text-center cursor-pointer"
               >
                 Japan
               </button>
@@ -427,7 +431,7 @@ export default function CdnLab() {
                 <button
                   onClick={handlePurgeCache}
                   disabled={isSending}
-                  className="text-rose-400 hover:text-rose-300 font-bold text-[9px] uppercase hover:underline flex items-center gap-1"
+                  className="text-rose-400 hover:text-rose-300 font-bold text-[9px] uppercase hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <Trash2 size={10} /> Purge CDN
                 </button>
@@ -469,13 +473,13 @@ export default function CdnLab() {
               addLog("Simulation full environment reset.", 'system');
             }}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
           >
             Reset Lab Simulation
           </button>
 
         </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

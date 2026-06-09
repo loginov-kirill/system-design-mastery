@@ -2,6 +2,7 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import { Server, Play } from 'lucide-react';
 
 const initialNodes = [
   { id: 'client', type: 'client', data: { label: 'Mobile App', status: 'Idle', color: '#0ff' }, position: { x: 50, y: 250 } },
@@ -258,62 +259,53 @@ export default function ApiGatewayLab() {
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[400px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-2">API Gateway</h2>
-          <p className="text-[13px] text-slate-400 mb-6 leading-relaxed">
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Server className="text-purple-400" size={24} /> API Gateway
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-black mb-4">
+              CONCEPT: SINGLE ENTRY POINT & ROUTING
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
               In a microservices architecture, clients shouldn't talk directly to dozens of different services. An <strong>API Gateway</strong> acts as a single entry point, handling routing, security, and payload aggregation.
           </p>
           
           <div className="space-y-4 mb-6 flex-1">
               
-              <div className={`p-4 rounded-xl border ${activeStep === 1 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800'} transition-all`}>
-                  <h4 className="font-bold text-sm text-white mb-2 flex items-center justify-between">
-                      <span className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-slate-800 text-xs flex items-center justify-center">1</span>
-                        Dynamic Routing
-                      </span>
-                  </h4>
-                  <p className="text-xs text-slate-400 mb-3">The Gateway inspects the URL path (e.g. `/products`) and routes the request to the correct internal microservice.</p>
+              <div className={`p-4 rounded-xl border ${activeStep === 1 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-slate-900/50'} transition-all`}>
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Dynamic Routing</h4>
+                  <p className="text-[11px] text-slate-400 mb-3">The Gateway inspects the URL path (e.g. `/products`) and routes the request to the correct internal microservice.</p>
                   <button
                     onClick={simulateRouting}
                     disabled={isRunning}
-                    className="w-full bg-cyan-500/20 text-cyan-400 font-bold py-2 rounded border border-cyan-500/30 hover:bg-cyan-500/40 transition-colors disabled:opacity-50"
+                    className="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all cursor-pointer"
                   >
-                    Simulate Route to Product
+                    <Play fill="currentColor" size={12} /> Simulate Route to Product
                   </button>
               </div>
 
-              <div className={`p-4 rounded-xl border ${activeStep === 2 ? 'border-rose-500 bg-rose-500/10' : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800'} transition-all`}>
-                  <h4 className="font-bold text-sm text-white mb-2 flex items-center justify-between">
-                      <span className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-slate-800 text-xs flex items-center justify-center">2</span>
-                        Security & Auth
-                      </span>
-                  </h4>
-                  <p className="text-xs text-slate-400 mb-3">If a user is unauthorized or spamming requests, the Gateway drops the connection immediately, protecting the backend.</p>
+              <div className={`p-4 rounded-xl border ${activeStep === 2 ? 'border-rose-500 bg-rose-500/10' : 'border-slate-800 bg-slate-900/50'} transition-all`}>
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">2. Security & Auth</h4>
+                  <p className="text-[11px] text-slate-400 mb-3">If a user is unauthorized or spamming requests, the Gateway drops the connection immediately, protecting the backend.</p>
                   <button
                     onClick={simulateSecurity}
                     disabled={isRunning}
-                    className="w-full bg-rose-500/20 text-rose-400 font-bold py-2 rounded border border-rose-500/30 hover:bg-rose-500/40 transition-colors disabled:opacity-50"
+                    className="w-full bg-rose-500 hover:bg-rose-400 text-white font-bold py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all cursor-pointer"
                   >
-                    Simulate Unauthorized Request
+                    <Play fill="currentColor" size={12} /> Simulate Unauthorized Request
                   </button>
               </div>
 
-              <div className={`p-4 rounded-xl border ${activeStep === 3 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50 hover:bg-slate-800'} transition-all`}>
-                  <h4 className="font-bold text-sm text-white mb-2 flex items-center justify-between">
-                      <span className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-slate-800 text-xs flex items-center justify-center">3</span>
-                        Data Aggregation (BFF)
-                      </span>
-                  </h4>
-                  <p className="text-xs text-slate-400 mb-3">A client requests a Dashboard. The Gateway fetches User Data AND Order Data, merging them into a single response to save client battery/bandwidth.</p>
+              <div className={`p-4 rounded-xl border ${activeStep === 3 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-all`}>
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">3. Data Aggregation (BFF)</h4>
+                  <p className="text-[11px] text-slate-400 mb-3">A client requests a Dashboard. The Gateway fetches User Data AND Order Data, merging them into a single response to save client battery/bandwidth.</p>
                   <button
                     onClick={simulateAggregation}
                     disabled={isRunning}
-                    className="w-full bg-purple-500/20 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/40 transition-colors disabled:opacity-50"
+                    className="w-full bg-purple-500 hover:bg-purple-400 text-white font-bold py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all cursor-pointer"
                   >
-                    Simulate Dashboard Request
+                    <Play fill="currentColor" size={12} /> Simulate Dashboard Request
                   </button>
               </div>
 
@@ -322,7 +314,7 @@ export default function ApiGatewayLab() {
           <div className="mt-auto pt-4 border-t border-slate-800">
               <button
                 onClick={resetSimulation}
-                className="w-full bg-transparent border border-slate-700 text-slate-400 text-xs font-bold py-3 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
+                className="w-full border border-slate-700 hover:bg-slate-800 text-slate-400 text-xs font-bold py-2.5 rounded-lg transition-colors cursor-pointer"
               >
                 Reset Environment
               </button>

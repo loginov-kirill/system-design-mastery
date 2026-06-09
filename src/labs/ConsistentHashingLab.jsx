@@ -3,6 +3,7 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import LabControlPanel from '../components/LabControlPanel';
+import { Hash } from 'lucide-react';
 
 const initialNodes = [
   { id: 'client', type: 'client', data: { label: 'Client', color: '#0ff' }, position: { x: 50, y: 250 } },
@@ -166,11 +167,19 @@ export default function ConsistentHashingLab() {
       </div>
 
       {/* Control Panel */}
-      <LabControlPanel
-        title="Consistent Hashing"
-        description={<>When a node fails in standard modulo hashing, almost all keys are remapped. In <b>Consistent Hashing</b>, keys and nodes sit on a ring (0-360°). If a node fails, only its specific keys move to the next available neighbor!</>}
-      >
-          <div className="space-y-4">
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Hash className="text-emerald-400" size={24} /> Consistent Hashing
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
+              CONCEPT: DATA PARTITIONING
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+            When a node fails in standard modulo hashing, almost all keys are remapped. In <b>Consistent Hashing</b>, keys and nodes sit on a ring (0-360°). If a node fails, only its specific keys move to the next available neighbor!
+          </p>
+
+          <div className="space-y-4 flex-1">
               <div className="mb-4">
                   <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-3">Fetch Data</h4>
                   
@@ -178,7 +187,7 @@ export default function ConsistentHashingLab() {
                     <button
                         onClick={() => sendRequest('Key1', 45, '#3b82f6')}
                         disabled={isSending}
-                        className="w-full flex items-center justify-between bg-[#3b82f6]/10 border border-[#3b82f6]/30 hover:bg-[#3b82f6]/20 text-[#3b82f6] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50"
+                        className="w-full flex items-center justify-between bg-[#3b82f6]/10 border border-[#3b82f6]/30 hover:bg-[#3b82f6]/20 text-[#3b82f6] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
                     >
                         <span>Fetch Key 1</span>
                         <span className="text-xs font-normal opacity-70">Hash: 45</span>
@@ -187,7 +196,7 @@ export default function ConsistentHashingLab() {
                     <button
                         onClick={() => sendRequest('Key2', 135, '#a855f7')}
                         disabled={isSending}
-                        className="w-full flex items-center justify-between bg-[#a855f7]/10 border border-[#a855f7]/30 hover:bg-[#a855f7]/20 text-[#a855f7] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50"
+                        className="w-full flex items-center justify-between bg-[#a855f7]/10 border border-[#a855f7]/30 hover:bg-[#a855f7]/20 text-[#a855f7] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
                     >
                         <span>Fetch Key 2</span>
                         <span className="text-xs font-normal opacity-70">Hash: 135</span>
@@ -196,7 +205,7 @@ export default function ConsistentHashingLab() {
                     <button
                         onClick={() => sendRequest('Key3', 225, '#eab308')}
                         disabled={isSending}
-                        className="w-full flex items-center justify-between bg-[#eab308]/10 border border-[#eab308]/30 hover:bg-[#eab308]/20 text-[#eab308] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50"
+                        className="w-full flex items-center justify-between bg-[#eab308]/10 border border-[#eab308]/30 hover:bg-[#eab308]/20 text-[#eab308] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
                     >
                         <span>Fetch Key 3</span>
                         <span className="text-xs font-normal opacity-70">Hash: 225</span>
@@ -205,7 +214,7 @@ export default function ConsistentHashingLab() {
                     <button
                         onClick={() => sendRequest('Key4', 315, '#f97316')}
                         disabled={isSending}
-                        className="w-full flex items-center justify-between bg-[#f97316]/10 border border-[#f97316]/30 hover:bg-[#f97316]/20 text-[#f97316] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50"
+                        className="w-full flex items-center justify-between bg-[#f97316]/10 border border-[#f97316]/30 hover:bg-[#f97316]/20 text-[#f97316] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
                     >
                         <span>Fetch Key 4</span>
                         <span className="text-xs font-normal opacity-70">Hash: 315</span>
@@ -219,13 +228,13 @@ export default function ConsistentHashingLab() {
                   
                   <button
                     onClick={() => toggleServer('s3')}
-                    className={`w-full py-2 rounded text-sm font-bold transition-all border ${nodesStatus.s3 ? 'bg-red-500/10 border-red-500/30 text-red-400 hover:bg-red-500/20' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'}`}
+                    className={`w-full py-2 rounded text-sm font-bold transition-all border cursor-pointer ${nodesStatus.s3 ? 'bg-red-500/10 border-red-500/30 text-red-400 hover:bg-red-500/20' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'}`}
                   >
                     {nodesStatus.s3 ? 'Crash Cache C' : 'Restore Cache C'}
                   </button>
               </div>
           </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

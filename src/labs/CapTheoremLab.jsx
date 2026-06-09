@@ -296,8 +296,14 @@ export default function CapTheoremLab() {
 
       {/* Educational Info Panel */}
       <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-2">The CAP Theorem</h2>
-          <p className="text-[13px] text-slate-400 mb-4 leading-relaxed">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <ShieldAlert className="text-red-400" size={24} /> The CAP Theorem
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-red-500/70 uppercase font-black mb-4">
+              CONCEPT: DISTRIBUTED SYSTEMS
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
               In distributed systems, you cannot guarantee <strong>C</strong>onsistency, <strong>A</strong>vailability, and <strong>P</strong>artition Tolerance simultaneously. Since <strong>P</strong> (network failures) will always happen eventually, you must design your database to choose between <strong>AP</strong> or <strong>CP</strong>.
           </p>
           

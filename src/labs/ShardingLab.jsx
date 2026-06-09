@@ -458,16 +458,20 @@ export default function ShardingLab() {
       </div>
 
       {/* 2. Educational & Control Panel */}
-      <LabControlPanel
-        title="Sharding & Partitioning"
-        description={
-          <>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Network className="text-purple-400" size={24} /> Sharding & Partitioning
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-black mb-4">
+              CONCEPT: DATA DISTRIBUTION
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
             Sharding partitions database rows horizontally across multiple independent physical machines. 
             This scales out write throughput and storage capacity beyond the limits of a single server.
-          </>
-        }
-      >
-        <div className="space-y-4">
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
           
           {/* Strategy Selector (using central ClientTabs) */}
           <div className="space-y-2">
@@ -549,7 +553,7 @@ export default function ShardingLab() {
             <div className="flex gap-2 pt-1">
               <button
                 onClick={randomizeInputs}
-                className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs py-2 px-3 rounded transition-colors"
+                className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs py-2 px-3 rounded transition-colors cursor-pointer"
                 title="Randomize record details"
               >
                 🎲 Random
@@ -558,7 +562,7 @@ export default function ShardingLab() {
               <button
                 onClick={handleInsertRecord}
                 disabled={isSending}
-                className="flex-1 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(6,182,212,0.15)] hover:shadow-[0_0_15px_rgba(6,182,212,0.3)]"
+                className="flex-1 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(6,182,212,0.15)] hover:shadow-[0_0_15px_rgba(6,182,212,0.3)] cursor-pointer"
               >
                 {isSending ? 'Sending Packet...' : 'Write to Sharded DB'}
               </button>
@@ -578,7 +582,7 @@ export default function ShardingLab() {
             <button
               onClick={handleScatterGather}
               disabled={isSending}
-              className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(168,85,247,0.15)] hover:shadow-[0_0_15px_rgba(168,85,247,0.3)]"
+              className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(168,85,247,0.15)] hover:shadow-[0_0_15px_rgba(168,85,247,0.3)] cursor-pointer"
             >
               Execute Scatter-Gather Scan
             </button>
@@ -671,13 +675,13 @@ export default function ShardingLab() {
           <button
             onClick={handleResetShards}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
           >
             Reset Databases Shards
           </button>
 
         </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

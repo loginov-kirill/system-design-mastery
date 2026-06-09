@@ -3,7 +3,7 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import LabControlPanel from '../components/LabControlPanel';
-
+import { MessageSquare } from 'lucide-react';
 const initialNodes = [
   { id: 'alice', type: 'client', data: { label: 'Alice', subLabel: 'User A', color: '#0ff' }, position: { x: 50, y: 100 } },
   { id: 'bob', type: 'client', data: { label: 'Bob', subLabel: 'User B', color: '#a855f7' }, position: { x: 50, y: 300 } },
@@ -150,11 +150,19 @@ export default function ChatAppLab() {
       </div>
 
       {/* Control Panel */}
-      <LabControlPanel
-        title="Chat Application"
-        description="Real-time messaging architecture using WebSockets, Redis Pub/Sub for cross-server routing, and a Database for history."
-      >
-          <div className="space-y-6">
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <MessageSquare className="text-purple-400" size={24} /> Chat Application
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-black mb-4">
+              CONCEPT: REAL-TIME MESSAGING
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+            Real-time messaging architecture using WebSockets, Redis Pub/Sub for cross-server routing, and a Database for history.
+          </p>
+
+        <div className="space-y-6 flex-1">
               {/* Alice -> Bob */}
               <div className={`p-4 rounded-xl border transition-all ${activeStep === 1 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-[#0f172a]'}`}>
                   <h4 className="font-bold text-white mb-2 flex items-center justify-between">
@@ -167,7 +175,7 @@ export default function ChatAppLab() {
                   <button
                     onClick={simulateAliceToBob}
                     disabled={activeStep !== 0}
-                    className="mt-3 w-full bg-cyan-500/20 text-cyan-400 font-bold py-2 rounded border border-cyan-500/30 hover:bg-cyan-500/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="mt-3 w-full bg-cyan-500/20 text-cyan-400 font-bold py-2 rounded border border-cyan-500/30 hover:bg-cyan-500/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     Send from Alice
                   </button>
@@ -185,13 +193,13 @@ export default function ChatAppLab() {
                   <button
                     onClick={simulateBobToAlice}
                     disabled={activeStep !== 0}
-                    className="mt-3 w-full bg-purple-500/20 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="mt-3 w-full bg-purple-500/20 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     Reply from Bob
                   </button>
               </div>
           </div>
-      </LabControlPanel>
+      </div>
 
     </div>
   );

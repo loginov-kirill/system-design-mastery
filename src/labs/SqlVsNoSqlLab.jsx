@@ -2,7 +2,7 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import { Database } from 'lucide-react';
+import { Database, Play, Server, Layers } from 'lucide-react';
 
 const initialNodes = [
   { id: 'client', type: 'client', data: { label: 'Client App', color: '#0ff' }, position: { x: 50, y: 250 } },
@@ -210,65 +210,76 @@ export default function SqlVsNoSqlLab() {
           </ReactFlow>
       </div>
 
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-2">SQL vs NoSQL</h2>
-          <p className="text-sm text-slate-400 mb-6 leading-relaxed">
+      {/* Educational Info Panel */}
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Database className="text-yellow-400" size={24} /> SQL vs NoSQL
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-yellow-500/70 uppercase font-black mb-4">
+              CONCEPT: DATABASE ARCHITECTURES
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
               Explore the structural and scaling differences between Relational (SQL) and Document (NoSQL) databases.
           </p>
           
-          <div className="space-y-4 mb-8 flex-1">
+          <div className="space-y-4 mb-6 flex-1">
               
               <div className={`p-4 rounded-xl border ${activeStep === 1 ? 'border-yellow-500 bg-yellow-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}>
-                  <h4 className="font-bold text-sm text-white mb-1 flex items-center gap-2">
-                      <Database className="w-4 h-4 text-yellow-500" /> Relational Query (SQL)
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center gap-2">
+                      <Database className="w-3.5 h-3.5 text-yellow-500" /> Relational Query (SQL)
                   </h4>
-                  <p className="text-xs text-slate-400 mb-3">
+                  <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
                       Data is stored in normalized tables. Retrieving complex data often requires JOIN operations across multiple tables (e.g., Users + Orders + Products).
                   </p>
                   <button
                     onClick={simulateSqlJoin} disabled={isRunning}
-                    className="w-full bg-yellow-500/20 text-yellow-400 font-bold py-2 rounded border border-yellow-500/30 hover:bg-yellow-500/40 transition-colors disabled:opacity-50"
+                    className="w-full border border-yellow-500/30 hover:bg-yellow-500/20 text-yellow-400 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Simulate JOIN Query
+                    <Play fill="currentColor" size={12} /> Simulate JOIN Query
                   </button>
               </div>
 
               <div className={`p-4 rounded-xl border ${activeStep === 2 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}>
-                  <h4 className="font-bold text-sm text-white mb-1 flex items-center gap-2">
-                      <Database className="w-4 h-4 text-purple-500" /> Document Fetch (NoSQL)
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center gap-2">
+                      <Database className="w-3.5 h-3.5 text-purple-500" /> Document Fetch (NoSQL)
                   </h4>
-                  <p className="text-xs text-slate-400 mb-3">
+                  <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
                       Data is denormalized and stored in JSON-like documents. A single read can fetch an entire user profile along with embedded orders.
                   </p>
                   <button
                     onClick={simulateNoSqlFetch} disabled={isRunning}
-                    className="w-full bg-purple-500/20 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/40 transition-colors disabled:opacity-50"
+                    className="w-full border border-purple-500/30 hover:bg-purple-500/20 text-purple-400 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Simulate Document Read
+                    <Play fill="currentColor" size={12} /> Simulate Document Read
                   </button>
               </div>
 
               <div className={`p-4 rounded-xl border ${activeStep === 3 ? 'border-yellow-500 bg-yellow-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}>
-                  <h4 className="font-bold text-sm text-white mb-1">Scale SQL: Vertical Scaling</h4>
-                  <p className="text-xs text-slate-400 mb-3">
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center gap-2">
+                      <Server className="w-3.5 h-3.5 text-yellow-500" /> Scale SQL: Vertical Scaling
+                  </h4>
+                  <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
                       Relational DBs typically scale <strong>vertically</strong> (scaling up) by adding more CPU, RAM, or SSDs to a single server to handle heavier JOINs and ACIDs.
                   </p>
                   <button
                     onClick={scaleSqlVertical} disabled={isRunning || sqlScaled}
-                    className="w-full bg-yellow-500/20 text-yellow-400 font-bold py-2 rounded border border-yellow-500/30 hover:bg-yellow-500/40 transition-colors disabled:opacity-50"
+                    className="w-full border border-yellow-500/30 hover:bg-yellow-500/20 text-yellow-400 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {sqlScaled ? 'Scaled Up!' : 'Add Resources to SQL Server'}
                   </button>
               </div>
 
               <div className={`p-4 rounded-xl border ${activeStep === 4 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}>
-                  <h4 className="font-bold text-sm text-white mb-1">Scale NoSQL: Horizontal Scaling</h4>
-                  <p className="text-xs text-slate-400 mb-3">
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center gap-2">
+                      <Layers className="w-3.5 h-3.5 text-purple-500" /> Scale NoSQL: Horizontal Scaling
+                  </h4>
+                  <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
                       NoSQL DBs easily scale <strong>horizontally</strong> (scaling out) by adding more commodity servers (sharding) to distribute the data workload.
                   </p>
                   <button
                     onClick={scaleNoSqlHorizontal} disabled={isRunning || nosqlScaled}
-                    className="w-full bg-purple-500/20 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/40 transition-colors disabled:opacity-50"
+                    className="w-full border border-purple-500/30 hover:bg-purple-500/20 text-purple-400 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {nosqlScaled ? 'Sharded!' : 'Add NoSQL Shards'}
                   </button>
@@ -276,10 +287,10 @@ export default function SqlVsNoSqlLab() {
 
           </div>
 
-          <div className="mt-auto pt-4 border-t border-slate-800">
+          <div className="mt-auto pt-4 border-t border-slate-800 space-y-2">
               <button
                 onClick={resetEnvironment}
-                className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors"
+                className="w-full border border-slate-700 hover:bg-slate-800 text-slate-400 text-xs font-bold py-2.5 rounded-lg transition-colors cursor-pointer"
               >
                 Reset Environment
               </button>

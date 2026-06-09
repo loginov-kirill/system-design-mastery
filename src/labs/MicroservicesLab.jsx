@@ -1,9 +1,8 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState, Handle, Position } from 'reactflow';
-import { LayoutTemplate } from 'lucide-react';
+import { LayoutTemplate, Play, RotateCcw } from 'lucide-react';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 
 // --- Custom Node for Monolith ONLY ---
 // Since Monolith is highly specific to this lab with its internal blocks
@@ -239,46 +238,38 @@ export default function MicroservicesLab() {
       </div>
 
       {/* Educational Info Panel */}
-      <LabControlPanel
-        title="Monolith to Microservices"
-        description={<>Explore the evolution of backend architecture. A <strong>Monolith</strong> bundles all logic into one deployable unit. <strong>Microservices</strong> split logic into small, independent services.</>}
-        footer={
-          <div className="space-y-3">
-              <button
-                onClick={migrateToMicroservices}
-                disabled={isMicroservices}
-                className="w-full bg-cyan-500 text-black font-bold py-3 rounded-lg hover:bg-cyan-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(0,255,255,0.3)]"
-              >
-                {isMicroservices ? 'Architecture Evolved' : 'Split into Microservices'}
-              </button>
-              
-              <button
-                onClick={resetToMonolith}
-                disabled={!isMicroservices}
-                className="w-full bg-transparent border border-slate-700 text-slate-300 font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Revert to Monolith
-              </button>
-          </div>
-        }
-      >
-          <div className="space-y-3 flex-1">
-              <div className="grid grid-cols-3 gap-2">
-                  <button onClick={() => simulateTraffic('Auth')} className="bg-rose-500/20 hover:bg-rose-500/40 text-rose-400 border border-rose-500/30 py-2 rounded text-[11px] font-bold transition-colors">
-                      Auth Req
-                  </button>
-                  <button onClick={() => simulateTraffic('Order')} className="bg-blue-500/20 hover:bg-blue-500/40 text-blue-400 border border-blue-500/30 py-2 rounded text-[11px] font-bold transition-colors">
-                      Order Req
-                  </button>
-                  <button onClick={() => simulateTraffic('Billing')} className="bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-400 border border-emerald-500/30 py-2 rounded text-[11px] font-bold transition-colors">
-                      Bill Req
-                  </button>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <LayoutTemplate className="text-pink-400" size={24} /> Microservices
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-pink-500/70 uppercase font-black mb-4">
+              CONCEPT: ARCHITECTURE EVOLUTION
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+              Explore the evolution of backend architecture. A <strong>Monolith</strong> bundles all logic into one deployable unit. <strong>Microservices</strong> split logic into small, independent services.
+          </p>
+
+          <div className="space-y-4 mb-6 flex-1">
+              <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex flex-col gap-2">
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">Traffic Simulator</h4>
+                  <div className="grid grid-cols-3 gap-2">
+                      <button onClick={() => simulateTraffic('Auth')} className="border border-rose-500/30 hover:bg-rose-500/20 text-rose-400 py-2 rounded text-[11px] font-bold transition-colors cursor-pointer">
+                          Auth Req
+                      </button>
+                      <button onClick={() => simulateTraffic('Order')} className="border border-blue-500/30 hover:bg-blue-500/20 text-blue-400 py-2 rounded text-[11px] font-bold transition-colors cursor-pointer">
+                          Order Req
+                      </button>
+                      <button onClick={() => simulateTraffic('Billing')} className="border border-emerald-500/30 hover:bg-emerald-500/20 text-emerald-400 py-2 rounded text-[11px] font-bold transition-colors cursor-pointer">
+                          Bill Req
+                      </button>
+                  </div>
               </div>
 
               {!isMicroservices ? (
                   <div className="p-4 rounded-xl border border-slate-700 bg-slate-800/30">
-                      <h4 className="font-bold text-sm text-white mb-2">The Monolith Problem</h4>
-                      <ul className="text-xs text-slate-400 space-y-2 list-disc pl-4">
+                      <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">The Monolith Problem</h4>
+                      <ul className="text-[11px] text-slate-400 space-y-2 list-disc pl-4 leading-relaxed">
                           <li>All requests hit the same server and same database.</li>
                           <li>If one feature (like Orders) gets a massive traffic spike, it consumes resources, potentially starving Auth and Products.</li>
                           <li>A crash in one module can take down the entire system.</li>
@@ -286,8 +277,8 @@ export default function MicroservicesLab() {
                   </div>
               ) : (
                   <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-900/10">
-                      <h4 className="font-bold text-sm text-cyan-400 mb-2">The Microservice Advantage</h4>
-                      <ul className="text-xs text-slate-300 space-y-2 list-disc pl-4">
+                      <h4 className="font-bold text-xs text-cyan-400 mb-2 uppercase tracking-wide">The Microservice Advantage</h4>
+                      <ul className="text-[11px] text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
                           <li><strong>Isolation:</strong> Each service handles its own logic and database.</li>
                           <li><strong>Independent Scaling:</strong> If Orders gets busy, you only scale the Orders service.</li>
                           <li><strong>Fault Tolerance:</strong> If Auth crashes, people might not log in, but browsing Products still works.</li>
@@ -295,7 +286,25 @@ export default function MicroservicesLab() {
                   </div>
               )}
           </div>
-      </LabControlPanel>
+
+          <div className="mt-auto pt-4 border-t border-slate-800 space-y-2">
+              <button
+                onClick={migrateToMicroservices}
+                disabled={isMicroservices}
+                className="w-full border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-400 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {isMicroservices ? 'Architecture Evolved' : 'Split into Microservices'}
+              </button>
+              
+              <button
+                onClick={resetToMonolith}
+                disabled={!isMicroservices}
+                className="w-full border border-slate-700 hover:bg-slate-800 text-slate-400 text-xs font-bold py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex justify-center items-center gap-1.5"
+              >
+                <RotateCcw size={12} /> Revert to Monolith
+              </button>
+          </div>
+      </div>
 
     </div>
   );

@@ -274,8 +274,8 @@ export default function DistributedLockingLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-row">
-      <div className="flex-1 relative h-full">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -290,45 +290,48 @@ export default function DistributedLockingLab() {
         </ReactFlow>
       </div>
 
-      <div className="w-64 md:w-80 bg-[#0a0f1e] border-l border-slate-800 p-4 md:p-6 flex flex-col shrink-0 h-full overflow-y-auto">
-        <h2 className="text-xl font-black text-white mb-2 flex items-center gap-2">
-          <Lock className="w-5 h-5 text-yellow-400" />
-          Distributed Locking
-        </h2>
-        <p className="text-slate-400 text-sm mb-6">
-          When multiple clients modify the same data concurrently, race conditions occur. A distributed lock (often using Redis) ensures only one client accesses the resource at a time.
-        </p>
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Lock className="text-yellow-400" size={24} /> Distributed Locking
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-yellow-500/70 uppercase font-black mb-4">
+              CONCEPT: CONCURRENCY CONTROL
+          </p>
 
-        <div className="space-y-3 mb-8">
-          <button
-            onClick={simulateConflict}
-            disabled={isRunning}
-            className="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold text-sm transition-colors disabled:opacity-50 flex justify-between items-center"
-          >
-            <span>Simulate Race Condition</span>
-            <Zap className="w-4 h-4 text-red-400" />
-          </button>
-          
-          <button
-            onClick={simulateLocked}
-            disabled={isRunning}
-            className="w-full py-3 px-4 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 border border-yellow-500/30 rounded-lg font-bold text-sm transition-colors disabled:opacity-50 flex justify-between items-center"
-          >
-            <span>Simulate with Redis Lock</span>
-            <Lock className="w-4 h-4" />
-          </button>
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+            When multiple clients modify the same data concurrently, race conditions occur. A distributed lock (often using Redis) ensures only one client accesses the resource at a time.
+          </p>
+
+        <div className="space-y-4 mb-6 flex-1">
+          <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-3">
+            <button
+              onClick={simulateConflict}
+              disabled={isRunning}
+              className="w-full flex items-center justify-between bg-slate-800 hover:bg-slate-700 text-white py-2.5 px-4 rounded text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+            >
+              <span>Simulate Race Condition</span>
+              <Zap className="w-4 h-4 text-red-400" />
+            </button>
+            
+            <button
+              onClick={simulateLocked}
+              disabled={isRunning}
+              className="w-full flex items-center justify-between bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 py-2.5 px-4 rounded text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+            >
+              <span>Simulate with Redis Lock</span>
+              <Lock className="w-4 h-4" />
+            </button>
+          </div>
+
+          <TerminalLog logs={logs} onClear={() => setLogs([])} maxH="h-32" />
 
           <button
             onClick={reset}
             disabled={isRunning}
-            className="w-full py-3 px-4 bg-transparent hover:bg-white/5 text-slate-400 border border-slate-700 rounded-lg font-bold text-sm transition-colors disabled:opacity-50"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
           >
             Reset Simulation
           </button>
-        </div>
-
-        <div className="mt-auto">
-          <TerminalLog logs={logs} onClear={() => setLogs([])} maxH="h-44" />
         </div>
       </div>
     </div>

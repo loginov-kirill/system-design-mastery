@@ -2,6 +2,7 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
+import { Network, Play, Zap } from 'lucide-react';
 
 const initialNodes = [
   { id: 'client', type: 'client', data: { status: 'INTERNET' }, position: { x: 50, y: 250 } },
@@ -150,91 +151,101 @@ const LoadBalancerLab = () => {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       
-      {/* UI Overlay */}
-      <div className="absolute top-0 left-0 w-full h-full z-10 p-3 lg:p-6 pointer-events-none flex flex-col justify-between">
-        
-        {/* Responsive Header */}
-        <header className="bg-[#0a0f1e]/85 backdrop-blur-md border-b border-cyan-500/20 rounded-xl p-4 lg:p-6 flex flex-col md:flex-row justify-between items-center shadow-[0_0_30px_rgba(0,255,255,0.05)] pointer-events-auto gap-4 md:gap-0">
-          
-          <div className="text-center md:text-left w-full md:w-auto">
-            <h1 className="text-xl md:text-3xl font-black tracking-tighter">
-              SYS<span className="text-cyan-400 drop-shadow-[0_0_10px_rgba(0,255,255,0.8)]">.ARCH</span> <span className="text-sm md:text-xl font-normal text-slate-500">// v2.0</span>
-            </h1>
-            <p className="text-[10px] md:text-xs tracking-widest text-cyan-500/70 mt-1 uppercase font-bold">
-              MODE: {isEvolved ? 'HORIZONTAL_SCALING' : 'BOTTLENECK'}
-            </p>
-          </div>
-          
-          <div className="flex flex-col sm:flex-row items-center gap-3 md:gap-6 w-full md:w-auto justify-center md:justify-end">
-            
-            {/* Packet Loss Counter */}
-            <div className="flex items-center bg-black/40 px-3 py-1.5 md:px-4 md:py-2 rounded-lg border border-slate-800">
-              <div className="text-right">
-                <div className="text-[8px] md:text-[10px] text-slate-500 uppercase tracking-widest">Packet Loss</div>
-                <div className="text-lg md:text-3xl font-mono text-[#ff0055] drop-shadow-[0_0_10px_rgba(255,0,85,0.8)] font-black leading-none">
-                  {errorCount}
-                </div>
-              </div>
-            </div>
-            
-            {/* Action Buttons */}
-            <div className="flex flex-wrap justify-center gap-2">
-              <button
-                onClick={() => simulateTraffic(1)}
-                className="bg-gradient-to-br from-[#0a0f1e] to-[#002233] border border-cyan-400 text-cyan-400 shadow-[0_0_10px_rgba(0,255,255,0.3)] hover:bg-cyan-400 hover:text-black transition-all px-3 py-2 md:px-5 md:py-2.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider cursor-pointer"
-              >
-                Send Data
-              </button>
-              <button
-                onClick={() => simulateTraffic(25)}
-                className="bg-gradient-to-br from-[#0a0f1e] to-[#330011] border border-[#ff0055] text-[#ff0055] shadow-[0_0_10px_rgba(255,0,85,0.3)] hover:bg-[#ff0055] hover:text-white transition-all px-3 py-2 md:px-5 md:py-2.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider cursor-pointer"
-              >
-                DDOS Spike
-              </button>
-              {!isEvolved && (
-                <button
-                  onClick={evolveArchitecture}
-                  className="bg-cyan-400 text-black px-4 py-2 md:px-6 md:py-2.5 rounded text-[10px] md:text-xs font-black uppercase tracking-widest hover:bg-white hover:shadow-[0_0_20px_#fff] transition-all cursor-pointer"
-                >
-                  Deploy Proxy
-                </button>
-              )}
-            </div>
-            
-          </div>
-        </header>
-        
-        {/* Info Panel - repositioned to bottom for mobile */}
-        <div className={`mt-auto mb-2 md:mb-6 md:ml-auto md:mr-0 bg-[#0a0f1e]/85 backdrop-blur-md border border-cyan-500/20 w-full md:w-96 rounded-xl p-4 md:p-6 shadow-[0_0_30px_rgba(0,255,255,0.05)] transition-opacity duration-1000 ${isEvolved ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
-            <h3 className="text-cyan-400 font-black tracking-widest text-xs md:text-sm mb-2">REVERSE PROXY DEPLOYED</h3>
-            <p className="text-[10px] md:text-sm text-slate-300 leading-relaxed mb-2 md:mb-3">
-                A <strong>Reverse Proxy</strong> (Load Balancer) sits in front of your web servers. It intercepts all incoming requests from the internet before they reach your backend.
-            </p>
-            <ul className="text-[9px] md:text-xs text-slate-400 space-y-1 md:space-y-2 list-disc pl-4 marker:text-cyan-500">
-                <li><strong className="text-white">Distribution:</strong> Prevents single server overheating by routing traffic using algorithms like Round Robin.</li>
-            </ul>
-        </div>
+      {/* Interactive Canvas Area */}
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            nodeTypes={SharedNodeTypes}
+            edgeTypes={SharedEdgeTypes}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            fitView
+            fitViewOptions={{ padding: 0.3 }}
+            className="bg-[#050510]"
+            nodesDraggable={true}
+            zoomOnScroll={true}
+            zoomOnPinch={true}
+            panOnDrag={true}
+          >
+            <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.15 }} />
+          </ReactFlow>
       </div>
 
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={SharedNodeTypes}
-        edgeTypes={SharedEdgeTypes}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        fitView
-        fitViewOptions={{ padding: 0.3 }}
-        className="bg-[#050510]"
-        nodesDraggable={true}
-        zoomOnScroll={true}
-        zoomOnPinch={true}
-        panOnDrag={true}
-      >
-        <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.15 }} />
-      </ReactFlow>
+      {/* Educational Info Panel */}
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+              <Network className="text-cyan-400" size={24} /> Load Balancing
+          </h2>
+          <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+              CONCEPT: TRAFFIC DISTRIBUTION
+          </p>
+
+          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+              A <strong>Load Balancer</strong> sits in front of your web servers. It intercepts all incoming requests from the internet and distributes them across multiple backend nodes to prevent any single server from overheating.
+          </p>
+          
+          {/* Packet Loss Counter */}
+          <div className="flex items-center justify-between bg-black/40 px-4 py-3 rounded-lg border border-slate-800 mb-6">
+              <div className="text-xs text-slate-500 uppercase tracking-widest font-bold">Packet Loss</div>
+              <div className="text-2xl font-mono text-[#ff0055] drop-shadow-[0_0_10px_rgba(255,0,85,0.8)] font-black leading-none">
+                  {errorCount}
+              </div>
+          </div>
+
+          <div className="space-y-4 mb-6 flex-1">
+              <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex flex-col gap-2">
+                  <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">Traffic Controls</h4>
+                  <button onClick={() => simulateTraffic(1)} className="w-full border border-slate-700 hover:bg-slate-800 text-slate-300 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5">
+                      <Play fill="currentColor" size={12} /> Send Data
+                  </button>
+                  <button onClick={() => simulateTraffic(25)} className="w-full bg-[#ff0055]/20 hover:bg-[#ff0055]/40 text-[#ff0055] border border-[#ff0055]/30 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5">
+                      <Zap fill="currentColor" size={12} /> DDOS Spike
+                  </button>
+              </div>
+
+              {!isEvolved && (
+                  <div className="text-xs text-slate-500 text-center italic my-2">The single server will quickly become a bottleneck.</div>
+              )}
+
+              {isEvolved && (
+                  <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-900/10">
+                      <h4 className="font-bold text-xs text-cyan-400 mb-2 uppercase tracking-wide">Load Balancer Deployed</h4>
+                      <p className="text-[11px] text-slate-300 mb-2">Traffic is now evenly distributed using Round Robin.</p>
+                      <ul className="text-[11px] text-slate-400 space-y-1 list-disc pl-4">
+                          <li><span className="text-emerald-400 font-bold">Pro:</span> Prevents single server overheating.</li>
+                          <li><span className="text-emerald-400 font-bold">Pro:</span> Handles much higher traffic volumes.</li>
+                      </ul>
+                  </div>
+              )}
+          </div>
+
+          <div className="mt-auto pt-4 border-t border-slate-800 space-y-2">
+              {!isEvolved ? (
+                  <button
+                    onClick={evolveArchitecture}
+                    className="w-full bg-cyan-600/30 text-cyan-400 font-bold py-2.5 rounded-lg border border-cyan-500/50 hover:bg-cyan-600/50 transition-colors cursor-pointer"
+                  >
+                    Deploy Load Balancer
+                  </button>
+              ) : (
+                  <button
+                    onClick={() => {
+                        setIsEvolved(false);
+                        setErrorCount(0);
+                        packetsRef.current = [];
+                        setNodes(initialNodes);
+                        setEdges(initialEdges);
+                    }}
+                    className="w-full border border-slate-700 hover:bg-slate-800 text-slate-400 text-xs font-bold py-2.5 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Reset Environment
+                  </button>
+              )}
+          </div>
+      </div>
     </div>
   );
 };
