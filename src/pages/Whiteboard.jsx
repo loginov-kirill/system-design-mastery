@@ -42,24 +42,29 @@ import {
   Globe,
   Mail,
   HardDrive,
-  CreditCard
+  CreditCard,
+  Box,
+  Settings,
+  ShieldCheck
 } from 'lucide-react';
 
 // Custom local whiteboard node (Note)
 const NoteNode = ({ data }) => {
   return (
-    <div style={{
-      background: '#0d1527',
+    <div className="group hover:scale-105" style={{
+      background: 'linear-gradient(145deg, rgba(15,23,42,0.6) 0%, rgba(2,6,23,0.8) 100%)',
+      backdropFilter: 'blur(8px)',
       color: data.color || '#94a3b8',
-      border: `2px dashed ${data.color || '#475569'}`,
-      borderRadius: '8px',
+      border: `1px dashed ${data.color || '#475569'}`,
+      borderRadius: '12px',
       padding: '12px',
       fontSize: '11px',
       fontFamily: 'monospace',
       width: 140,
       textAlign: 'center',
-      boxShadow: `0 0 10px ${data.color ? data.color + '20' : 'rgba(148, 163, 184, 0.1)'}`,
-      position: 'relative'
+      boxShadow: `0 4px 20px ${data.color ? data.color + '20' : 'rgba(148, 163, 184, 0.1)'}, inset 0 1px 1px rgba(255,255,255,0.05)`,
+      position: 'relative',
+      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
     }}>
       <Handle type="target" position={Position.Left} style={{ opacity: data.isInteractive ? 1 : 0, width: 8, height: 8, background: '#1e293b', border: '2px solid #38bdf8' }} />
       <div className="font-bold text-slate-300" style={{ color: data.color }}>{data.label || 'Note'}</div>
@@ -633,19 +638,19 @@ export default function Whiteboard() {
   };
 
   return (
-    <div className="h-full w-full bg-[#050510] text-slate-300 flex flex-col md:flex-row overflow-hidden relative select-none">
+    <div className="h-full w-full bg-gradient-to-br from-[#020617] to-[#0f172a] text-slate-300 flex flex-col md:flex-row overflow-hidden relative select-none">
       
       {/* Toast Notification popup */}
       {toastMessage && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#070b19]/90 border border-cyan-500/30 shadow-[0_0_20px_rgba(0,255,255,0.25)] text-cyan-400 font-mono text-xs font-bold px-4 py-2.5 rounded-xl backdrop-blur-md flex items-center gap-2 animate-bounce">
-          <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/80 border border-cyan-500/40 shadow-[0_0_25px_rgba(6,182,212,0.3)] text-cyan-400 font-mono text-xs font-bold px-5 py-3 rounded-2xl backdrop-blur-xl flex items-center gap-3 transition-all duration-300 animate-in fade-in slide-in-from-bottom-5">
+          <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
           <span>{toastMessage}</span>
         </div>
       )}
       
       {/* 1. COMPONENT TOOLBOX (LEFT SIDEBAR) */}
-      <aside className={`${mobileTab === 'toolbox' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:w-64 border-b md:border-b-0 md:border-r border-cyan-500/10 bg-[#070b19] flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20`}>
-        <div className="p-4 border-b border-cyan-500/10 flex items-center justify-between">
+      <aside className={`${mobileTab === 'toolbox' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:w-64 border-b md:border-b-0 md:border-r border-slate-800/50 bg-slate-900/40 backdrop-blur-xl flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 shadow-[4px_0_24px_rgba(0,0,0,0.4)]`}>
+        <div className="p-4 border-b border-slate-800/50 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
             <h2 className="font-bold text-sm text-white tracking-widest uppercase font-mono">Toolbox</h2>
@@ -655,6 +660,21 @@ export default function Whiteboard() {
 
         {/* Nodes Grid */}
         <div className="p-4 space-y-5">
+          <div>
+            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">Infrastructure & Boundaries</h3>
+            <div className="grid grid-cols-1 gap-2">
+              <button
+                draggable
+                onDragStart={(e) => onDragStart(e, 'boundary', { label: 'VPC / Region', color: '#38bdf8', width: 450, height: 350 })}
+                onClick={() => addComponent('boundary', { label: 'VPC / Region', color: '#38bdf8', width: 450, height: 350 })}
+                className="w-full flex items-center justify-start gap-3 px-4 py-2.5 bg-black/30 border border-cyan-500/10 hover:border-cyan-500/40 hover:bg-cyan-500/5 rounded-lg transition-all text-xs cursor-pointer group shadow-[0_0_10px_rgba(56,189,248,0.1)]"
+              >
+                <Box className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Group / Boundary Box</span>
+              </button>
+            </div>
+          </div>
+
           <div>
             <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">User & Entry Nodes</h3>
             <div className="grid grid-cols-2 gap-2">
@@ -696,12 +716,12 @@ export default function Whiteboard() {
               </button>
               <button
                 draggable
-                onDragStart={(e) => onDragStart(e, 'proxy', { label: 'Firewall / WAF', subLabel: 'Traffic Filter', color: '#ff0055', size: 90 })}
-                onClick={() => addComponent('proxy', { label: 'Firewall / WAF', subLabel: 'Traffic Filter', color: '#ff0055', size: 90 })}
+                onDragStart={(e) => onDragStart(e, 'security', { label: 'WAF / Auth Gate', color: '#ff0055' })}
+                onClick={() => addComponent('security', { label: 'WAF / Auth Gate', color: '#ff0055' })}
                 className="flex flex-col items-center justify-center p-3 bg-black/30 border border-red-500/10 hover:border-red-500/40 hover:bg-red-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
-                <ShieldAlert className="w-5 h-5 text-red-500 mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Firewall / WAF</span>
+                <ShieldCheck className="w-5 h-5 text-red-500 mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="font-mono text-[10px]">Security Node</span>
               </button>
               <button
                 draggable
@@ -738,6 +758,15 @@ export default function Whiteboard() {
               </button>
               <button
                 draggable
+                onDragStart={(e) => onDragStart(e, 'worker', { label: 'Background Worker', load: 0, maxLoad: 100, color: '#8b5cf6' })}
+                onClick={() => addComponent('worker', { label: 'Background Worker', load: 0, maxLoad: 100, color: '#8b5cf6' })}
+                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+              >
+                <Settings className="w-5 h-5 text-purple-400 mb-1.5 group-hover:rotate-180 duration-700 transition-transform" />
+                <span className="font-mono text-[10px]">Worker Node</span>
+              </button>
+              <button
+                draggable
                 onDragStart={(e) => onDragStart(e, 'service', { label: 'Payment Gateway', subLabel: 'Third-Party API', load: 0, maxLoad: 100, color: '#a855f7' })}
                 onClick={() => addComponent('service', { label: 'Payment Gateway', subLabel: 'Third-Party API', load: 0, maxLoad: 100, color: '#a855f7' })}
                 className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
@@ -771,8 +800,8 @@ export default function Whiteboard() {
               </button>
               <button
                 draggable
-                onDragStart={(e) => onDragStart(e, 'service', { label: 'Kafka Queue', subLabel: 'Event Log', load: 0, maxLoad: 100, color: '#10b981' })}
-                onClick={() => addComponent('service', { label: 'Kafka Queue', subLabel: 'Event Log', load: 0, maxLoad: 100, color: '#10b981' })}
+                onDragStart={(e) => onDragStart(e, 'queue', { label: 'Message Queue', subLabel: 'Kafka / SQS', color: '#10b981' })}
+                onClick={() => addComponent('queue', { label: 'Message Queue', subLabel: 'Kafka / SQS', color: '#10b981' })}
                 className="flex flex-col items-center justify-center p-3 bg-black/30 border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Mail className="w-5 h-5 text-emerald-400 mb-1.5 group-hover:scale-110 transition-transform" />
@@ -780,11 +809,11 @@ export default function Whiteboard() {
               </button>
               <button
                 draggable
-                onDragStart={(e) => onDragStart(e, 'db', { label: 'S3 Storage', subLabel: 'Object Store', color: '#eab308' })}
-                onClick={() => addComponent('db', { label: 'S3 Storage', subLabel: 'Object Store', color: '#eab308' })}
+                onDragStart={(e) => onDragStart(e, 'storage', { label: 'S3 Bucket', subLabel: 'Object Storage', color: '#eab308' })}
+                onClick={() => addComponent('storage', { label: 'S3 Bucket', subLabel: 'Object Storage', color: '#eab308' })}
                 className="flex flex-col items-center justify-center p-3 bg-black/30 border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
-                <HardDrive className="w-5 h-5 text-yellow-500 mb-1.5 group-hover:scale-110 transition-transform" />
+                <Cloud className="w-5 h-5 text-yellow-500 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Object Store</span>
               </button>
             </div>
@@ -839,7 +868,7 @@ export default function Whiteboard() {
       <main className={`${mobileTab === 'canvas' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:flex-1 relative h-full w-full overflow-hidden flex-col`}>
         
         {/* Top Control Bar */}
-        <header className="h-14 bg-[#0a0f1e] border-b border-cyan-500/10 flex items-center justify-between px-3 md:px-6 z-10 shrink-0">
+        <header className="h-14 bg-slate-900/40 backdrop-blur-xl border-b border-slate-800/50 flex items-center justify-between px-3 md:px-6 z-10 shrink-0 shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
           <div className="flex items-center gap-2 md:gap-4">
             <div className="hidden md:block">
               <h1 className="text-white font-black text-sm tracking-wider uppercase font-mono flex items-center gap-1.5">
@@ -904,7 +933,7 @@ export default function Whiteboard() {
         </header>
 
         {/* Interactive React Flow Area */}
-        <div className="flex-1 w-full h-full relative bg-[#050510]" ref={reactFlowWrapper} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+        <div className="flex-1 w-full h-full relative" ref={reactFlowWrapper} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -918,12 +947,13 @@ export default function Whiteboard() {
             onPaneClick={onPaneClick}
             onNodeDragStart={onNodeDragStart}
             onInit={setReactFlowInstance}
+            connectionRadius={150}
             fitView
             fitViewOptions={{ padding: 0.15 }}
             className="whiteboard-flow"
           >
-            <Background color="#00ffff" gap={25} size={1} style={{ opacity: 0.07 }} />
-            <Controls className="!bg-[#070b19] !border-cyan-500/10 !shadow-[0_0_15px_rgba(0,0,0,0.5)] [&>button]:!bg-transparent [&>button]:!border-cyan-500/10 [&>button]:!text-cyan-400 [&>button]:hover:!bg-cyan-500/10 [&>svg]:!fill-current" />
+            <Background color="#38bdf8" gap={30} size={1.5} style={{ opacity: 0.1 }} />
+            <Controls className="!bg-slate-900/60 !backdrop-blur-md !border-slate-800/50 !shadow-[0_4px_20px_rgba(0,0,0,0.5)] [&>button]:!bg-transparent [&>button]:!border-slate-800/50 [&>button]:!text-slate-400 [&>button]:hover:!bg-slate-800/50 [&>button]:hover:!text-cyan-400 [&>svg]:!fill-current transition-all" />
             
             {/* Help/Instruction Panel Layer inside Canvas */}
             {nodes.length === 0 && (
@@ -940,10 +970,10 @@ export default function Whiteboard() {
       </main>
 
       {/* 3. INSPECTOR Drawer & Control Panel (RIGHT SIDEBAR) */}
-      <aside className={`${mobileTab === 'inspector' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:w-80 border-t md:border-t-0 md:border-l border-cyan-500/10 bg-[#070b19] flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20`}>
+      <aside className={`${mobileTab === 'inspector' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:w-80 border-t md:border-t-0 md:border-l border-slate-800/50 bg-slate-900/40 backdrop-blur-xl flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 shadow-[-4px_0_24px_rgba(0,0,0,0.4)]`}>
         
         {/* Title bar */}
-        <div className="p-4 border-b border-cyan-500/10 flex items-center gap-2">
+        <div className="p-4 border-b border-slate-800/50 flex items-center gap-2">
           <Sliders className="w-4 h-4 text-cyan-400" />
           <h2 className="font-bold text-sm text-white tracking-widest uppercase font-mono">Inspector</h2>
         </div>
@@ -1252,7 +1282,7 @@ export default function Whiteboard() {
       </aside>
 
       {/* Sleek Mobile Bottom Tab Bar for Whiteboard */}
-      <div className="md:hidden flex border-t border-cyan-500/10 bg-[#0a0f1e] text-xs h-14 shrink-0 z-40">
+      <div className="md:hidden flex border-t border-slate-800/50 bg-slate-900/80 backdrop-blur-xl text-xs h-14 shrink-0 z-40 shadow-[0_-4px_24px_rgba(0,0,0,0.4)]">
         <button 
           onClick={() => setMobileTab('toolbox')}
           className={`flex-1 flex flex-col items-center justify-center gap-1 font-bold transition-all cursor-pointer ${
