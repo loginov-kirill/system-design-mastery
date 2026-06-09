@@ -235,6 +235,13 @@ export default function DbMigrationLab() {
     }, 'UNDO_MIGRATION', 0.025);
   };
 
+  const handleReset = () => {
+    packetsRef.current = [];
+    setMigrationPhase('v1_INITIAL');
+    setIsRunning(false);
+    addLog("Database Migration Schema Lab reset to v1.0 Baseline.", "system");
+  };
+
   return (
     <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}

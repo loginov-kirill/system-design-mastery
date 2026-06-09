@@ -15,9 +15,7 @@ const initialNodes = [
 const initialEdges = [
   { id: 'e-c-s', source: 'client', target: 'supervisor', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
   { id: 'e-s-cl', source: 'supervisor', target: 'coderLlm', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-s-v', source: 'supervisor', target: 'compiler', type: 'packetEdge', data: { color: '#ec4899', packets: [] } },
-  { id: 'e-cl-s', source: 'coderLlm', target: 'supervisor', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-v-s', source: 'compiler', target: 'supervisor', type: 'packetEdge', data: { color: '#ec4899', packets: [] } }
+  { id: 'e-s-v', source: 'supervisor', target: 'compiler', type: 'packetEdge', data: { color: '#ec4899', packets: [] } }
 ];
 
 export default function SelfCorrectionLab() {
@@ -119,7 +117,7 @@ export default function SelfCorrectionLab() {
                 addLog("Coder LLM: Returned draft code: 'def quicksort(arr) [missing : ]'.", "success");
 
                 // Coder -> Supervisor
-                pushPacket('e-cl-s', '#3b82f6', false, () => {
+                pushPacket('e-s-cl', '#3b82f6', true, () => {
                     updateNodeData('supervisor', { status: 'Bypassing tests...' });
                     addLog("Supervisor: Test validation disabled. Forwarding raw code directly to Client.", "error");
 
@@ -164,7 +162,7 @@ export default function SelfCorrectionLab() {
                 addLog("Loop 1: Coder LLM returned buggy script containing missing colon typo.", "success");
 
                 // Coder -> Supervisor
-                pushPacket('e-cl-s', '#3b82f6', false, () => {
+                pushPacket('e-s-cl', '#3b82f6', true, () => {
                     updateNodeData('supervisor', { status: 'Routing to Compiler...' });
                     addLog("Supervisor: Forwarding draft script to Python compiler for unit testing.", "system");
 
@@ -183,7 +181,7 @@ export default function SelfCorrectionLab() {
                             });
 
                             // Compiler -> Supervisor
-                            pushPacket('e-v-s', '#ec4899', false, () => {
+                            pushPacket('e-s-v', '#ec4899', true, () => {
                                 updateNodeData('supervisor', { status: 'Preparing Reflexion...' });
                                 addLog("ALERT: Unit tests failed. Preparing Reflexion prompt containing error logs and tracebacks.", "error");
 
@@ -203,7 +201,7 @@ export default function SelfCorrectionLab() {
                                             addLog("Loop 2: Coder LLM returned corrected script: 'def quicksort(arr): [fixed]'.", "success");
 
                                             // Coder -> Supervisor
-                                            pushPacket('e-cl-s', '#3b82f6', false, () => {
+                                            pushPacket('e-s-cl', '#3b82f6', true, () => {
                                                 updateNodeData('supervisor', { status: 'Re-routing to Compiler...' });
                                                 addLog("Supervisor: Forwarding corrected script to Python compiler for validation.", "system");
 
@@ -222,7 +220,7 @@ export default function SelfCorrectionLab() {
                                                         });
 
                                                         // Compiler -> Supervisor
-                                                        pushPacket('e-v-s', '#ec4899', false, () => {
+                                                        pushPacket('e-s-v', '#ec4899', true, () => {
                                                             updateNodeData('supervisor', { status: 'Completed!' });
                                                             addLog("Supervisor: Test validation succeeded. Delivering perfect code to client.", "success");
 

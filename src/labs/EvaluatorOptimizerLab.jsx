@@ -13,9 +13,7 @@ const initialNodes = [
 
 const initialEdges = [
   { id: 'e-c-g', source: 'client', target: 'generator', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
-  { id: 'e-g-e', source: 'generator', target: 'evaluator', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
-  { id: 'e-e-g', source: 'evaluator', target: 'generator', type: 'packetEdge', data: { color: '#ff0055', packets: [] } },
-  { id: 'e-g-c', source: 'generator', target: 'client', type: 'packetEdge', data: { color: '#10b981', packets: [] } }
+  { id: 'e-g-e', source: 'generator', target: 'evaluator', type: 'packetEdge', data: { color: '#a855f7', packets: [] } }
 ];
 
 export default function EvaluatorOptimizerLab() {
@@ -171,7 +169,7 @@ export default function EvaluatorOptimizerLab() {
             updateNodeData('evaluator', { status: 'APPROVED' });
 
             // Step 3: Evaluator -> Generator -> Client (Success)
-            pushPacket('e-g-c', '#10b981', false, () => {
+            pushPacket('e-c-g', '#10b981', true, () => {
               updateNodeData('client', { status: 'Approved response ready!' });
               updateNodeData('generator', { status: 'Idle' });
               updateNodeData('evaluator', { status: 'Idle' });
@@ -183,7 +181,7 @@ export default function EvaluatorOptimizerLab() {
             updateNodeData('evaluator', { status: `REJECTED (Score: ${score}%)` });
 
             // Step 4: Evaluator -> Generator (Refinement)
-            pushPacket('e-e-g', '#ff0055', false, () => {
+            pushPacket('e-g-e', '#ff0055', true, () => {
               setCurrentLoop(iter + 1);
               runIteration(iter + 1);
             }, 'FEEDBACK', 0.025);

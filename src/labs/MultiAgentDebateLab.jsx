@@ -16,8 +16,7 @@ const initialEdges = [
   { id: 'e-c-tech', source: 'client', target: 'agent_tech', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
   { id: 'e-t-ciso', source: 'agent_tech', target: 'agent_ciso', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
   { id: 'e-ciso-cfo', source: 'agent_ciso', target: 'agent_cfo', type: 'packetEdge', data: { color: '#ec4899', packets: [] } },
-  { id: 'e-cfo-tech', source: 'agent_cfo', target: 'agent_tech', type: 'packetEdge', data: { color: '#f59e0b', packets: [] } },
-  { id: 'e-t-c', source: 'agent_tech', target: 'client', type: 'packetEdge', data: { color: '#10b981', packets: [] } }
+  { id: 'e-cfo-tech', source: 'agent_cfo', target: 'agent_tech', type: 'packetEdge', data: { color: '#f59e0b', packets: [] } }
 ];
 
 export default function MultiAgentDebateLab() {
@@ -193,7 +192,7 @@ export default function MultiAgentDebateLab() {
               addLog(`[Debate Engine] Consensus successfully reached in Round 2!`, 'success');
 
               // Success back to client
-              pushPacket('e-t-c', '#10b981', false, () => {
+              pushPacket('e-c-tech', '#10b981', true, () => {
                 updateNodeData('client', { status: 'Consensus Achieved!' });
                 setIsRunning(false);
               }, 'CONSENSUS', 0.025);

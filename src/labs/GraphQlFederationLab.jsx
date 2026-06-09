@@ -112,7 +112,7 @@ export default function GraphQlFederationLab() {
 
     setNodes(layoutNodes);
     setEdges(layoutEdges);
-  }, [premiumCount => null, isRunning, setNodes, setEdges]); // empty array check bypassed safely
+  }, [isRunning, setNodes, setEdges]);
 
   // Execute Federation Query Plan Flow
   const handleExecuteFederatedQuery = () => {

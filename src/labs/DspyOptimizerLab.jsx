@@ -17,8 +17,6 @@ const initialEdges = [
   { id: 'e-c-dc', source: 'client', target: 'dspyCompiler', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
   { id: 'e-dc-pg', source: 'dspyCompiler', target: 'promptGen', type: 'packetEdge', data: { color: '#facc15', packets: [] } },
   { id: 'e-dc-em', source: 'dspyCompiler', target: 'evalMetric', type: 'packetEdge', data: { color: '#ec4899', packets: [] } },
-  { id: 'e-pg-dc', source: 'promptGen', target: 'dspyCompiler', type: 'packetEdge', data: { color: '#facc15', packets: [] } },
-  { id: 'e-em-dc', source: 'evalMetric', target: 'dspyCompiler', type: 'packetEdge', data: { color: '#ec4899', packets: [] } },
   { id: 'e-dc-op', source: 'dspyCompiler', target: 'optimizedPrompt', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } }
 ];
 
@@ -124,7 +122,7 @@ export default function DspyOptimizerLab() {
                 setCompiledPrompt('Instruction: Extract flight codes from emails.\nOutput Format: JSON.');
 
                 // Evaluator -> Compiler
-                pushPacket('e-em-dc', '#ec4899', false, () => {
+                pushPacket('e-dc-em', '#ec4899', true, () => {
                     updateNodeData('dspyCompiler', { status: 'Idle' });
                     updateNodeData('evalMetric', { status: 'Idle' });
                     updateNodeData('client', { status: 'Finished' });
@@ -154,7 +152,7 @@ export default function DspyOptimizerLab() {
             setTimeout(() => {
                 updateNodeData('promptGen', { status: 'Completed' });
                 // Few-Shot Gen -> Compiler
-                pushPacket('e-pg-dc', '#facc15', false, () => {
+                pushPacket('e-dc-pg', '#facc15', true, () => {
                     updateNodeData('dspyCompiler', { status: 'Evaluating Candidate...' });
                     addLog("DSPy Compiler: Routing bootstrapped candidate prompt to Evaluator for parameter tuning.", "system");
 
@@ -171,7 +169,7 @@ export default function DspyOptimizerLab() {
                             setCompiledPrompt('Instruction: Extract flight codes from emails.\nFew-Shot Example #1: "Input: Delta 120... Output: DAL120"\nFew-Shot Example #2: "Input: United 40... Output: UAL40"\nFew-Shot Example #3: "Input: JetBlue 90... Output: JBU90"');
 
                             // Evaluator -> Compiler
-                            pushPacket('e-em-dc', '#ec4899', false, () => {
+                            pushPacket('e-dc-em', '#ec4899', true, () => {
                                 updateNodeData('dspyCompiler', { status: 'Saving optimal prompt' });
                                 addLog("DSPy Compiler: Committing optimal compiled prompt to database.", "success");
 
