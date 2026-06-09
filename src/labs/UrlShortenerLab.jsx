@@ -182,7 +182,7 @@ const UrlShortenerLab = () => {
   };
 
   return (
-    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative">
       <div className="absolute top-0 left-0 w-full h-full z-10 p-3 lg:p-6 pointer-events-none flex flex-col justify-between">
         
         <header className="bg-[#0a0f1e]/85 backdrop-blur-md border-b border-cyan-500/20 rounded-xl p-4 lg:p-6 flex flex-col md:flex-row justify-between items-center shadow-[0_0_30px_rgba(0,255,255,0.05)] pointer-events-auto gap-4 md:gap-0">

@@ -241,10 +241,10 @@ export default function ApiGatewayLab() {
   };
 
   return (
-    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       
       {/* Interactive Canvas Area */}
-      <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
           <ReactFlow
             nodes={nodes} edges={edges}
             nodeTypes={SharedNodeTypes} edgeTypes={SharedEdgeTypes}
@@ -258,7 +258,7 @@ export default function ApiGatewayLab() {
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[400px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto custom-scrollbar">
+      <div className="w-full md:w-[400px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
           <h2 className="text-2xl font-black text-white tracking-tight mb-2">API Gateway</h2>
           <p className="text-[13px] text-slate-400 mb-6 leading-relaxed">
               In a microservices architecture, clients shouldn't talk directly to dozens of different services. An <strong>API Gateway</strong> acts as a single entry point, handling routing, security, and payload aggregation.

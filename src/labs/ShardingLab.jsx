@@ -417,10 +417,10 @@ export default function ShardingLab() {
   };
 
   return (
-    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       
       {/* 1. Canvas Area */}
-      <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -594,7 +594,7 @@ export default function ShardingLab() {
               {/* Shard A */}
               <div className="bg-slate-950/80 p-2.5 border border-purple-500/20 rounded">
                 <div className="text-purple-400 font-bold text-center border-b border-slate-900 pb-1 mb-1.5 uppercase">Shard A</div>
-                <div className="space-y-1 h-24 overflow-y-auto custom-scrollbar">
+                <div className="space-y-1 h-24 overflow-y-auto custom-scrollbar [&>*]:shrink-0">
                   {shards.shard_0.length === 0 ? (
                     <div className="text-slate-600 italic text-[9px] text-center pt-4">empty</div>
                   ) : (
@@ -611,7 +611,7 @@ export default function ShardingLab() {
               {/* Shard B */}
               <div className="bg-slate-950/80 p-2.5 border border-blue-500/20 rounded">
                 <div className="text-blue-400 font-bold text-center border-b border-slate-900 pb-1 mb-1.5 uppercase">Shard B</div>
-                <div className="space-y-1 h-24 overflow-y-auto custom-scrollbar">
+                <div className="space-y-1 h-24 overflow-y-auto custom-scrollbar [&>*]:shrink-0">
                   {shards.shard_1.length === 0 ? (
                     <div className="text-slate-600 italic text-[9px] text-center pt-4">empty</div>
                   ) : (
@@ -628,7 +628,7 @@ export default function ShardingLab() {
               {/* Shard C */}
               <div className="bg-slate-950/80 p-2.5 border border-orange-500/20 rounded">
                 <div className="text-orange-400 font-bold text-center border-b border-slate-900 pb-1 mb-1.5 uppercase">Shard C</div>
-                <div className="space-y-1 h-24 overflow-y-auto custom-scrollbar">
+                <div className="space-y-1 h-24 overflow-y-auto custom-scrollbar [&>*]:shrink-0">
                   {shards.shard_2.length === 0 ? (
                     <div className="text-slate-600 italic text-[9px] text-center pt-4">empty</div>
                   ) : (

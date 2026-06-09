@@ -222,9 +222,9 @@ export default function DspyOptimizerLab() {
   };
 
   return (
-    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
-      <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -244,7 +244,7 @@ export default function DspyOptimizerLab() {
       </div>
 
       {/* 2. Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto custom-scrollbar">
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
         <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
           <Sliders className="text-yellow-400" size={24} /> DSPy Optimizer
         </h2>
@@ -265,7 +265,7 @@ export default function DspyOptimizerLab() {
           <div className="space-y-1.5 text-slate-300">
             <div>
               <span className="text-slate-500 block mb-1">Optimized Output Prompt:</span>
-              <pre className="bg-[#050510] border border-slate-800/80 p-2.5 rounded text-[10px] text-slate-300 leading-normal max-h-[100px] overflow-y-auto custom-scrollbar">
+              <pre className="bg-[#050510] border border-slate-800/80 p-2.5 rounded text-[10px] text-slate-300 leading-normal max-h-[100px] overflow-y-auto custom-scrollbar [&>*]:shrink-0">
                 {compiledPrompt || 'No compiled prompt generated yet...'}
               </pre>
             </div>

@@ -222,10 +222,10 @@ export default function MicroservicesLab() {
   };
 
   return (
-    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       
       {/* Interactive Canvas Area */}
-      <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
           <ReactFlow
             nodes={nodes} edges={edges}
             nodeTypes={nodeTypes} edgeTypes={SharedEdgeTypes}

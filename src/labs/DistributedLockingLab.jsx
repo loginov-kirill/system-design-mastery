@@ -274,7 +274,7 @@ export default function DistributedLockingLab() {
   };
 
   return (
-    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-row">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-row">
       <div className="flex-1 relative h-full">
         <ReactFlow
           nodes={nodes}

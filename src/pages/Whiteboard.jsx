@@ -839,9 +839,9 @@ export default function Whiteboard() {
       <main className={`${mobileTab === 'canvas' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:flex-1 relative h-full w-full overflow-hidden flex-col`}>
         
         {/* Top Control Bar */}
-        <header className="h-14 bg-[#0a0f1e] border-b border-cyan-500/10 flex items-center justify-between px-6 z-10 shrink-0">
-          <div className="flex items-center gap-4">
-            <div>
+        <header className="h-14 bg-[#0a0f1e] border-b border-cyan-500/10 flex items-center justify-between px-3 md:px-6 z-10 shrink-0">
+          <div className="flex items-center gap-2 md:gap-4">
+            <div className="hidden md:block">
               <h1 className="text-white font-black text-sm tracking-wider uppercase font-mono flex items-center gap-1.5">
                 <SlidersHorizontal className="w-4 h-4 text-cyan-400" />
                 SYSTEM DESIGN WHITEBOARD
@@ -849,12 +849,12 @@ export default function Whiteboard() {
             </div>
 
             {/* Template Selector dropdown */}
-            <div className="flex items-center gap-2 bg-black/40 border border-slate-800 rounded-lg px-2 py-1 ml-4 text-xs font-mono">
-              <span className="text-slate-500">Template:</span>
+            <div className="flex items-center gap-2 bg-black/40 border border-slate-800 rounded-lg px-2 py-1 ml-0 md:ml-4 text-xs font-mono">
+              <span className="text-slate-500 hidden sm:inline">Template:</span>
               <select
                 value={activeTemplate}
                 onChange={(e) => applyTemplate(e.target.value)}
-                className="bg-transparent text-cyan-400 focus:outline-none cursor-pointer pr-1 font-bold font-mono"
+                className="bg-transparent text-cyan-400 focus:outline-none cursor-pointer pr-1 font-bold font-mono max-w-[100px] sm:max-w-none"
               >
                 <option value="blank">Blank Slate</option>
                 <option value="basic">Three-Tier Architecture</option>
@@ -890,14 +890,15 @@ export default function Whiteboard() {
             <button
               onClick={triggerSimulationFlow}
               disabled={edges.length === 0}
-              className={`flex items-center gap-2 px-4 py-1.5 text-xs font-mono font-bold rounded transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3 md:px-4 py-1.5 text-xs font-mono font-bold rounded transition-all cursor-pointer ${
                 isSimulating 
                   ? 'bg-amber-400 text-black shadow-[0_0_15px_rgba(251,191,36,0.5)]' 
                   : 'bg-cyan-500 text-black hover:bg-cyan-400 disabled:opacity-30 disabled:cursor-not-allowed shadow-[0_0_10px_rgba(6,182,212,0.3)] hover:shadow-[0_0_20px_rgba(6,182,212,0.5)]'
               }`}
             >
-              <Zap className={`w-3.5 h-3.5 ${isSimulating ? 'animate-bounce' : ''}`} />
-              {isSimulating ? 'SIMULATING...' : 'SIMULATE REQUESTS'}
+              <Zap className={`w-3.5 h-3.5 shrink-0 ${isSimulating ? 'animate-bounce' : ''}`} />
+              <span className="hidden sm:inline">{isSimulating ? 'SIMULATING...' : 'SIMULATE REQUESTS'}</span>
+              <span className="sm:hidden">{isSimulating ? 'SIM...' : 'RUN'}</span>
             </button>
           </div>
         </header>

@@ -268,10 +268,10 @@ export default function CapTheoremLab() {
   }, [systemMode]);
 
   return (
-    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       
       {/* Interactive Canvas Area */}
-      <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
           {isPartitioned && (
               <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_20px_#ff0055] z-10 pointer-events-none flex items-center justify-center">
                   <div className="flex items-center gap-2 bg-[#050510]/95 text-red-500 font-mono font-bold text-xs tracking-widest uppercase px-4 py-2 rounded-lg border-2 border-red-500 shadow-[0_0_25px_rgba(255,0,85,0.6)] backdrop-blur-md">
@@ -295,7 +295,7 @@ export default function CapTheoremLab() {
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto custom-scrollbar">
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
           <h2 className="text-2xl font-black text-white tracking-tight mb-2">The CAP Theorem</h2>
           <p className="text-[13px] text-slate-400 mb-4 leading-relaxed">
               In distributed systems, you cannot guarantee <strong>C</strong>onsistency, <strong>A</strong>vailability, and <strong>P</strong>artition Tolerance simultaneously. Since <strong>P</strong> (network failures) will always happen eventually, you must design your database to choose between <strong>AP</strong> or <strong>CP</strong>.

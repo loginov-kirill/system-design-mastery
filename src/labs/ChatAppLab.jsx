@@ -130,7 +130,7 @@ export default function ChatAppLab() {
   };
 
   return (
-    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden flex flex-col md:flex-row">
       
       {/* Simulation Area */}
       <div className="flex-1 relative">

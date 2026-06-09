@@ -196,8 +196,8 @@ export default function SqlVsNoSqlLab() {
   };
 
   return (
-    <div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
-      <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
+    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
           <ReactFlow
             nodes={nodes} edges={edges}
             nodeTypes={SharedNodeTypes} edgeTypes={SharedEdgeTypes}
@@ -210,7 +210,7 @@ export default function SqlVsNoSqlLab() {
           </ReactFlow>
       </div>
 
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto">
+      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto">
           <h2 className="text-2xl font-black text-white tracking-tight mb-2">SQL vs NoSQL</h2>
           <p className="text-sm text-slate-400 mb-6 leading-relaxed">
               Explore the structural and scaling differences between Relational (SQL) and Document (NoSQL) databases.

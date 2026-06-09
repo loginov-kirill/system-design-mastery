@@ -1,7 +1,7 @@
 import React from 'react';
 
 export default function LabControlPanel({ title, description, children, footer, isOverlay = false }) {
-  const baseClasses = "w-full bg-[#0a0f1e] flex flex-col z-20 transition-all duration-300 pointer-events-auto shrink-0";
+  const baseClasses = "w-full bg-[#0a0f1e] flex flex-col z-20 transition-all duration-300 pointer-events-auto flex-1 min-h-0 md:flex-none md:shrink-0";
   
   // Overlay style (floating over the flow) vs Fixed Sidebar style
   const layoutClasses = isOverlay 

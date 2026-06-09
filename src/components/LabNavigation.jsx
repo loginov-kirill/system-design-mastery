@@ -31,7 +31,7 @@ export default function LabNavigation() {
   const nextLab = currentIndex < enabledLabs.length - 1 ? enabledLabs[currentIndex + 1] : null;
 
   return (
-    <div className="absolute bottom-4 right-4 md:right-[340px] z-40 flex items-center gap-1.5 bg-[#0a0f1e]/90 border border-cyan-500/20 hover:border-cyan-500/40 p-1.5 rounded-xl shadow-[0_0_20px_rgba(0,255,255,0.12)] backdrop-blur-md transition-all duration-300 select-none">
+    <div className="absolute bottom-6 md:bottom-4 right-4 md:right-[340px] z-40 flex items-center gap-1.5 bg-[#0a0f1e]/90 border border-cyan-500/20 hover:border-cyan-500/40 p-1.5 rounded-xl shadow-[0_0_20px_rgba(0,255,255,0.12)] backdrop-blur-md transition-all duration-300 select-none">
       {/* Previous Link */}
       {prevLab ? (
         <button
