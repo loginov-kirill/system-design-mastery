@@ -1,0 +1,19 @@
+test-git-ai-2.md
+  s_e8f074cb5e5fec::t_736027d267e955 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "a7339773d0ac2f7da3e2d6f9896d2a02c94e5694",
+  "prompts": {},
+  "sessions": {
+    "s_e8f074cb5e5fec": {
+      "agent_id": {
+        "tool": "mock_ai",
+        "id": "ai-thread-1781677309013744100",
+        "model": "unknown"
+      },
+      "human_author": "Loginov Kirill <k.loginov.dev@gmail.com>"
+    }
+  }
+}
