@@ -87,6 +87,7 @@ export default function CommandPalette() {
       <div
         className="fixed inset-0 bg-[#050510]/80 backdrop-blur-sm"
         onClick={() => setIsOpen(false)}
+        data-testid="command-palette-backdrop"
       />
 
       {/* Palette */}

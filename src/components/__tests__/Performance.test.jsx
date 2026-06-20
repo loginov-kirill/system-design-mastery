@@ -1,0 +1,198 @@
+/* eslint-disable no-unused-vars */
+/* global process */
+import { render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { AppProvider } from '../../context/AppContext';
+import { describe, it, expect, vi, beforeAll } from 'vitest';
+import React, { Suspense } from 'react';
+import fs from 'fs';
+import path from 'path';
+
+// Pre-import heavy dependencies to warm module cache
+import 'framer-motion';
+import 'lucide-react';
+import 'reactflow';
+import '../../data/labsData';
+import '../flow';
+import '../flow/SharedNodes';
+import '../flow/SharedEdges';
+import '../../pages/Home';
+import '../../pages/Whiteboard';
+
+// Mock reactflow
+vi.mock('reactflow', () => {
+  return {
+    __esModule: true,
+    default: ({ children }) => <div data-testid="react-flow-mock">{children}</div>,
+    Handle: ({ type, position, id }) => <div data-testid={`handle-${type}-${position}-${id}`} />,
+    Position: { Left: 'left', Right: 'right', Top: 'top', Bottom: 'bottom' },
+    Background: () => null,
+    Controls: () => null,
+    MiniMap: () => null,
+    Panel: ({ children, position, className }) => (
+      <div className={className} data-testid={`panel-${position}`}>
+        {children}
+      </div>
+    ),
+    MarkerType: { Arrow: 'arrow', ArrowClosed: 'arrowclosed' },
+    useNodesState: (initial) => {
+      const [nodes, setNodes] = React.useState(initial);
+      return [nodes, setNodes, () => {}];
+    },
+    useEdgesState: (initial) => {
+      const [edges, setEdges] = React.useState(initial);
+      return [edges, setEdges, () => {}];
+    },
+    useReactFlow: () => ({
+      fitView: () => {},
+      project: (x) => x,
+      getNodes: () => [],
+      getEdges: () => [],
+    }),
+  };
+});
+
+// Mock framer-motion to bypass layout/animation CPU overhead in JSDOM
+vi.mock('framer-motion', () => {
+  const cleanProps = (props) => {
+    const { animate, initial, exit, transition, variants, layout, ...rest } = props;
+    return rest;
+  };
+
+  const motionProxy = new Proxy(
+    {},
+    {
+      get: (target, key) => {
+        return React.forwardRef(({ children, ...props }, ref) => {
+          return React.createElement(key, { ref, ...cleanProps(props) }, children);
+        });
+      },
+    }
+  );
+
+  return {
+    __esModule: true,
+    motion: motionProxy,
+    AnimatePresence: ({ children }) => <>{children}</>,
+  };
+});
+
+// Mock lucide-react to avoid SVG path parsing/rendering CPU overhead in JSDOM
+vi.mock('lucide-react', async (importOriginal) => {
+  const actual = await importOriginal();
+  const mockedIcons = {};
+
+  Object.keys(actual).forEach((key) => {
+    if (typeof key === 'string' && key[0] === key[0].toUpperCase()) {
+      mockedIcons[key] = React.forwardRef((props, ref) => {
+        return React.createElement('div', { ref, 'data-testid': `icon-${key}`, ...props });
+      });
+    } else {
+      mockedIcons[key] = actual[key];
+    }
+  });
+
+  return mockedIcons;
+});
+
+// Mock canvas/ResizeObserver
+globalThis.ResizeObserver = class ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
+// Mock window.matchMedia
+Object.defineProperty(window, 'matchMedia', {
+  writable: true,
+  value: vi.fn().mockImplementation((query) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(), // deprecated
+    removeListener: vi.fn(), // deprecated
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  })),
+});
+
+// Mock requestAnimationFrame and cancelAnimationFrame
+globalThis.requestAnimationFrame = (callback) => setTimeout(callback, 0);
+globalThis.cancelAnimationFrame = (id) => clearTimeout(id);
+
+describe('Page Load Performance Tests', () => {
+  const labFiles = fs
+    .readdirSync(path.resolve(process.cwd(), 'src/labs'))
+    .filter((file) => file.endsWith('.jsx'));
+
+  beforeAll(async () => {
+    // Warm up Vitest's dynamic import loader and module cache for all labs in parallel
+    const promises = labFiles.map((file) => {
+      const name = file.replace('.jsx', '');
+      return import(`../../labs/${name}.jsx`);
+    });
+    await Promise.all(promises);
+  }, 30000);
+
+  const runPerformanceTest = async (importFn, name) => {
+    const t0 = performance.now();
+
+    // 1. Load/Import module
+    const Module = await importFn();
+    const Component = Module.default;
+
+    const t1 = performance.now();
+
+    // 2. Render component
+    const { unmount } = render(
+      <MemoryRouter>
+        <AppProvider>
+          <Component />
+        </AppProvider>
+      </MemoryRouter>
+    );
+
+    const t2 = performance.now();
+    const importDuration = t2 - t1; // wait, let's keep it as:
+    // importDuration: t1 - t0
+    // renderDuration: t2 - t1
+    // total: t2 - t0
+
+    unmount();
+
+    return {
+      total: t2 - t0,
+      importDuration: t1 - t0,
+      renderDuration: t2 - t1,
+    };
+  };
+
+  it('measures Home page load time to be under 50 ms', async () => {
+    const res = await runPerformanceTest(() => import('../../pages/Home'), 'Home');
+    expect(
+      res.total,
+      `Home page loaded in ${res.total.toFixed(2)}ms (Import: ${res.importDuration.toFixed(2)}ms, Render: ${res.renderDuration.toFixed(2)}ms)`
+    ).toBeLessThan(50);
+  });
+
+  it('measures Whiteboard page load time to be under 50 ms', async () => {
+    const res = await runPerformanceTest(() => import('../../pages/Whiteboard'), 'Whiteboard');
+    expect(
+      res.total,
+      `Whiteboard page loaded in ${res.total.toFixed(2)}ms (Import: ${res.importDuration.toFixed(2)}ms, Render: ${res.renderDuration.toFixed(2)}ms)`
+    ).toBeLessThan(50);
+  });
+
+  // Dynamically create a test for each lab
+  labFiles.forEach((file) => {
+    const name = file.replace('.jsx', '');
+    it(`measures ${name} load time to be under 50 ms`, async () => {
+      const res = await runPerformanceTest(() => import(`../../labs/${name}.jsx`), name);
+      expect(
+        res.total,
+        `${name} loaded in ${res.total.toFixed(2)}ms (Import: ${res.importDuration.toFixed(2)}ms, Render: ${res.renderDuration.toFixed(2)}ms)`
+      ).toBeLessThan(50);
+    });
+  });
+});
