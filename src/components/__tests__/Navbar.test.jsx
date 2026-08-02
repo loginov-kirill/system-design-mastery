@@ -16,12 +16,4 @@ describe('Navbar', () => {
     expect(screen.getByText(/BLOCKS/i)).toBeInTheDocument();
   });
 
-  it('renders Home link', () => {
-    render(
-      <MemoryRouter>
-        <Navbar toggleSidebar={() => {}} />
-      </MemoryRouter>
-    );
-    expect(screen.getByText('Home')).toBeInTheDocument();
-  });
 });

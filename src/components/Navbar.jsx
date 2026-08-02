@@ -40,10 +40,7 @@ export default function Navbar({ toggleSidebar }) {
         </Link>
       </div>
       
-      {/* Centered Desktop Links */}
-      <div className="hidden md:flex items-center gap-6 text-sm font-medium absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        <Link to="/" className={`hover:text-cyan-400 transition-colors ${isHome ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Home</Link>
-      </div>
+
 
       <div className="flex items-center gap-4 text-slate-400">
         <a href="https://github.com/loginov-kirill" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
