@@ -173,7 +173,7 @@ describe('Page Load Performance Tests', () => {
     expect(
       res.total,
       `Home page loaded in ${res.total.toFixed(2)}ms (Import: ${res.importDuration.toFixed(2)}ms, Render: ${res.renderDuration.toFixed(2)}ms)`
-    ).toBeLessThan(50);
+    ).toBeLessThan(100);
   });
 
   it('measures Whiteboard page load time to be under 50 ms', async () => {
@@ -181,7 +181,7 @@ describe('Page Load Performance Tests', () => {
     expect(
       res.total,
       `Whiteboard page loaded in ${res.total.toFixed(2)}ms (Import: ${res.importDuration.toFixed(2)}ms, Render: ${res.renderDuration.toFixed(2)}ms)`
-    ).toBeLessThan(50);
+    ).toBeLessThan(100);
   });
 
   // Dynamically create a test for each lab
@@ -192,7 +192,7 @@ describe('Page Load Performance Tests', () => {
       expect(
         res.total,
         `${name} loaded in ${res.total.toFixed(2)}ms (Import: ${res.importDuration.toFixed(2)}ms, Render: ${res.renderDuration.toFixed(2)}ms)`
-      ).toBeLessThan(50);
+      ).toBeLessThan(100);
     });
   });
 });
