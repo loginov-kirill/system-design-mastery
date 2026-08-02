@@ -16,11 +16,12 @@ export default function Layout() {
   }, [location.pathname]);
 
   return (
-    <div className="h-screen w-screen bg-[#050510] text-slate-300 font-sans flex flex-col overflow-hidden relative">
-      {/* Premium Gradient Background Blobs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-cyan-600/20 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-purple-600/10 rounded-full blur-[150px] pointer-events-none" />
-      <div className="absolute top-[40%] left-[30%] w-[30%] h-[30%] bg-blue-600/5 rounded-full blur-[100px] pointer-events-none" />
+    <div className="h-screen w-screen bg-gradient-to-br from-[#0c1220] via-[#080c18] to-[#05070f] text-slate-200 font-sans flex flex-col overflow-hidden relative">
+      {/* Soft & Subtle Ambient Glow Orbs */}
+      <div className="absolute top-[-10%] left-[-5%] w-[55%] h-[55%] bg-cyan-500/15 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-[30%] left-[25%] w-[40%] h-[40%] bg-indigo-600/15 rounded-full blur-[150px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-5%] w-[50%] h-[50%] bg-purple-600/15 rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute bottom-[20%] left-[10%] w-[30%] h-[30%] bg-blue-500/10 rounded-full blur-[130px] pointer-events-none" />
       
       <div className="flex flex-col h-full w-full relative z-10">
         <Navbar toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />

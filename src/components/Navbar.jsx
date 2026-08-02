@@ -7,7 +7,7 @@ export default function Navbar({ toggleSidebar }) {
   const isWhiteboard = location.pathname === '/whiteboard';
 
   return (
-    <nav className="h-16 border-b border-cyan-500/20 bg-[#0a0f1e]/60 backdrop-blur-md flex items-center justify-between px-4 md:px-6 z-50 relative shrink-0">
+    <nav className="h-16 border-b border-cyan-500/20 bg-[#0d1424]/80 backdrop-blur-md flex items-center justify-between px-4 md:px-6 z-50 relative shrink-0">
       <div className="flex items-center gap-3 md:gap-0">
         <button onClick={toggleSidebar} className="md:hidden text-slate-400 hover:text-cyan-400 transition-colors cursor-pointer p-1 -ml-1 rounded-md hover:bg-white/5">
           <Menu className="w-6 h-6" />

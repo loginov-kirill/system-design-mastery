@@ -69,8 +69,10 @@ export default function Sidebar({ isOpen, closeSidebar }) {
         />
       )}
 
-      <aside className={`absolute top-0 left-0 h-full md:relative z-40 w-64 md:w-72 border-r border-cyan-500/20 bg-[#050510]/60 backdrop-blur-md flex flex-col overflow-y-auto custom-scrollbar transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0 shadow-[10px_0_30px_rgba(0,0,0,0.5)]' : 'max-md:-translate-x-full'} md:translate-x-0 md:shadow-none`}>
-        <div className="p-5 md:p-6 pb-20">
+      <aside className={`absolute top-0 left-0 h-full md:relative z-40 w-64 md:w-72 border-r border-cyan-500/20 bg-gradient-to-b from-[#0d1424]/80 via-[#070b15]/70 to-[#090e1c]/80 backdrop-blur-md flex flex-col overflow-y-auto custom-scrollbar transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0 shadow-[10px_0_30px_rgba(0,0,0,0.5)]' : 'max-md:-translate-x-full'} md:translate-x-0 md:shadow-none relative`}>
+        {/* Soft Ambient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 via-transparent to-indigo-500/5 pointer-events-none" />
+        <div className="p-5 md:p-6 pb-20 relative z-10">
           <div className="flex justify-between items-center mb-6 md:hidden">
             <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest">Navigation</h3>
             <button onClick={closeSidebar} className="text-slate-400 hover:text-white cursor-pointer p-1 -mr-1 rounded-md hover:bg-white/5">
