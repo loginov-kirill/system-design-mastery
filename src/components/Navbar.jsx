@@ -43,10 +43,6 @@ export default function Navbar({ toggleSidebar }) {
       {/* Centered Desktop Links */}
       <div className="hidden md:flex items-center gap-6 text-sm font-medium absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
         <Link to="/" className={`hover:text-cyan-400 transition-colors ${isHome ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>Home</Link>
-        <Link to="/whiteboard" className={`flex items-center gap-2 hover:text-cyan-400 transition-colors ${isWhiteboard ? 'text-cyan-400 font-bold' : 'text-slate-400'}`}>
-          Whiteboard
-          <span className="text-[9px] bg-amber-500/20 text-amber-500 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">WIP</span>
-        </Link>
       </div>
 
       <div className="flex items-center gap-4 text-slate-400">

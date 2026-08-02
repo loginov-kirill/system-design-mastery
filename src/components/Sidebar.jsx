@@ -88,15 +88,6 @@ export default function Sidebar({ isOpen, closeSidebar }) {
               <HomeIcon className="w-4 h-4" />
               <span>Home</span>
             </NavLink>
-            <NavLink 
-              to="/whiteboard" 
-              onClick={closeSidebar}
-              className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-all font-bold ${isActive ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shadow-[0_0_15px_rgba(0,255,255,0.15)]' : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'}`}
-            >
-              <Edit3 className="w-4 h-4" />
-              <span>Whiteboard</span>
-              <span className="ml-auto text-[9px] bg-amber-500/20 text-amber-500 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">WIP</span>
-            </NavLink>
           </div>
 
           <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-6 hidden md:block">Course Curriculum</h3>
