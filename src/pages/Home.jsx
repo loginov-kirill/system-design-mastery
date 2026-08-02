@@ -30,7 +30,7 @@ export default function Home() {
   }, [searchQuery, selectedCategory]);
 
   return (
-    <div className="h-full overflow-y-auto w-full bg-[#050510] relative custom-scrollbar">
+    <div className="h-full overflow-y-auto w-full bg-transparent relative custom-scrollbar">
       {/* Background Grid Pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20 pointer-events-none" />
 

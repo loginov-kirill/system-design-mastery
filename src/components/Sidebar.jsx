@@ -69,7 +69,7 @@ export default function Sidebar({ isOpen, closeSidebar }) {
         />
       )}
 
-      <aside className={`absolute top-0 left-0 h-full md:relative z-40 w-64 md:w-72 border-r border-cyan-500/20 bg-[#050510] flex flex-col overflow-y-auto custom-scrollbar transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0 shadow-[10px_0_30px_rgba(0,0,0,0.5)]' : '-translate-x-full'} md:translate-x-0 md:shadow-none`}>
+      <aside className={`absolute top-0 left-0 h-full md:relative z-40 w-64 md:w-72 border-r border-cyan-500/20 bg-[#050510]/60 backdrop-blur-md flex flex-col overflow-y-auto custom-scrollbar transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0 shadow-[10px_0_30px_rgba(0,0,0,0.5)]' : 'max-md:-translate-x-full'} md:translate-x-0 md:shadow-none`}>
         <div className="p-5 md:p-6 pb-20">
           <div className="flex justify-between items-center mb-6 md:hidden">
             <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest">Navigation</h3>
