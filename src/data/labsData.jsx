@@ -1,8 +1,36 @@
 import React from 'react';
-import { 
-  Network, Server, Database, Zap, Shield, GitBranch, Globe, Monitor, 
-  Activity, Layers, ArrowRightLeft, Triangle, Lock, MessageSquare, 
-  Mail, Radio, Search, SlidersHorizontal, Brain, Sliders, Share2, Cpu, ShieldCheck, Users, Award, Code, RefreshCw, Timer, Heart, LayoutGrid, Star 
+import {
+  Network,
+  Server,
+  Database,
+  Zap,
+  Shield,
+  GitBranch,
+  Globe,
+  Monitor,
+  Activity,
+  Layers,
+  ArrowRightLeft,
+  Triangle,
+  Lock,
+  MessageSquare,
+  Mail,
+  Radio,
+  Search,
+  SlidersHorizontal,
+  Brain,
+  Sliders,
+  Share2,
+  Cpu,
+  ShieldCheck,
+  Users,
+  Award,
+  Code,
+  RefreshCw,
+  Timer,
+  Heart,
+  LayoutGrid,
+  Star,
 } from 'lucide-react';
 
 export const categories = [
@@ -18,7 +46,7 @@ export const categories = [
   'Security & Auth',
   'Dev Workflows',
   'Challenges',
-  'AI Engineering'
+  'AI Engineering',
 ];
 
 export const labsData = [
@@ -31,7 +59,7 @@ export const labsData = [
     link: '/learn/dns',
     color: 'from-blue-500/20 to-indigo-500/5',
     borderColor: 'group-hover:border-blue-500/40',
-    tags: ['dns', 'ip', 'network', 'browser', 'internet']
+    tags: ['dns', 'ip', 'network', 'browser', 'internet'],
   },
   {
     category: 'Foundations',
@@ -41,7 +69,7 @@ export const labsData = [
     link: '/learn/client-server',
     color: 'from-blue-500/20 to-indigo-500/5',
     borderColor: 'group-hover:border-blue-400/40',
-    tags: ['client', 'server', 'http', 'request', 'response']
+    tags: ['client', 'server', 'http', 'request', 'response'],
   },
   {
     category: 'Foundations',
@@ -51,7 +79,7 @@ export const labsData = [
     link: '/learn/microservices',
     color: 'from-blue-500/20 to-indigo-500/5',
     borderColor: 'group-hover:border-indigo-400/40',
-    tags: ['monolith', 'microservices', 'service', 'decoupling']
+    tags: ['monolith', 'microservices', 'service', 'decoupling'],
   },
 
   // 2. Compute & Scaling
@@ -63,7 +91,7 @@ export const labsData = [
     link: '/learn/scaling',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-cyan-500/40',
-    tags: ['scaling', 'horizontal', 'vertical', 'cpu', 'ram']
+    tags: ['scaling', 'horizontal', 'vertical', 'cpu', 'ram'],
   },
   {
     category: 'Compute & Scaling',
@@ -73,7 +101,7 @@ export const labsData = [
     link: '/learn/load-balancing',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-teal-400/40',
-    tags: ['load balancer', 'round robin', 'traffic', 'scaling']
+    tags: ['load balancer', 'round robin', 'traffic', 'scaling'],
   },
   {
     category: 'Compute & Scaling',
@@ -83,7 +111,7 @@ export const labsData = [
     link: '/learn/reverse-proxies',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-blue-400/40',
-    tags: ['reverse proxy', 'nginx', 'routing', 'caching']
+    tags: ['reverse proxy', 'nginx', 'routing', 'caching'],
   },
   {
     category: 'Compute & Scaling',
@@ -93,7 +121,7 @@ export const labsData = [
     link: '/learn/api-gateway',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-sky-400/40',
-    tags: ['gateway', 'api', 'auth', 'rate limit', 'routing']
+    tags: ['gateway', 'api', 'auth', 'rate limit', 'routing'],
   },
 
   // 3. Data & Storage
@@ -105,7 +133,7 @@ export const labsData = [
     link: '/learn/databases',
     color: 'from-purple-500/20 to-fuchsia-500/5',
     borderColor: 'group-hover:border-purple-500/40',
-    tags: ['sql', 'nosql', 'relational', 'document', 'database']
+    tags: ['sql', 'nosql', 'relational', 'document', 'database'],
   },
   {
     category: 'Data & Storage',
@@ -115,7 +143,7 @@ export const labsData = [
     link: '/learn/b-tree',
     color: 'from-purple-500/20 to-fuchsia-500/5',
     borderColor: 'group-hover:border-pink-500/40',
-    tags: ['b-tree', 'indexing', 'database', 'search', 'query']
+    tags: ['b-tree', 'indexing', 'database', 'search', 'query'],
   },
   {
     category: 'Data & Storage',
@@ -125,7 +153,7 @@ export const labsData = [
     link: '/learn/acid',
     color: 'from-purple-500/20 to-fuchsia-500/5',
     borderColor: 'group-hover:border-fuchsia-500/40',
-    tags: ['acid', 'transactions', 'isolation', 'concurrency', 'database']
+    tags: ['acid', 'transactions', 'isolation', 'concurrency', 'database'],
   },
   {
     category: 'Data & Storage',
@@ -135,7 +163,7 @@ export const labsData = [
     link: '/learn/cap-theorem',
     color: 'from-purple-500/20 to-fuchsia-500/5',
     borderColor: 'group-hover:border-purple-400/40',
-    tags: ['cap', 'consistency', 'availability', 'partition']
+    tags: ['cap', 'consistency', 'availability', 'partition'],
   },
   {
     category: 'Data & Storage',
@@ -145,7 +173,7 @@ export const labsData = [
     link: '/learn/replication',
     color: 'from-purple-500/20 to-indigo-500/5',
     borderColor: 'group-hover:border-violet-500/40',
-    tags: ['replication', 'leader', 'follower', 'failover', 'lag']
+    tags: ['replication', 'leader', 'follower', 'failover', 'lag'],
   },
   {
     category: 'Data & Storage',
@@ -155,7 +183,7 @@ export const labsData = [
     link: '/learn/sharding',
     color: 'from-purple-500/20 to-indigo-500/5',
     borderColor: 'group-hover:border-fuchsia-400/40',
-    tags: ['sharding', 'partitioning', 'horizontal partitioning', 'scatter-gather']
+    tags: ['sharding', 'partitioning', 'horizontal partitioning', 'scatter-gather'],
   },
 
   // 4. Performance
@@ -167,7 +195,7 @@ export const labsData = [
     link: '/learn/caching',
     color: 'from-yellow-500/20 to-orange-500/5',
     borderColor: 'group-hover:border-yellow-500/40',
-    tags: ['cache', 'write-through', 'write-back', 'cache-aside', 'redis']
+    tags: ['cache', 'write-through', 'write-back', 'cache-aside', 'redis'],
   },
   {
     category: 'Performance',
@@ -177,7 +205,7 @@ export const labsData = [
     link: '/learn/cdn',
     color: 'from-yellow-500/20 to-orange-500/5',
     borderColor: 'group-hover:border-orange-500/40',
-    tags: ['cdn', 'edge', 'anycast', 'pop', 'latency']
+    tags: ['cdn', 'edge', 'anycast', 'pop', 'latency'],
   },
 
   // 5. Messaging & Events
@@ -189,7 +217,7 @@ export const labsData = [
     link: '/learn/message-queues',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-500/40',
-    tags: ['message queue', 'dlq', 'rabbitmq', 'decoupling', 'buffer']
+    tags: ['message queue', 'dlq', 'rabbitmq', 'decoupling', 'buffer'],
   },
   {
     category: 'Messaging & Events',
@@ -199,7 +227,7 @@ export const labsData = [
     link: '/learn/pub-sub',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-teal-500/40',
-    tags: ['pub/sub', 'publish', 'subscribe', 'kafka', 'broadcast']
+    tags: ['pub/sub', 'publish', 'subscribe', 'kafka', 'broadcast'],
   },
   {
     category: 'Messaging & Events',
@@ -209,7 +237,7 @@ export const labsData = [
     link: '/learn/event-driven',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['event-driven', 'cqrs', 'event store', 'replay', 'logs']
+    tags: ['event-driven', 'cqrs', 'event store', 'replay', 'logs'],
   },
   {
     category: 'Messaging & Events',
@@ -219,7 +247,7 @@ export const labsData = [
     link: '/learn/ddd-bounded-contexts',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['ddd', 'domain-driven design', 'bounded contexts', 'acl', 'context map']
+    tags: ['ddd', 'domain-driven design', 'bounded contexts', 'acl', 'context map'],
   },
   {
     category: 'Messaging & Events',
@@ -229,7 +257,7 @@ export const labsData = [
     link: '/learn/cqrs',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['cqrs', 'separated paths', 'projection', 'eventual consistency', 'stale reads']
+    tags: ['cqrs', 'separated paths', 'projection', 'eventual consistency', 'stale reads'],
   },
   {
     category: 'Messaging & Events',
@@ -239,7 +267,7 @@ export const labsData = [
     link: '/learn/event-sourcing',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['event sourcing', 'append-only log', 'immutability', 'reconstitution', 'snapshot']
+    tags: ['event sourcing', 'append-only log', 'immutability', 'reconstitution', 'snapshot'],
   },
   {
     category: 'Messaging & Events',
@@ -249,7 +277,7 @@ export const labsData = [
     link: '/learn/hexagonal-architecture',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['hexagonal', 'ports and adapters', 'decoupling', 'domain-centric', 'testing']
+    tags: ['hexagonal', 'ports and adapters', 'decoupling', 'domain-centric', 'testing'],
   },
   {
     category: 'Messaging & Events',
@@ -259,7 +287,7 @@ export const labsData = [
     link: '/learn/clean-architecture',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['clean architecture', 'dependency rule', 'dto mapper', 'entities', 'usecase']
+    tags: ['clean architecture', 'dependency rule', 'dto mapper', 'entities', 'usecase'],
   },
   {
     category: 'Messaging & Events',
@@ -269,7 +297,7 @@ export const labsData = [
     link: '/learn/service-mesh',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['service mesh', 'envoy proxy', 'sidecar', 'mtls', 'circuit breaker', 'canary']
+    tags: ['service mesh', 'envoy proxy', 'sidecar', 'mtls', 'circuit breaker', 'canary'],
   },
   {
     category: 'Messaging & Events',
@@ -279,7 +307,7 @@ export const labsData = [
     link: '/learn/serverless-scaling',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['serverless', 'cold start', 'keep alive', 'microvm', 'autoscaling']
+    tags: ['serverless', 'cold start', 'keep alive', 'microvm', 'autoscaling'],
   },
   {
     category: 'Messaging & Events',
@@ -289,7 +317,7 @@ export const labsData = [
     link: '/learn/micro-frontends',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['micro-frontends', 'module federation', 'webpack', 'ssi', 'decoupled deployment']
+    tags: ['micro-frontends', 'module federation', 'webpack', 'ssi', 'decoupled deployment'],
   },
   {
     category: 'Messaging & Events',
@@ -299,7 +327,7 @@ export const labsData = [
     link: '/learn/p2p-gossip',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['peer-to-peer', 'gossip protocol', 'consensus', 'swim protocol', 'decentralized']
+    tags: ['peer-to-peer', 'gossip protocol', 'consensus', 'swim protocol', 'decentralized'],
   },
   {
     category: 'Messaging & Events',
@@ -309,7 +337,7 @@ export const labsData = [
     link: '/learn/space-based',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['space-based', 'imdg', 'in-memory data grid', 'write-behind', 'mirror service']
+    tags: ['space-based', 'imdg', 'in-memory data grid', 'write-behind', 'mirror service'],
   },
   {
     category: 'Messaging & Events',
@@ -319,7 +347,7 @@ export const labsData = [
     link: '/learn/lambda-architecture',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['lambda', 'big data', 'hadoop', 'spark', 'flink', 'speed layer']
+    tags: ['lambda', 'big data', 'hadoop', 'spark', 'flink', 'speed layer'],
   },
   {
     category: 'Messaging & Events',
@@ -329,7 +357,7 @@ export const labsData = [
     link: '/learn/kappa-architecture',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['kappa', 'stream processing', 'kafka', 'flink', 'log replay']
+    tags: ['kappa', 'stream processing', 'kafka', 'flink', 'log replay'],
   },
   {
     category: 'Messaging & Events',
@@ -339,7 +367,7 @@ export const labsData = [
     link: '/learn/wal-system',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['wal', 'write-ahead logging', 'storage engine', 'checkpoint', 'recovery']
+    tags: ['wal', 'write-ahead logging', 'storage engine', 'checkpoint', 'recovery'],
   },
   {
     category: 'Messaging & Events',
@@ -349,7 +377,7 @@ export const labsData = [
     link: '/learn/lsm-tree',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['lsm-tree', 'memtable', 'sstable', 'compaction', 'nosql']
+    tags: ['lsm-tree', 'memtable', 'sstable', 'compaction', 'nosql'],
   },
   {
     category: 'Messaging & Events',
@@ -359,7 +387,7 @@ export const labsData = [
     link: '/learn/saga-orchestration',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['saga', 'orchestration', 'distributed transaction', 'compensation', 'microservices']
+    tags: ['saga', 'orchestration', 'distributed transaction', 'compensation', 'microservices'],
   },
   {
     category: 'Messaging & Events',
@@ -369,7 +397,7 @@ export const labsData = [
     link: '/learn/saga-choreography',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['saga', 'choreography', 'pub-sub', 'event bus', 'decentralized']
+    tags: ['saga', 'choreography', 'pub-sub', 'event bus', 'decentralized'],
   },
   {
     category: 'Messaging & Events',
@@ -379,7 +407,7 @@ export const labsData = [
     link: '/learn/two-phase-commit',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['2pc', 'two-phase commit', 'acid', 'coordination', 'distributed transaction']
+    tags: ['2pc', 'two-phase commit', 'acid', 'coordination', 'distributed transaction'],
   },
   {
     category: 'Messaging & Events',
@@ -389,7 +417,7 @@ export const labsData = [
     link: '/learn/three-phase-commit',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['3pc', 'three-phase commit', 'non-blocking', 'cooperative commit', 'timeout']
+    tags: ['3pc', 'three-phase commit', 'non-blocking', 'cooperative commit', 'timeout'],
   },
   {
     category: 'Messaging & Events',
@@ -399,7 +427,13 @@ export const labsData = [
     link: '/learn/transactional-outbox',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['outbox', 'transactional outbox', 'dual-write', 'eventual consistency', 'message publisher']
+    tags: [
+      'outbox',
+      'transactional outbox',
+      'dual-write',
+      'eventual consistency',
+      'message publisher',
+    ],
   },
   {
     category: 'Messaging & Events',
@@ -409,7 +443,7 @@ export const labsData = [
     link: '/learn/cdc-debezium',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['cdc', 'change data capture', 'debezium', 'wal tailing', 'binlog']
+    tags: ['cdc', 'change data capture', 'debezium', 'wal tailing', 'binlog'],
   },
   {
     category: 'Messaging & Events',
@@ -419,7 +453,7 @@ export const labsData = [
     link: '/learn/read-replica-sync',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['replication', 'sync replication', 'async replication', 'semi-sync', 'replica lag']
+    tags: ['replication', 'sync replication', 'async replication', 'semi-sync', 'replica lag'],
   },
   {
     category: 'Messaging & Events',
@@ -429,7 +463,13 @@ export const labsData = [
     link: '/learn/materialized-view',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['materialized view', 'precomputation', 'query performance', 'index refresh', 'trigger sync']
+    tags: [
+      'materialized view',
+      'precomputation',
+      'query performance',
+      'index refresh',
+      'trigger sync',
+    ],
   },
   {
     category: 'Messaging & Events',
@@ -439,7 +479,7 @@ export const labsData = [
     link: '/learn/connection-pooling',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['pooling', 'hikaricp', 'database sockets', 'queue wait', 'concurrency']
+    tags: ['pooling', 'hikaricp', 'database sockets', 'queue wait', 'concurrency'],
   },
   {
     category: 'Messaging & Events',
@@ -449,7 +489,7 @@ export const labsData = [
     link: '/learn/sharding-key-routing',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['sharding', 'partition key', 'consistent hashing', 'modulo', 'outage migration']
+    tags: ['sharding', 'partition key', 'consistent hashing', 'modulo', 'outage migration'],
   },
   {
     category: 'Messaging & Events',
@@ -459,7 +499,13 @@ export const labsData = [
     link: '/learn/vector-clocks',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['vector clock', 'causality', 'eventual consistency', 'sibling conflicts', 'merge resolver']
+    tags: [
+      'vector clock',
+      'causality',
+      'eventual consistency',
+      'sibling conflicts',
+      'merge resolver',
+    ],
   },
   {
     category: 'Messaging & Events',
@@ -469,7 +515,14 @@ export const labsData = [
     link: '/learn/multi-leader-conflict',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['multi-leader', 'active-active', 'split-brain', 'crdt', 'lww', 'operational transformation']
+    tags: [
+      'multi-leader',
+      'active-active',
+      'split-brain',
+      'crdt',
+      'lww',
+      'operational transformation',
+    ],
   },
   {
     category: 'Messaging & Events',
@@ -479,7 +532,7 @@ export const labsData = [
     link: '/learn/circuit-breaker',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['circuit breaker', 'resilience4j', 'fault tolerance', 'state machine', 'fallback']
+    tags: ['circuit breaker', 'resilience4j', 'fault tolerance', 'state machine', 'fallback'],
   },
   {
     category: 'Messaging & Events',
@@ -489,7 +542,7 @@ export const labsData = [
     link: '/learn/bulkhead',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['bulkhead', 'thread pool', 'semaphore', 'starvation', 'cascading failure']
+    tags: ['bulkhead', 'thread pool', 'semaphore', 'starvation', 'cascading failure'],
   },
   {
     category: 'Messaging & Events',
@@ -499,7 +552,7 @@ export const labsData = [
     link: '/learn/retry-pattern',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['retry', 'exponential backoff', 'jitter', 'thundering herd', 'transient fault']
+    tags: ['retry', 'exponential backoff', 'jitter', 'thundering herd', 'transient fault'],
   },
   {
     category: 'Messaging & Events',
@@ -509,7 +562,7 @@ export const labsData = [
     link: '/learn/idempotency',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['idempotency', 'idempotency key', 'timeout', 'redis cache', 'double charge']
+    tags: ['idempotency', 'idempotency key', 'timeout', 'redis cache', 'double charge'],
   },
   {
     category: 'Messaging & Events',
@@ -519,7 +572,7 @@ export const labsData = [
     link: '/learn/fallback',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['fallback', 'resilience', 'graceful degradation', 'stale cache', 'backup server']
+    tags: ['fallback', 'resilience', 'graceful degradation', 'stale cache', 'backup server'],
   },
   {
     category: 'Messaging & Events',
@@ -529,7 +582,7 @@ export const labsData = [
     link: '/learn/idempotent-consumer',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['idempotence', 'idempotent consumer', 'at-least-once', 'deduplication', 'redis']
+    tags: ['idempotence', 'idempotent consumer', 'at-least-once', 'deduplication', 'redis'],
   },
   {
     category: 'Messaging & Events',
@@ -539,7 +592,7 @@ export const labsData = [
     link: '/learn/dlq-redrive',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['dlq', 'dead letter queue', 're-drive', 'poison pill', 'blocking']
+    tags: ['dlq', 'dead letter queue', 're-drive', 'poison pill', 'blocking'],
   },
   {
     category: 'Messaging & Events',
@@ -549,7 +602,7 @@ export const labsData = [
     link: '/learn/heartbeat-health',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['heartbeat', 'ping-pong', 'health check', 'discovery', 'load balancer']
+    tags: ['heartbeat', 'ping-pong', 'health check', 'discovery', 'load balancer'],
   },
   {
     category: 'Messaging & Events',
@@ -559,7 +612,7 @@ export const labsData = [
     link: '/learn/raft-consensus',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['raft', 'consensus', 'leader election', 'quorum', 'state machine']
+    tags: ['raft', 'consensus', 'leader election', 'quorum', 'state machine'],
   },
   {
     category: 'Messaging & Events',
@@ -569,7 +622,7 @@ export const labsData = [
     link: '/learn/load-shedding',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['load shedding', 'priority', 'thread pool', 'thrashing', 'concurrency limit']
+    tags: ['load shedding', 'priority', 'thread pool', 'thrashing', 'concurrency limit'],
   },
   {
     category: 'Messaging & Events',
@@ -579,7 +632,7 @@ export const labsData = [
     link: '/learn/active-active-failover',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['active-active', 'multi-master', 'anycast', 'cross-region', 'disaster recovery']
+    tags: ['active-active', 'multi-master', 'anycast', 'cross-region', 'disaster recovery'],
   },
   {
     category: 'Messaging & Events',
@@ -589,7 +642,13 @@ export const labsData = [
     link: '/learn/active-passive-failover',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['active-passive', 'warm standby', 'leader promotion', 'asynchronous replication', 'failover']
+    tags: [
+      'active-passive',
+      'warm standby',
+      'leader promotion',
+      'asynchronous replication',
+      'failover',
+    ],
   },
   {
     category: 'Performance',
@@ -599,7 +658,7 @@ export const labsData = [
     link: '/learn/cache-aside',
     color: 'from-yellow-500/20 to-orange-500/5',
     borderColor: 'group-hover:border-yellow-500/40',
-    tags: ['cache-aside', 'lazy loading', 'redis', 'key eviction', 'stale cache']
+    tags: ['cache-aside', 'lazy loading', 'redis', 'key eviction', 'stale cache'],
   },
   {
     category: 'Performance',
@@ -609,7 +668,7 @@ export const labsData = [
     link: '/learn/write-through',
     color: 'from-yellow-500/20 to-orange-500/5',
     borderColor: 'group-hover:border-yellow-500/40',
-    tags: ['write-through', 'synchronous cache', 'redis', 'acid', 'consistency']
+    tags: ['write-through', 'synchronous cache', 'redis', 'acid', 'consistency'],
   },
   {
     category: 'Performance',
@@ -619,7 +678,7 @@ export const labsData = [
     link: '/learn/write-behind',
     color: 'from-yellow-500/20 to-orange-500/5',
     borderColor: 'group-hover:border-yellow-500/40',
-    tags: ['write-behind', 'write-back', 'asynchronous cache', 'batch flush', 'performance']
+    tags: ['write-behind', 'write-back', 'asynchronous cache', 'batch flush', 'performance'],
   },
   {
     category: 'Performance',
@@ -629,7 +688,7 @@ export const labsData = [
     link: '/learn/refresh-ahead',
     color: 'from-yellow-500/20 to-orange-500/5',
     borderColor: 'group-hover:border-yellow-500/40',
-    tags: ['refresh-ahead', 'preemptive cache', 'asynchronous refresh', 'ttl', 'hot key']
+    tags: ['refresh-ahead', 'preemptive cache', 'asynchronous refresh', 'ttl', 'hot key'],
   },
   {
     category: 'Performance',
@@ -639,7 +698,13 @@ export const labsData = [
     link: '/learn/cache-stampede',
     color: 'from-yellow-500/20 to-orange-500/5',
     borderColor: 'group-hover:border-yellow-500/40',
-    tags: ['cache stampede', 'thundering herd', 'mutex lock', 'single flight', 'concurrency control']
+    tags: [
+      'cache stampede',
+      'thundering herd',
+      'mutex lock',
+      'single flight',
+      'concurrency control',
+    ],
   },
   {
     category: 'Performance',
@@ -649,7 +714,13 @@ export const labsData = [
     link: '/learn/bloom-filter',
     color: 'from-yellow-500/20 to-orange-500/5',
     borderColor: 'group-hover:border-yellow-500/40',
-    tags: ['bloom filter', 'probabilistic structure', 'cache penetration', 'disk reads', 'query shield']
+    tags: [
+      'bloom filter',
+      'probabilistic structure',
+      'cache penetration',
+      'disk reads',
+      'query shield',
+    ],
   },
   {
     category: 'Performance',
@@ -659,7 +730,7 @@ export const labsData = [
     link: '/learn/serialization',
     color: 'from-yellow-500/20 to-orange-500/5',
     borderColor: 'group-hover:border-yellow-500/40',
-    tags: ['serialization', 'protobuf', 'json', 'compression', 'binary']
+    tags: ['serialization', 'protobuf', 'json', 'compression', 'binary'],
   },
   {
     category: 'Messaging & Events',
@@ -669,7 +740,13 @@ export const labsData = [
     link: '/learn/backpressure',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['backpressure', 'stream handling', 'reactive streams', 'buffer queue', 'concurrency control']
+    tags: [
+      'backpressure',
+      'stream handling',
+      'reactive streams',
+      'buffer queue',
+      'concurrency control',
+    ],
   },
   {
     category: 'Messaging & Events',
@@ -679,7 +756,7 @@ export const labsData = [
     link: '/learn/fan-out-in',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['fan-out', 'fan-in', 'concurrency', 'mapreduce', 'parallel processing']
+    tags: ['fan-out', 'fan-in', 'concurrency', 'mapreduce', 'parallel processing'],
   },
   {
     category: 'Compute & Scaling',
@@ -689,7 +766,7 @@ export const labsData = [
     link: '/learn/edge-routing',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-cyan-500/40',
-    tags: ['edge computing', 'cdn', 'cloudflare workers', 'latency routing', 'anycast']
+    tags: ['edge computing', 'cdn', 'cloudflare workers', 'latency routing', 'anycast'],
   },
   {
     category: 'Messaging & Events',
@@ -699,7 +776,7 @@ export const labsData = [
     link: '/learn/competing-consumers',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['competing consumers', 'message queue', 'scalability', 'load balancing', 'rabbitmq']
+    tags: ['competing consumers', 'message queue', 'scalability', 'load balancing', 'rabbitmq'],
   },
   {
     category: 'Messaging & Events',
@@ -709,7 +786,7 @@ export const labsData = [
     link: '/learn/claim-check',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['claim check', 'blob storage', 'payload size', 'sqs', 'decoupling']
+    tags: ['claim check', 'blob storage', 'payload size', 'sqs', 'decoupling'],
   },
   {
     category: 'Messaging & Events',
@@ -719,7 +796,7 @@ export const labsData = [
     link: '/learn/content-router',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['content-based routing', 'eip', 'message headers', 'payload inspect', 'broker']
+    tags: ['content-based routing', 'eip', 'message headers', 'payload inspect', 'broker'],
   },
   {
     category: 'Messaging & Events',
@@ -729,7 +806,7 @@ export const labsData = [
     link: '/learn/message-aggregator',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['aggregator', 'batching', 'buffer pool', 'write consolidation', 'bulk flush']
+    tags: ['aggregator', 'batching', 'buffer pool', 'write consolidation', 'bulk flush'],
   },
   {
     category: 'Messaging & Events',
@@ -739,7 +816,7 @@ export const labsData = [
     link: '/learn/sse-stream',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['sse', 'server-sent events', 'unidirectional stream', 'http streaming', 'reconnection']
+    tags: ['sse', 'server-sent events', 'unidirectional stream', 'http streaming', 'reconnection'],
   },
   {
     category: 'Messaging & Events',
@@ -749,7 +826,7 @@ export const labsData = [
     link: '/learn/websockets',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['websockets', 'full-duplex', 'handshake', 'tcp socket', 'bidirectional']
+    tags: ['websockets', 'full-duplex', 'handshake', 'tcp socket', 'bidirectional'],
   },
   {
     category: 'Messaging & Events',
@@ -759,7 +836,7 @@ export const labsData = [
     link: '/learn/long-polling',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['long polling', 'short polling', 'held connection', 'socket suspension', 'real-time']
+    tags: ['long polling', 'short polling', 'held connection', 'socket suspension', 'real-time'],
   },
   {
     category: 'Messaging & Events',
@@ -769,7 +846,7 @@ export const labsData = [
     link: '/learn/graphql-federation',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['graphql', 'federation', 'apollo', 'subgraph', 'schema composition', 'query plan']
+    tags: ['graphql', 'federation', 'apollo', 'subgraph', 'schema composition', 'query plan'],
   },
   {
     category: 'Messaging & Events',
@@ -779,7 +856,7 @@ export const labsData = [
     link: '/learn/bff-pattern',
     color: 'from-emerald-500/20 to-teal-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['bff', 'backend for frontend', 'gateway', 'payload compression', 'payload trimming']
+    tags: ['bff', 'backend for frontend', 'gateway', 'payload compression', 'payload trimming'],
   },
 
   // 6. Advanced Concepts
@@ -791,7 +868,7 @@ export const labsData = [
     link: '/learn/rate-limiting',
     color: 'from-rose-500/20 to-red-500/5',
     borderColor: 'group-hover:border-rose-500/40',
-    tags: ['rate limit', 'token bucket', 'security', 'api protection']
+    tags: ['rate limit', 'token bucket', 'security', 'api protection'],
   },
   {
     category: 'Advanced Concepts',
@@ -801,7 +878,7 @@ export const labsData = [
     link: '/learn/token-bucket',
     color: 'from-rose-500/20 to-red-500/5',
     borderColor: 'group-hover:border-rose-500/40',
-    tags: ['rate limit', 'token bucket', 'traffic shaping', 'api protection', 'gateway']
+    tags: ['rate limit', 'token bucket', 'traffic shaping', 'api protection', 'gateway'],
   },
   {
     category: 'Advanced Concepts',
@@ -811,7 +888,7 @@ export const labsData = [
     link: '/learn/leaky-bucket',
     color: 'from-rose-500/20 to-red-500/5',
     borderColor: 'group-hover:border-rose-500/40',
-    tags: ['rate limit', 'leaky bucket', 'traffic shaping', 'smoothing', 'queue buffer']
+    tags: ['rate limit', 'leaky bucket', 'traffic shaping', 'smoothing', 'queue buffer'],
   },
   {
     category: 'Advanced Concepts',
@@ -821,7 +898,7 @@ export const labsData = [
     link: '/learn/consistent-hashing',
     color: 'from-rose-500/20 to-red-500/5',
     borderColor: 'group-hover:border-rose-400/40',
-    tags: ['consistent hashing', 'distributed hashing', 'ring', 'cache routing']
+    tags: ['consistent hashing', 'distributed hashing', 'ring', 'cache routing'],
   },
   {
     category: 'Advanced Concepts',
@@ -831,7 +908,7 @@ export const labsData = [
     link: '/learn/distributed-locking',
     color: 'from-rose-500/20 to-red-500/5',
     borderColor: 'group-hover:border-red-500/40',
-    tags: ['distributed lock', 'race condition', 'mutex', 'redis lock']
+    tags: ['distributed lock', 'race condition', 'mutex', 'redis lock'],
   },
 
   // 7. System Cases
@@ -843,7 +920,7 @@ export const labsData = [
     link: '/learn/case-url-shortener',
     color: 'from-indigo-500/20 to-purple-500/5',
     borderColor: 'group-hover:border-indigo-500/40',
-    tags: ['url shortener', 'tinyurl', 'hashing', 'base62', 'redirect']
+    tags: ['url shortener', 'tinyurl', 'hashing', 'base62', 'redirect'],
   },
   {
     category: 'System Cases',
@@ -853,7 +930,7 @@ export const labsData = [
     link: '/learn/case-chat-app',
     color: 'from-indigo-500/20 to-purple-500/5',
     borderColor: 'group-hover:border-purple-400/40',
-    tags: ['chat', 'websockets', 'pub/sub', 'real-time', 'scalability']
+    tags: ['chat', 'websockets', 'pub/sub', 'real-time', 'scalability'],
   },
 
   // 8. Algorithms (DSA)
@@ -865,7 +942,7 @@ export const labsData = [
     link: '/learn/pathfinding',
     color: 'from-orange-500/20 to-amber-500/5',
     borderColor: 'group-hover:border-orange-500/40',
-    tags: ['pathfinding', 'dijkstra', 'a*', 'shortest path', 'graph']
+    tags: ['pathfinding', 'dijkstra', 'a*', 'shortest path', 'graph'],
   },
   {
     category: 'Algorithms (DSA)',
@@ -875,7 +952,7 @@ export const labsData = [
     link: '/learn/tree-traversals',
     color: 'from-orange-500/20 to-amber-500/5',
     borderColor: 'group-hover:border-amber-500/40',
-    tags: ['tree', 'traversal', 'dfs', 'bfs', 'binary tree']
+    tags: ['tree', 'traversal', 'dfs', 'bfs', 'binary tree'],
   },
 
   // 9. Security & Auth
@@ -887,7 +964,7 @@ export const labsData = [
     link: '/learn/jwt',
     color: 'from-teal-500/20 to-emerald-500/5',
     borderColor: 'group-hover:border-teal-500/40',
-    tags: ['jwt', 'token', 'auth', 'stateless', 'crypto']
+    tags: ['jwt', 'token', 'auth', 'stateless', 'crypto'],
   },
   {
     category: 'Security & Auth',
@@ -897,7 +974,7 @@ export const labsData = [
     link: '/learn/oauth',
     color: 'from-teal-500/20 to-emerald-500/5',
     borderColor: 'group-hover:border-emerald-500/40',
-    tags: ['oauth', 'auth', 'authorization', 'grant', 'tokens']
+    tags: ['oauth', 'auth', 'authorization', 'grant', 'tokens'],
   },
   {
     category: 'Security & Auth',
@@ -907,7 +984,7 @@ export const labsData = [
     link: '/learn/tls',
     color: 'from-teal-500/20 to-emerald-500/5',
     borderColor: 'group-hover:border-teal-400/40',
-    tags: ['tls', 'ssl', 'handshake', 'encryption', 'https']
+    tags: ['tls', 'ssl', 'handshake', 'encryption', 'https'],
   },
   {
     category: 'Security & Auth',
@@ -917,7 +994,13 @@ export const labsData = [
     link: '/learn/rbac-verification',
     color: 'from-teal-500/20 to-emerald-500/5',
     borderColor: 'group-hover:border-teal-500/40',
-    tags: ['rbac', 'role-based access control', 'security', 'gateway interceptor', 'permission rule']
+    tags: [
+      'rbac',
+      'role-based access control',
+      'security',
+      'gateway interceptor',
+      'permission rule',
+    ],
   },
   {
     category: 'Security & Auth',
@@ -927,7 +1010,7 @@ export const labsData = [
     link: '/learn/abac-engine',
     color: 'from-teal-500/20 to-emerald-500/5',
     borderColor: 'group-hover:border-teal-500/40',
-    tags: ['abac', 'attribute-based access control', 'security', 'xacml', 'contextual auth']
+    tags: ['abac', 'attribute-based access control', 'security', 'xacml', 'contextual auth'],
   },
   {
     category: 'Security & Auth',
@@ -937,7 +1020,7 @@ export const labsData = [
     link: '/learn/token-introspection',
     color: 'from-teal-500/20 to-emerald-500/5',
     borderColor: 'group-hover:border-teal-500/40',
-    tags: ['introspection', 'oauth 2.0', 'opaque token', 'reference token', 'revocation']
+    tags: ['introspection', 'oauth 2.0', 'opaque token', 'reference token', 'revocation'],
   },
   {
     category: 'Security & Auth',
@@ -947,7 +1030,7 @@ export const labsData = [
     link: '/learn/mtls-handshake',
     color: 'from-teal-500/20 to-emerald-500/5',
     borderColor: 'group-hover:border-teal-400/40',
-    tags: ['mtls', 'mutual tls', 'handshake', 'encryption', 'pki', 'zero-trust']
+    tags: ['mtls', 'mutual tls', 'handshake', 'encryption', 'pki', 'zero-trust'],
   },
 
   // 10. Dev Workflows
@@ -959,7 +1042,7 @@ export const labsData = [
     link: '/learn/ci-cd',
     color: 'from-fuchsia-500/20 to-pink-500/5',
     borderColor: 'group-hover:border-fuchsia-500/40',
-    tags: ['ci/cd', 'pipeline', 'github actions', 'testing', 'deployment']
+    tags: ['ci/cd', 'pipeline', 'github actions', 'testing', 'deployment'],
   },
 
   // 11. Challenges
@@ -971,7 +1054,7 @@ export const labsData = [
     link: '/learn/challenge-spof',
     color: 'from-red-500/20 to-rose-500/5',
     borderColor: 'group-hover:border-red-500/40',
-    tags: ['spof', 'high availability', 'failover', 'redundancy', 'challenge']
+    tags: ['spof', 'high availability', 'failover', 'redundancy', 'challenge'],
   },
 
   // 12. AI Engineering
@@ -983,7 +1066,7 @@ export const labsData = [
     link: '/learn/rag-pipeline',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-cyan-400/40',
-    tags: ['rag', 'vector db', 'embeddings', 'qdrant', 'knowledge', 'llm']
+    tags: ['rag', 'vector db', 'embeddings', 'qdrant', 'knowledge', 'llm'],
   },
   {
     category: 'AI Engineering',
@@ -993,7 +1076,7 @@ export const labsData = [
     link: '/learn/ai-gateway',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['ai gateway', 'semantic cache', 'failover', 'vector search', 'routing']
+    tags: ['ai gateway', 'semantic cache', 'failover', 'vector search', 'routing'],
   },
   {
     category: 'AI Engineering',
@@ -1003,7 +1086,7 @@ export const labsData = [
     link: '/learn/agent-react',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-purple-400/40',
-    tags: ['agent', 'react', 'tool calling', 'autonomy', 'reasoning']
+    tags: ['agent', 'react', 'tool calling', 'autonomy', 'reasoning'],
   },
   {
     category: 'AI Engineering',
@@ -1013,7 +1096,7 @@ export const labsData = [
     link: '/learn/hybrid-search',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-pink-400/40',
-    tags: ['hybrid search', 'bm25', 'reranker', 'cross-encoder', 'rrf', 'vector search']
+    tags: ['hybrid search', 'bm25', 'reranker', 'cross-encoder', 'rrf', 'vector search'],
   },
   {
     category: 'AI Engineering',
@@ -1023,7 +1106,7 @@ export const labsData = [
     link: '/learn/ai-guardrails',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-blue-400/40',
-    tags: ['guardrails', 'alignment', 'jailbreak', 'pii leak', 'hallucination', 'safety']
+    tags: ['guardrails', 'alignment', 'jailbreak', 'pii leak', 'hallucination', 'safety'],
   },
   {
     category: 'AI Engineering',
@@ -1033,7 +1116,7 @@ export const labsData = [
     link: '/learn/moe-routing',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['moe', 'mixture of experts', 'gating', 'router', 'sparsity', 'efficiency']
+    tags: ['moe', 'mixture of experts', 'gating', 'router', 'sparsity', 'efficiency'],
   },
   {
     category: 'AI Engineering',
@@ -1043,7 +1126,7 @@ export const labsData = [
     link: '/learn/speculative-decoding',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-yellow-400/40',
-    tags: ['speculative decoding', 'draft model', 'target model', 'throughput', 'optimization']
+    tags: ['speculative decoding', 'draft model', 'target model', 'throughput', 'optimization'],
   },
   {
     category: 'AI Engineering',
@@ -1053,7 +1136,7 @@ export const labsData = [
     link: '/learn/lora-peft',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-pink-400/40',
-    tags: ['lora', 'peft', 'adaptation', 'bottleneck', 'fine-tuning', 'efficiency']
+    tags: ['lora', 'peft', 'adaptation', 'bottleneck', 'fine-tuning', 'efficiency'],
   },
   {
     category: 'AI Engineering',
@@ -1063,7 +1146,7 @@ export const labsData = [
     link: '/learn/graph-rag',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-purple-400/40',
-    tags: ['graphrag', 'knowledge graph', 'relationships', 'traversal', 'neo4j', 'global view']
+    tags: ['graphrag', 'knowledge graph', 'relationships', 'traversal', 'neo4j', 'global view'],
   },
   {
     category: 'AI Engineering',
@@ -1073,7 +1156,7 @@ export const labsData = [
     link: '/learn/reasoning-paths',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-cyan-400/40',
-    tags: ['cot', 'chain of thought', 'self-consistency', 'consensus', 'majority vote', 'logic']
+    tags: ['cot', 'chain of thought', 'self-consistency', 'consensus', 'majority vote', 'logic'],
   },
   {
     category: 'AI Engineering',
@@ -1083,7 +1166,7 @@ export const labsData = [
     link: '/learn/dpo-alignment',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['dpo', 'alignment', 'rlhf', 'reward model', 'policy model', 'loss gradient']
+    tags: ['dpo', 'alignment', 'rlhf', 'reward model', 'policy model', 'loss gradient'],
   },
   {
     category: 'AI Engineering',
@@ -1093,7 +1176,7 @@ export const labsData = [
     link: '/learn/vector-indexing',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-pink-400/40',
-    tags: ['hnsw', 'vector database', 'flat index', 'skip-list', 'ann', 'cosine similarity']
+    tags: ['hnsw', 'vector database', 'flat index', 'skip-list', 'ann', 'cosine similarity'],
   },
   {
     category: 'AI Engineering',
@@ -1103,7 +1186,7 @@ export const labsData = [
     link: '/learn/agent-swarm',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-emerald-400/40',
-    tags: ['agent swarm', 'supervisor', 'langgraph', 'swarm', 'collaboration', 'workflows']
+    tags: ['agent swarm', 'supervisor', 'langgraph', 'swarm', 'collaboration', 'workflows'],
   },
   {
     category: 'AI Engineering',
@@ -1113,7 +1196,14 @@ export const labsData = [
     link: '/learn/structured-outputs',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-pink-400/40',
-    tags: ['structured outputs', 'json schema', 'logit bias', 'outlines', 'enforcement', 'pydantic']
+    tags: [
+      'structured outputs',
+      'json schema',
+      'logit bias',
+      'outlines',
+      'enforcement',
+      'pydantic',
+    ],
   },
   {
     category: 'AI Engineering',
@@ -1123,7 +1213,7 @@ export const labsData = [
     link: '/learn/llm-judge',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-blue-400/40',
-    tags: ['llm-as-a-judge', 'evaluation', 'g-eval', 'factual consistency', 'rubrics', 'scorecard']
+    tags: ['llm-as-a-judge', 'evaluation', 'g-eval', 'factual consistency', 'rubrics', 'scorecard'],
   },
   {
     category: 'AI Engineering',
@@ -1133,7 +1223,14 @@ export const labsData = [
     link: '/learn/dspy-optimizer',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-yellow-400/40',
-    tags: ['dspy', 'prompt optimization', 'bootstrapfewshot', 'teleprompter', 'evaluation', 'declarative']
+    tags: [
+      'dspy',
+      'prompt optimization',
+      'bootstrapfewshot',
+      'teleprompter',
+      'evaluation',
+      'declarative',
+    ],
   },
   {
     category: 'AI Engineering',
@@ -1143,6 +1240,13 @@ export const labsData = [
     link: '/learn/self-correction',
     color: 'from-cyan-500/20 to-blue-500/5',
     borderColor: 'group-hover:border-purple-400/40',
-    tags: ['self-correction', 'reflexion', 'auto-repair', 'coding agent', 'unit testing', 'compiler']
-  }
-];
+    tags: [
+      'self-correction',
+      'reflexion',
+      'auto-repair',
+      'coding agent',
+      'unit testing',
+      'compiler',
+    ],
+  },
+];

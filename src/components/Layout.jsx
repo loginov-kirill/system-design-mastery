@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
@@ -9,10 +9,14 @@ export default function Layout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
   const isLearnPage = location.pathname.startsWith('/learn');
+  const prevPathRef = useRef(location.pathname);
 
   // Automatically close sidebar when route changes on mobile
   useEffect(() => {
-    setIsSidebarOpen(false);
+    if (prevPathRef.current !== location.pathname) {
+      prevPathRef.current = location.pathname;
+      setIsSidebarOpen(false);
+    }
   }, [location.pathname]);
 
   return (
@@ -22,13 +26,13 @@ export default function Layout() {
       <div className="absolute top-[30%] left-[25%] w-[40%] h-[40%] bg-indigo-600/15 rounded-full blur-[150px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-5%] w-[50%] h-[50%] bg-purple-600/15 rounded-full blur-[160px] pointer-events-none" />
       <div className="absolute bottom-[20%] left-[10%] w-[30%] h-[30%] bg-blue-500/10 rounded-full blur-[130px] pointer-events-none" />
-      
+
       <div className="flex flex-col h-full w-full relative z-10">
         <Navbar toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
-        
+
         <div className="flex flex-1 overflow-hidden relative w-full">
           <Sidebar isOpen={isSidebarOpen} closeSidebar={() => setIsSidebarOpen(false)} />
-          
+
           {/* Main Content Area */}
           <main className="flex-1 relative overflow-hidden flex flex-col w-full h-full bg-black/20 backdrop-blur-[2px]">
             <Outlet />

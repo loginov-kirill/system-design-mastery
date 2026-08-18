@@ -10,14 +10,12 @@ export default function Sidebar({ isOpen, closeSidebar }) {
 
   const filteredTopics = useMemo(() => {
     if (!searchQuery.trim()) return topics;
-    
+
     const query = searchQuery.toLowerCase().trim();
     return topics
-      .map(topic => {
+      .map((topic) => {
         // Filter items within this topic
-        const filteredItems = topic.items.filter(item => 
-          item.name.toLowerCase().includes(query)
-        );
+        const filteredItems = topic.items.filter((item) => item.name.toLowerCase().includes(query));
         // If the category itself matches the query, keep all its items
         const isCategoryMatch = topic.category.toLowerCase().includes(query);
         const finalItems = isCategoryMatch ? topic.items : filteredItems;
@@ -25,7 +23,7 @@ export default function Sidebar({ isOpen, closeSidebar }) {
         if (finalItems.length > 0) {
           return {
             ...topic,
-            items: finalItems
+            items: finalItems,
           };
         }
         return null;
@@ -44,10 +42,10 @@ export default function Sidebar({ isOpen, closeSidebar }) {
       });
     });
     if (items.length === 0) return null;
-    
+
     // Apply search filter to favorites too
-    const filteredItems = searchQuery.trim() 
-      ? items.filter(item => item.name.toLowerCase().includes(searchQuery.toLowerCase().trim()))
+    const filteredItems = searchQuery.trim()
+      ? items.filter((item) => item.name.toLowerCase().includes(searchQuery.toLowerCase().trim()))
       : items;
 
     if (filteredItems.length === 0) return null;
@@ -55,7 +53,7 @@ export default function Sidebar({ isOpen, closeSidebar }) {
     return {
       category: 'Favorites',
       icon: <Star className="w-4 h-4 text-amber-400" />,
-      items: filteredItems
+      items: filteredItems,
     };
   }, [favoriteLabs, searchQuery]);
 
@@ -63,38 +61,51 @@ export default function Sidebar({ isOpen, closeSidebar }) {
     <>
       {/* Mobile Overlay Backdrop */}
       {isOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-[#050510]/80 backdrop-blur-sm z-30 md:hidden"
           onClick={closeSidebar}
         />
       )}
 
-      <aside className={`absolute top-0 left-0 h-full md:relative z-40 w-64 md:w-72 border-r border-cyan-500/20 bg-gradient-to-b from-[#0d1424]/80 via-[#070b15]/70 to-[#090e1c]/80 backdrop-blur-md flex flex-col overflow-y-auto custom-scrollbar transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0 shadow-[10px_0_30px_rgba(0,0,0,0.5)]' : 'max-md:-translate-x-full'} md:translate-x-0 md:shadow-none relative`}>
+      <aside
+        className={`absolute top-0 left-0 h-full md:relative z-40 w-64 md:w-72 border-r border-cyan-500/20 bg-gradient-to-b from-[#0d1424]/80 via-[#070b15]/70 to-[#090e1c]/80 backdrop-blur-md flex flex-col overflow-y-auto custom-scrollbar transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0 shadow-[10px_0_30px_rgba(0,0,0,0.5)]' : 'max-md:-translate-x-full'} md:translate-x-0 md:shadow-none relative`}
+      >
         {/* Soft Ambient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 via-transparent to-indigo-500/5 pointer-events-none" />
         <div className="p-5 md:p-6 pb-20 relative z-10">
           <div className="flex justify-between items-center mb-6 md:hidden">
-            <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest">Navigation</h3>
-            <button onClick={closeSidebar} className="text-slate-400 hover:text-white cursor-pointer p-1 -mr-1 rounded-md hover:bg-white/5">
+            <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest">
+              Navigation
+            </h3>
+            <button
+              onClick={closeSidebar}
+              className="text-slate-400 hover:text-white cursor-pointer p-1 -mr-1 rounded-md hover:bg-white/5"
+            >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Mobile Main Navigation */}
           <div className="flex flex-col gap-2 mb-8 md:hidden">
-            <NavLink 
-              to="/" 
+            <NavLink
+              to="/"
               onClick={closeSidebar}
-              className={({ isActive }) => `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-all font-bold ${isActive ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shadow-[0_0_15px_rgba(0,255,255,0.15)]' : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'}`}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-all font-bold ${isActive ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shadow-[0_0_15px_rgba(0,255,255,0.15)]' : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'}`
+              }
             >
               <HomeIcon className="w-4 h-4" />
               <span>Home</span>
             </NavLink>
           </div>
 
-          <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-6 hidden md:block">Course Curriculum</h3>
-          <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-6 md:hidden">Course Curriculum</h3>
-          
+          <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-6 hidden md:block">
+            Course Curriculum
+          </h3>
+          <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-6 md:hidden">
+            Course Curriculum
+          </h3>
+
           {/* Sidebar Search Input */}
           <div className="relative mb-6">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4" />
@@ -130,8 +141,8 @@ export default function Sidebar({ isOpen, closeSidebar }) {
                           to={item.path}
                           className={({ isActive }) =>
                             `flex items-center justify-between py-1.5 text-[13px] transition-all ${
-                              isActive 
-                                ? 'text-cyan-400 font-bold' 
+                              isActive
+                                ? 'text-cyan-400 font-bold'
                                 : 'text-slate-400 hover:text-white'
                             }`
                           }
@@ -146,7 +157,7 @@ export default function Sidebar({ isOpen, closeSidebar }) {
                   </ul>
                 </div>
               )}
-              
+
               {filteredTopics.map((module, idx) => (
                 <div key={idx}>
                   <div className="flex items-center gap-2 text-white font-bold text-[13px] tracking-wide mb-3 uppercase">
@@ -159,15 +170,17 @@ export default function Sidebar({ isOpen, closeSidebar }) {
                         {item.disabled ? (
                           <span className="flex items-center py-1.5 text-[13px] text-slate-600 cursor-not-allowed">
                             <span className="truncate">{item.name}</span>
-                            <span className="ml-2 text-[9px] bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">Soon</span>
+                            <span className="ml-2 text-[9px] bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">
+                              Soon
+                            </span>
                           </span>
                         ) : (
                           <NavLink
                             to={item.path}
                             className={({ isActive }) =>
                               `flex items-center justify-between py-1.5 text-[13px] transition-all ${
-                                isActive 
-                                  ? 'text-cyan-400 font-bold' 
+                                isActive
+                                  ? 'text-cyan-400 font-bold'
                                   : 'text-slate-400 hover:text-white'
                               }`
                             }
@@ -187,7 +200,7 @@ export default function Sidebar({ isOpen, closeSidebar }) {
           ) : (
             <div className="py-8 text-center bg-[#0a0f1e]/20 border border-dashed border-slate-800/60 rounded-xl">
               <p className="text-slate-500 text-xs font-mono">No matching labs found</p>
-              <button 
+              <button
                 onClick={() => setSearchQuery('')}
                 className="mt-2 text-cyan-400 hover:text-cyan-300 font-bold text-xs underline cursor-pointer"
               >

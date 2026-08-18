@@ -3,7 +3,18 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Layers, Play, RefreshCw, Send, Sliders, Database, Server, Cpu, Timer, ShieldCheck } from 'lucide-react';
+import {
+  Layers,
+  Play,
+  RefreshCw,
+  Send,
+  Sliders,
+  Database,
+  Server,
+  Cpu,
+  Timer,
+  ShieldCheck,
+} from 'lucide-react';
 
 export default function TokenBucketLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -19,7 +30,12 @@ export default function TokenBucketLab() {
   const [successCount, setSuccessCount] = useState(0);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Token Bucket Rate Limiter active. Capacity: 3 tokens, Refill: 1 token/sec.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Token Bucket Rate Limiter active. Capacity: 3 tokens, Refill: 1 token/sec.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -29,11 +45,14 @@ export default function TokenBucketLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -44,11 +63,15 @@ export default function TokenBucketLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
-          try { p.onComplete(); } catch (e) { console.error(e); }
+          try {
+            p.onComplete();
+          } catch (e) {
+            console.error(e);
+          }
         }
       } else {
         activePackets.push(p);
@@ -58,9 +81,9 @@ export default function TokenBucketLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -74,36 +97,81 @@ export default function TokenBucketLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
   useEffect(() => {
     const layoutNodes = [
-      { id: 'client_app', type: 'client', data: { label: 'Web Client App', subLabel: 'Query Dispatcher', color: '#22d3ee', isInteractive: true }, position: { x: 30, y: 190 } },
+      {
+        id: 'client_app',
+        type: 'client',
+        data: {
+          label: 'Web Client App',
+          subLabel: 'Query Dispatcher',
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
+      },
       // Token Bucket filter proxy
-      { id: 'rate_limiter', type: 'proxy', data: { label: 'Token Bucket Filter', subLabel: `Tokens: ${tokens} / 3 • Refill: 1/s`, color: tokens > 0 ? '#10b981' : '#f43f5e', size: 100, isInteractive: true }, position: { x: 260, y: 190 } },
+      {
+        id: 'rate_limiter',
+        type: 'proxy',
+        data: {
+          label: 'Token Bucket Filter',
+          subLabel: `Tokens: ${tokens} / 3 • Refill: 1/s`,
+          color: tokens > 0 ? '#10b981' : '#f43f5e',
+          size: 100,
+          isInteractive: true,
+        },
+        position: { x: 260, y: 190 },
+      },
       // PostgreSQL Database
-      { id: 'db_node', type: 'db', data: { label: 'PostgreSQL DB', subLabel: 'Storage space', color: '#eab308' }, position: { x: 550, y: 190 } }
+      {
+        id: 'db_node',
+        type: 'db',
+        data: { label: 'PostgreSQL DB', subLabel: 'Storage space', color: '#eab308' },
+        position: { x: 550, y: 190 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-limiter', source: 'client_app', target: 'rate_limiter', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      { id: 'e-limiter-db', source: 'rate_limiter', target: 'db_node', type: 'packetEdge', style: { stroke: '#eab308' }, data: { color: '#eab308', packets: [] } }
+      {
+        id: 'e-client-limiter',
+        source: 'client_app',
+        target: 'rate_limiter',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+      {
+        id: 'e-limiter-db',
+        source: 'rate_limiter',
+        target: 'db_node',
+        type: 'packetEdge',
+        style: { stroke: '#eab308' },
+        data: { color: '#eab308', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -114,9 +182,9 @@ export default function TokenBucketLab() {
   useEffect(() => {
     clearInterval(refillIntervalRef.current);
     refillIntervalRef.current = setInterval(() => {
-      setTokens(prev => {
+      setTokens((prev) => {
         if (prev < 3) {
-          addLog("🔋 [Token Bucket] Refill thread: Added 1 token to the bucket.", "success");
+          addLog('🔋 [Token Bucket] Refill thread: Added 1 token to the bucket.', 'success');
           return prev + 1;
         }
         return 3; // cap at 3
@@ -131,46 +199,72 @@ export default function TokenBucketLab() {
     if (isRunning && scenario === 'TOKEN_BURST_FLOW') return;
     setIsRunning(true);
 
-    addLog("[Client] Ingress: Request sent to gateway...", "read");
+    addLog('[Client] Ingress: Request sent to gateway...', 'read');
     updateNodeData('client_app', { subLabel: 'Sending request...' });
 
     // Client -> Limiter
     pushPacket('e-client-limiter', '#22d3ee', false, () => {
-      
-      setTokens(currentTokens => {
+      setTokens((currentTokens) => {
         if (currentTokens > 0) {
           // Token Available: Consume and proceed!
           const remaining = currentTokens - 1;
-          addLog(`🔓 [Token Bucket] ALLOWED! Consumed 1 token. Tokens remaining: ${remaining}.`, 'success');
+          addLog(
+            `🔓 [Token Bucket] ALLOWED! Consumed 1 token. Tokens remaining: ${remaining}.`,
+            'success'
+          );
           updateNodeData('rate_limiter', { subLabel: `Consuming... (${remaining} left)` });
 
           // Forward to DB
-          pushPacket('e-limiter-db', '#eab308', false, () => {
-            addLog("[PostgreSQL DB] Transaction committed successfully.", "success");
+          pushPacket(
+            'e-limiter-db',
+            '#eab308',
+            false,
+            () => {
+              addLog('[PostgreSQL DB] Transaction committed successfully.', 'success');
 
-            pushPacket('e-limiter-db', '#eab308', true, () => {
-              pushPacket('e-client-limiter', '#10b981', true, () => {
-                setSuccessCount(prev => prev + 1);
-                addLog("🎉 Success! Client transaction complete. HTTP 200 OK.", "success");
-                updateNodeData('client_app', { subLabel: 'Query Dispatcher' });
-                setIsRunning(false);
-              }, '200 OK');
-            });
-          }, 'SQL_COMMIT');
+              pushPacket('e-limiter-db', '#eab308', true, () => {
+                pushPacket(
+                  'e-client-limiter',
+                  '#10b981',
+                  true,
+                  () => {
+                    setSuccessCount((prev) => prev + 1);
+                    addLog('🎉 Success! Client transaction complete. HTTP 200 OK.', 'success');
+                    updateNodeData('client_app', { subLabel: 'Query Dispatcher' });
+                    setIsRunning(false);
+                  },
+                  '200 OK'
+                );
+              });
+            },
+            'SQL_COMMIT'
+          );
 
           return remaining;
         } else {
           // NO TOKENS! REJECT 429
-          setLimitCount(prev => prev + 1);
-          addLog("❌ [Token Bucket] RATE LIMITED! No tokens available. Request dropped instantly.", "error");
+          setLimitCount((prev) => prev + 1);
+          addLog(
+            '❌ [Token Bucket] RATE LIMITED! No tokens available. Request dropped instantly.',
+            'error'
+          );
           updateNodeData('rate_limiter', { subLabel: '429 Rate Limited! 🔴' });
 
           // Return red packet to client
-          pushPacket('e-client-limiter', '#f43f5e', true, () => {
-            addLog("❌ [Client] Received HTTP 429 Too Many Requests (Rate Limited). Core database spared.", "error");
-            updateNodeData('client_app', { subLabel: 'Rate Limited ❌' });
-            setIsRunning(false);
-          }, '429 TOO_MANY');
+          pushPacket(
+            'e-client-limiter',
+            '#f43f5e',
+            true,
+            () => {
+              addLog(
+                '❌ [Client] Received HTTP 429 Too Many Requests (Rate Limited). Core database spared.',
+                'error'
+              );
+              updateNodeData('client_app', { subLabel: 'Rate Limited ❌' });
+              setIsRunning(false);
+            },
+            '429 TOO_MANY'
+          );
 
           return 0;
         }
@@ -183,7 +277,7 @@ export default function TokenBucketLab() {
     if (isRunning) return;
     setIsRunning(true);
 
-    addLog("🚨 [Attacker] Directing flood: firing 5 concurrent queries concurrently...", 'write');
+    addLog('🚨 [Attacker] Directing flood: firing 5 concurrent queries concurrently...', 'write');
 
     // Fire 5 requests in rapid succession
     handleTriggerRequest();
@@ -203,19 +297,34 @@ export default function TokenBucketLab() {
     setLimitCount(0);
     setSuccessCount(0);
     setIsRunning(false);
-    addLog("Token Bucket Rate Limiter reset.", "system");
+    addLog('Token Bucket Rate Limiter reset.', 'system');
   };
 
   return (
     <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
-        <ReactFlow nodes={nodes} edges={edges} nodeTypes={SharedNodeTypes} edgeTypes={SharedEdgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} fitView fitViewOptions={{ padding: 0.15 }} className="bg-[#050510]" nodesDraggable zoomOnScroll panOnDrag>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={SharedNodeTypes}
+          edgeTypes={SharedEdgeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          fitView
+          fitViewOptions={{ padding: 0.15 }}
+          className="bg-[#050510]"
+          nodesDraggable
+          zoomOnScroll
+          panOnDrag
+        >
           <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
         </ReactFlow>
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">Token Bucket Diagnostics</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Token Bucket Diagnostics
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#10b981] rounded-full inline-block animate-pulse" />
             <span className="text-slate-300">Warmed Token Available (Request allowed)</span>
@@ -237,23 +346,32 @@ export default function TokenBucketLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Allowing unlimited user traffic waves leaves database process clusters vulnerable to complete starvation crashes. The <strong>Token Bucket Algorithm</strong> restricts traffic at the gateway. A bucket stores pre-warmed tokens refilled by background threads at constant rates. Queries consume a token; if the bucket is empty, requests are dropped instantly with `429 Too Many Requests`.
+          Allowing unlimited user traffic waves leaves database process clusters vulnerable to
+          complete starvation crashes. The <strong>Token Bucket Algorithm</strong> restricts traffic
+          at the gateway. A bucket stores pre-warmed tokens refilled by background threads at
+          constant rates. Queries consume a token; if the bucket is empty, requests are dropped
+          instantly with `429 Too Many Requests`.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Rate Limiting Scenario</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Rate Limiting Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'TOKEN_BURST_FLOW', label: 'Bursting & Refills' },
-                { id: 'ATTACK_BLOCKING', label: 'Attack Blocking (DDoS)' }
+                { id: 'ATTACK_BLOCKING', label: 'Attack Blocking (DDoS)' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched scenario to: ${tab === 'TOKEN_BURST_FLOW' ? 'Bursting & Refills' : 'Attacking Flood Blocking'}.`, 'system');
+                  addLog(
+                    `Switched scenario to: ${tab === 'TOKEN_BURST_FLOW' ? 'Bursting & Refills' : 'Attacking Flood Blocking'}.`,
+                    'system'
+                  );
                   handleReset();
                 }
               }}
@@ -262,9 +380,13 @@ export default function TokenBucketLab() {
 
           {scenario === 'TOKEN_BURST_FLOW' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Warmed Token Consumption</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Warmed Token Consumption
+              </h4>
               <p className="text-[11px] text-slate-400">
-                Trigger single queries. SQS consumes 1 token. When the count hits 0, additional requests are shedded instantly. Wait for the background thread to refill to re-allow queries!
+                Trigger single queries. SQS consumes 1 token. When the count hits 0, additional
+                requests are shedded instantly. Wait for the background thread to refill to re-allow
+                queries!
               </p>
 
               <button
@@ -279,9 +401,12 @@ export default function TokenBucketLab() {
 
           {scenario === 'ATTACK_BLOCKING' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-rose-500 uppercase tracking-wide">Flood Rate Protection</h4>
+              <h4 className="font-bold text-xs text-rose-500 uppercase tracking-wide">
+                Flood Rate Protection
+              </h4>
               <p className="text-[11px] text-slate-400 leading-normal mb-1">
-                Fires 5 concurrent queries at once. The first 3 consume active tokens and succeed, while the remaining 2 are dropped immediately on the gateway edge, sparing Postgres!
+                Fires 5 concurrent queries at once. The first 3 consume active tokens and succeed,
+                while the remaining 2 are dropped immediately on the gateway edge, sparing Postgres!
               </p>
 
               <button
@@ -295,7 +420,9 @@ export default function TokenBucketLab() {
           )}
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">Traffic Statistics</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              Traffic Statistics
+            </h4>
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-slate-500">Allowed Transactions:</span>

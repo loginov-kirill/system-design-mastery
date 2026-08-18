@@ -3,7 +3,17 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Layers, Play, RefreshCw, Send, Database, Server, Timer, ShieldCheck, Lock } from 'lucide-react';
+import {
+  Layers,
+  Play,
+  RefreshCw,
+  Send,
+  Database,
+  Server,
+  Timer,
+  ShieldCheck,
+  Lock,
+} from 'lucide-react';
 
 export default function AbacEngineLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -31,7 +41,12 @@ export default function AbacEngineLab() {
   const [blockedCount, setBlockedCount] = useState(0);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "ABAC Gatekeeper online. Parsing Subject, Resource, and Environment attributes.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'ABAC Gatekeeper online. Parsing Subject, Resource, and Environment attributes.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -40,11 +55,14 @@ export default function AbacEngineLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -55,11 +73,15 @@ export default function AbacEngineLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
-          try { p.onComplete(); } catch (e) { console.error(e); }
+          try {
+            p.onComplete();
+          } catch (e) {
+            console.error(e);
+          }
         }
       } else {
         activePackets.push(p);
@@ -69,9 +91,9 @@ export default function AbacEngineLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -85,47 +107,136 @@ export default function AbacEngineLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
   useEffect(() => {
     const layoutNodes = [
-      { id: 'client_app', type: 'client', data: { label: 'User Terminal', subLabel: `Context: [${userRole} • ${userDept}]`, color: '#22d3ee', isInteractive: true }, position: { x: 30, y: 190 } },
+      {
+        id: 'client_app',
+        type: 'client',
+        data: {
+          label: 'User Terminal',
+          subLabel: `Context: [${userRole} • ${userDept}]`,
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
+      },
       // ABAC Policy Decision Point (PDP) proxy
-      { id: 'abac_gateway', type: 'proxy', data: { label: 'ABAC PDP Gateway', subLabel: verificationResult === 'ALLOWED' ? '🟢 ALLOWED' : verificationResult === 'DENIED_403' ? '🔴 DENIED_403' : 'Status: Standing by 💤', color: '#10b981', size: 100, isInteractive: true }, position: { x: 260, y: 190 } },
+      {
+        id: 'abac_gateway',
+        type: 'proxy',
+        data: {
+          label: 'ABAC PDP Gateway',
+          subLabel:
+            verificationResult === 'ALLOWED'
+              ? '🟢 ALLOWED'
+              : verificationResult === 'DENIED_403'
+                ? '🔴 DENIED_403'
+                : 'Status: Standing by 💤',
+          color: '#10b981',
+          size: 100,
+          isInteractive: true,
+        },
+        position: { x: 260, y: 190 },
+      },
       // XACML Policy Store
-      { id: 'policy_db', type: 'db', data: { label: 'XACML Policies', subLabel: 'Attributes Rule schema', color: '#ec4899' }, position: { x: 260, y: 50 } },
+      {
+        id: 'policy_db',
+        type: 'db',
+        data: { label: 'XACML Policies', subLabel: 'Attributes Rule schema', color: '#ec4899' },
+        position: { x: 260, y: 50 },
+      },
       // Protected Medical service
-      { id: 'medical_service', type: 'server', data: { label: 'Medical Service', subLabel: `Target Dept: [${recordDept}]`, color: '#3b82f6', isInteractive: true }, position: { x: 530, y: 190 } },
+      {
+        id: 'medical_service',
+        type: 'server',
+        data: {
+          label: 'Medical Service',
+          subLabel: `Target Dept: [${recordDept}]`,
+          color: '#3b82f6',
+          isInteractive: true,
+        },
+        position: { x: 530, y: 190 },
+      },
       // Database
-      { id: 'database_server', type: 'db', data: { label: 'Ledger database', subLabel: 'Medical records', color: '#eab308' }, position: { x: 760, y: 190 } }
+      {
+        id: 'database_server',
+        type: 'db',
+        data: { label: 'Ledger database', subLabel: 'Medical records', color: '#eab308' },
+        position: { x: 760, y: 190 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-proxy', source: 'client_app', target: 'abac_gateway', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      { id: 'e-proxy-cache', source: 'abac_gateway', target: 'policy_db', type: 'packetEdge', style: { stroke: '#ec4899' }, data: { color: '#ec4899', packets: [] } },
-      { id: 'e-proxy-service', source: 'abac_gateway', target: 'medical_service', type: 'packetEdge', style: { stroke: '#3b82f6' }, data: { color: '#3b82f6', packets: [] } },
-      { id: 'e-service-db', source: 'medical_service', target: 'database_server', type: 'packetEdge', style: { stroke: '#eab308' }, data: { color: '#eab308', packets: [] } }
+      {
+        id: 'e-client-proxy',
+        source: 'client_app',
+        target: 'abac_gateway',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+      {
+        id: 'e-proxy-cache',
+        source: 'abac_gateway',
+        target: 'policy_db',
+        type: 'packetEdge',
+        style: { stroke: '#ec4899' },
+        data: { color: '#ec4899', packets: [] },
+      },
+      {
+        id: 'e-proxy-service',
+        source: 'abac_gateway',
+        target: 'medical_service',
+        type: 'packetEdge',
+        style: { stroke: '#3b82f6' },
+        data: { color: '#3b82f6', packets: [] },
+      },
+      {
+        id: 'e-service-db',
+        source: 'medical_service',
+        target: 'database_server',
+        type: 'packetEdge',
+        style: { stroke: '#eab308' },
+        data: { color: '#eab308', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
     setEdges(layoutEdges);
-  }, [scenario, userRole, userDept, recordDept, requestTime, requestDevice, verificationResult, setNodes, setEdges]);
+  }, [
+    scenario,
+    userRole,
+    userDept,
+    recordDept,
+    requestTime,
+    requestDevice,
+    verificationResult,
+    setNodes,
+    setEdges,
+  ]);
 
   // Synchronize scenario configurations
   useEffect(() => {
@@ -161,75 +272,125 @@ export default function AbacEngineLab() {
 
     // Client -> PDP Gateway
     pushPacket('e-client-proxy', '#22d3ee', false, () => {
-      addLog(`[PDP Gateway] Intercepted. Extracting attributes. Subject: [Role: ${userRole}, Dept: ${userDept}], Environment: [Time: ${requestTime}, Device: ${requestDevice}].`, 'system');
+      addLog(
+        `[PDP Gateway] Intercepted. Extracting attributes. Subject: [Role: ${userRole}, Dept: ${userDept}], Environment: [Time: ${requestTime}, Device: ${requestDevice}].`,
+        'system'
+      );
       updateNodeData('abac_gateway', { subLabel: 'Extracting attributes...' });
 
       // Gateway -> Policy Database
-      pushPacket('e-proxy-cache', '#ec4899', false, () => {
-        addLog("[XACML Policy Store] Evaluating XACML schema rules against attributes...", "system");
+      pushPacket(
+        'e-proxy-cache',
+        '#ec4899',
+        false,
+        () => {
+          addLog(
+            '[XACML Policy Store] Evaluating XACML schema rules against attributes...',
+            'system'
+          );
 
-        // Compute rule verification
-        const isRoleOk = userRole === 'DOCTOR';
-        const isDeptOk = userDept === recordDept;
-        const isTimeOk = requestTime === '14:00';
-        const isDeviceOk = requestDevice === 'LAPTOP';
+          // Compute rule verification
+          const isRoleOk = userRole === 'DOCTOR';
+          const isDeptOk = userDept === recordDept;
+          const isTimeOk = requestTime === '14:00';
+          const isDeviceOk = requestDevice === 'LAPTOP';
 
-        const isAllowed = isRoleOk && isDeptOk && isTimeOk && isDeviceOk;
+          const isAllowed = isRoleOk && isDeptOk && isTimeOk && isDeviceOk;
 
-        pushPacket('e-proxy-cache', '#ec4899', true, () => {
-          if (isAllowed) {
-            setVerificationResult('ALLOWED');
-            addLog("🟢 [PDP Gateway] ACCESS GRANTED! All subject, resource, and environment attributes match criteria.", "success");
-            updateNodeData('abac_gateway', { subLabel: 'Allowed (Forwarding) 🟢' });
+          pushPacket('e-proxy-cache', '#ec4899', true, () => {
+            if (isAllowed) {
+              setVerificationResult('ALLOWED');
+              addLog(
+                '🟢 [PDP Gateway] ACCESS GRANTED! All subject, resource, and environment attributes match criteria.',
+                'success'
+              );
+              updateNodeData('abac_gateway', { subLabel: 'Allowed (Forwarding) 🟢' });
 
-            // Forward to service and database
-            pushPacket('e-proxy-service', '#3b82f6', false, () => {
-              updateNodeData('medical_service', { subLabel: 'Authorized Reading...' });
+              // Forward to service and database
+              pushPacket('e-proxy-service', '#3b82f6', false, () => {
+                updateNodeData('medical_service', { subLabel: 'Authorized Reading...' });
 
-              pushPacket('e-service-db', '#eab308', false, () => {
-                addLog("[PostgreSQL] Record #99 read committed.", "success");
+                pushPacket(
+                  'e-service-db',
+                  '#eab308',
+                  false,
+                  () => {
+                    addLog('[PostgreSQL] Record #99 read committed.', 'success');
 
-                pushPacket('e-service-db', '#eab308', true, () => {
-                  pushPacket('e-proxy-service', '#3b82f6', true, () => {
-                    updateNodeData('medical_service', { subLabel: `Target Dept: [${recordDept}]` });
+                    pushPacket('e-service-db', '#eab308', true, () => {
+                      pushPacket('e-proxy-service', '#3b82f6', true, () => {
+                        updateNodeData('medical_service', {
+                          subLabel: `Target Dept: [${recordDept}]`,
+                        });
 
-                    pushPacket('e-client-proxy', '#10b981', true, () => {
-                      setSuccessCount(prev => prev + 1);
-                      addLog("🎉 Success! Client retrieved Patient Record #99 successfully.", "success");
-                      setVerificationResult('INIT');
-                      setIsRunning(false);
-                    }, '200 OK');
-                  });
-                });
-              }, 'SELECT');
-            });
-          } else {
-            // REJECTED!
-            setBlockedCount(prev => prev + 1);
-            setVerificationResult('DENIED_403');
-            addLog(`❌ [PDP Gateway] ACCESS DENIED! Policy rule violation detected.`, "error");
+                        pushPacket(
+                          'e-client-proxy',
+                          '#10b981',
+                          true,
+                          () => {
+                            setSuccessCount((prev) => prev + 1);
+                            addLog(
+                              '🎉 Success! Client retrieved Patient Record #99 successfully.',
+                              'success'
+                            );
+                            setVerificationResult('INIT');
+                            setIsRunning(false);
+                          },
+                          '200 OK'
+                        );
+                      });
+                    });
+                  },
+                  'SELECT'
+                );
+              });
+            } else {
+              // REJECTED!
+              setBlockedCount((prev) => prev + 1);
+              setVerificationResult('DENIED_403');
+              addLog(`❌ [PDP Gateway] ACCESS DENIED! Policy rule violation detected.`, 'error');
 
-            if (!isDeptOk) {
-              addLog(`- Reason: Department mismatch (Subject: ${userDept} vs Resource: ${recordDept}).`, 'error');
+              if (!isDeptOk) {
+                addLog(
+                  `- Reason: Department mismatch (Subject: ${userDept} vs Resource: ${recordDept}).`,
+                  'error'
+                );
+              }
+              if (!isTimeOk) {
+                addLog(
+                  `- Reason: Out of business hours constraint (Request Time: ${requestTime} AM).`,
+                  'error'
+                );
+              }
+              if (!isDeviceOk) {
+                addLog(
+                  `- Reason: Unmanaged device security posture violation (Request Device: ${requestDevice}).`,
+                  'error'
+                );
+              }
+
+              updateNodeData('abac_gateway', { subLabel: '403 Forbidden 🔴' });
+
+              // Return 403 back to client
+              pushPacket(
+                'e-client-proxy',
+                '#f43f5e',
+                true,
+                () => {
+                  addLog(
+                    '❌ [Client] Received HTTP 403 Forbidden. Core backend service was insulated from access.',
+                    'error'
+                  );
+                  setVerificationResult('INIT');
+                  setIsRunning(false);
+                },
+                '403 FORBIDDEN'
+              );
             }
-            if (!isTimeOk) {
-              addLog(`- Reason: Out of business hours constraint (Request Time: ${requestTime} AM).`, 'error');
-            }
-            if (!isDeviceOk) {
-              addLog(`- Reason: Unmanaged device security posture violation (Request Device: ${requestDevice}).`, 'error');
-            }
-
-            updateNodeData('abac_gateway', { subLabel: '403 Forbidden 🔴' });
-
-            // Return 403 back to client
-            pushPacket('e-client-proxy', '#f43f5e', true, () => {
-              addLog("❌ [Client] Received HTTP 403 Forbidden. Core backend service was insulated from access.", "error");
-              setVerificationResult('INIT');
-              setIsRunning(false);
-            }, '403 FORBIDDEN');
-          }
-        });
-      }, 'EVAL_RULES');
+          });
+        },
+        'EVAL_RULES'
+      );
     });
   };
 
@@ -244,19 +405,34 @@ export default function AbacEngineLab() {
     setSuccessCount(0);
     setBlockedCount(0);
     setIsRunning(false);
-    addLog("ABAC Gatekeeper state reset.", "system");
+    addLog('ABAC Gatekeeper state reset.', 'system');
   };
 
   return (
     <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
-        <ReactFlow nodes={nodes} edges={edges} nodeTypes={SharedNodeTypes} edgeTypes={SharedEdgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} fitView fitViewOptions={{ padding: 0.15 }} className="bg-[#050510]" nodesDraggable zoomOnScroll panOnDrag>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={SharedNodeTypes}
+          edgeTypes={SharedEdgeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          fitView
+          fitViewOptions={{ padding: 0.15 }}
+          className="bg-[#050510]"
+          nodesDraggable
+          zoomOnScroll
+          panOnDrag
+        >
           <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
         </ReactFlow>
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">ABAC PDP Gatekeeper</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            ABAC PDP Gatekeeper
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#10b981] rounded-full inline-block animate-pulse" />
             <span className="text-slate-300">ABAC Policy Decision Point (Gateway)</span>
@@ -276,23 +452,33 @@ export default function AbacEngineLab() {
           CONCEPT: ATTRIBUTE-BASED ACCESS CONTROL
         </p>
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Static roles (RBAC) lack fine-grained, contextual awareness. <strong>Attribute-Based Access Control (ABAC)</strong> solves this. Decision points (PDP) evaluate access requests by combining attributes from the <strong>Subject</strong> (role, department), the <strong>Resource</strong> (confidentiality, department), and the <strong>Environment</strong> (request time, device posture), offering ultimate security granularity.
+          Static roles (RBAC) lack fine-grained, contextual awareness.{' '}
+          <strong>Attribute-Based Access Control (ABAC)</strong> solves this. Decision points (PDP)
+          evaluate access requests by combining attributes from the <strong>Subject</strong> (role,
+          department), the <strong>Resource</strong> (confidentiality, department), and the{' '}
+          <strong>Environment</strong> (request time, device posture), offering ultimate security
+          granularity.
         </p>
 
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Attribute Scenario</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Attribute Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'ABAC_ALLOW', label: 'Match (Allow)' },
                 { id: 'ABAC_ENV_BLOCK', label: 'Env Block (Time/Device)' },
-                { id: 'ABAC_DEPT_BLOCK', label: 'Dept Block' }
+                { id: 'ABAC_DEPT_BLOCK', label: 'Dept Block' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched signed JWT attributes scenario: "${tab === 'ABAC_ALLOW' ? 'Attribute Alignment Match' : tab === 'ABAC_ENV_BLOCK' ? 'Environmental Constraint Violation' : 'Subject-Resource Department Mismatch'}".`, 'system');
+                  addLog(
+                    `Switched signed JWT attributes scenario: "${tab === 'ABAC_ALLOW' ? 'Attribute Alignment Match' : tab === 'ABAC_ENV_BLOCK' ? 'Environmental Constraint Violation' : 'Subject-Resource Department Mismatch'}".`,
+                    'system'
+                  );
                   setVerificationResult('INIT');
                 }
               }}
@@ -300,7 +486,9 @@ export default function AbacEngineLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">Dynamic Attribute Evaluation</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              Dynamic Attribute Evaluation
+            </h4>
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-slate-500">Subject Dept:</span>
@@ -330,7 +518,9 @@ export default function AbacEngineLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">Security Metrics</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              Security Metrics
+            </h4>
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-slate-500">Authorized Accesses:</span>

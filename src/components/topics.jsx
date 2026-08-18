@@ -1,4 +1,18 @@
-import { Server, Database, Globe, Cpu, Mail, Shield, LayoutGrid, TerminalSquare, Code2, Lock, GitBranch, Activity, Brain } from 'lucide-react';
+import {
+  Server,
+  Database,
+  Globe,
+  Cpu,
+  Mail,
+  Shield,
+  LayoutGrid,
+  TerminalSquare,
+  Code2,
+  Lock,
+  GitBranch,
+  Activity,
+  Brain,
+} from 'lucide-react';
 
 export const topics = [
   {
@@ -8,7 +22,7 @@ export const topics = [
       { name: 'DNS & Networking', path: '/learn/dns', disabled: false },
       { name: 'Client-Server Model', path: '/learn/client-server', disabled: false },
       { name: 'Monolith to Microservices', path: '/learn/microservices', disabled: false },
-    ]
+    ],
   },
   {
     category: '2. Compute & Scaling',
@@ -18,7 +32,7 @@ export const topics = [
       { name: 'Load Balancing', path: '/learn/load-balancing', disabled: false },
       { name: 'Reverse Proxy', path: '/learn/reverse-proxies', disabled: false },
       { name: 'API Gateway', path: '/learn/api-gateway', disabled: false },
-    ]
+    ],
   },
   {
     category: '3. Data & Storage',
@@ -30,7 +44,7 @@ export const topics = [
       { name: 'CAP Theorem', path: '/learn/cap-theorem', disabled: false },
       { name: 'Replication', path: '/learn/replication', disabled: false },
       { name: 'Sharding & Partitioning', path: '/learn/sharding', disabled: false },
-    ]
+    ],
   },
   {
     category: '4. Performance',
@@ -44,7 +58,7 @@ export const topics = [
       { name: 'Refresh-Ahead Caching', path: '/learn/refresh-ahead', disabled: false },
       { name: 'Cache Stampede Machine', path: '/learn/cache-stampede', disabled: false },
       { name: 'Bloom Filter DB Shield', path: '/learn/bloom-filter', disabled: false },
-    ]
+    ],
   },
   {
     category: '5. Messaging & Events',
@@ -78,7 +92,11 @@ export const topics = [
       { name: 'Database Connection Pool', path: '/learn/connection-pooling', disabled: false },
       { name: 'Sharding Key Routing', path: '/learn/sharding-key-routing', disabled: false },
       { name: 'Vector Clocks Consistency', path: '/learn/vector-clocks', disabled: false },
-      { name: 'Multi-Leader Conflict Resolve', path: '/learn/multi-leader-conflict', disabled: false },
+      {
+        name: 'Multi-Leader Conflict Resolve',
+        path: '/learn/multi-leader-conflict',
+        disabled: false,
+      },
       { name: 'Circuit Breaker Machine', path: '/learn/circuit-breaker', disabled: false },
       { name: 'Bulkhead Resource Isolation', path: '/learn/bulkhead', disabled: false },
       { name: 'Retry Backoff & Jitter', path: '/learn/retry-pattern', disabled: false },
@@ -104,7 +122,7 @@ export const topics = [
       { name: 'Long Polling Lifecycle', path: '/learn/long-polling', disabled: false },
       { name: 'GraphQL Federation', path: '/learn/graphql-federation', disabled: false },
       { name: 'BFF Pattern Gateway', path: '/learn/bff-pattern', disabled: false },
-    ]
+    ],
   },
   {
     category: '6. Advanced Concepts',
@@ -116,7 +134,7 @@ export const topics = [
       { name: 'Sliding Window Log', path: '/learn/sliding-window-log', disabled: false },
       { name: 'Consistent Hashing', path: '/learn/consistent-hashing', disabled: false },
       { name: 'Distributed Locking', path: '/learn/distributed-locking', disabled: false },
-    ]
+    ],
   },
   {
     category: '7. System Cases',
@@ -124,7 +142,7 @@ export const topics = [
     items: [
       { name: 'URL Shortener', path: '/learn/case-url-shortener', disabled: false },
       { name: 'Chat Application', path: '/learn/case-chat-app', disabled: false },
-    ]
+    ],
   },
   {
     category: '8. Algorithms (DSA)',
@@ -132,7 +150,7 @@ export const topics = [
     items: [
       { name: 'Pathfinding', path: '/learn/pathfinding', disabled: false },
       { name: 'Tree Traversals', path: '/learn/tree-traversals', disabled: false },
-    ]
+    ],
   },
   {
     category: '9. Security & Auth',
@@ -146,7 +164,7 @@ export const topics = [
       { name: 'Token Introspection', path: '/learn/token-introspection', disabled: false },
       { name: 'Mutual TLS (mTLS) Sync', path: '/learn/mtls-handshake', disabled: false },
       { name: 'WAF Traffic Filtering', path: '/learn/waf-filtering', disabled: false },
-    ]
+    ],
   },
   {
     category: '10. Deployment & DevOps',
@@ -161,14 +179,12 @@ export const topics = [
       { name: 'Feature Toggling', path: '/learn/feature-toggles', disabled: false },
       { name: 'Database Migrations', path: '/learn/db-migrations', disabled: false },
       { name: 'IaC Drift Detection', path: '/learn/iac-drift', disabled: false },
-    ]
+    ],
   },
   {
     category: '11. Challenges',
     icon: <TerminalSquare className="w-4 h-4 text-red-500" />,
-    items: [
-      { name: 'Fix the SPOF', path: '/learn/challenge-spof', disabled: false },
-    ]
+    items: [{ name: 'Fix the SPOF', path: '/learn/challenge-spof', disabled: false }],
   },
   {
     category: '12. AI Engineering',
@@ -198,12 +214,16 @@ export const topics = [
       { name: 'RAG Semantic Cache', path: '/learn/semantic-cache', disabled: false },
       { name: 'IVF Vector Indexing', path: '/learn/ivf-vector', disabled: false },
       { name: 'GraphRAG Triplet Traversal', path: '/learn/graph-rag-triplet', disabled: false },
-      { name: 'Prompt Injection Defenses', path: '/learn/prompt-injection-defenses', disabled: false },
+      {
+        name: 'Prompt Injection Defenses',
+        path: '/learn/prompt-injection-defenses',
+        disabled: false,
+      },
       { name: 'LLM Output Repair', path: '/learn/output-repair', disabled: false },
       { name: 'Tree of Thoughts Search', path: '/learn/tree-of-thoughts', disabled: false },
       { name: 'RAG Query Transformation', path: '/learn/query-transformation', disabled: false },
       { name: 'Prompt Ensembling', path: '/learn/prompt-ensembling', disabled: false },
-    ]
+    ],
   },
   {
     category: '13. Observability & Chaos',
@@ -214,6 +234,6 @@ export const topics = [
       { name: 'Metrics Collection', path: '/learn/metrics-collection', disabled: false },
       { name: 'Health Check Aggregator', path: '/learn/health-check-aggregation', disabled: false },
       { name: 'Chaos Monkey', path: '/learn/chaos-monkey', disabled: false },
-    ]
-  }
+    ],
+  },
 ];

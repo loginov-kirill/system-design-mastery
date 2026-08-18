@@ -3,7 +3,17 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Layers, Play, RefreshCw, Send, Sliders, Server, Cpu, Database, Activity } from 'lucide-react';
+import {
+  Layers,
+  Play,
+  RefreshCw,
+  Send,
+  Sliders,
+  Server,
+  Cpu,
+  Database,
+  Activity,
+} from 'lucide-react';
 
 export default function CompetingConsumersLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -23,7 +33,12 @@ export default function CompetingConsumersLab() {
   const [totalProcessed, setTotalProcessed] = useState(0);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Competing Consumers engine active. Message Queue waiting for transactional task bursts.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Competing Consumers engine active. Message Queue waiting for transactional task bursts.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -32,11 +47,14 @@ export default function CompetingConsumersLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -47,11 +65,15 @@ export default function CompetingConsumersLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
-          try { p.onComplete(); } catch (e) { console.error(e); }
+          try {
+            p.onComplete();
+          } catch (e) {
+            console.error(e);
+          }
         }
       } else {
         activePackets.push(p);
@@ -61,9 +83,9 @@ export default function CompetingConsumersLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -77,21 +99,26 @@ export default function CompetingConsumersLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
@@ -99,31 +126,110 @@ export default function CompetingConsumersLab() {
     const showAll = scenario === 'COMPETING_SCALED';
 
     const layoutNodes = [
-      { id: 'client_app', type: 'client', data: { label: 'Task Publisher', subLabel: 'Saves transactions', color: '#22d3ee', isInteractive: true }, position: { x: 30, y: 190 } },
+      {
+        id: 'client_app',
+        type: 'client',
+        data: {
+          label: 'Task Publisher',
+          subLabel: 'Saves transactions',
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
+      },
       // Broker
-      { id: 'msg_queue', type: 'proxy', data: { label: 'Task Queue (Broker)', subLabel: `Buffered: ${queue.length} tasks`, color: '#10b981', size: 95, isInteractive: true }, position: { x: 260, y: 190 } },
-      
+      {
+        id: 'msg_queue',
+        type: 'proxy',
+        data: {
+          label: 'Task Queue (Broker)',
+          subLabel: `Buffered: ${queue.length} tasks`,
+          color: '#10b981',
+          size: 95,
+          isInteractive: true,
+        },
+        position: { x: 260, y: 190 },
+      },
+
       // Consumer A
-      { id: 'consumer_1', type: 'server', data: { label: 'Consumer Worker A', subLabel: `Status: [${consumer1Status}]`, color: consumer1Status === 'ACTIVE' ? '#a855f7' : '#3b82f6', isInteractive: true }, position: { x: 550, y: 50 } }
+      {
+        id: 'consumer_1',
+        type: 'server',
+        data: {
+          label: 'Consumer Worker A',
+          subLabel: `Status: [${consumer1Status}]`,
+          color: consumer1Status === 'ACTIVE' ? '#a855f7' : '#3b82f6',
+          isInteractive: true,
+        },
+        position: { x: 550, y: 50 },
+      },
     ];
 
     if (showAll) {
       layoutNodes.push(
         // Consumer B & C
-        { id: 'consumer_2', type: 'server', data: { label: 'Consumer Worker B', subLabel: `Status: [${consumer2Status}]`, color: consumer2Status === 'ACTIVE' ? '#a855f7' : '#3b82f6', isInteractive: true }, position: { x: 550, y: 190 } },
-        { id: 'consumer_3', type: 'server', data: { label: 'Consumer Worker C', subLabel: `Status: [${consumer3Status}]`, color: consumer3Status === 'ACTIVE' ? '#a855f7' : '#3b82f6', isInteractive: true }, position: { x: 550, y: 330 } }
+        {
+          id: 'consumer_2',
+          type: 'server',
+          data: {
+            label: 'Consumer Worker B',
+            subLabel: `Status: [${consumer2Status}]`,
+            color: consumer2Status === 'ACTIVE' ? '#a855f7' : '#3b82f6',
+            isInteractive: true,
+          },
+          position: { x: 550, y: 190 },
+        },
+        {
+          id: 'consumer_3',
+          type: 'server',
+          data: {
+            label: 'Consumer Worker C',
+            subLabel: `Status: [${consumer3Status}]`,
+            color: consumer3Status === 'ACTIVE' ? '#a855f7' : '#3b82f6',
+            isInteractive: true,
+          },
+          position: { x: 550, y: 330 },
+        }
       );
     }
 
     const layoutEdges = [
-      { id: 'e-client-queue', source: 'client_app', target: 'msg_queue', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      { id: 'e-queue-consumer1', source: 'msg_queue', target: 'consumer_1', type: 'packetEdge', style: { stroke: '#a855f7' }, data: { color: '#a855f7', packets: [] } }
+      {
+        id: 'e-client-queue',
+        source: 'client_app',
+        target: 'msg_queue',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+      {
+        id: 'e-queue-consumer1',
+        source: 'msg_queue',
+        target: 'consumer_1',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7' },
+        data: { color: '#a855f7', packets: [] },
+      },
     ];
 
     if (showAll) {
       layoutEdges.push(
-        { id: 'e-queue-consumer2', source: 'msg_queue', target: 'consumer_2', type: 'packetEdge', style: { stroke: '#a855f7' }, data: { color: '#a855f7', packets: [] } },
-        { id: 'e-queue-consumer3', source: 'msg_queue', target: 'consumer_3', type: 'packetEdge', style: { stroke: '#a855f7' }, data: { color: '#a855f7', packets: [] } }
+        {
+          id: 'e-queue-consumer2',
+          source: 'msg_queue',
+          target: 'consumer_2',
+          type: 'packetEdge',
+          style: { stroke: '#a855f7' },
+          data: { color: '#a855f7', packets: [] },
+        },
+        {
+          id: 'e-queue-consumer3',
+          source: 'msg_queue',
+          target: 'consumer_3',
+          type: 'packetEdge',
+          style: { stroke: '#a855f7' },
+          data: { color: '#a855f7', packets: [] },
+        }
       );
     }
 
@@ -139,61 +245,87 @@ export default function CompetingConsumersLab() {
     const nextId = 'task_' + (Date.now() % 1000);
     const isScaled = scenario === 'COMPETING_SCALED';
 
-    addLog(`[Publisher] Ingestion: published transaction task ${nextId} to Ingestion Queue.`, 'read');
+    addLog(
+      `[Publisher] Ingestion: published transaction task ${nextId} to Ingestion Queue.`,
+      'read'
+    );
     updateNodeData('client_app', { subLabel: 'Publishing task...' });
 
     // Client -> Queue
-    pushPacket('e-client-queue', '#22d3ee', false, () => {
-      setQueue(prev => [...prev, { id: nextId }]);
-      addLog(`[Task Queue] Buffered task ${nextId}.`, 'system');
+    pushPacket(
+      'e-client-queue',
+      '#22d3ee',
+      false,
+      () => {
+        setQueue((prev) => [...prev, { id: nextId }]);
+        addLog(`[Task Queue] Buffered task ${nextId}.`, 'system');
 
-      setTimeout(() => {
-        // Dequeue and dispatch to consumers
-        setQueue(prev => prev.filter(t => t.id !== nextId));
+        setTimeout(() => {
+          // Dequeue and dispatch to consumers
+          setQueue((prev) => prev.filter((t) => t.id !== nextId));
 
-        if (isScaled) {
-          // Distributed Competing Consumers load-balancing (round-robin)
-          // Find first idle consumer
-          setConsumer1Status(c1 => {
-            if (c1 === 'IDLE') {
-              dispatchToConsumer('consumer_1', 'e-queue-consumer1', setConsumer1Status, nextId);
-              return 'ACTIVE';
-            }
-            return setConsumer2Status(c2 => {
-              if (c2 === 'IDLE') {
-                dispatchToConsumer('consumer_2', 'e-queue-consumer2', setConsumer2Status, nextId);
+          if (isScaled) {
+            // Distributed Competing Consumers load-balancing (round-robin)
+            // Find first idle consumer
+            setConsumer1Status((c1) => {
+              if (c1 === 'IDLE') {
+                dispatchToConsumer('consumer_1', 'e-queue-consumer1', setConsumer1Status, nextId);
                 return 'ACTIVE';
               }
-              return setConsumer3Status(c3 => {
-                dispatchToConsumer('consumer_3', 'e-queue-consumer3', setConsumer3Status, nextId);
-                return 'ACTIVE';
+              return setConsumer2Status((c2) => {
+                if (c2 === 'IDLE') {
+                  dispatchToConsumer('consumer_2', 'e-queue-consumer2', setConsumer2Status, nextId);
+                  return 'ACTIVE';
+                }
+                return setConsumer3Status((c3) => {
+                  dispatchToConsumer('consumer_3', 'e-queue-consumer3', setConsumer3Status, nextId);
+                  return 'ACTIVE';
+                });
               });
             });
-          });
-        } else {
-          // Single consumer bottleneck: always routes to Consumer 1
-          setConsumer1Status('ACTIVE');
-          dispatchToConsumer('consumer_1', 'e-queue-consumer1', setConsumer1Status, nextId);
-        }
-      }, 800);
-    }, 'TASK');
+          } else {
+            // Single consumer bottleneck: always routes to Consumer 1
+            setConsumer1Status('ACTIVE');
+            dispatchToConsumer('consumer_1', 'e-queue-consumer1', setConsumer1Status, nextId);
+          }
+        }, 800);
+      },
+      'TASK'
+    );
 
     const dispatchToConsumer = (targetConsumerId, edgeId, setStatus, tId) => {
-      const consumerLabel = targetConsumerId === 'consumer_1' ? 'Consumer A' : targetConsumerId === 'consumer_2' ? 'Consumer B' : 'Consumer C';
+      const consumerLabel =
+        targetConsumerId === 'consumer_1'
+          ? 'Consumer A'
+          : targetConsumerId === 'consumer_2'
+            ? 'Consumer B'
+            : 'Consumer C';
       addLog(`[Task Queue] Dispatching task ${tId} to ${consumerLabel}.`, 'system');
 
       pushPacket(edgeId, '#a855f7', false, () => {
-        addLog(`[${consumerLabel}] Received task ${tId}. Commencing slow processing (1000ms)...`, 'system');
+        addLog(
+          `[${consumerLabel}] Received task ${tId}. Commencing slow processing (1000ms)...`,
+          'system'
+        );
 
         setTimeout(() => {
           setStatus('IDLE');
-          setTotalProcessed(p => p + 1);
-          addLog(`[${consumerLabel}] Completed processing task ${tId}. Acknowledgment sent back.`, 'success');
+          setTotalProcessed((p) => p + 1);
+          addLog(
+            `[${consumerLabel}] Completed processing task ${tId}. Acknowledgment sent back.`,
+            'success'
+          );
 
-          pushPacket(edgeId, '#10b981', true, () => {
-            updateNodeData('client_app', { subLabel: 'Task Publisher' });
-            setIsRunning(false);
-          }, 'ACK');
+          pushPacket(
+            edgeId,
+            '#10b981',
+            true,
+            () => {
+              updateNodeData('client_app', { subLabel: 'Task Publisher' });
+              setIsRunning(false);
+            },
+            'ACK'
+          );
         }, 1200); // 1.2s delay representing database writes
       });
     };
@@ -202,7 +334,10 @@ export default function CompetingConsumersLab() {
   // Simulate High Volume Task Surge
   const handleTriggerTaskSpike = () => {
     if (isRunning) return;
-    addLog("🚨 [Load Generator] Flooding cluster: dispatching 4 rapid task queries concurrently...", "write");
+    addLog(
+      '🚨 [Load Generator] Flooding cluster: dispatching 4 rapid task queries concurrently...',
+      'write'
+    );
 
     handlePublishTask();
     setTimeout(() => handlePublishTask(), 150);
@@ -218,13 +353,26 @@ export default function CompetingConsumersLab() {
     setConsumer3Status('IDLE');
     setTotalProcessed(0);
     setIsRunning(false);
-    addLog("Competing Consumers simulator reset.", "system");
+    addLog('Competing Consumers simulator reset.', 'system');
   };
 
   return (
     <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
-        <ReactFlow nodes={nodes} edges={edges} nodeTypes={SharedNodeTypes} edgeTypes={SharedEdgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} fitView fitViewOptions={{ padding: 0.15 }} className="bg-[#050510]" nodesDraggable zoomOnScroll panOnDrag>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={SharedNodeTypes}
+          edgeTypes={SharedEdgeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          fitView
+          fitViewOptions={{ padding: 0.15 }}
+          className="bg-[#050510]"
+          nodesDraggable
+          zoomOnScroll
+          panOnDrag
+        >
           <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
         </ReactFlow>
       </div>
@@ -237,17 +385,32 @@ export default function CompetingConsumersLab() {
           CONCEPT: HORIZONTAL MESSAGE CONSUMPTION SCALE
         </p>
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Surging transactional message volumes saturate a single consumer thread, causing massive queue lag and eventual broker timeout crashes. The <strong>Competing Consumers Pattern</strong> scales this horizontally by running multiple concurrent consumer workers. The queue broker load-balances incoming tasks round-robin so each is handled by exactly one active worker, multiplying throughput!
+          Surging transactional message volumes saturate a single consumer thread, causing massive
+          queue lag and eventual broker timeout crashes. The{' '}
+          <strong>Competing Consumers Pattern</strong> scales this horizontally by running multiple
+          concurrent consumer workers. The queue broker load-balances incoming tasks round-robin so
+          each is handled by exactly one active worker, multiplying throughput!
         </p>
 
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Consumer Pool Scale</h4>
-            <ClientTabs tabs={[{ id: 'SINGLE_BOTTLENECK', label: 'Single Consumer' }, { id: 'COMPETING_SCALED', label: 'Competing Pool (3x)' }]} activeTab={scenario} onTabChange={(tab) => !isRunning && setScenario(tab)} />
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Consumer Pool Scale
+            </h4>
+            <ClientTabs
+              tabs={[
+                { id: 'SINGLE_BOTTLENECK', label: 'Single Consumer' },
+                { id: 'COMPETING_SCALED', label: 'Competing Pool (3x)' },
+              ]}
+              activeTab={scenario}
+              onTabChange={(tab) => !isRunning && setScenario(tab)}
+            />
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Traffic Simulation Controls</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Traffic Simulation Controls
+            </h4>
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-slate-500">Tasks Completed:</span>
@@ -256,10 +419,18 @@ export default function CompetingConsumersLab() {
             </div>
 
             <div className="flex gap-2">
-              <button onClick={handlePublishTask} disabled={isRunning} className="flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 font-mono">
+              <button
+                onClick={handlePublishTask}
+                disabled={isRunning}
+                className="flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 font-mono"
+              >
                 Publish Task
               </button>
-              <button onClick={handleTriggerTaskSpike} disabled={isRunning} className="flex-grow border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10 font-bold py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50">
+              <button
+                onClick={handleTriggerTaskSpike}
+                disabled={isRunning}
+                className="flex-grow border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10 font-bold py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
                 Trigger Task Surge (4x)
               </button>
             </div>

@@ -6,32 +6,102 @@ import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import { GitBranch, Play, RotateCcw, Send, Server, Activity, Check } from 'lucide-react';
 
 const initialNodes = [
-  { id: 'client', type: 'client', data: { label: 'Web Clients', status: 'Idle', color: '#22d3ee' }, position: { x: 40, y: 190 } },
-  { id: 'router', type: 'proxy', data: { label: 'Nginx Switched Router', subLabel: 'Target: Blue (v1.0)', color: '#3b82f6', size: 90 }, position: { x: 210, y: 190 } },
-  { id: 'blue_a', type: 'server', data: { label: 'Blue App A', subLabel: 'inst-blue-01 • v1.0', color: '#3b82f6' }, position: { x: 400, y: 50 } },
-  { id: 'blue_b', type: 'server', data: { label: 'Blue App B', subLabel: 'inst-blue-02 • v1.0', color: '#3b82f6' }, position: { x: 400, y: 140 } },
-  { id: 'green_a', type: 'server', data: { label: 'Green App A', subLabel: 'inst-green-01 • v1.1', color: '#64748b' }, position: { x: 400, y: 240 } },
-  { id: 'green_b', type: 'server', data: { label: 'Green App B', subLabel: 'inst-green-02 • v1.1', color: '#64748b' }, position: { x: 400, y: 330 } }
+  {
+    id: 'client',
+    type: 'client',
+    data: { label: 'Web Clients', status: 'Idle', color: '#22d3ee' },
+    position: { x: 40, y: 190 },
+  },
+  {
+    id: 'router',
+    type: 'proxy',
+    data: {
+      label: 'Nginx Switched Router',
+      subLabel: 'Target: Blue (v1.0)',
+      color: '#3b82f6',
+      size: 90,
+    },
+    position: { x: 210, y: 190 },
+  },
+  {
+    id: 'blue_a',
+    type: 'server',
+    data: { label: 'Blue App A', subLabel: 'inst-blue-01 • v1.0', color: '#3b82f6' },
+    position: { x: 400, y: 50 },
+  },
+  {
+    id: 'blue_b',
+    type: 'server',
+    data: { label: 'Blue App B', subLabel: 'inst-blue-02 • v1.0', color: '#3b82f6' },
+    position: { x: 400, y: 140 },
+  },
+  {
+    id: 'green_a',
+    type: 'server',
+    data: { label: 'Green App A', subLabel: 'inst-green-01 • v1.1', color: '#64748b' },
+    position: { x: 400, y: 240 },
+  },
+  {
+    id: 'green_b',
+    type: 'server',
+    data: { label: 'Green App B', subLabel: 'inst-green-02 • v1.1', color: '#64748b' },
+    position: { x: 400, y: 330 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-c-r', source: 'client', target: 'router', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
-  { id: 'e-r-ba', source: 'router', target: 'blue_a', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-r-bb', source: 'router', target: 'blue_b', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-r-ga', source: 'router', target: 'green_a', type: 'packetEdge', data: { color: '#10b981', packets: [] } },
-  { id: 'e-r-gb', source: 'router', target: 'green_b', type: 'packetEdge', data: { color: '#10b981', packets: [] } }
+  {
+    id: 'e-c-r',
+    source: 'client',
+    target: 'router',
+    type: 'packetEdge',
+    data: { color: '#22d3ee', packets: [] },
+  },
+  {
+    id: 'e-r-ba',
+    source: 'router',
+    target: 'blue_a',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
+  {
+    id: 'e-r-bb',
+    source: 'router',
+    target: 'blue_b',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
+  {
+    id: 'e-r-ga',
+    source: 'router',
+    target: 'green_a',
+    type: 'packetEdge',
+    data: { color: '#10b981', packets: [] },
+  },
+  {
+    id: 'e-r-gb',
+    source: 'router',
+    target: 'green_b',
+    type: 'packetEdge',
+    data: { color: '#10b981', packets: [] },
+  },
 ];
 
 export default function BlueGreenDeploymentLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   const [activeEnvironment, setActiveEnvironment] = useState('BLUE'); // 'BLUE' | 'GREEN'
   const [isRunning, setIsRunning] = useState(false);
   const [rrPointer, setRrPointer] = useState(0); // Round-Robin counter
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Blue-Green Deployment Lab active. Blue Environment (v1.0) is handling 100% of live traffic. Green is staged with v1.1.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Blue-Green Deployment Lab active. Blue Environment (v1.0) is handling 100% of live traffic. Green is staged with v1.1.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -39,11 +109,14 @@ export default function BlueGreenDeploymentLab() {
   const packetIdCounter = useRef(0);
 
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   const animate = useCallback(() => {
@@ -51,26 +124,26 @@ export default function BlueGreenDeploymentLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.022;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.022;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -81,21 +154,26 @@ export default function BlueGreenDeploymentLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Sync environment visual nodes when switching
@@ -103,7 +181,7 @@ export default function BlueGreenDeploymentLab() {
     const isBlue = activeEnvironment === 'BLUE';
     updateNodeData('router', {
       subLabel: isBlue ? 'Target: Blue (v1.0)' : 'Target: Green (v1.1)',
-      color: isBlue ? '#3b82f6' : '#10b981'
+      color: isBlue ? '#3b82f6' : '#10b981',
     });
 
     updateNodeData('blue_a', { color: isBlue ? '#3b82f6' : '#64748b' });
@@ -111,7 +189,10 @@ export default function BlueGreenDeploymentLab() {
     updateNodeData('green_a', { color: !isBlue ? '#10b981' : '#64748b' });
     updateNodeData('green_b', { color: !isBlue ? '#10b981' : '#64748b' });
 
-    addLog(`Load balancer router re-configured! Target switched to: ${activeEnvironment} Environment.`, 'system');
+    addLog(
+      `Load balancer router re-configured! Target switched to: ${activeEnvironment} Environment.`,
+      'system'
+    );
   }, [activeEnvironment]);
 
   const handleSendTraffic = () => {
@@ -122,37 +203,56 @@ export default function BlueGreenDeploymentLab() {
     updateNodeData('client', { status: 'Routing request...' });
 
     // Client -> Router Switched
-    pushPacket('e-c-r', '#22d3ee', false, () => {
-      const isBlue = activeEnvironment === 'BLUE';
-      const targets = isBlue 
-        ? [{ id: 'blue_a', edge: 'e-r-ba' }, { id: 'blue_b', edge: 'e-r-bb' }]
-        : [{ id: 'green_a', edge: 'e-r-ga' }, { id: 'green_b', edge: 'e-r-gb' }];
+    pushPacket(
+      'e-c-r',
+      '#22d3ee',
+      false,
+      () => {
+        const isBlue = activeEnvironment === 'BLUE';
+        const targets = isBlue
+          ? [
+              { id: 'blue_a', edge: 'e-r-ba' },
+              { id: 'blue_b', edge: 'e-r-bb' },
+            ]
+          : [
+              { id: 'green_a', edge: 'e-r-ga' },
+              { id: 'green_b', edge: 'e-r-gb' },
+            ];
 
-      // Round robin select
-      const chosen = targets[rrPointer];
-      setRrPointer((rrPointer + 1) % 2);
+        // Round robin select
+        const chosen = targets[rrPointer];
+        setRrPointer((rrPointer + 1) % 2);
 
-      updateNodeData('router', { status: `Forwarding: ${chosen.id}` });
-      addLog(`[Router Switched] Directing request packet downstream to: ${chosen.id}.`, 'info');
+        updateNodeData('router', { status: `Forwarding: ${chosen.id}` });
+        addLog(`[Router Switched] Directing request packet downstream to: ${chosen.id}.`, 'info');
 
-      // Router -> App
-      pushPacket(chosen.edge, isBlue ? '#3b82f6' : '#10b981', false, () => {
-        updateNodeData(chosen.id, { status: 'HTTP 200 OK' });
+        // Router -> App
+        pushPacket(
+          chosen.edge,
+          isBlue ? '#3b82f6' : '#10b981',
+          false,
+          () => {
+            updateNodeData(chosen.id, { status: 'HTTP 200 OK' });
 
-        setTimeout(() => {
-          updateNodeData(chosen.id, { status: 'Idle' });
-          updateNodeData('client', { status: 'Idle' });
-          updateNodeData('router', { status: 'Idle' });
-          setIsRunning(false);
-        }, 600);
-      }, 'GET REQ', 0.03);
-
-    }, 'GET /', 0.03);
+            setTimeout(() => {
+              updateNodeData(chosen.id, { status: 'Idle' });
+              updateNodeData('client', { status: 'Idle' });
+              updateNodeData('router', { status: 'Idle' });
+              setIsRunning(false);
+            }, 600);
+          },
+          'GET REQ',
+          0.03
+        );
+      },
+      'GET /',
+      0.03
+    );
   };
 
   const triggerRapidBurst = () => {
     if (isRunning) return;
-    
+
     addLog(`Dispatched sequential packet burst to verify traffic switching...`, 'system');
     let delay = 0;
     for (let i = 0; i < 4; i++) {
@@ -169,7 +269,12 @@ export default function BlueGreenDeploymentLab() {
     setEdges(initialEdges);
     setActiveEnvironment('BLUE');
     setLogs([
-      { id: 'reset', text: "Blue-Green Deployment simulator reset.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+      {
+        id: 'reset',
+        text: 'Blue-Green Deployment simulator reset.',
+        type: 'system',
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
     setIsRunning(false);
   };
@@ -200,18 +305,22 @@ export default function BlueGreenDeploymentLab() {
           <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
             <Server size={12} /> Router Switched Target
           </div>
-          
+
           <div className="bg-slate-950 p-2 rounded border border-slate-900 text-[10px] space-y-1.5">
             <div className="flex justify-between items-center">
               <span className="text-slate-400">Blue Environment (v1.0):</span>
-              <span className={`font-black ${activeEnvironment === 'BLUE' ? 'text-blue-400' : 'text-slate-600'}`}>
+              <span
+                className={`font-black ${activeEnvironment === 'BLUE' ? 'text-blue-400' : 'text-slate-600'}`}
+              >
                 {activeEnvironment === 'BLUE' ? 'ACTIVE (100%)' : 'IDLE (0%)'}
               </span>
             </div>
-            
+
             <div className="flex justify-between items-center">
               <span className="text-slate-400">Green Environment (v1.1):</span>
-              <span className={`font-black ${activeEnvironment === 'GREEN' ? 'text-emerald-400' : 'text-slate-600'}`}>
+              <span
+                className={`font-black ${activeEnvironment === 'GREEN' ? 'text-emerald-400' : 'text-slate-600'}`}
+              >
                 {activeEnvironment === 'GREEN' ? 'ACTIVE (100%)' : 'IDLE (0%)'}
               </span>
             </div>
@@ -229,21 +338,31 @@ export default function BlueGreenDeploymentLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do high-traffic enterprise architectures execute application upgrades without dropping client connections or facing database lockouts?
-          <br /><br />
+          How do high-traffic enterprise architectures execute application upgrades without dropping
+          client connections or facing database lockouts?
+          <br />
+          <br />
           <strong>Blue-Green Deployment</strong> isolates compute groups completely.
-          <br /><br />
-          The active production system runs inside the <strong>Blue Environment (v1.0)</strong>. Meanwhile, developers deploy and test the release updates inside an identical <strong>Green Environment (v1.1)</strong>. Once validated, the Load Balancer performs a 100% to 0% instant traffic cutover (Green becomes active, Blue goes idle). If unexpected bugs arise, the load balancer switches traffic back to Blue immediately, guaranteeing zero blast radius.
+          <br />
+          <br />
+          The active production system runs inside the <strong>Blue Environment (v1.0)</strong>.
+          Meanwhile, developers deploy and test the release updates inside an identical{' '}
+          <strong>Green Environment (v1.1)</strong>. Once validated, the Load Balancer performs a
+          100% to 0% instant traffic cutover (Green becomes active, Blue goes idle). If unexpected
+          bugs arise, the load balancer switches traffic back to Blue immediately, guaranteeing zero
+          blast radius.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Router Target Switched</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Router Target Switched
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'BLUE', label: 'Route to Blue (v1.0)' },
-                { id: 'GREEN', label: 'Route to Green (v1.1)' }
+                { id: 'GREEN', label: 'Route to Green (v1.1)' },
               ]}
               activeTab={activeEnvironment}
               onTabChange={(tab) => !isRunning && setActiveEnvironment(tab)}
@@ -251,7 +370,9 @@ export default function BlueGreenDeploymentLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Dispatch Traffic</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Dispatch Traffic
+            </h4>
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={handleSendTraffic}

@@ -48,7 +48,9 @@ export const TerminalLog = ({ logs, onClear, maxH = 'h-40' }) => {
   return (
     <div className="bg-[#050510]/95 border border-slate-800 rounded-lg p-3 space-y-1.5">
       <div className="text-slate-500 font-bold text-[10px] uppercase tracking-wider flex justify-between items-center border-b border-slate-900 pb-1.5 mb-1.5 font-mono">
-        <span className="flex items-center gap-1"><TerminalSquare size={12} className="text-slate-400" /> Event Logger Terminal</span>
+        <span className="flex items-center gap-1">
+          <TerminalSquare size={12} className="text-slate-400" /> Event Logger Terminal
+        </span>
         {onClear && (
           <button
             onClick={onClear}
@@ -58,13 +60,15 @@ export const TerminalLog = ({ logs, onClear, maxH = 'h-40' }) => {
           </button>
         )}
       </div>
-      
-      <div 
+
+      <div
         ref={containerRef}
         className={`overflow-y-auto font-mono text-[10px] leading-relaxed flex flex-col gap-1.5 custom-scrollbar ${maxH}`}
       >
         {logs.length === 0 ? (
-          <div className="text-slate-600 italic">No events recorded. Trigger operations to view real-time logs...</div>
+          <div className="text-slate-600 italic">
+            No events recorded. Trigger operations to view real-time logs...
+          </div>
         ) : (
           logs.map((log) => {
             let badgeColor = 'text-slate-400';
@@ -76,8 +80,13 @@ export const TerminalLog = ({ logs, onClear, maxH = 'h-40' }) => {
             if (log.type === 'system') badgeColor = 'text-blue-400';
 
             return (
-              <div key={log.id} className="text-slate-300 break-words leading-normal border-l border-slate-800 pl-2">
-                <span className="text-slate-600 mr-1.5 font-light">[{log.timestamp || new Date().toLocaleTimeString()}]</span>
+              <div
+                key={log.id}
+                className="text-slate-300 break-words leading-normal border-l border-slate-800 pl-2"
+              >
+                <span className="text-slate-600 mr-1.5 font-light">
+                  [{log.timestamp || new Date().toLocaleTimeString()}]
+                </span>
                 <span className={badgeColor}>{log.text}</span>
               </div>
             );
@@ -97,7 +106,7 @@ export const DatabaseStatusTable = ({ nodesData, nodesStatus, leaderId }) => {
       <div className="text-slate-400 font-bold text-[11px] uppercase tracking-wider mb-2 flex items-center gap-1">
         <Cpu size={14} className="text-slate-400" /> Live Replica States
       </div>
-      
+
       <div className="text-[10px] font-mono border border-slate-800/60 rounded overflow-hidden divide-y divide-slate-800">
         <div className="grid grid-cols-4 bg-slate-950/80 p-2 text-slate-500 font-bold text-[9px] uppercase">
           <span>Replica</span>
@@ -110,16 +119,14 @@ export const DatabaseStatusTable = ({ nodesData, nodesStatus, leaderId }) => {
           const isLeader = id === leaderId;
           const isOnline = nodesStatus[id];
           const name = id === 'db_leader' ? 'Node A' : id === 'db_f1' ? 'Node B' : 'Node C';
-          
+
           return (
             <div key={id} className="grid grid-cols-4 p-2 items-center hover:bg-slate-800/20">
               <span className="font-bold flex items-center gap-1">
                 {isLeader && <span className="text-yellow-400">👑</span>}
-                <span className={isLeader ? 'text-yellow-400' : 'text-slate-300'}>
-                  {name}
-                </span>
+                <span className={isLeader ? 'text-yellow-400' : 'text-slate-300'}>{name}</span>
               </span>
-              
+
               <span className={isLeader ? 'text-yellow-500 font-bold' : 'text-slate-400'}>
                 {isLeader ? 'LEADER' : 'REPLICA'}
               </span>
@@ -127,8 +134,11 @@ export const DatabaseStatusTable = ({ nodesData, nodesStatus, leaderId }) => {
               <span className={isOnline ? 'text-emerald-400' : 'text-rose-500'}>
                 {isOnline ? 'ONLINE' : 'OFFLINE'}
               </span>
-              
-              <span className="text-right truncate text-slate-300 italic max-w-[130px]" title={nodesData[id].value}>
+
+              <span
+                className="text-right truncate text-slate-300 italic max-w-[130px]"
+                title={nodesData[id].value}
+              >
                 v{nodesData[id].version} • "{nodesData[id].value}"
               </span>
             </div>
@@ -142,7 +152,12 @@ export const DatabaseStatusTable = ({ nodesData, nodesStatus, leaderId }) => {
 /**
  * Reusable Fault Injection Controller Dashboard
  */
-export const FaultInjectionPanel = ({ nodesStatus, onToggleNode, onPerformFailover, isLeaderOffline }) => {
+export const FaultInjectionPanel = ({
+  nodesStatus,
+  onToggleNode,
+  onPerformFailover,
+  isLeaderOffline,
+}) => {
   return (
     <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-3">
       <div className="flex justify-between items-center border-b border-slate-800 pb-2 mb-1">

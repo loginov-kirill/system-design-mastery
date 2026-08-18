@@ -3,7 +3,19 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Zap, Play, RefreshCw, Send, Sliders, Cpu, Database, Server, Timer, ShieldCheck, HelpCircle } from 'lucide-react';
+import {
+  Zap,
+  Play,
+  RefreshCw,
+  Send,
+  Sliders,
+  Cpu,
+  Database,
+  Server,
+  Timer,
+  ShieldCheck,
+  HelpCircle,
+} from 'lucide-react';
 
 export default function ServerlessScalingLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -22,13 +34,13 @@ export default function ServerlessScalingLab() {
   const [containerStatus, setContainerStatus] = useState({
     instance_1: 'OFFLINE',
     instance_2: 'OFFLINE',
-    instance_3: 'OFFLINE'
+    instance_3: 'OFFLINE',
   });
 
   const [activeRequests, setActiveRequests] = useState({
     instance_1: 0,
     instance_2: 0,
-    instance_3: 0
+    instance_3: 0,
   });
 
   // Performance Log Stats
@@ -37,7 +49,12 @@ export default function ServerlessScalingLab() {
   const [isTrafficBursting, setIsTrafficBursting] = useState(false);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Serverless FaaS scaling engine initialized. No virtual machines allocated.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Serverless FaaS scaling engine initialized. No virtual machines allocated.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -47,11 +64,14 @@ export default function ServerlessScalingLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -62,7 +82,7 @@ export default function ServerlessScalingLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -80,9 +100,9 @@ export default function ServerlessScalingLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -96,21 +116,26 @@ export default function ServerlessScalingLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize container active count
@@ -128,71 +153,166 @@ export default function ServerlessScalingLab() {
       {
         id: 'client_loader',
         type: 'client',
-        data: { label: 'FaaS Event Trigger', subLabel: 'API / S3 Event / Timer', color: '#22d3ee', isInteractive: true },
-        position: { x: 30, y: 190 }
+        data: {
+          label: 'FaaS Event Trigger',
+          subLabel: 'API / S3 Event / Timer',
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
       },
       {
         id: 'faas_gateway',
         type: 'proxy',
-        data: { label: 'AWS Lambda / Knative', subLabel: 'Router & Provisioner', color: '#10b981', size: 95, isInteractive: true },
-        position: { x: 260, y: 190 }
+        data: {
+          label: 'AWS Lambda / Knative',
+          subLabel: 'Router & Provisioner',
+          color: '#10b981',
+          size: 95,
+          isInteractive: true,
+        },
+        position: { x: 260, y: 190 },
       },
       // VM Server Instances
       {
         id: 'instance_1',
         type: 'server',
-        data: { 
-          label: `MicroVM Instance 1`, 
-          subLabel: containerStatus.instance_1 === 'OFFLINE' ? 'OFFLINE (Deallocated)' : containerStatus.instance_1 === 'BOOTING' ? '⚡ COLD START: Booting... ⚙️' : `Status: WARM (Active) • Requests: ${activeRequests.instance_1}`, 
-          color: containerStatus.instance_1 === 'OFFLINE' ? '#f43f5e' : containerStatus.instance_1 === 'BOOTING' ? '#eab308' : '#a855f7', 
+        data: {
+          label: `MicroVM Instance 1`,
+          subLabel:
+            containerStatus.instance_1 === 'OFFLINE'
+              ? 'OFFLINE (Deallocated)'
+              : containerStatus.instance_1 === 'BOOTING'
+                ? '⚡ COLD START: Booting... ⚙️'
+                : `Status: WARM (Active) • Requests: ${activeRequests.instance_1}`,
+          color:
+            containerStatus.instance_1 === 'OFFLINE'
+              ? '#f43f5e'
+              : containerStatus.instance_1 === 'BOOTING'
+                ? '#eab308'
+                : '#a855f7',
           isCrashed: containerStatus.instance_1 === 'OFFLINE',
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 550, y: 50 }
+        position: { x: 550, y: 50 },
       },
       {
         id: 'instance_2',
         type: 'server',
-        data: { 
-          label: `MicroVM Instance 2`, 
-          subLabel: containerStatus.instance_2 === 'OFFLINE' ? 'OFFLINE (Deallocated)' : containerStatus.instance_2 === 'BOOTING' ? '⚡ COLD START: Booting... ⚙️' : `Status: WARM (Active) • Requests: ${activeRequests.instance_2}`, 
-          color: containerStatus.instance_2 === 'OFFLINE' ? '#f43f5e' : containerStatus.instance_2 === 'BOOTING' ? '#eab308' : '#a855f7', 
+        data: {
+          label: `MicroVM Instance 2`,
+          subLabel:
+            containerStatus.instance_2 === 'OFFLINE'
+              ? 'OFFLINE (Deallocated)'
+              : containerStatus.instance_2 === 'BOOTING'
+                ? '⚡ COLD START: Booting... ⚙️'
+                : `Status: WARM (Active) • Requests: ${activeRequests.instance_2}`,
+          color:
+            containerStatus.instance_2 === 'OFFLINE'
+              ? '#f43f5e'
+              : containerStatus.instance_2 === 'BOOTING'
+                ? '#eab308'
+                : '#a855f7',
           isCrashed: containerStatus.instance_2 === 'OFFLINE',
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 550, y: 190 }
+        position: { x: 550, y: 190 },
       },
       {
         id: 'instance_3',
         type: 'server',
-        data: { 
-          label: `MicroVM Instance 3`, 
-          subLabel: containerStatus.instance_3 === 'OFFLINE' ? 'OFFLINE (Deallocated)' : containerStatus.instance_3 === 'BOOTING' ? '⚡ COLD START: Booting... ⚙️' : `Status: WARM (Active) • Requests: ${activeRequests.instance_3}`, 
-          color: containerStatus.instance_3 === 'OFFLINE' ? '#f43f5e' : containerStatus.instance_3 === 'BOOTING' ? '#eab308' : '#a855f7', 
+        data: {
+          label: `MicroVM Instance 3`,
+          subLabel:
+            containerStatus.instance_3 === 'OFFLINE'
+              ? 'OFFLINE (Deallocated)'
+              : containerStatus.instance_3 === 'BOOTING'
+                ? '⚡ COLD START: Booting... ⚙️'
+                : `Status: WARM (Active) • Requests: ${activeRequests.instance_3}`,
+          color:
+            containerStatus.instance_3 === 'OFFLINE'
+              ? '#f43f5e'
+              : containerStatus.instance_3 === 'BOOTING'
+                ? '#eab308'
+                : '#a855f7',
           isCrashed: containerStatus.instance_3 === 'OFFLINE',
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 550, y: 330 }
+        position: { x: 550, y: 330 },
       },
       // Database Node
       {
         id: 'managed_db',
         type: 'db',
-        data: { label: 'Managed DB', subLabel: 'Storage State', color: '#eab308', isInteractive: true },
-        position: { x: 810, y: 190 }
-      }
+        data: {
+          label: 'Managed DB',
+          subLabel: 'Storage State',
+          color: '#eab308',
+          isInteractive: true,
+        },
+        position: { x: 810, y: 190 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-gw', source: 'client_app', target: 'faas_gateway', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      
-      { id: 'e-gw-inst1', source: 'faas_gateway', target: 'instance_1', type: 'packetEdge', style: { stroke: '#a855f7', opacity: containerStatus.instance_1 !== 'OFFLINE' ? 1 : 0.15 }, data: { color: '#a855f7', packets: [] } },
-      { id: 'e-gw-inst2', source: 'faas_gateway', target: 'instance_2', type: 'packetEdge', style: { stroke: '#a855f7', opacity: containerStatus.instance_2 !== 'OFFLINE' ? 1 : 0.15 }, data: { color: '#a855f7', packets: [] } },
-      { id: 'e-gw-inst3', source: 'faas_gateway', target: 'instance_3', type: 'packetEdge', style: { stroke: '#a855f7', opacity: containerStatus.instance_3 !== 'OFFLINE' ? 1 : 0.15 }, data: { color: '#a855f7', packets: [] } },
-      
-      { id: 'e-inst1-db', source: 'instance_1', target: 'managed_db', type: 'packetEdge', style: { stroke: '#eab308', opacity: containerStatus.instance_1 === 'WARM' ? 1 : 0.15 }, data: { color: '#eab308', packets: [] } },
-      { id: 'e-inst2-db', source: 'instance_2', target: 'managed_db', type: 'packetEdge', style: { stroke: '#eab308', opacity: containerStatus.instance_2 === 'WARM' ? 1 : 0.15 }, data: { color: '#eab308', packets: [] } },
-      { id: 'e-inst3-db', source: 'instance_3', target: 'managed_db', type: 'packetEdge', style: { stroke: '#eab308', opacity: containerStatus.instance_3 === 'WARM' ? 1 : 0.15 }, data: { color: '#eab308', packets: [] } },
+      {
+        id: 'e-client-gw',
+        source: 'client_app',
+        target: 'faas_gateway',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+
+      {
+        id: 'e-gw-inst1',
+        source: 'faas_gateway',
+        target: 'instance_1',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7', opacity: containerStatus.instance_1 !== 'OFFLINE' ? 1 : 0.15 },
+        data: { color: '#a855f7', packets: [] },
+      },
+      {
+        id: 'e-gw-inst2',
+        source: 'faas_gateway',
+        target: 'instance_2',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7', opacity: containerStatus.instance_2 !== 'OFFLINE' ? 1 : 0.15 },
+        data: { color: '#a855f7', packets: [] },
+      },
+      {
+        id: 'e-gw-inst3',
+        source: 'faas_gateway',
+        target: 'instance_3',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7', opacity: containerStatus.instance_3 !== 'OFFLINE' ? 1 : 0.15 },
+        data: { color: '#a855f7', packets: [] },
+      },
+
+      {
+        id: 'e-inst1-db',
+        source: 'instance_1',
+        target: 'managed_db',
+        type: 'packetEdge',
+        style: { stroke: '#eab308', opacity: containerStatus.instance_1 === 'WARM' ? 1 : 0.15 },
+        data: { color: '#eab308', packets: [] },
+      },
+      {
+        id: 'e-inst2-db',
+        source: 'instance_2',
+        target: 'managed_db',
+        type: 'packetEdge',
+        style: { stroke: '#eab308', opacity: containerStatus.instance_2 === 'WARM' ? 1 : 0.15 },
+        data: { color: '#eab308', packets: [] },
+      },
+      {
+        id: 'e-inst3-db',
+        source: 'instance_3',
+        target: 'managed_db',
+        type: 'packetEdge',
+        style: { stroke: '#eab308', opacity: containerStatus.instance_3 === 'WARM' ? 1 : 0.15 },
+        data: { color: '#eab308', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -203,11 +323,14 @@ export default function ServerlessScalingLab() {
   useEffect(() => {
     if (scenario === 'SCALE_TO_ZERO') {
       if (provisionedConcur) {
-        setContainerStatus(prev => ({ ...prev, instance_1: 'WARM' }));
-        addLog("[Provisioned Concurrency] Keep-Alive active! 1x VM pre-warmed & secured in memory.", "success");
+        setContainerStatus((prev) => ({ ...prev, instance_1: 'WARM' }));
+        addLog(
+          '[Provisioned Concurrency] Keep-Alive active! 1x VM pre-warmed & secured in memory.',
+          'success'
+        );
       } else {
-        setContainerStatus(prev => ({ ...prev, instance_1: 'OFFLINE' }));
-        addLog("[Provisioned Concurrency] Keep-Alive disabled. Container reaped.", "system");
+        setContainerStatus((prev) => ({ ...prev, instance_1: 'OFFLINE' }));
+        addLog('[Provisioned Concurrency] Keep-Alive disabled. Container reaped.', 'system');
       }
     }
   }, [provisionedConcur, scenario]);
@@ -216,12 +339,15 @@ export default function ServerlessScalingLab() {
   useEffect(() => {
     if (scenario === 'SCALE_TO_ZERO' && !provisionedConcur) {
       idleTimerRef.current = setInterval(() => {
-        setIdleTimeRemaining(prev => {
+        setIdleTimeRemaining((prev) => {
           if (prev <= 1) {
             // Reap warm VM
-            setContainerStatus(prevStatus => {
+            setContainerStatus((prevStatus) => {
               if (prevStatus.instance_1 === 'WARM') {
-                addLog("[Scale-To-Zero] Idle VM 1 has been reaped and deallocated to save costs ($0 flat billing).", "error");
+                addLog(
+                  '[Scale-To-Zero] Idle VM 1 has been reaped and deallocated to save costs ($0 flat billing).',
+                  'error'
+                );
                 return { ...prevStatus, instance_1: 'OFFLINE' };
               }
               return prevStatus;
@@ -242,19 +368,28 @@ export default function ServerlessScalingLab() {
     if (isRunning && !isBurst) return;
     setIsRunning(true);
 
-    addLog("[Client] POST /invoice/create HTTP request triggered...", "read");
-    
+    addLog('[Client] POST /invoice/create HTTP request triggered...', 'read');
+
     // Client -> Gateway
     pushPacket('e-client-gw', '#22d3ee', false, () => {
-      addLog("[FaaS Router] Analyzing active instance pool capacity.", "system");
+      addLog('[FaaS Router] Analyzing active instance pool capacity.', 'system');
 
       // Select target VM
       let targetInstance = null;
-      if (containerStatus.instance_1 !== 'OFFLINE' && activeRequests.instance_1 < concurrencyThreshold) {
+      if (
+        containerStatus.instance_1 !== 'OFFLINE' &&
+        activeRequests.instance_1 < concurrencyThreshold
+      ) {
         targetInstance = 'instance_1';
-      } else if (containerStatus.instance_2 !== 'OFFLINE' && activeRequests.instance_2 < concurrencyThreshold) {
+      } else if (
+        containerStatus.instance_2 !== 'OFFLINE' &&
+        activeRequests.instance_2 < concurrencyThreshold
+      ) {
         targetInstance = 'instance_2';
-      } else if (containerStatus.instance_3 !== 'OFFLINE' && activeRequests.instance_3 < concurrencyThreshold) {
+      } else if (
+        containerStatus.instance_3 !== 'OFFLINE' &&
+        activeRequests.instance_3 < concurrencyThreshold
+      ) {
         targetInstance = 'instance_3';
       } else {
         // Must spin up a new container (Auto-scale or Cold Start!)
@@ -270,54 +405,96 @@ export default function ServerlessScalingLab() {
       const isCold = containerStatus[targetInstance] === 'OFFLINE';
 
       if (isCold) {
-        addLog(`❄️ [FaaS Router] COLD START detected on ${targetInstance}! No warm container available. Initiating MicroVM cold-boot sequence.`, "error");
-        setContainerStatus(prev => ({ ...prev, [targetInstance]: 'BOOTING' }));
+        addLog(
+          `❄️ [FaaS Router] COLD START detected on ${targetInstance}! No warm container available. Initiating MicroVM cold-boot sequence.`,
+          'error'
+        );
+        setContainerStatus((prev) => ({ ...prev, [targetInstance]: 'BOOTING' }));
         setLatencyResult(2500); // 2.5 seconds cold start
 
         // Provisioning delay simulation
         setTimeout(() => {
-          setContainerStatus(prev => ({ ...prev, [targetInstance]: 'WARM' }));
-          addLog(`[FaaS Router] VM ${targetInstance} provisioned: Pulled handler image, instantiated environment, initialized node runtime.`, "success");
-          
+          setContainerStatus((prev) => ({ ...prev, [targetInstance]: 'WARM' }));
+          addLog(
+            `[FaaS Router] VM ${targetInstance} provisioned: Pulled handler image, instantiated environment, initialized node runtime.`,
+            'success'
+          );
+
           proceedInvocation(targetInstance, instanceEdge, dbEdge, 2500);
         }, 1500);
       } else {
         // Warm Start
-        addLog(`🔥 [FaaS Router] WARM START! Reusing active container instance: ${targetInstance}. Execution delay: 50ms.`, "success");
+        addLog(
+          `🔥 [FaaS Router] WARM START! Reusing active container instance: ${targetInstance}. Execution delay: 50ms.`,
+          'success'
+        );
         setLatencyResult(50);
         proceedInvocation(targetInstance, instanceEdge, dbEdge, 50);
       }
     });
 
     const proceedInvocation = (targetInstance, instanceEdge, dbEdge, latencyBase) => {
-      setActiveRequests(prev => ({ ...prev, [targetInstance]: prev[targetInstance] + 1 }));
+      setActiveRequests((prev) => ({ ...prev, [targetInstance]: prev[targetInstance] + 1 }));
       setIdleTimeRemaining(10); // reset scale-to-zero countdown
 
       // Gateway -> Instance
-      pushPacket(instanceEdge, '#a855f7', false, () => {
-        addLog(`[VM ${targetInstance}] Processing function core logic. Writing results to remote Managed DB.`, "system");
+      pushPacket(
+        instanceEdge,
+        '#a855f7',
+        false,
+        () => {
+          addLog(
+            `[VM ${targetInstance}] Processing function core logic. Writing results to remote Managed DB.`,
+            'system'
+          );
 
-        // Instance -> DB
-        pushPacket(dbEdge, '#eab308', false, () => {
-          updateNodeData('managed_db', { subLabel: 'Insert Success' });
+          // Instance -> DB
+          pushPacket(
+            dbEdge,
+            '#eab308',
+            false,
+            () => {
+              updateNodeData('managed_db', { subLabel: 'Insert Success' });
 
-          setTimeout(() => {
-            updateNodeData('managed_db', { subLabel: 'Storage State' });
-            
-            // Back propagate
-            pushPacket(dbEdge, '#eab308', true, () => {
-              pushPacket(instanceEdge, '#a855f7', true, () => {
-                setActiveRequests(prev => ({ ...prev, [targetInstance]: Math.max(0, prev[targetInstance] - 1) }));
+              setTimeout(() => {
+                updateNodeData('managed_db', { subLabel: 'Storage State' });
 
-                pushPacket('e-client-gw', '#22d3ee', true, () => {
-                  addLog(`🎉 Request success! Client response completed. Total latency: ${latencyBase}ms.`, 'success');
-                  setIsRunning(false);
-                }, '200 OK');
-              }, 'RESULT');
-            });
-          }, 600);
-        }, 'WRITE_DB');
-      }, 'EXECUTE');
+                // Back propagate
+                pushPacket(dbEdge, '#eab308', true, () => {
+                  pushPacket(
+                    instanceEdge,
+                    '#a855f7',
+                    true,
+                    () => {
+                      setActiveRequests((prev) => ({
+                        ...prev,
+                        [targetInstance]: Math.max(0, prev[targetInstance] - 1),
+                      }));
+
+                      pushPacket(
+                        'e-client-gw',
+                        '#22d3ee',
+                        true,
+                        () => {
+                          addLog(
+                            `🎉 Request success! Client response completed. Total latency: ${latencyBase}ms.`,
+                            'success'
+                          );
+                          setIsRunning(false);
+                        },
+                        '200 OK'
+                      );
+                    },
+                    'RESULT'
+                  );
+                });
+              }, 600);
+            },
+            'WRITE_DB'
+          );
+        },
+        'EXECUTE'
+      );
     };
   };
 
@@ -325,7 +502,10 @@ export default function ServerlessScalingLab() {
   const handleRunTrafficBurst = () => {
     if (isTrafficBursting || isRunning) return;
     setIsTrafficBursting(true);
-    addLog(`🚨 [Load Generator] Directing traffic spike: sending 15 rapid concurrent invocation triggers...`, 'write');
+    addLog(
+      `🚨 [Load Generator] Directing traffic spike: sending 15 rapid concurrent invocation triggers...`,
+      'write'
+    );
 
     let requestsTriggered = 0;
     const interval = setInterval(() => {
@@ -343,19 +523,19 @@ export default function ServerlessScalingLab() {
     setContainerStatus({
       instance_1: 'OFFLINE',
       instance_2: 'OFFLINE',
-      instance_3: 'OFFLINE'
+      instance_3: 'OFFLINE',
     });
     setActiveRequests({
       instance_1: 0,
       instance_2: 0,
-      instance_3: 0
+      instance_3: 0,
     });
     setProvisionedConcur(false);
     setIdleTimeRemaining(10);
     setLatencyResult(0);
     setIsRunning(false);
     setIsTrafficBursting(false);
-    addLog("Serverless scaling engine reset. All MicroVMs deallocated.", "system");
+    addLog('Serverless scaling engine reset. All MicroVMs deallocated.', 'system');
   };
 
   return (
@@ -381,7 +561,9 @@ export default function ServerlessScalingLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">Scaling Diagnostics</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Scaling Diagnostics
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#f43f5e] rounded-full inline-block animate-pulse" />
             <span className="text-slate-300">Offline / Suspended VM Pool</span>
@@ -392,7 +574,9 @@ export default function ServerlessScalingLab() {
           </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#a855f7] rounded-full inline-block" />
-            <span className="text-purple-400 font-bold">Warm Container VM Instance (Scale Active)</span>
+            <span className="text-purple-400 font-bold">
+              Warm Container VM Instance (Scale Active)
+            </span>
           </div>
         </div>
       </div>
@@ -407,24 +591,32 @@ export default function ServerlessScalingLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Serverless architectures (FaaS/AWS Lambda) abstract infrastructure. Instead of renting running virtual servers, you execute isolated code handlers. However, if no instances are active, requests must trigger a <strong>Cold Start</strong> to download and boot VM environments, introducing severe startup latency.
+          Serverless architectures (FaaS/AWS Lambda) abstract infrastructure. Instead of renting
+          running virtual servers, you execute isolated code handlers. However, if no instances are
+          active, requests must trigger a <strong>Cold Start</strong> to download and boot VM
+          environments, introducing severe startup latency.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Serverless Concept</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Serverless Concept
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'COLD_START_MECHANICS', label: 'Cold vs Warm' },
                 { id: 'CONCURRENT_SCALING', label: 'Concurrent Scale' },
-                { id: 'SCALE_TO_ZERO', label: 'Scale to Zero' }
+                { id: 'SCALE_TO_ZERO', label: 'Scale to Zero' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched scenario to: ${tab === 'COLD_START_MECHANICS' ? 'Cold vs Warm Starts' : tab === 'CONCURRENT_SCALING' ? 'Dynamic Concurrent Auto-Scaling' : 'Scale-To-Zero & Keep Alives'}.`, 'system');
+                  addLog(
+                    `Switched scenario to: ${tab === 'COLD_START_MECHANICS' ? 'Cold vs Warm Starts' : tab === 'CONCURRENT_SCALING' ? 'Dynamic Concurrent Auto-Scaling' : 'Scale-To-Zero & Keep Alives'}.`,
+                    'system'
+                  );
                 }
               }}
             />
@@ -432,19 +624,26 @@ export default function ServerlessScalingLab() {
 
           {scenario === 'COLD_START_MECHANICS' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Invocation Diagnostics</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Invocation Diagnostics
+              </h4>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                Click invoke. First run triggers a cold-boot (~2500ms). Click again immediately to reuse the warm VM (Warm Start, ~50ms).
+                Click invoke. First run triggers a cold-boot (~2500ms). Click again immediately to
+                reuse the warm VM (Warm Start, ~50ms).
               </p>
 
               <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[11px] font-mono space-y-1">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Active Container Pool:</span>
-                  <span className="text-purple-400 font-bold">{activeContainersCount} VMs WARM</span>
+                  <span className="text-purple-400 font-bold">
+                    {activeContainersCount} VMs WARM
+                  </span>
                 </div>
                 <div className="flex justify-between border-t border-slate-900 pt-1.5 mt-1">
                   <span className="text-slate-500">Response Latency:</span>
-                  <span className={`font-bold ${latencyResult > 500 ? 'text-yellow-400' : 'text-emerald-400'}`}>
+                  <span
+                    className={`font-bold ${latencyResult > 500 ? 'text-yellow-400' : 'text-emerald-400'}`}
+                  >
                     {latencyResult ? `${latencyResult} ms` : 'N/A'}
                   </span>
                 </div>
@@ -462,8 +661,10 @@ export default function ServerlessScalingLab() {
 
           {scenario === 'CONCURRENT_SCALING' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Concurrent Auto-Scaling</h4>
-              
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Concurrent Auto-Scaling
+              </h4>
+
               <div>
                 <div className="flex justify-between text-[11px] text-slate-400 mb-1.5 font-mono">
                   <span>Concurrency Limit per VM:</span>
@@ -482,7 +683,8 @@ export default function ServerlessScalingLab() {
               </div>
 
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                When incoming requests exceed the concurrency limit of Instance 1, the FaaS Gateway automatically provisions Instance 2 and 3 in parallel to handle the spikes.
+                When incoming requests exceed the concurrency limit of Instance 1, the FaaS Gateway
+                automatically provisions Instance 2 and 3 in parallel to handle the spikes.
               </p>
 
               <button
@@ -497,26 +699,35 @@ export default function ServerlessScalingLab() {
 
           {scenario === 'SCALE_TO_ZERO' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Scale To Zero & Warm pools</h4>
-              
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Scale To Zero & Warm pools
+              </h4>
+
               <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[11px] font-mono space-y-1.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500 flex items-center gap-1"><Timer size={12} /> Container Idle TTL Countdown:</span>
-                  <span className={`font-black ${provisionedConcur ? 'text-slate-500' : 'text-cyan-400 font-bold'}`}>
+                  <span className="text-slate-500 flex items-center gap-1">
+                    <Timer size={12} /> Container Idle TTL Countdown:
+                  </span>
+                  <span
+                    className={`font-black ${provisionedConcur ? 'text-slate-500' : 'text-cyan-400 font-bold'}`}
+                  >
                     {provisionedConcur ? 'DISABLED' : `${idleTimeRemaining}s`}
                   </span>
                 </div>
                 <p className="text-[10px] text-slate-500 leading-normal italic pt-1">
-                  Idle containers auto-reap to ensure true pay-as-you-go billings. Turn on Provisioned Concurrency to keep VM pre-warmed constant.
+                  Idle containers auto-reap to ensure true pay-as-you-go billings. Turn on
+                  Provisioned Concurrency to keep VM pre-warmed constant.
                 </p>
               </div>
 
               <div>
-                <label className="text-[10px] text-slate-500 font-mono block mb-1">Provisioned Concurrency</label>
+                <label className="text-[10px] text-slate-500 font-mono block mb-1">
+                  Provisioned Concurrency
+                </label>
                 <ClientTabs
                   tabs={[
                     { id: false, label: 'Standard (Scale to 0)' },
-                    { id: true, label: 'Provisioned (Warm VM)' }
+                    { id: true, label: 'Provisioned (Warm VM)' },
                   ]}
                   activeTab={provisionedConcur}
                   onTabChange={(concur) => !isRunning && setProvisionedConcur(concur)}

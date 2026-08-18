@@ -3,7 +3,21 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Play, RefreshCw, Send, Sliders, Database, Server, Cpu, Layers, Timer, ShieldCheck, HelpCircle, Activity, AlertTriangle } from 'lucide-react';
+import {
+  Play,
+  RefreshCw,
+  Send,
+  Sliders,
+  Database,
+  Server,
+  Cpu,
+  Layers,
+  Timer,
+  ShieldCheck,
+  HelpCircle,
+  Activity,
+  AlertTriangle,
+} from 'lucide-react';
 
 export default function LoadSheddingLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -26,7 +40,12 @@ export default function LoadSheddingLab() {
   const [shedRequests, setShedRequests] = useState(0);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Congestion Controller online. Traffic load monitoring active.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Congestion Controller online. Traffic load monitoring active.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -35,11 +54,14 @@ export default function LoadSheddingLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -50,7 +72,7 @@ export default function LoadSheddingLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -68,9 +90,9 @@ export default function LoadSheddingLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -84,21 +106,26 @@ export default function LoadSheddingLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
@@ -107,50 +134,83 @@ export default function LoadSheddingLab() {
       {
         id: 'client_app',
         type: 'client',
-        data: { label: 'Client Ingress', subLabel: 'Sending HTTP traffic', color: '#22d3ee', isInteractive: true },
-        position: { x: 30, y: 190 }
+        data: {
+          label: 'Client Ingress',
+          subLabel: 'Sending HTTP traffic',
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
       },
       // Congestion controller proxy
       {
         id: 'shedder_gateway',
         type: 'proxy',
-        data: { 
-          label: 'Congestion Control', 
-          subLabel: isSheddingOn ? '🟢 Shield Active' : '🔴 Bypass (Off)', 
-          color: isSheddingOn ? '#10b981' : '#f43f5e', 
-          size: 100, 
-          isInteractive: true 
+        data: {
+          label: 'Congestion Control',
+          subLabel: isSheddingOn ? '🟢 Shield Active' : '🔴 Bypass (Off)',
+          color: isSheddingOn ? '#10b981' : '#f43f5e',
+          size: 100,
+          isInteractive: true,
         },
-        position: { x: 260, y: 190 }
+        position: { x: 260, y: 190 },
       },
       // Thread limited application server
       {
         id: 'app_server',
         type: 'server',
-        data: { 
-          label: 'App Server', 
-          subLabel: isServerCrashed ? 'CRASHED (Thrashing) ❌' : `Threads: ${activeThreads} / 5 active`, 
-          color: isServerCrashed ? '#f43f5e' : activeThreads >= 4 ? '#eab308' : '#a855f7', 
+        data: {
+          label: 'App Server',
+          subLabel: isServerCrashed
+            ? 'CRASHED (Thrashing) ❌'
+            : `Threads: ${activeThreads} / 5 active`,
+          color: isServerCrashed ? '#f43f5e' : activeThreads >= 4 ? '#eab308' : '#a855f7',
           load: activeThreads * 20,
           maxLoad: 100,
           isCrashed: isServerCrashed,
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 550, y: 190 }
+        position: { x: 550, y: 190 },
       },
       // Database Node
       {
         id: 'db_node',
         type: 'db',
-        data: { label: 'PostgreSQL', subLabel: 'Storage state', color: '#eab308', isInteractive: true },
-        position: { x: 780, y: 190 }
-      }
+        data: {
+          label: 'PostgreSQL',
+          subLabel: 'Storage state',
+          color: '#eab308',
+          isInteractive: true,
+        },
+        position: { x: 780, y: 190 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-gw', source: 'client_app', target: 'shedder_gateway', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      { id: 'e-gw-server', source: 'shedder_gateway', target: 'app_server', type: 'packetEdge', style: { stroke: isServerCrashed ? '#f43f5e' : '#10b981' }, data: { color: isServerCrashed ? '#f43f5e' : '#10b981', packets: [] } },
-      { id: 'e-server-db', source: 'app_server', target: 'db_node', type: 'packetEdge', style: { stroke: '#eab308', opacity: isServerCrashed ? 0.15 : 1 }, data: { color: '#eab308', packets: [] } }
+      {
+        id: 'e-client-gw',
+        source: 'client_app',
+        target: 'shedder_gateway',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+      {
+        id: 'e-gw-server',
+        source: 'shedder_gateway',
+        target: 'app_server',
+        type: 'packetEdge',
+        style: { stroke: isServerCrashed ? '#f43f5e' : '#10b981' },
+        data: { color: isServerCrashed ? '#f43f5e' : '#10b981', packets: [] },
+      },
+      {
+        id: 'e-server-db',
+        source: 'app_server',
+        target: 'db_node',
+        type: 'packetEdge',
+        style: { stroke: '#eab308', opacity: isServerCrashed ? 0.15 : 1 },
+        data: { color: '#eab308', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -174,45 +234,59 @@ export default function LoadSheddingLab() {
   // Execute single request flow
   const handleSendRequest = (priority = 'NORMAL', delay = 1500) => {
     if (isServerCrashed) {
-      addLog("❌ [Ingress Failed] App Server is crashed. Gateway returned HTTP 500.", "error");
+      addLog('❌ [Ingress Failed] App Server is crashed. Gateway returned HTTP 500.', 'error');
       return;
     }
 
-    setTotalRequests(prev => prev + 1);
+    setTotalRequests((prev) => prev + 1);
     addLog(`[Client] Ingress: HTTP GET /dashboard (Priority: ${priority})`, 'read');
 
     // Client -> Gateway
     pushPacket('e-client-gw', '#22d3ee', false, () => {
-      
       // Determine if load shedding trips
       // Threshold: max 5 active threads on server
-      const isShedded = isSheddingOn && (
-        (isPrioritizationOn && priority === 'LOW' && activeThreads >= 3) || // reserve threads for High priority!
-        (!isPrioritizationOn && activeThreads >= 5)
-      );
+      const isShedded =
+        isSheddingOn &&
+        ((isPrioritizationOn && priority === 'LOW' && activeThreads >= 3) || // reserve threads for High priority!
+          (!isPrioritizationOn && activeThreads >= 5));
 
       if (isShedded) {
-        setShedRequests(prev => prev + 1);
-        addLog(`💥 [Congestion Control] SHEDDED! ${priority} priority request shedded to protect server thread-pool.`, 'error');
+        setShedRequests((prev) => prev + 1);
+        addLog(
+          `💥 [Congestion Control] SHEDDED! ${priority} priority request shedded to protect server thread-pool.`,
+          'error'
+        );
         updateNodeData('shedder_gateway', { subLabel: 'Shedding (503 Service Unavailable) ⛔' });
 
-        pushPacket('e-client-gw', '#f43f5e', true, () => {
-          updateNodeData('shedder_gateway', isSheddingOn ? { subLabel: '🟢 Shield Active' } : { subLabel: '🔴 Bypass (Off)' });
-          setIsRunning(false);
-        }, '503_SHEDDED');
+        pushPacket(
+          'e-client-gw',
+          '#f43f5e',
+          true,
+          () => {
+            updateNodeData(
+              'shedder_gateway',
+              isSheddingOn ? { subLabel: '🟢 Shield Active' } : { subLabel: '🔴 Bypass (Off)' }
+            );
+            setIsRunning(false);
+          },
+          '503_SHEDDED'
+        );
         return;
       }
 
       // Check for Thread crash if shedding is off
       if (!isSheddingOn && activeThreads >= 5) {
         setIsServerCrashed(true);
-        addLog("💥 [App Server Error] Thread pool saturation! Server crashed due to Thread Starvation & memory exhaustion.", "error");
+        addLog(
+          '💥 [App Server Error] Thread pool saturation! Server crashed due to Thread Starvation & memory exhaustion.',
+          'error'
+        );
         updateNodeData('app_server', { subLabel: 'CRASHED (Thrashing) ❌' });
         return;
       }
 
       // Proceed to server
-      setActiveThreads(prev => prev + 1);
+      setActiveThreads((prev) => prev + 1);
       updateNodeData('shedder_gateway', { subLabel: 'Forwarding request...' });
 
       // Gateway -> App Server
@@ -220,28 +294,36 @@ export default function LoadSheddingLab() {
         addLog(`[App Server] Thread allocated. Processing transaction calculations...`, 'system');
 
         // Server -> DB
-        pushPacket('e-server-db', '#eab308', false, () => {
-          updateNodeData('db_node', { subLabel: 'Transaction Committed' });
+        pushPacket(
+          'e-server-db',
+          '#eab308',
+          false,
+          () => {
+            updateNodeData('db_node', { subLabel: 'Transaction Committed' });
 
-          setTimeout(() => {
-            if (isServerCrashed) return;
+            setTimeout(() => {
+              if (isServerCrashed) return;
 
-            updateNodeData('db_node', { subLabel: 'Storage state' });
-            
-            // Replay back
-            pushPacket('e-server-db', '#eab308', true, () => {
-              setActiveThreads(prev => Math.max(0, prev - 1));
+              updateNodeData('db_node', { subLabel: 'Storage state' });
 
-              pushPacket('e-gw-server', '#10b981', true, () => {
-                pushPacket('e-client-gw', '#10b981', true, () => {
-                  setSuccessRequests(prev => prev + 1);
-                  addLog("🎉 Success! Transaction completed successfully. Thread returned to pool.", "success");
+              // Replay back
+              pushPacket('e-server-db', '#eab308', true, () => {
+                setActiveThreads((prev) => Math.max(0, prev - 1));
+
+                pushPacket('e-gw-server', '#10b981', true, () => {
+                  pushPacket('e-client-gw', '#10b981', true, () => {
+                    setSuccessRequests((prev) => prev + 1);
+                    addLog(
+                      '🎉 Success! Transaction completed successfully. Thread returned to pool.',
+                      'success'
+                    );
+                  });
                 });
               });
-            });
-
-          }, delay);
-        }, 'SQL_COMMIT');
+            }, delay);
+          },
+          'SQL_COMMIT'
+        );
       });
     });
   };
@@ -249,15 +331,18 @@ export default function LoadSheddingLab() {
   // Simulate concurrent spike flood
   const handleTriggerTrafficSpike = (mixType = 'NORMAL') => {
     if (isServerCrashed) return;
-    
-    addLog(`🚨 [Load Generator] Dispatching concurrent spike: firing 8 rapid HTTP requests...`, 'write');
+
+    addLog(
+      `🚨 [Load Generator] Dispatching concurrent spike: firing 8 rapid HTTP requests...`,
+      'write'
+    );
 
     if (mixType === 'PRIORITIZED') {
       // 3 Checkout (High), 5 Analytics (Low)
       handleSendRequest('HIGH', 3000);
       setTimeout(() => handleSendRequest('HIGH', 3000), 100);
       setTimeout(() => handleSendRequest('HIGH', 3000), 200);
-      
+
       setTimeout(() => handleSendRequest('LOW', 3000), 300);
       setTimeout(() => handleSendRequest('LOW', 3000), 400);
       setTimeout(() => handleSendRequest('LOW', 3000), 500);
@@ -284,7 +369,7 @@ export default function LoadSheddingLab() {
     setSuccessRequests(0);
     setShedRequests(0);
     setIsRunning(false);
-    addLog("Load Shedding simulator reset.", "system");
+    addLog('Load Shedding simulator reset.', 'system');
   };
 
   return (
@@ -310,14 +395,18 @@ export default function LoadSheddingLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-pink-400 font-bold uppercase tracking-wider text-[10px] mb-1">Load Diagnostics</div>
+          <div className="text-pink-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Load Diagnostics
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#a855f7] rounded-full inline-block animate-pulse" />
             <span className="text-slate-300">Active server thread pool slots</span>
           </div>
           <div className="flex items-center gap-2 animate-pulse">
             <span className="w-2.5 h-2.5 bg-[#f43f5e] rounded-full inline-block" />
-            <span className="text-rose-500 font-bold">503 Load Shedding / Server Thrashing Outage</span>
+            <span className="text-rose-500 font-bold">
+              503 Load Shedding / Server Thrashing Outage
+            </span>
           </div>
         </div>
       </div>
@@ -332,24 +421,33 @@ export default function LoadSheddingLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          When server loads skyrocket, accepting every request degrades performance for all users, leading to database lock contention and thread-starvation crashes (thrashing). <strong>Load Shedding</strong> protects servers by aggressively rejecting excess queries (returning HTTP 503). Pairing this with <strong>Request Prioritization</strong> ensures critical checkouts succeed while low-priority telemetry is shedded first.
+          When server loads skyrocket, accepting every request degrades performance for all users,
+          leading to database lock contention and thread-starvation crashes (thrashing).{' '}
+          <strong>Load Shedding</strong> protects servers by aggressively rejecting excess queries
+          (returning HTTP 503). Pairing this with <strong>Request Prioritization</strong> ensures
+          critical checkouts succeed while low-priority telemetry is shedded first.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Congestion Scenario</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Congestion Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'THREAD_CRASH', label: 'Thread Crash (Bypass)' },
                 { id: 'ACTIVE_SHEDDING', label: 'Load Shedding ON' },
-                { id: 'PRIORITIZATION', label: 'Prioritization ON' }
+                { id: 'PRIORITIZATION', label: 'Prioritization ON' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched scenario to: ${tab === 'THREAD_CRASH' ? 'No-Shedding thread saturation crash' : tab === 'ACTIVE_SHEDDING' ? 'Active Load Shedding' : 'Load Shedding with Request Prioritization'}.`, 'system');
+                  addLog(
+                    `Switched scenario to: ${tab === 'THREAD_CRASH' ? 'No-Shedding thread saturation crash' : tab === 'ACTIVE_SHEDDING' ? 'Active Load Shedding' : 'Load Shedding with Request Prioritization'}.`,
+                    'system'
+                  );
                   handleReset();
                 }
               }}
@@ -358,9 +456,13 @@ export default function LoadSheddingLab() {
 
           {scenario === 'THREAD_CRASH' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-rose-500 uppercase tracking-wide flex items-center gap-1"><AlertTriangle size={14} /> Un-Shedded Saturation Crash</h4>
+              <h4 className="font-bold text-xs text-rose-500 uppercase tracking-wide flex items-center gap-1">
+                <AlertTriangle size={14} /> Un-Shedded Saturation Crash
+              </h4>
               <p className="text-[11px] text-slate-400">
-                Load Shedding is OFF. Trigger a traffic spike. Because the server accepts all requests exceeding its 5-thread capacity, latency explodes and the server thrashes and crashes!
+                Load Shedding is OFF. Trigger a traffic spike. Because the server accepts all
+                requests exceeding its 5-thread capacity, latency explodes and the server thrashes
+                and crashes!
               </p>
 
               <button
@@ -375,9 +477,13 @@ export default function LoadSheddingLab() {
 
           {scenario === 'ACTIVE_SHEDDING' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Shedding Active</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Shedding Active
+              </h4>
               <p className="text-[11px] text-slate-400 leading-normal">
-                Load shedding is ON. Trigger a spike. The proxy blocks requests exceeding the 5-thread pool instantly at the gateway (returning 503), keeping the server healthy at 100% capacity!
+                Load shedding is ON. Trigger a spike. The proxy blocks requests exceeding the
+                5-thread pool instantly at the gateway (returning 503), keeping the server healthy
+                at 100% capacity!
               </p>
 
               <button
@@ -392,9 +498,13 @@ export default function LoadSheddingLab() {
 
           {scenario === 'PRIORITIZATION' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Business-Critical Prioritization</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Business-Critical Prioritization
+              </h4>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                Prioritization is ON. We dispatch a mix of Checkout requests (High) and Analytics logs (Low). The gateway drops Analytics first, preserving server capacity exclusively for Checkout success!
+                Prioritization is ON. We dispatch a mix of Checkout requests (High) and Analytics
+                logs (Low). The gateway drops Analytics first, preserving server capacity
+                exclusively for Checkout success!
               </p>
 
               <button
@@ -408,7 +518,9 @@ export default function LoadSheddingLab() {
           )}
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">Congestion Statistics</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              Congestion Statistics
+            </h4>
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-slate-500">Transactions Completed:</span>

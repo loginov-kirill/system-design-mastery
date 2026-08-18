@@ -3,7 +3,18 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Play, RefreshCw, Send, Sliders, Database, Server, Cpu, Layers, ShieldCheck, Activity } from 'lucide-react';
+import {
+  Play,
+  RefreshCw,
+  Send,
+  Sliders,
+  Database,
+  Server,
+  Cpu,
+  Layers,
+  ShieldCheck,
+  Activity,
+} from 'lucide-react';
 
 export default function MaterializedViewLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -29,7 +40,12 @@ export default function MaterializedViewLab() {
   const [queryLatency, setQueryLatency] = useState(0); // ms
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Materialized View engine active. Transactional base tables ready.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Materialized View engine active. Transactional base tables ready.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -38,11 +54,14 @@ export default function MaterializedViewLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -53,7 +72,7 @@ export default function MaterializedViewLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -71,9 +90,9 @@ export default function MaterializedViewLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -87,21 +106,26 @@ export default function MaterializedViewLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
@@ -110,60 +134,102 @@ export default function MaterializedViewLab() {
       {
         id: 'client_app',
         type: 'client',
-        data: { label: 'Query Client App', subLabel: 'Dashboard stats querying', color: '#22d3ee', isInteractive: true },
-        position: { x: 30, y: 190 }
+        data: {
+          label: 'Query Client App',
+          subLabel: 'Dashboard stats querying',
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
       },
       // Query Coordinator Broker
       {
         id: 'db_router',
         type: 'server',
-        data: { 
-          label: 'Query Coordinator', 
-          subLabel: isRunning ? '⚡ Executing Query... ⚙️' : 'Status: Idle 💤', 
-          color: '#10b981', 
-          isInteractive: true 
+        data: {
+          label: 'Query Coordinator',
+          subLabel: isRunning ? '⚡ Executing Query... ⚙️' : 'Status: Idle 💤',
+          color: '#10b981',
+          isInteractive: true,
         },
-        position: { x: 260, y: 190 }
+        position: { x: 260, y: 190 },
       },
       // Transaction Base tables
       {
         id: 'base_tables',
         type: 'db',
-        data: { 
-          label: 'Transactional Tables', 
-          subLabel: `Database: ${baseSalesCount} sales (Sum: $${baseSalesSum})`, 
-          color: '#eab308', 
-          isInteractive: true 
+        data: {
+          label: 'Transactional Tables',
+          subLabel: `Database: ${baseSalesCount} sales (Sum: $${baseSalesSum})`,
+          color: '#eab308',
+          isInteractive: true,
         },
-        position: { x: 550, y: 60 }
+        position: { x: 550, y: 60 },
       },
       // Materialized physical view table
       {
         id: 'materialized_view',
         type: 'db',
-        data: { 
-          label: 'Materialized View', 
-          subLabel: `Physical Cache: $${mvSalesSum} (Count: ${mvSalesCount})`, 
-          color: '#ec4899', 
-          isInteractive: true 
+        data: {
+          label: 'Materialized View',
+          subLabel: `Physical Cache: $${mvSalesSum} (Count: ${mvSalesCount})`,
+          color: '#ec4899',
+          isInteractive: true,
         },
-        position: { x: 550, y: 310 }
-      }
+        position: { x: 550, y: 310 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-router', source: 'client_app', target: 'db_router', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      
-      { id: 'e-router-base', source: 'db_router', target: 'base_tables', type: 'packetEdge', style: { stroke: '#eab308' }, data: { color: '#eab308', packets: [] } },
-      { id: 'e-router-view', source: 'db_router', target: 'materialized_view', type: 'packetEdge', style: { stroke: '#ec4899' }, data: { color: '#ec4899', packets: [] } },
+      {
+        id: 'e-client-router',
+        source: 'client_app',
+        target: 'db_router',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+
+      {
+        id: 'e-router-base',
+        source: 'db_router',
+        target: 'base_tables',
+        type: 'packetEdge',
+        style: { stroke: '#eab308' },
+        data: { color: '#eab308', packets: [] },
+      },
+      {
+        id: 'e-router-view',
+        source: 'db_router',
+        target: 'materialized_view',
+        type: 'packetEdge',
+        style: { stroke: '#ec4899' },
+        data: { color: '#ec4899', packets: [] },
+      },
 
       // Async/Sync background refresh channel from base to materialized view
-      { id: 'e-base-view-refresh', source: 'base_tables', target: 'materialized_view', type: 'packetEdge', style: { stroke: '#ec4899', strokeDasharray: '3 3' }, data: { color: '#ec4899', packets: [] } }
+      {
+        id: 'e-base-view-refresh',
+        source: 'base_tables',
+        target: 'materialized_view',
+        type: 'packetEdge',
+        style: { stroke: '#ec4899', strokeDasharray: '3 3' },
+        data: { color: '#ec4899', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
     setEdges(layoutEdges);
-  }, [scenario, baseSalesCount, baseSalesSum, mvSalesCount, mvSalesSum, isRunning, setNodes, setEdges]);
+  }, [
+    scenario,
+    baseSalesCount,
+    baseSalesSum,
+    mvSalesCount,
+    mvSalesSum,
+    isRunning,
+    setNodes,
+    setEdges,
+  ]);
 
   // Execute base table write transactions
   const handleIngestWrite = (amount) => {
@@ -175,36 +241,54 @@ export default function MaterializedViewLab() {
 
     // Client -> Coordinator -> Base Tables
     pushPacket('e-client-router', '#22d3ee', false, () => {
-      pushPacket('e-router-base', '#eab308', false, () => {
-        const nextCount = baseSalesCount + 1;
-        const nextSum = baseSalesSum + amount;
+      pushPacket(
+        'e-router-base',
+        '#eab308',
+        false,
+        () => {
+          const nextCount = baseSalesCount + 1;
+          const nextSum = baseSalesSum + amount;
 
-        setBaseSalesCount(nextCount);
-        setBaseSalesSum(nextSum);
-        addLog(`[PostgreSQL Base] Committed INSERT row to 'sales' table. Total is now $${nextSum}.`, 'success');
+          setBaseSalesCount(nextCount);
+          setBaseSalesSum(nextSum);
+          addLog(
+            `[PostgreSQL Base] Committed INSERT row to 'sales' table. Total is now $${nextSum}.`,
+            'success'
+          );
 
-        if (isIncrementalSync) {
-          // Real-time incremental trigger-sync view updates
-          addLog("[Postgres Trigger] Sync update: Incremental trigger triggered. Updating Materialized View.", "replicate");
-          updateNodeData('base_tables', { subLabel: 'Executing sync triggers...' });
+          if (isIncrementalSync) {
+            // Real-time incremental trigger-sync view updates
+            addLog(
+              '[Postgres Trigger] Sync update: Incremental trigger triggered. Updating Materialized View.',
+              'replicate'
+            );
+            updateNodeData('base_tables', { subLabel: 'Executing sync triggers...' });
 
-          pushPacket('e-base-view-refresh', '#ec4899', false, () => {
-            setMvSalesCount(nextCount);
-            setMvSalesSum(nextSum);
-            addLog(`[Materialized View] Incremental update successful: Cache updated synchronously in <2ms.`, 'success');
-            
-            pushPacket('e-base-view-refresh', '#ec4899', true, () => {
-              updateNodeData('base_tables', { subLabel: `Database: ${nextCount} sales` });
-              finishWrite();
+            pushPacket('e-base-view-refresh', '#ec4899', false, () => {
+              setMvSalesCount(nextCount);
+              setMvSalesSum(nextSum);
+              addLog(
+                `[Materialized View] Incremental update successful: Cache updated synchronously in <2ms.`,
+                'success'
+              );
+
+              pushPacket('e-base-view-refresh', '#ec4899', true, () => {
+                updateNodeData('base_tables', { subLabel: `Database: ${nextCount} sales` });
+                finishWrite();
+              });
             });
-          });
-          return;
-        }
+            return;
+          }
 
-        // Standard manual/batch mode writes: do not update MV!
-        addLog("[PostgreSQL] Transaction complete. Materialized View table left stale until next refresh loop.", "system");
-        finishWrite();
-      }, 'INSERT_INTO_SALES');
+          // Standard manual/batch mode writes: do not update MV!
+          addLog(
+            '[PostgreSQL] Transaction complete. Materialized View table left stale until next refresh loop.',
+            'system'
+          );
+          finishWrite();
+        },
+        'INSERT_INTO_SALES'
+      );
     });
 
     const finishWrite = () => {
@@ -220,57 +304,100 @@ export default function MaterializedViewLab() {
     if (isRunning) return;
     setIsRunning(true);
 
-    addLog("[Client] Requesting metrics: GET /sales/aggregated-analytics", "read");
+    addLog('[Client] Requesting metrics: GET /sales/aggregated-analytics', 'read');
     updateNodeData('client_app', { subLabel: 'Querying dashboard...' });
 
     // Client -> Coordinator
     pushPacket('e-client-router', '#22d3ee', false, () => {
-      
       if (useMaterialized) {
         // Materialized View: reads directly from MV disk cache instantly
-        addLog("[Query Coordinator] Materialized View Mode: Querying 'sales_mv_summary' table directly. Bypassing heavy base tables.", "system");
+        addLog(
+          "[Query Coordinator] Materialized View Mode: Querying 'sales_mv_summary' table directly. Bypassing heavy base tables.",
+          'system'
+        );
         setCpuLoad(2);
         setQueryLatency(1); // 1ms
 
-        pushPacket('e-router-view', '#ec4899', false, () => {
-          const isStale = mvSalesSum < baseSalesSum;
-          
-          if (isStale) {
-            addLog(`⚠️ [Materialized View Warning] STALE READ! Read value: $${mvSalesSum}, but latest base tables state is $${baseSalesSum}.`, 'error');
-          } else {
-            addLog(`[Materialized View] Cache Hit: Retrieved pre-aggregated analytics instantly: Sales: $${mvSalesSum}.`, 'success');
-          }
+        pushPacket(
+          'e-router-view',
+          '#ec4899',
+          false,
+          () => {
+            const isStale = mvSalesSum < baseSalesSum;
 
-          pushPacket('e-router-view', '#ec4899', true, () => {
-            pushPacket('e-client-router', '#22d3ee', true, () => {
-              addLog(`✅ Query succeeded! Client retrieved balance aggregate: $${mvSalesSum} in 1ms.`, isStale ? 'error' : 'success');
-              setCpuLoad(5);
-              updateNodeData('client_app', { subLabel: 'Dashboard stats querying' });
-              setIsRunning(false);
-            }, `$${mvSalesSum}`);
-          });
-        }, 'SELECT_ALL_FROM_MV');
+            if (isStale) {
+              addLog(
+                `⚠️ [Materialized View Warning] STALE READ! Read value: $${mvSalesSum}, but latest base tables state is $${baseSalesSum}.`,
+                'error'
+              );
+            } else {
+              addLog(
+                `[Materialized View] Cache Hit: Retrieved pre-aggregated analytics instantly: Sales: $${mvSalesSum}.`,
+                'success'
+              );
+            }
 
+            pushPacket('e-router-view', '#ec4899', true, () => {
+              pushPacket(
+                'e-client-router',
+                '#22d3ee',
+                true,
+                () => {
+                  addLog(
+                    `✅ Query succeeded! Client retrieved balance aggregate: $${mvSalesSum} in 1ms.`,
+                    isStale ? 'error' : 'success'
+                  );
+                  setCpuLoad(5);
+                  updateNodeData('client_app', { subLabel: 'Dashboard stats querying' });
+                  setIsRunning(false);
+                },
+                `$${mvSalesSum}`
+              );
+            });
+          },
+          'SELECT_ALL_FROM_MV'
+        );
       } else {
         // Standard View: Executes heavy aggregate query on the fly on base tables (slow / heavy CPU)
-        addLog("[Query Coordinator] Standard View Mode: Executing heavy dynamic joins and aggregations on raw transactional rows: `SELECT SUM(amount) FROM sales JOIN ...`", "system");
+        addLog(
+          '[Query Coordinator] Standard View Mode: Executing heavy dynamic joins and aggregations on raw transactional rows: `SELECT SUM(amount) FROM sales JOIN ...`',
+          'system'
+        );
         setCpuLoad(85); // 85% cpu spike!
         setQueryLatency(150); // 150ms
 
-        pushPacket('e-router-base', '#eab308', false, () => {
-          addLog(`[PostgreSQL base] CPU Spike (85%): Scanning ${baseSalesCount} raw sales database rows to compile average and sum results.`, 'system');
+        pushPacket(
+          'e-router-base',
+          '#eab308',
+          false,
+          () => {
+            addLog(
+              `[PostgreSQL base] CPU Spike (85%): Scanning ${baseSalesCount} raw sales database rows to compile average and sum results.`,
+              'system'
+            );
 
-          setTimeout(() => {
-            pushPacket('e-router-base', '#eab308', true, () => {
-              pushPacket('e-client-router', '#22d3ee', true, () => {
-                addLog(`✅ Query succeeded! Client calculated fresh balance aggregate: $${baseSalesSum} in 150ms. (Heavy db lock overhead)`, 'success');
-                setCpuLoad(5);
-                updateNodeData('client_app', { subLabel: 'Dashboard stats querying' });
-                setIsRunning(false);
-              }, `$${baseSalesSum}`);
-            });
-          }, 1500); // 1.5s delay representing heavy aggregate query
-        }, 'SELECT_SUM_JOIN_COMPLEX');
+            setTimeout(() => {
+              pushPacket('e-router-base', '#eab308', true, () => {
+                pushPacket(
+                  'e-client-router',
+                  '#22d3ee',
+                  true,
+                  () => {
+                    addLog(
+                      `✅ Query succeeded! Client calculated fresh balance aggregate: $${baseSalesSum} in 150ms. (Heavy db lock overhead)`,
+                      'success'
+                    );
+                    setCpuLoad(5);
+                    updateNodeData('client_app', { subLabel: 'Dashboard stats querying' });
+                    setIsRunning(false);
+                  },
+                  `$${baseSalesSum}`
+                );
+              });
+            }, 1500); // 1.5s delay representing heavy aggregate query
+          },
+          'SELECT_SUM_JOIN_COMPLEX'
+        );
       }
     });
   };
@@ -280,24 +407,39 @@ export default function MaterializedViewLab() {
     if (isRunning) return;
     setIsRunning(true);
 
-    addLog("[Cron Job] Triggered Manual Refresh: `REFRESH MATERIALIZED VIEW sales_mv_summary`", "write");
+    addLog(
+      '[Cron Job] Triggered Manual Refresh: `REFRESH MATERIALIZED VIEW sales_mv_summary`',
+      'write'
+    );
     updateNodeData('materialized_view', { subLabel: 'Compiling batch view...' });
 
     // Base tables -> Materialized View
-    pushPacket('e-base-view-refresh', '#ec4899', false, () => {
-      addLog("[Postgres Engine] Processing aggregate query in background. Writing final results to physical view table on disk.", "system");
+    pushPacket(
+      'e-base-view-refresh',
+      '#ec4899',
+      false,
+      () => {
+        addLog(
+          '[Postgres Engine] Processing aggregate query in background. Writing final results to physical view table on disk.',
+          'system'
+        );
 
-      setTimeout(() => {
-        setMvSalesCount(baseSalesCount);
-        setMvSalesSum(baseSalesSum);
-        addLog(`[Materialized View] Refresh Complete! Physical view table synchronized to latest base table offset: $${baseSalesSum}.`, "success");
-        
-        pushPacket('e-base-view-refresh', '#ec4899', true, () => {
-          updateNodeData('materialized_view', { subLabel: `Physical Cache: $${baseSalesSum}` });
-          setIsRunning(false);
-        });
-      }, 1500);
-    }, 'BATCH_COMPACTION_MV');
+        setTimeout(() => {
+          setMvSalesCount(baseSalesCount);
+          setMvSalesSum(baseSalesSum);
+          addLog(
+            `[Materialized View] Refresh Complete! Physical view table synchronized to latest base table offset: $${baseSalesSum}.`,
+            'success'
+          );
+
+          pushPacket('e-base-view-refresh', '#ec4899', true, () => {
+            updateNodeData('materialized_view', { subLabel: `Physical Cache: $${baseSalesSum}` });
+            setIsRunning(false);
+          });
+        }, 1500);
+      },
+      'BATCH_COMPACTION_MV'
+    );
   };
 
   const handleReset = () => {
@@ -311,7 +453,7 @@ export default function MaterializedViewLab() {
     setCpuLoad(5);
     setQueryLatency(0);
     setIsRunning(false);
-    addLog("Materialized View engine states reset.", "system");
+    addLog('Materialized View engine states reset.', 'system');
   };
 
   return (
@@ -337,14 +479,18 @@ export default function MaterializedViewLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-pink-400 font-bold uppercase tracking-wider text-[10px] mb-1">Materialized View Diagnostics</div>
+          <div className="text-pink-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Materialized View Diagnostics
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#eab308] rounded-full inline-block" />
             <span className="text-slate-300">Base Tables (Normalized / Transactional)</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
-            <span className="text-pink-400 font-bold">Materialized View (Physically Cached table)</span>
+            <span className="text-pink-400 font-bold">
+              Materialized View (Physically Cached table)
+            </span>
           </div>
         </div>
       </div>
@@ -359,24 +505,33 @@ export default function MaterializedViewLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Executing heavy aggregate queries and complex joins on normalized tables on the fly slows down database performance as data grows. The <strong>Materialized View Pattern</strong> resolves this by pre-computing, pre-aggregating, and physically saving query results onto a dedicated cache table on disk. Queries fetch results instantly, though views require scheduled refreshes to avoid stale data.
+          Executing heavy aggregate queries and complex joins on normalized tables on the fly slows
+          down database performance as data grows. The <strong>Materialized View Pattern</strong>{' '}
+          resolves this by pre-computing, pre-aggregating, and physically saving query results onto
+          a dedicated cache table on disk. Queries fetch results instantly, though views require
+          scheduled refreshes to avoid stale data.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Refresh Strategy Scenario</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Refresh Strategy Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'VIEW_COMPARE', label: 'Query Performance' },
                 { id: 'MANUAL_REFRESH', label: 'Manual Refresh' },
-                { id: 'INCREMENTAL_SYNC', label: 'Incremental Sync' }
+                { id: 'INCREMENTAL_SYNC', label: 'Incremental Sync' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched Materialized scenario to: ${tab === 'VIEW_COMPARE' ? 'Query Performance (Standard vs Materialized)' : tab === 'MANUAL_REFRESH' ? 'Manual Batch view refreshes' : 'Real-time incremental trigger-sync updates'}.`, 'system');
+                  addLog(
+                    `Switched Materialized scenario to: ${tab === 'VIEW_COMPARE' ? 'Query Performance (Standard vs Materialized)' : tab === 'MANUAL_REFRESH' ? 'Manual Batch view refreshes' : 'Real-time incremental trigger-sync updates'}.`,
+                    'system'
+                  );
                 }
               }}
             />
@@ -384,14 +539,18 @@ export default function MaterializedViewLab() {
 
           {scenario === 'VIEW_COMPARE' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Query Performance Comparison</h4>
-              
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Query Performance Comparison
+              </h4>
+
               <div>
-                <label className="text-[10px] text-slate-500 font-mono block mb-1">Active Query Target</label>
+                <label className="text-[10px] text-slate-500 font-mono block mb-1">
+                  Active Query Target
+                </label>
                 <ClientTabs
                   tabs={[
                     { id: false, label: 'Standard Dynamic View' },
-                    { id: true, label: 'Materialized View Table' }
+                    { id: true, label: 'Materialized View Table' },
                   ]}
                   activeTab={useMaterialized}
                   onTabChange={(mv) => !isRunning && setUseMaterialized(mv)}
@@ -401,11 +560,17 @@ export default function MaterializedViewLab() {
               <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[11px] font-mono space-y-1">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Database CPU Spike:</span>
-                  <span className={`font-bold ${cpuLoad > 50 ? 'text-red-500 animate-pulse' : 'text-emerald-400'}`}>{cpuLoad}% CPU</span>
+                  <span
+                    className={`font-bold ${cpuLoad > 50 ? 'text-red-500 animate-pulse' : 'text-emerald-400'}`}
+                  >
+                    {cpuLoad}% CPU
+                  </span>
                 </div>
                 <div className="flex justify-between border-t border-slate-900 pt-1.5 mt-1">
                   <span className="text-slate-500">Query Latency:</span>
-                  <span className={`font-bold ${queryLatency > 50 ? 'text-yellow-400' : 'text-emerald-400'}`}>
+                  <span
+                    className={`font-bold ${queryLatency > 50 ? 'text-yellow-400' : 'text-emerald-400'}`}
+                  >
                     {queryLatency ? `${queryLatency} ms` : 'N/A'}
                   </span>
                 </div>
@@ -423,9 +588,12 @@ export default function MaterializedViewLab() {
 
           {scenario === 'MANUAL_REFRESH' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Batch View Refresh</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Batch View Refresh
+              </h4>
               <p className="text-[11px] text-slate-400">
-                Insert raw sales into base tables. The materialized cache stays stale until you execute a full batch refresh job to rebuild the disk tablespace.
+                Insert raw sales into base tables. The materialized cache stays stale until you
+                execute a full batch refresh job to rebuild the disk tablespace.
               </p>
 
               <div className="flex gap-2">
@@ -449,17 +617,22 @@ export default function MaterializedViewLab() {
 
           {scenario === 'INCREMENTAL_SYNC' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Incremental trigger Updates</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Incremental trigger Updates
+              </h4>
               <p className="text-[11px] text-slate-400">
-                Toggle Incremental Sync. With sync active, database triggers automatically propagate inserts directly to the materialized view synchronously on every commit.
+                Toggle Incremental Sync. With sync active, database triggers automatically propagate
+                inserts directly to the materialized view synchronously on every commit.
               </p>
 
               <div>
-                <label className="text-[10px] text-slate-500 font-mono block mb-1">Incremental Trigger Status</label>
+                <label className="text-[10px] text-slate-500 font-mono block mb-1">
+                  Incremental Trigger Status
+                </label>
                 <ClientTabs
                   tabs={[
                     { id: false, label: 'Manual Refresh (Batch)' },
-                    { id: true, label: 'Trigger Sync (Real-time)' }
+                    { id: true, label: 'Trigger Sync (Real-time)' },
                   ]}
                   activeTab={isIncrementalSync}
                   onTabChange={(sync) => !isRunning && setIsIncrementalSync(sync)}

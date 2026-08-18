@@ -18,13 +18,13 @@ export default function JwtLab() {
   const [username, setUsername] = useState('Alice');
   const [role, setRole] = useState('USER'); // 'USER' | 'ADMIN'
   const [secretKey, setSecretKey] = useState('cyberpunk-secret-99');
-  
+
   // JWT Token Parts
   const [jwt, setJwt] = useState({
     header: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9', // Alg: HS256, Type: JWT
     payload: '', // base64 encoded user info
     signature: '', // signed hash
-    raw: '' // Header.Payload.Signature
+    raw: '', // Header.Payload.Signature
   });
 
   // Client stored token state
@@ -32,7 +32,12 @@ export default function JwtLab() {
   const [tamperValue, setTamperValue] = useState(false); // whether payload was tampered in transit
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "JWT Stateless Auth simulator ready. Click 'Login' to generate a token.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: "JWT Stateless Auth simulator ready. Click 'Login' to generate a token.",
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -40,18 +45,21 @@ export default function JwtLab() {
   const requestRef = useRef();
 
   // Push packets onto canvas edges
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   // Animation Loop for packet flow
   const animate = useCallback(() => {
@@ -61,7 +69,7 @@ export default function JwtLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -79,9 +87,9 @@ export default function JwtLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -97,11 +105,14 @@ export default function JwtLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Helper to Encode Base64
@@ -127,43 +138,72 @@ export default function JwtLab() {
   }, []);
 
   // Generate JWT based on parameters
-  const generateToken = useCallback((user, userRole, key) => {
-    const headerStr = JSON.stringify({ alg: 'HS256', typ: 'JWT' });
-    const payloadStr = JSON.stringify({ username: user, role: userRole, exp: Math.floor(Date.now() / 1000) + 3600 });
-    
-    const hEncoded = base64Encode(headerStr);
-    const pEncoded = base64Encode(payloadStr);
-    const signature = generateSignatureMock(hEncoded, pEncoded, key);
+  const generateToken = useCallback(
+    (user, userRole, key) => {
+      const headerStr = JSON.stringify({ alg: 'HS256', typ: 'JWT' });
+      const payloadStr = JSON.stringify({
+        username: user,
+        role: userRole,
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
 
-    return {
-      header: hEncoded,
-      payload: pEncoded,
-      signature: signature,
-      raw: `${hEncoded}.${pEncoded}.${signature}`
-    };
-  }, [generateSignatureMock]);
+      const hEncoded = base64Encode(headerStr);
+      const pEncoded = base64Encode(payloadStr);
+      const signature = generateSignatureMock(hEncoded, pEncoded, key);
+
+      return {
+        header: hEncoded,
+        payload: pEncoded,
+        signature: signature,
+        raw: `${hEncoded}.${pEncoded}.${signature}`,
+      };
+    },
+    [generateSignatureMock]
+  );
 
   // Handle Login and Token Signing
   const handleLogin = () => {
     if (isSending) return;
     setIsSending(true);
 
-    addLog(`Client sending Login Request to Auth Server: { username: "${username}", password: "password123" }`, 'write');
+    addLog(
+      `Client sending Login Request to Auth Server: { username: "${username}", password: "password123" }`,
+      'write'
+    );
 
     // 1. Client -> Auth Server
-    pushPacket('e-client-auth', '#0ff', false, () => {
-      addLog(`[Auth Server] Credentials validated. Signing stateless JWT using local HMAC secret key...`, 'replicate');
-      
-      const tokenObj = generateToken(username, role, secretKey);
-      
-      pushPacket('e-client-auth', '#10b981', true, () => {
-        setClientToken(tokenObj.raw);
-        setJwt(tokenObj);
-        setTamperValue(false);
-        addLog(`🎉 Login Success! Client received and saved JWT in localStorage: "${tokenObj.raw.substring(0, 20)}..."`, 'success');
-        setIsSending(false);
-      }, 'JWT TOKEN', 0.025);
-    }, 'LOGIN');
+    pushPacket(
+      'e-client-auth',
+      '#0ff',
+      false,
+      () => {
+        addLog(
+          `[Auth Server] Credentials validated. Signing stateless JWT using local HMAC secret key...`,
+          'replicate'
+        );
+
+        const tokenObj = generateToken(username, role, secretKey);
+
+        pushPacket(
+          'e-client-auth',
+          '#10b981',
+          true,
+          () => {
+            setClientToken(tokenObj.raw);
+            setJwt(tokenObj);
+            setTamperValue(false);
+            addLog(
+              `🎉 Login Success! Client received and saved JWT in localStorage: "${tokenObj.raw.substring(0, 20)}..."`,
+              'success'
+            );
+            setIsSending(false);
+          },
+          'JWT TOKEN',
+          0.025
+        );
+      },
+      'LOGIN'
+    );
   };
 
   // Handle Querying Protected Resource Server
@@ -173,77 +213,154 @@ export default function JwtLab() {
 
     if (scenario === 'STATEFUL_SESSION') {
       addLog(`Client sending Stateful Session Request: Cookie [session_id = sess_9901...]`, 'read');
-      
+
       // 1. Client -> API Server
-      pushPacket('e-client-api', '#0ff', false, () => {
-        addLog(`[API Server] Session ID received. Querying Auth Server (Session DB) across the datacenter network...`, 'replicate');
-        
-        // 2. Server-to-server lookup: API Server -> Auth Server
-        pushPacket('e-api-auth', '#eab308', false, () => {
-          addLog(`[Auth Server] Session DB lookup success. Session is valid. Returning User Claims...`, 'replicate');
-          
-          pushPacket('e-api-auth', '#10b981', true, () => {
-            addLog(`[API Server] User claims verified: username="${username}", role="${role}". Returning data to client...`, 'success');
-            
-            // 3. API Server -> Client
-            pushPacket('e-client-api', '#10b981', true, () => {
-              addLog(`🎉 SUCCESS! Client received dashboard data. Hello ${username} (${role})! (Completed in 2 network hops).`, 'success');
-              setIsSending(false);
-            }, `Data (Session: ${role})`);
-          }, 'Claims Payload');
-        }, 'Verify Session');
-      }, 'GET /dashboard');
+      pushPacket(
+        'e-client-api',
+        '#0ff',
+        false,
+        () => {
+          addLog(
+            `[API Server] Session ID received. Querying Auth Server (Session DB) across the datacenter network...`,
+            'replicate'
+          );
+
+          // 2. Server-to-server lookup: API Server -> Auth Server
+          pushPacket(
+            'e-api-auth',
+            '#eab308',
+            false,
+            () => {
+              addLog(
+                `[Auth Server] Session DB lookup success. Session is valid. Returning User Claims...`,
+                'replicate'
+              );
+
+              pushPacket(
+                'e-api-auth',
+                '#10b981',
+                true,
+                () => {
+                  addLog(
+                    `[API Server] User claims verified: username="${username}", role="${role}". Returning data to client...`,
+                    'success'
+                  );
+
+                  // 3. API Server -> Client
+                  pushPacket(
+                    'e-client-api',
+                    '#10b981',
+                    true,
+                    () => {
+                      addLog(
+                        `🎉 SUCCESS! Client received dashboard data. Hello ${username} (${role})! (Completed in 2 network hops).`,
+                        'success'
+                      );
+                      setIsSending(false);
+                    },
+                    `Data (Session: ${role})`
+                  );
+                },
+                'Claims Payload'
+              );
+            },
+            'Verify Session'
+          );
+        },
+        'GET /dashboard'
+      );
       return;
     }
 
-    addLog(`Client requesting protected endpoint with Authorization Header: Bearer ${clientToken.substring(0, 15)}...`, 'read');
+    addLog(
+      `Client requesting protected endpoint with Authorization Header: Bearer ${clientToken.substring(0, 15)}...`,
+      'read'
+    );
 
     // 1. Client -> API Server
-    pushPacket('e-client-api', '#0ff', false, () => {
-      addLog(`[API Server] Received request. Parsing Header, Payload, and Signature from JWT...`, 'replicate');
-      
-      // Decrypt/Parse token parts
-      const parts = clientToken.split('.');
-      if (parts.length !== 3) {
-        addLog(`❌ [API Server] Authentication Failed! Invalid token format.`, 'error');
-        pushFailurePacket();
-        return;
-      }
+    pushPacket(
+      'e-client-api',
+      '#0ff',
+      false,
+      () => {
+        addLog(
+          `[API Server] Received request. Parsing Header, Payload, and Signature from JWT...`,
+          'replicate'
+        );
 
-      const [header, payload, signature] = parts;
-      
-      // Verify signature locally with our Secret Key! (Stateless verification)
-      const expectedSignature = generateSignatureMock(header, payload, secretKey);
-
-      addLog(`[API Server] Verifying Signature: computed expected signature against received signature.`, 'replicate');
-
-      if (signature !== expectedSignature) {
-        // Tampered!
-        addLog(`❌ [API Server] SIGNATURE VALIDATION FAILED! Token was tampered with or signed with an incorrect secret key. Access Denied!`, 'error');
-        pushFailurePacket();
-      } else {
-        // Valid! Decrypt claims
-        try {
-          const decryptedPayload = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
-          addLog(`✅ [API Server] SIGNATURE VALIDATED! Claims decrypted without database lookup: user="${decryptedPayload.username}", role="${decryptedPayload.role}".`, 'success');
-          
-          pushPacket('e-client-api', '#10b981', true, () => {
-            addLog(`🎉 SUCCESS! Client received protected data. Hello ${decryptedPayload.username} (${decryptedPayload.role})! (Stateless 1 network hop).`, 'success');
-            setIsSending(false);
-          }, `Data (Role: ${decryptedPayload.role})`);
-        } catch (e) {
-          addLog(`❌ [API Server] Authentication Failed! Unable to decode claims payload.`, 'error');
+        // Decrypt/Parse token parts
+        const parts = clientToken.split('.');
+        if (parts.length !== 3) {
+          addLog(`❌ [API Server] Authentication Failed! Invalid token format.`, 'error');
           pushFailurePacket();
+          return;
         }
-      }
-    }, 'GET /dashboard');
+
+        const [header, payload, signature] = parts;
+
+        // Verify signature locally with our Secret Key! (Stateless verification)
+        const expectedSignature = generateSignatureMock(header, payload, secretKey);
+
+        addLog(
+          `[API Server] Verifying Signature: computed expected signature against received signature.`,
+          'replicate'
+        );
+
+        if (signature !== expectedSignature) {
+          // Tampered!
+          addLog(
+            `❌ [API Server] SIGNATURE VALIDATION FAILED! Token was tampered with or signed with an incorrect secret key. Access Denied!`,
+            'error'
+          );
+          pushFailurePacket();
+        } else {
+          // Valid! Decrypt claims
+          try {
+            const decryptedPayload = JSON.parse(
+              atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
+            );
+            addLog(
+              `✅ [API Server] SIGNATURE VALIDATED! Claims decrypted without database lookup: user="${decryptedPayload.username}", role="${decryptedPayload.role}".`,
+              'success'
+            );
+
+            pushPacket(
+              'e-client-api',
+              '#10b981',
+              true,
+              () => {
+                addLog(
+                  `🎉 SUCCESS! Client received protected data. Hello ${decryptedPayload.username} (${decryptedPayload.role})! (Stateless 1 network hop).`,
+                  'success'
+                );
+                setIsSending(false);
+              },
+              `Data (Role: ${decryptedPayload.role})`
+            );
+          } catch (e) {
+            addLog(
+              `❌ [API Server] Authentication Failed! Unable to decode claims payload.`,
+              'error'
+            );
+            pushFailurePacket();
+          }
+        }
+      },
+      'GET /dashboard'
+    );
   };
 
   const pushFailurePacket = () => {
-    pushPacket('e-client-api', '#ff0055', true, () => {
-      addLog(`❌ Client received Response: HTTP 401 Unauthorized. Access Denied!`, 'error');
-      setIsSending(false);
-    }, '401 Unauthorized');
+    pushPacket(
+      'e-client-api',
+      '#ff0055',
+      true,
+      () => {
+        addLog(`❌ Client received Response: HTTP 401 Unauthorized. Access Denied!`, 'error');
+        setIsSending(false);
+      },
+      '401 Unauthorized'
+    );
   };
 
   // Simulates transit tampering of JWT payload claims
@@ -258,7 +375,7 @@ export default function JwtLab() {
     // Modify payload (elevation of privilege!)
     const tamperedPayloadObj = {
       ...payloadObj,
-      role: 'ADMIN' // Elevated privilege from USER to ADMIN!
+      role: 'ADMIN', // Elevated privilege from USER to ADMIN!
     };
 
     const tamperedPayloadStr = JSON.stringify(tamperedPayloadObj);
@@ -269,7 +386,10 @@ export default function JwtLab() {
 
     setClientToken(tamperedRawToken);
     setTamperValue(true);
-    addLog(`🟥 ATTACK SIMULATED: Tampered claims payload in localStorage: role modified from "USER" to "ADMIN". Old signature retained.`, 'error');
+    addLog(
+      `🟥 ATTACK SIMULATED: Tampered claims payload in localStorage: role modified from "USER" to "ADMIN". Old signature retained.`,
+      'error'
+    );
   };
 
   // Reset simulator
@@ -280,9 +400,9 @@ export default function JwtLab() {
       header: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',
       payload: '',
       signature: '',
-      raw: ''
+      raw: '',
     });
-    addLog("Simulator reset. Client localStorage token deleted.", 'system');
+    addLog('Simulator reset. Client localStorage token deleted.', 'system');
   };
 
   // Set up React Flow nodes layout
@@ -293,13 +413,13 @@ export default function JwtLab() {
         type: 'client',
         data: {
           label: 'Client Browser',
-          subLabel: clientToken 
-            ? `localStorage: JWT Token Present ${tamperValue ? '(⚠️ TAMPERED)' : '✅'}` 
+          subLabel: clientToken
+            ? `localStorage: JWT Token Present ${tamperValue ? '(⚠️ TAMPERED)' : '✅'}`
             : 'localStorage: EMPTY (Guest)',
           color: tamperValue ? '#ff0055' : clientToken ? '#10b981' : '#0ff',
-          isInteractive: true
+          isInteractive: true,
         },
-        position: { x: 50, y: 220 }
+        position: { x: 50, y: 220 },
       },
       {
         id: 'auth_server',
@@ -308,9 +428,9 @@ export default function JwtLab() {
           label: 'Auth Server',
           subLabel: `Secret HMAC Key: "${secretKey}"`,
           color: '#eab308',
-          isInteractive: true
+          isInteractive: true,
         },
-        position: { x: 420, y: 100 }
+        position: { x: 420, y: 100 },
       },
       {
         id: 'api_server',
@@ -319,10 +439,10 @@ export default function JwtLab() {
           label: 'API Resource Server',
           subLabel: `Secret HMAC Key: "${secretKey}"`,
           color: '#a855f7',
-          isInteractive: true
+          isInteractive: true,
         },
-        position: { x: 420, y: 340 }
-      }
+        position: { x: 420, y: 340 },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -332,15 +452,33 @@ export default function JwtLab() {
   useEffect(() => {
     const isStateful = scenario === 'STATEFUL_SESSION';
     setEdges([
-      { id: 'e-client-auth', source: 'client', target: 'auth_server', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
-      { id: 'e-client-api', source: 'client', target: 'api_server', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
-      { id: 'e-api-auth', source: 'api_server', target: 'auth_server', type: 'packetEdge', style: { opacity: isStateful ? 1 : 0.05, strokeDasharray: isStateful ? undefined : '5 5' }, data: { color: '#eab308', packets: [] } },
+      {
+        id: 'e-client-auth',
+        source: 'client',
+        target: 'auth_server',
+        type: 'packetEdge',
+        data: { color: '#0ff', packets: [] },
+      },
+      {
+        id: 'e-client-api',
+        source: 'client',
+        target: 'api_server',
+        type: 'packetEdge',
+        data: { color: '#0ff', packets: [] },
+      },
+      {
+        id: 'e-api-auth',
+        source: 'api_server',
+        target: 'auth_server',
+        type: 'packetEdge',
+        style: { opacity: isStateful ? 1 : 0.05, strokeDasharray: isStateful ? undefined : '5 5' },
+        data: { color: '#eab308', packets: [] },
+      },
     ]);
   }, [scenario, setEdges]);
 
   return (
     <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
-      
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -366,7 +504,7 @@ export default function JwtLab() {
                 {tamperValue ? 'Tampered' : 'Valid'}
               </span>
             </div>
-            
+
             <div className="space-y-1 text-[9px] break-all leading-normal">
               <div>
                 <span className="text-rose-500 font-bold">Header: </span>
@@ -375,9 +513,7 @@ export default function JwtLab() {
               <div className="border-t border-slate-900 my-1" />
               <div>
                 <span className="text-purple-500 font-bold">Payload (Claims): </span>
-                <span className="text-purple-300">
-                  {clientToken.split('.')[1]}
-                </span>
+                <span className="text-purple-300">{clientToken.split('.')[1]}</span>
               </div>
               <div className="border-t border-slate-900 my-1" />
               <div>
@@ -387,8 +523,8 @@ export default function JwtLab() {
             </div>
 
             <div className="text-[9px] text-slate-500 italic mt-2 bg-black/40 p-2 rounded leading-relaxed border border-slate-900">
-              Claim content in Payload: 
-              <br/>
+              Claim content in Payload:
+              <br />
               <code>{`{ "username": "${username}", "role": "${tamperValue ? 'ADMIN' : role}" }`}</code>
             </div>
           </div>
@@ -397,20 +533,20 @@ export default function JwtLab() {
 
       {/* 2. Educational Control Panel */}
       <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-              <Lock className="text-emerald-400" size={24} /> JSON Web Tokens (JWT)
-          </h2>
-          <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
-              CONCEPT: STATELESS AUTHENTICATION
-          </p>
+        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+          <Lock className="text-emerald-400" size={24} /> JSON Web Tokens (JWT)
+        </h2>
+        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
+          CONCEPT: STATELESS AUTHENTICATION
+        </p>
 
-          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-            JSON Web Tokens (JWT) are open, standard tokens used to securely transmit information statelessly. 
-            Because they are cryptographically signed, the API server can trust the claims without querying a database.
-          </p>
+        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+          JSON Web Tokens (JWT) are open, standard tokens used to securely transmit information
+          statelessly. Because they are cryptographically signed, the API server can trust the
+          claims without querying a database.
+        </p>
 
         <div className="space-y-4 mb-6 flex-1">
-          
           {/* Active Tab Scenario */}
           <div className="space-y-1">
             <span className="text-slate-500 font-bold text-xs uppercase tracking-wider block font-mono">
@@ -425,7 +561,10 @@ export default function JwtLab() {
               activeTab={scenario}
               onTabChange={(tabId) => {
                 setScenario(tabId);
-                addLog(`Switched focus context to: ${tabId === 'STATELESS_AUTH' ? 'Stateless Verification Flow' : tabId === 'STATEFUL_SESSION' ? 'Stateful Session Database lookup' : 'Cryptographic Security & Tamper-test'}.`, 'system');
+                addLog(
+                  `Switched focus context to: ${tabId === 'STATELESS_AUTH' ? 'Stateless Verification Flow' : tabId === 'STATEFUL_SESSION' ? 'Stateful Session Database lookup' : 'Cryptographic Security & Tamper-test'}.`,
+                  'system'
+                );
               }}
             />
           </div>
@@ -434,17 +573,25 @@ export default function JwtLab() {
           <div className="bg-slate-900/40 p-3 rounded border border-slate-800 text-[10px] text-slate-400 leading-relaxed font-mono">
             {scenario === 'STATELESS_AUTH' && (
               <span>
-                🔒 <b>Stateless Verification:</b> Log in to receive a signed token. When querying the API server, the API server recalculates the signature locally using its Secret Key. If they match, the token is validated—<b>zero database or server network calls needed! (1 hop).</b>
+                🔒 <b>Stateless Verification:</b> Log in to receive a signed token. When querying
+                the API server, the API server recalculates the signature locally using its Secret
+                Key. If they match, the token is validated—
+                <b>zero database or server network calls needed! (1 hop).</b>
               </span>
             )}
             {scenario === 'STATEFUL_SESSION' && (
               <span>
-                🔄 <b>Stateful Session Lookup:</b> Traditional sessions require a database lookup. When querying, the API server <b>must query the Auth Server (Session DB)</b> across the network to locate the session ID. <b>Double network hop penalty! (2 hops).</b>
+                🔄 <b>Stateful Session Lookup:</b> Traditional sessions require a database lookup.
+                When querying, the API server <b>must query the Auth Server (Session DB)</b> across
+                the network to locate the session ID. <b>Double network hop penalty! (2 hops).</b>
               </span>
             )}
             {scenario === 'TAMPER_TEST' && (
               <span>
-                💥 <b>Tampering Security:</b> Attackers can decode the payload and change claims (e.g. changing <code>role: "USER"</code> to <code>"ADMIN"</code>). However, because they don't know the Server's Secret Key, they cannot sign it. The server immediately catches this and rejects the query!
+                💥 <b>Tampering Security:</b> Attackers can decode the payload and change claims
+                (e.g. changing <code>role: "USER"</code> to <code>"ADMIN"</code>). However, because
+                they don't know the Server's Secret Key, they cannot sign it. The server immediately
+                catches this and rejects the query!
               </span>
             )}
           </div>
@@ -458,7 +605,9 @@ export default function JwtLab() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[9px] text-slate-500 uppercase font-bold mb-1 block font-mono">Username</label>
+                  <label className="text-[9px] text-slate-500 uppercase font-bold mb-1 block font-mono">
+                    Username
+                  </label>
                   <input
                     type="text"
                     value={username}
@@ -468,7 +617,9 @@ export default function JwtLab() {
                 </div>
 
                 <div>
-                  <label className="text-[9px] text-slate-500 uppercase font-bold mb-1 block font-mono">Assigned Role</label>
+                  <label className="text-[9px] text-slate-500 uppercase font-bold mb-1 block font-mono">
+                    Assigned Role
+                  </label>
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
@@ -481,7 +632,9 @@ export default function JwtLab() {
               </div>
 
               <div>
-                <label className="text-[9px] text-slate-500 uppercase font-bold mb-1 block font-mono">Server HMAC Secret Key</label>
+                <label className="text-[9px] text-slate-500 uppercase font-bold mb-1 block font-mono">
+                  Server HMAC Secret Key
+                </label>
                 <input
                   type="text"
                   value={secretKey}
@@ -530,11 +683,7 @@ export default function JwtLab() {
           </div>
 
           {/* System events log */}
-          <TerminalLog
-            logs={logs}
-            onClear={() => setLogs([])}
-            maxH="h-32"
-          />
+          <TerminalLog logs={logs} onClear={() => setLogs([])} maxH="h-32" />
 
           <button
             onClick={handleReset}
@@ -543,10 +692,8 @@ export default function JwtLab() {
           >
             Clear / Reset Token
           </button>
-
         </div>
       </div>
-
     </div>
   );
 }

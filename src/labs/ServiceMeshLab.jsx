@@ -3,7 +3,19 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Play, RefreshCw, Send, Network, Shield, Cpu, Sliders, Server, MessageSquare, AlertTriangle, Key } from 'lucide-react';
+import {
+  Play,
+  RefreshCw,
+  Send,
+  Network,
+  Shield,
+  Cpu,
+  Sliders,
+  Server,
+  MessageSquare,
+  AlertTriangle,
+  Key,
+} from 'lucide-react';
 
 export default function ServiceMeshLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -24,7 +36,12 @@ export default function ServiceMeshLab() {
   const [routingIndex, setRoutingIndex] = useState(0);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Service Mesh controller initialized. Envoy proxies sidecars listening on pod network interfaces.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Service Mesh controller initialized. Envoy proxies sidecars listening on pod network interfaces.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -33,11 +50,14 @@ export default function ServiceMeshLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -48,7 +68,7 @@ export default function ServiceMeshLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -66,9 +86,9 @@ export default function ServiceMeshLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -82,21 +102,26 @@ export default function ServiceMeshLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
@@ -108,54 +133,75 @@ export default function ServiceMeshLab() {
       {
         id: 'client_app',
         type: 'client',
-        data: { label: 'Web UI Client', subLabel: 'Port: 3000', color: '#22d3ee', isInteractive: true },
-        position: { x: 30, y: 190 }
+        data: {
+          label: 'Web UI Client',
+          subLabel: 'Port: 3000',
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
       },
       // 2. Pod A (Service A App + Envoy Sidecar)
       {
         id: 'service_a_app',
         type: 'server',
-        data: { label: 'AuthService (Node)', subLabel: 'Container A App', color: '#3b82f6', isInteractive: true },
-        position: { x: 210, y: 190 }
+        data: {
+          label: 'AuthService (Node)',
+          subLabel: 'Container A App',
+          color: '#3b82f6',
+          isInteractive: true,
+        },
+        position: { x: 210, y: 190 },
       },
       {
         id: 'sidecar_a',
         type: 'proxy',
-        data: { 
-          label: 'Envoy Sidecar A', 
-          subLabel: circuitBreakerState === 'OPEN' ? '⚡ CB: OPEN ⚠️' : 'Intercepting Loopback', 
-          color: circuitBreakerState === 'OPEN' ? '#f43f5e' : '#10b981', 
-          size: 90, 
-          isInteractive: true 
+        data: {
+          label: 'Envoy Sidecar A',
+          subLabel: circuitBreakerState === 'OPEN' ? '⚡ CB: OPEN ⚠️' : 'Intercepting Loopback',
+          color: circuitBreakerState === 'OPEN' ? '#f43f5e' : '#10b981',
+          size: 90,
+          isInteractive: true,
         },
-        position: { x: 380, y: 190 }
+        position: { x: 380, y: 190 },
       },
       // 3. Pod B (Envoy Sidecar B + Service B App)
       {
         id: 'sidecar_b',
         type: 'proxy',
-        data: { label: 'Envoy Sidecar B', subLabel: 'Service B Proxy', color: '#10b981', size: 90, isInteractive: true },
-        position: { x: 620, y: 80 }
+        data: {
+          label: 'Envoy Sidecar B',
+          subLabel: 'Service B Proxy',
+          color: '#10b981',
+          size: 90,
+          isInteractive: true,
+        },
+        position: { x: 620, y: 80 },
       },
       {
         id: 'service_b_app',
         type: 'server',
-        data: { 
-          label: 'BillingService v1', 
-          subLabel: isServiceBOffline ? 'Status: CRASHED ❌' : 'Container B App', 
-          color: '#a855f7', 
-          isCrashed: isServiceBOffline, 
-          isInteractive: true 
+        data: {
+          label: 'BillingService v1',
+          subLabel: isServiceBOffline ? 'Status: CRASHED ❌' : 'Container B App',
+          color: '#a855f7',
+          isCrashed: isServiceBOffline,
+          isInteractive: true,
         },
-        position: { x: 790, y: 80 }
+        position: { x: 790, y: 80 },
       },
       // 4. Istio Control Plane (Bottom)
       {
         id: 'control_plane',
         type: 'server',
-        data: { label: 'Istio Control Plane', subLabel: 'Pushes xDS configurations', color: '#eab308', isInteractive: true },
-        position: { x: 400, y: 390 }
-      }
+        data: {
+          label: 'Istio Control Plane',
+          subLabel: 'Pushes xDS configurations',
+          color: '#eab308',
+          isInteractive: true,
+        },
+        position: { x: 400, y: 390 },
+      },
     ];
 
     if (showCanary) {
@@ -163,14 +209,25 @@ export default function ServiceMeshLab() {
         {
           id: 'sidecar_b_v2',
           type: 'proxy',
-          data: { label: 'Envoy Sidecar B v2', subLabel: 'Canary Proxy', color: '#10b981', size: 90, isInteractive: true },
-          position: { x: 620, y: 280 }
+          data: {
+            label: 'Envoy Sidecar B v2',
+            subLabel: 'Canary Proxy',
+            color: '#10b981',
+            size: 90,
+            isInteractive: true,
+          },
+          position: { x: 620, y: 280 },
         },
         {
           id: 'service_b_v2_app',
           type: 'server',
-          data: { label: 'BillingService v2 (Canary)', subLabel: 'Container B v2 App', color: '#a855f7', isInteractive: true },
-          position: { x: 790, y: 280 }
+          data: {
+            label: 'BillingService v2 (Canary)',
+            subLabel: 'Container B v2 App',
+            color: '#a855f7',
+            isInteractive: true,
+          },
+          position: { x: 790, y: 280 },
         }
       );
     }
@@ -178,25 +235,88 @@ export default function ServiceMeshLab() {
     // Build edges
     const layoutEdges = [
       // Client -> Pod A App
-      { id: 'e-client-servicea', source: 'client_app', target: 'service_a_app', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
+      {
+        id: 'e-client-servicea',
+        source: 'client_app',
+        target: 'service_a_app',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
       // App A -> local loopback sidecar
-      { id: 'e-servicea-sidecara', source: 'service_a_app', target: 'sidecar_a', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#10b981', packets: [] } },
-      
+      {
+        id: 'e-servicea-sidecara',
+        source: 'service_a_app',
+        target: 'sidecar_a',
+        type: 'packetEdge',
+        style: { stroke: '#10b981' },
+        data: { color: '#10b981', packets: [] },
+      },
+
       // Sidecar A -> Sidecar B (mTLS link)
-      { id: 'e-sidecara-sidecarb', source: 'sidecar_a', target: 'sidecar_b', type: 'packetEdge', style: { stroke: isMtlsActive ? '#10b981' : '#a855f7', strokeWidth: isMtlsActive ? 3 : 1 }, data: { color: isMtlsActive ? '#10b981' : '#a855f7', packets: [] } },
+      {
+        id: 'e-sidecara-sidecarb',
+        source: 'sidecar_a',
+        target: 'sidecar_b',
+        type: 'packetEdge',
+        style: { stroke: isMtlsActive ? '#10b981' : '#a855f7', strokeWidth: isMtlsActive ? 3 : 1 },
+        data: { color: isMtlsActive ? '#10b981' : '#a855f7', packets: [] },
+      },
       // Sidecar B -> App B local loopback
-      { id: 'e-sidecarb-serviceb', source: 'sidecar_b', target: 'service_b_app', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#10b981', packets: [] } },
+      {
+        id: 'e-sidecarb-serviceb',
+        source: 'sidecar_b',
+        target: 'service_b_app',
+        type: 'packetEdge',
+        style: { stroke: '#10b981' },
+        data: { color: '#10b981', packets: [] },
+      },
 
       // Control Plane xDS channels
-      { id: 'e-cp-sidecara', source: 'control_plane', target: 'sidecar_a', type: 'packetEdge', style: { stroke: '#eab308', strokeDasharray: '4 4' }, data: { color: '#eab308', packets: [] } },
-      { id: 'e-cp-sidecarb', source: 'control_plane', target: 'sidecar_b', type: 'packetEdge', style: { stroke: '#eab308', strokeDasharray: '4 4' }, data: { color: '#eab308', packets: [] } }
+      {
+        id: 'e-cp-sidecara',
+        source: 'control_plane',
+        target: 'sidecar_a',
+        type: 'packetEdge',
+        style: { stroke: '#eab308', strokeDasharray: '4 4' },
+        data: { color: '#eab308', packets: [] },
+      },
+      {
+        id: 'e-cp-sidecarb',
+        source: 'control_plane',
+        target: 'sidecar_b',
+        type: 'packetEdge',
+        style: { stroke: '#eab308', strokeDasharray: '4 4' },
+        data: { color: '#eab308', packets: [] },
+      },
     ];
 
     if (showCanary) {
       layoutEdges.push(
-        { id: 'e-sidecara-sidecarb2', source: 'sidecar_a', target: 'sidecar_b_v2', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#10b981', packets: [] } },
-        { id: 'e-sidecarb2-serviceb2', source: 'sidecar_b_v2', target: 'service_b_v2_app', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#10b981', packets: [] } },
-        { id: 'e-cp-sidecarb2', source: 'control_plane', target: 'sidecar_b_v2', type: 'packetEdge', style: { stroke: '#eab308', strokeDasharray: '4 4' }, data: { color: '#eab308', packets: [] } }
+        {
+          id: 'e-sidecara-sidecarb2',
+          source: 'sidecar_a',
+          target: 'sidecar_b_v2',
+          type: 'packetEdge',
+          style: { stroke: '#10b981' },
+          data: { color: '#10b981', packets: [] },
+        },
+        {
+          id: 'e-sidecarb2-serviceb2',
+          source: 'sidecar_b_v2',
+          target: 'service_b_v2_app',
+          type: 'packetEdge',
+          style: { stroke: '#10b981' },
+          data: { color: '#10b981', packets: [] },
+        },
+        {
+          id: 'e-cp-sidecarb2',
+          source: 'control_plane',
+          target: 'sidecar_b_v2',
+          type: 'packetEdge',
+          style: { stroke: '#eab308', strokeDasharray: '4 4' },
+          data: { color: '#eab308', packets: [] },
+        }
       );
     }
 
@@ -208,14 +328,17 @@ export default function ServiceMeshLab() {
   const handlePushConfig = () => {
     if (isRunning) return;
     setIsRunning(true);
-    addLog("[Control Plane] Push updated routing policies (xDS APIs)...", 'write');
-    
+    addLog('[Control Plane] Push updated routing policies (xDS APIs)...', 'write');
+
     // Simulate config packet propagation
     pushPacket('e-cp-sidecara', '#eab308', false, () => {
-      addLog("[Sidecar A] Envoy routing tables updated successfully.", 'success');
-      
+      addLog('[Sidecar A] Envoy routing tables updated successfully.', 'success');
+
       if (scenario === 'CANARY_ROUTING') {
-        addLog(`[Sidecar A] Configured canary traffic weight: v1= ${100 - canarySplit}%, v2= ${canarySplit}%.`, 'success');
+        addLog(
+          `[Sidecar A] Configured canary traffic weight: v1= ${100 - canarySplit}%, v2= ${canarySplit}%.`,
+          'success'
+        );
       }
 
       setIsRunning(false);
@@ -227,30 +350,48 @@ export default function ServiceMeshLab() {
     if (isRunning) return;
     setIsRunning(true);
 
-    addLog("[Client] Fire HTTP request GET /checkout", 'read');
+    addLog('[Client] Fire HTTP request GET /checkout', 'read');
     updateNodeData('client_app', { subLabel: 'Requesting checkout...' });
 
     // 1. Client -> Service App A
     pushPacket('e-client-servicea', '#22d3ee', false, () => {
-      addLog("[AuthService] Processing business logic. Invoking Billing Service: GET http://billing-service/pay", "system");
+      addLog(
+        '[AuthService] Processing business logic. Invoking Billing Service: GET http://billing-service/pay',
+        'system'
+      );
       updateNodeData('service_a_app', { subLabel: 'Calling Billing...' });
 
       // 2. Intercepted by Sidecar A (Envoy)
       pushPacket('e-servicea-sidecara', '#10b981', false, () => {
-        addLog("[Sidecar A] Envoy intercepted outgoing plaintext loopback HTTP. Enhancing packet headers.", "system");
+        addLog(
+          '[Sidecar A] Envoy intercepted outgoing plaintext loopback HTTP. Enhancing packet headers.',
+          'system'
+        );
 
         if (scenario === 'CIRCUIT_BREAKER' && circuitBreakerState === 'OPEN') {
-          addLog("💥 [Sidecar A] Envoy Circuit Breaker is OPEN! Request blocked instantly on the local pod. Returning fallback 503 cached response.", "error");
+          addLog(
+            '💥 [Sidecar A] Envoy Circuit Breaker is OPEN! Request blocked instantly on the local pod. Returning fallback 503 cached response.',
+            'error'
+          );
           updateNodeData('sidecar_a', { subLabel: '⚡ CB: OPEN (Blocked) ⚠️' });
 
           // Return failure path back instantly
           pushPacket('e-servicea-sidecara', '#f43f5e', true, () => {
-            pushPacket('e-client-servicea', '#f43f5e', true, () => {
-              addLog("❌ [Simulation Rejected] Client received local 503 Service Unavailable (Fast Fallback). Network load prevented.", "error");
-              updateNodeData('client_app', { subLabel: 'Fallback view rendered' });
-              updateNodeData('service_a_app', { subLabel: 'AuthService (Node)' });
-              setIsRunning(false);
-            }, '503 Fallback');
+            pushPacket(
+              'e-client-servicea',
+              '#f43f5e',
+              true,
+              () => {
+                addLog(
+                  '❌ [Simulation Rejected] Client received local 503 Service Unavailable (Fast Fallback). Network load prevented.',
+                  'error'
+                );
+                updateNodeData('client_app', { subLabel: 'Fallback view rendered' });
+                updateNodeData('service_a_app', { subLabel: 'AuthService (Node)' });
+                setIsRunning(false);
+              },
+              '503 Fallback'
+            );
           });
           return;
         }
@@ -272,76 +413,137 @@ export default function ServiceMeshLab() {
             targetApp = 'service_b_v2_app';
             targetOffline = false;
             selectedVersionName = 'v2 (Canary)';
-            addLog(`[Sidecar A] Routing evaluation: Rolled ${Math.floor(randVal)}. Directing query packet to Canary ${selectedVersionName}.`, 'replicate');
+            addLog(
+              `[Sidecar A] Routing evaluation: Rolled ${Math.floor(randVal)}. Directing query packet to Canary ${selectedVersionName}.`,
+              'replicate'
+            );
           } else {
-            addLog(`[Sidecar A] Routing evaluation: Rolled ${Math.floor(randVal)}. Directing query packet to Stable v1.`, 'replicate');
+            addLog(
+              `[Sidecar A] Routing evaluation: Rolled ${Math.floor(randVal)}. Directing query packet to Stable v1.`,
+              'replicate'
+            );
           }
         }
 
         // Complete Handshake if mTLS is active
         if (isMtlsActive) {
-          addLog(`[Sidecar A] Upgrading connection. Commencing mutual TLS cryptographic handshake.`, 'system');
+          addLog(
+            `[Sidecar A] Upgrading connection. Commencing mutual TLS cryptographic handshake.`,
+            'system'
+          );
         }
 
         // Sidecar A -> Sidecar B
-        pushPacket(targetSidecarEdge, isMtlsActive ? '#10b981' : '#a855f7', false, () => {
-          if (isMtlsActive) {
-            addLog(`[Sidecar B] Handshake complete. Verified client certificates. Packet decrypted from mTLS wire.`, 'success');
-          }
+        pushPacket(
+          targetSidecarEdge,
+          isMtlsActive ? '#10b981' : '#a855f7',
+          false,
+          () => {
+            if (isMtlsActive) {
+              addLog(
+                `[Sidecar B] Handshake complete. Verified client certificates. Packet decrypted from mTLS wire.`,
+                'success'
+              );
+            }
 
-          if (targetOffline) {
-            // Simulated crash or failure
-            addLog(`❌ [Sidecar B] Request failed: Connection refused on localhost port 8080 (Service B is Offline).`, 'error');
-            setFailCount(prev => {
-              const nextFail = prev + 1;
-              if (nextFail >= 3 && scenario === 'CIRCUIT_BREAKER') {
-                setCircuitBreakerState('OPEN');
-                addLog("🚨 [Sidecar A] Envoy detected 3 consecutive failures. Circuit Breaker tripped to OPEN!", "error");
-              }
-              return nextFail;
-            });
-
-            // Return failure back
-            pushPacket(targetSidecarEdge, '#f43f5e', true, () => {
-              pushPacket('e-servicea-sidecara', '#f43f5e', true, () => {
-                pushPacket('e-client-servicea', '#f43f5e', true, () => {
-                  addLog("❌ [Request Failed] Client request received 500 Connection Refused from downstream.", "error");
-                  updateNodeData('client_app', { subLabel: 'Error Loading' });
-                  updateNodeData('service_a_app', { subLabel: 'AuthService (Node)' });
-                  setIsRunning(false);
-                }, '500 ERROR');
+            if (targetOffline) {
+              // Simulated crash or failure
+              addLog(
+                `❌ [Sidecar B] Request failed: Connection refused on localhost port 8080 (Service B is Offline).`,
+                'error'
+              );
+              setFailCount((prev) => {
+                const nextFail = prev + 1;
+                if (nextFail >= 3 && scenario === 'CIRCUIT_BREAKER') {
+                  setCircuitBreakerState('OPEN');
+                  addLog(
+                    '🚨 [Sidecar A] Envoy detected 3 consecutive failures. Circuit Breaker tripped to OPEN!',
+                    'error'
+                  );
+                }
+                return nextFail;
               });
-            });
-            return;
-          }
 
-          // Sidecar B -> App B
-          updateNodeData(targetSidecar, { subLabel: 'Forwarding query...' });
-          pushPacket(targetAppEdge, '#10b981', false, () => {
-            addLog(`[${selectedVersionName === 'v1' ? 'BillingService v1' : 'BillingService v2'}] Completed calculation. Returning 200 OK.`, 'success');
-            updateNodeData(targetApp, { subLabel: 'Processing Complete' });
-
-            // Back path propagation
-            pushPacket(targetAppEdge, '#10b981', true, () => {
-              updateNodeData(targetApp, selectedVersionName === 'v1' ? { subLabel: 'Container B App' } : { subLabel: 'Container B v2 App' });
-              
-              pushPacket(targetSidecarEdge, isMtlsActive ? '#10b981' : '#a855f7', true, () => {
-                updateNodeData(targetSidecar, selectedVersionName === 'v1' ? { subLabel: 'Service B Proxy' } : { subLabel: 'Canary Proxy' });
-
-                pushPacket('e-servicea-sidecara', '#10b981', true, () => {
-                  updateNodeData('sidecar_a', { subLabel: 'Intercepting Loopback' });
-
-                  pushPacket('e-client-servicea', '#22d3ee', true, () => {
-                    addLog(`🎉 Request completed successfully! Client received pay ledger confirmation.`, 'success');
-                    updateNodeData('client_app', { subLabel: 'Checkout Completed' });
-                    updateNodeData('service_a_app', { subLabel: 'AuthService (Node)' });
-                    setIsRunning(false);
-                  }, '200 OK');
+              // Return failure back
+              pushPacket(targetSidecarEdge, '#f43f5e', true, () => {
+                pushPacket('e-servicea-sidecara', '#f43f5e', true, () => {
+                  pushPacket(
+                    'e-client-servicea',
+                    '#f43f5e',
+                    true,
+                    () => {
+                      addLog(
+                        '❌ [Request Failed] Client request received 500 Connection Refused from downstream.',
+                        'error'
+                      );
+                      updateNodeData('client_app', { subLabel: 'Error Loading' });
+                      updateNodeData('service_a_app', { subLabel: 'AuthService (Node)' });
+                      setIsRunning(false);
+                    },
+                    '500 ERROR'
+                  );
                 });
               });
-            });
-          }, 'LOCAL_FORWARD');
-        }, isMtlsActive ? 'mTLS: PAY' : 'HTTP: PAY');
+              return;
+            }
+
+            // Sidecar B -> App B
+            updateNodeData(targetSidecar, { subLabel: 'Forwarding query...' });
+            pushPacket(
+              targetAppEdge,
+              '#10b981',
+              false,
+              () => {
+                addLog(
+                  `[${selectedVersionName === 'v1' ? 'BillingService v1' : 'BillingService v2'}] Completed calculation. Returning 200 OK.`,
+                  'success'
+                );
+                updateNodeData(targetApp, { subLabel: 'Processing Complete' });
+
+                // Back path propagation
+                pushPacket(targetAppEdge, '#10b981', true, () => {
+                  updateNodeData(
+                    targetApp,
+                    selectedVersionName === 'v1'
+                      ? { subLabel: 'Container B App' }
+                      : { subLabel: 'Container B v2 App' }
+                  );
+
+                  pushPacket(targetSidecarEdge, isMtlsActive ? '#10b981' : '#a855f7', true, () => {
+                    updateNodeData(
+                      targetSidecar,
+                      selectedVersionName === 'v1'
+                        ? { subLabel: 'Service B Proxy' }
+                        : { subLabel: 'Canary Proxy' }
+                    );
+
+                    pushPacket('e-servicea-sidecara', '#10b981', true, () => {
+                      updateNodeData('sidecar_a', { subLabel: 'Intercepting Loopback' });
+
+                      pushPacket(
+                        'e-client-servicea',
+                        '#22d3ee',
+                        true,
+                        () => {
+                          addLog(
+                            `🎉 Request completed successfully! Client received pay ledger confirmation.`,
+                            'success'
+                          );
+                          updateNodeData('client_app', { subLabel: 'Checkout Completed' });
+                          updateNodeData('service_a_app', { subLabel: 'AuthService (Node)' });
+                          setIsRunning(false);
+                        },
+                        '200 OK'
+                      );
+                    });
+                  });
+                });
+              },
+              'LOCAL_FORWARD'
+            );
+          },
+          isMtlsActive ? 'mTLS: PAY' : 'HTTP: PAY'
+        );
       });
     });
   };
@@ -354,7 +556,7 @@ export default function ServiceMeshLab() {
     setIsServiceBOffline(false);
     setIsMtlsActive(true);
     setIsRunning(false);
-    addLog("Service Mesh simulator reset.", "system");
+    addLog('Service Mesh simulator reset.', 'system');
   };
 
   return (
@@ -380,7 +582,9 @@ export default function ServiceMeshLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">Service Mesh Topology</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Service Mesh Topology
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-0.5 bg-[#10b981] inline-block" />
             <span className="text-slate-300 font-bold">Secure Data Plane (mTLS)</span>
@@ -405,24 +609,32 @@ export default function ServiceMeshLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Writing boilerplate logic for retries, telemetry, mutual TLS, and traffic splits inside every microservice creates high maintenance overhead. A <strong>Service Mesh</strong> solves this by placing a lightweight proxy (like Envoy) as a <strong>Sidecar</strong> alongside each service, offloading network logic completely to the infrastructure plane.
+          Writing boilerplate logic for retries, telemetry, mutual TLS, and traffic splits inside
+          every microservice creates high maintenance overhead. A <strong>Service Mesh</strong>{' '}
+          solves this by placing a lightweight proxy (like Envoy) as a <strong>Sidecar</strong>{' '}
+          alongside each service, offloading network logic completely to the infrastructure plane.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Mesh Routing Scenario</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Mesh Routing Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'SIDECAR_MTLS', label: 'mTLS Handshake' },
                 { id: 'CIRCUIT_BREAKER', label: 'Circuit Breaker' },
-                { id: 'CANARY_ROUTING', label: 'Canary Splitting' }
+                { id: 'CANARY_ROUTING', label: 'Canary Splitting' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched scenario to: ${tab === 'SIDECAR_MTLS' ? 'Transparent Sidecar & mTLS Encryption' : tab === 'CIRCUIT_BREAKER' ? 'Downstream Circuit Breaker Safeguards' : 'Control Plane Canary Traffic Splitting'}.`, 'system');
+                  addLog(
+                    `Switched scenario to: ${tab === 'SIDECAR_MTLS' ? 'Transparent Sidecar & mTLS Encryption' : tab === 'CIRCUIT_BREAKER' ? 'Downstream Circuit Breaker Safeguards' : 'Control Plane Canary Traffic Splitting'}.`,
+                    'system'
+                  );
                 }
               }}
             />
@@ -430,17 +642,22 @@ export default function ServiceMeshLab() {
 
           {scenario === 'SIDECAR_MTLS' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Mutual TLS Configuration</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Mutual TLS Configuration
+              </h4>
               <p className="text-[11px] text-slate-400">
-                With mTLS active, the sidecars automatically trade certificates and encrypt inter-pod data without app-code modification.
+                With mTLS active, the sidecars automatically trade certificates and encrypt
+                inter-pod data without app-code modification.
               </p>
 
               <div>
-                <label className="text-[10px] text-slate-500 font-mono block mb-1">Pod mTLS Cryptography</label>
+                <label className="text-[10px] text-slate-500 font-mono block mb-1">
+                  Pod mTLS Cryptography
+                </label>
                 <ClientTabs
                   tabs={[
                     { id: true, label: 'mTLS Enabled (Secure)' },
-                    { id: false, label: 'Plain HTTP (Unencrypted)' }
+                    { id: false, label: 'Plain HTTP (Unencrypted)' },
                   ]}
                   activeTab={isMtlsActive}
                   onTabChange={(sec) => !isRunning && setIsMtlsActive(sec)}
@@ -451,15 +668,21 @@ export default function ServiceMeshLab() {
 
           {scenario === 'CIRCUIT_BREAKER' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Circuit Breaking Safeguard</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Circuit Breaking Safeguard
+              </h4>
               <p className="text-[11px] text-slate-400">
-                Crash Service B and fire requests. After 3 failures, Envoy trips to OPEN, instantly blocking outbound network attempts and defending downstream nodes from cascading errors.
+                Crash Service B and fire requests. After 3 failures, Envoy trips to OPEN, instantly
+                blocking outbound network attempts and defending downstream nodes from cascading
+                errors.
               </p>
 
               <div className="grid grid-cols-2 gap-2 text-[10px] font-mono bg-slate-950 p-2.5 rounded border border-slate-800">
                 <div>
                   <span className="text-slate-500 block uppercase">Envoy State</span>
-                  <span className={`font-bold ${circuitBreakerState === 'OPEN' ? 'text-red-500 animate-pulse' : 'text-emerald-400'}`}>
+                  <span
+                    className={`font-bold ${circuitBreakerState === 'OPEN' ? 'text-red-500 animate-pulse' : 'text-emerald-400'}`}
+                  >
                     CB: {circuitBreakerState}
                   </span>
                 </div>
@@ -472,12 +695,15 @@ export default function ServiceMeshLab() {
               <div className="flex gap-2 text-xs">
                 <button
                   onClick={() => {
-                    setIsServiceBOffline(prev => !prev);
-                    addLog(`[Downstream] BillingService B was brought ${!isServiceBOffline ? 'OFFLINE' : 'ONLINE'}.`, 'system');
+                    setIsServiceBOffline((prev) => !prev);
+                    addLog(
+                      `[Downstream] BillingService B was brought ${!isServiceBOffline ? 'OFFLINE' : 'ONLINE'}.`,
+                      'system'
+                    );
                   }}
                   className={`flex-1 font-mono py-1.5 rounded cursor-pointer border transition-colors ${
-                    isServiceBOffline 
-                      ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                    isServiceBOffline
+                      ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                       : 'bg-red-500/10 border-red-500/20 text-red-500'
                   }`}
                 >
@@ -487,7 +713,10 @@ export default function ServiceMeshLab() {
                   onClick={() => {
                     setCircuitBreakerState('CLOSED');
                     setFailCount(0);
-                    addLog("[Sidecar A] Manual override: Circuit Breaker reset to CLOSED.", 'system');
+                    addLog(
+                      '[Sidecar A] Manual override: Circuit Breaker reset to CLOSED.',
+                      'system'
+                    );
                   }}
                   className="px-3 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded transition-colors cursor-pointer"
                 >
@@ -499,7 +728,9 @@ export default function ServiceMeshLab() {
 
           {scenario === 'CANARY_ROUTING' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Canary Traffic Weight</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Canary Traffic Weight
+              </h4>
               <p className="text-[11px] text-slate-400 font-mono">
                 Deploy Billing v2 canary. Adjust slider to allocate traffic splitting percentages.
               </p>
@@ -536,7 +767,9 @@ export default function ServiceMeshLab() {
           )}
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Traffic Simulation Controls</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Traffic Simulation Controls
+            </h4>
             <div className="flex gap-2">
               <button
                 onClick={handleRunRequest}

@@ -4,9 +4,17 @@ import 'reactflow/dist/style.css';
 import { useSimulationSteps } from '../hooks/useSimulationSteps';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import { 
-  Database, Lock, Play, Pause, ChevronLeft, ChevronRight, 
-  RotateCcw, BarChart3, Compass, Layers 
+import {
+  Database,
+  Lock,
+  Play,
+  Pause,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  BarChart3,
+  Compass,
+  Layers,
 } from 'lucide-react';
 
 const acidQueries = {
@@ -15,7 +23,7 @@ const acidQueries = {
     desc: 'Demonstrates a Dirty Read, where Transaction 2 reads modified data from Transaction 1 before Transaction 1 commits. If Transaction 1 aborts/rollbacks, the data Transaction 2 read is completely invalid.',
     steps: [
       {
-        desc: "Initial State: Both Transactions Idle",
+        desc: 'Initial State: Both Transactions Idle',
         t1: 'Idle',
         t2: 'Idle',
         dbValue: 'bal: 100',
@@ -23,11 +31,11 @@ const acidQueries = {
         lock: false,
         edge1Active: false,
         edge2Active: false,
-        log: "System online. Click Next to begin Transaction 1.",
-        metrics: { dirtyReads: 'No', repeatableReads: 'Yes', locking: 'None', state: 'Idle' }
+        log: 'System online. Click Next to begin Transaction 1.',
+        metrics: { dirtyReads: 'No', repeatableReads: 'Yes', locking: 'None', state: 'Idle' },
       },
       {
-        desc: "Step 1: Transaction 1 Starts (BEGIN)",
+        desc: 'Step 1: Transaction 1 Starts (BEGIN)',
         t1: 'BEGIN',
         t2: 'Idle',
         dbValue: 'bal: 100',
@@ -36,11 +44,16 @@ const acidQueries = {
         edge1Active: true,
         edge1Color: '#a855f7',
         edge2Active: false,
-        log: "Transaction 1 has issued BEGIN. Transaction session is now active.",
-        metrics: { dirtyReads: 'No', repeatableReads: 'Yes', locking: 'None', state: 'Tx 1 Active' }
+        log: 'Transaction 1 has issued BEGIN. Transaction session is now active.',
+        metrics: {
+          dirtyReads: 'No',
+          repeatableReads: 'Yes',
+          locking: 'None',
+          state: 'Tx 1 Active',
+        },
       },
       {
-        desc: "Step 2: Transaction 1 Updates Balance (Uncommitted Write)",
+        desc: 'Step 2: Transaction 1 Updates Balance (Uncommitted Write)',
         t1: 'UPDATE balance = 150',
         t2: 'Idle',
         dbValue: 'bal: 150 (Uncommitted)',
@@ -50,11 +63,16 @@ const acidQueries = {
         edge1Active: true,
         edge1Color: '#ec4899',
         edge2Active: false,
-        log: "Transaction 1 updates the row balance to 150. Under READ UNCOMMITTED, no lock blocks read queries.",
-        metrics: { dirtyReads: 'Threat Present', repeatableReads: 'No', locking: 'No block', state: 'Dirty Buffer Write' }
+        log: 'Transaction 1 updates the row balance to 150. Under READ UNCOMMITTED, no lock blocks read queries.',
+        metrics: {
+          dirtyReads: 'Threat Present',
+          repeatableReads: 'No',
+          locking: 'No block',
+          state: 'Dirty Buffer Write',
+        },
       },
       {
-        desc: "Step 3: Transaction 2 Performs Dirty Read",
+        desc: 'Step 3: Transaction 2 Performs Dirty Read',
         t1: 'UPDATE balance = 150 (Uncommitted)',
         t2: 'SELECT balance -> 150',
         dbValue: 'bal: 150 (Uncommitted)',
@@ -64,11 +82,16 @@ const acidQueries = {
         edge1Active: false,
         edge2Active: true,
         edge2Color: '#38bdf8',
-        log: "Transaction 2 executes a SELECT query and reads the uncommitted balance (150). This is a DIRTY READ!",
-        metrics: { dirtyReads: 'OCCURRED ⚠️', repeatableReads: 'No', locking: 'No block', state: 'Dirty Read' }
+        log: 'Transaction 2 executes a SELECT query and reads the uncommitted balance (150). This is a DIRTY READ!',
+        metrics: {
+          dirtyReads: 'OCCURRED ⚠️',
+          repeatableReads: 'No',
+          locking: 'No block',
+          state: 'Dirty Read',
+        },
       },
       {
-        desc: "Step 4: Transaction 1 Aborts (ROLLBACK)",
+        desc: 'Step 4: Transaction 1 Aborts (ROLLBACK)',
         t1: 'ROLLBACK',
         t2: 'SELECT balance -> 150',
         dbValue: 'bal: 100 (Reverted)',
@@ -77,17 +100,22 @@ const acidQueries = {
         edge1Active: true,
         edge1Color: '#ef4444',
         edge2Active: false,
-        log: "Transaction 1 crashes or issues ROLLBACK. Row state reverts to committed value 100. Transaction 2 was reading phantom data!",
-        metrics: { dirtyReads: 'Data Invalidated ❌', repeatableReads: 'No', locking: 'None', state: 'Tx 1 Rollback' }
-      }
-    ]
+        log: 'Transaction 1 crashes or issues ROLLBACK. Row state reverts to committed value 100. Transaction 2 was reading phantom data!',
+        metrics: {
+          dirtyReads: 'Data Invalidated ❌',
+          repeatableReads: 'No',
+          locking: 'None',
+          state: 'Tx 1 Rollback',
+        },
+      },
+    ],
   },
   READ_COMMITTED: {
     title: 'Read Committed (Non-Repeatable Read)',
     desc: 'Demonstrates how Read Committed prevents Dirty Reads by forcing queries to read committed snapshots, but fails to prevent Non-Repeatable Reads if data is committed mid-transaction.',
     steps: [
       {
-        desc: "Initial State: Both Transactions Idle",
+        desc: 'Initial State: Both Transactions Idle',
         t1: 'Idle',
         t2: 'Idle',
         dbValue: 'bal: 100',
@@ -95,11 +123,16 @@ const acidQueries = {
         lock: false,
         edge1Active: false,
         edge2Active: false,
-        log: "System online. Read Committed protects against dirty reads.",
-        metrics: { dirtyReads: 'Prevented', repeatableReads: 'No', locking: 'Write locks', state: 'Idle' }
+        log: 'System online. Read Committed protects against dirty reads.',
+        metrics: {
+          dirtyReads: 'Prevented',
+          repeatableReads: 'No',
+          locking: 'Write locks',
+          state: 'Idle',
+        },
       },
       {
-        desc: "Step 1: Transaction 1 Updates Row",
+        desc: 'Step 1: Transaction 1 Updates Row',
         t1: 'BEGIN & UPDATE balance = 150',
         t2: 'BEGIN',
         dbValue: 'bal: 100 (Uncommitted: 150)',
@@ -109,11 +142,16 @@ const acidQueries = {
         edge1Active: true,
         edge1Color: '#a855f7',
         edge2Active: false,
-        log: "Tx 1 updates balance to 150, acquiring an exclusive lock. Row is locked for write changes.",
-        metrics: { dirtyReads: 'Prevented', repeatableReads: 'No', locking: 'Write Lock Active', state: 'Exclusive Lock' }
+        log: 'Tx 1 updates balance to 150, acquiring an exclusive lock. Row is locked for write changes.',
+        metrics: {
+          dirtyReads: 'Prevented',
+          repeatableReads: 'No',
+          locking: 'Write Lock Active',
+          state: 'Exclusive Lock',
+        },
       },
       {
-        desc: "Step 2: Transaction 2 Reads Committed MVCC Snapshot",
+        desc: 'Step 2: Transaction 2 Reads Committed MVCC Snapshot',
         t1: 'Active (Holds Write Lock)',
         t2: 'SELECT balance -> 100',
         dbValue: 'bal: 100 (Uncommitted: 150)',
@@ -123,11 +161,16 @@ const acidQueries = {
         edge1Active: false,
         edge2Active: true,
         edge2Color: '#38bdf8',
-        log: "Tx 2 queries balance. Under Read Committed, it cannot see dirty changes, so it reads the committed snapshot (100) from undo logs. No dirty read occurs!",
-        metrics: { dirtyReads: 'Prevented ✅', repeatableReads: 'Pending', locking: 'Write Lock Active', state: 'Committed Scan' }
+        log: 'Tx 2 queries balance. Under Read Committed, it cannot see dirty changes, so it reads the committed snapshot (100) from undo logs. No dirty read occurs!',
+        metrics: {
+          dirtyReads: 'Prevented ✅',
+          repeatableReads: 'Pending',
+          locking: 'Write Lock Active',
+          state: 'Committed Scan',
+        },
       },
       {
-        desc: "Step 3: Transaction 1 Commits",
+        desc: 'Step 3: Transaction 1 Commits',
         t1: 'COMMIT',
         t2: 'Active (Holds Read Snapshot)',
         dbValue: 'bal: 150 (Committed)',
@@ -136,11 +179,16 @@ const acidQueries = {
         edge1Active: true,
         edge1Color: '#10b981',
         edge2Active: false,
-        log: "Tx 1 commits successfully. Exclusive lock is released. New balance 150 is now committed.",
-        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Threat Present', locking: 'None', state: 'Tx 1 Committed' }
+        log: 'Tx 1 commits successfully. Exclusive lock is released. New balance 150 is now committed.',
+        metrics: {
+          dirtyReads: 'Prevented',
+          repeatableReads: 'Threat Present',
+          locking: 'None',
+          state: 'Tx 1 Committed',
+        },
       },
       {
-        desc: "Step 4: Transaction 2 Suffers Non-Repeatable Read",
+        desc: 'Step 4: Transaction 2 Suffers Non-Repeatable Read',
         t1: 'Committed',
         t2: 'SELECT balance -> 150',
         dbValue: 'bal: 150 (Committed)',
@@ -149,17 +197,22 @@ const acidQueries = {
         edge1Active: false,
         edge2Active: true,
         edge2Color: '#ff0055',
-        log: "Tx 2 queries balance again inside the SAME transaction. It now sees the newly committed value of 150. Tx 2 read different values mid-transaction! (Non-Repeatable Read)",
-        metrics: { dirtyReads: 'Prevented ✅', repeatableReads: 'FAILED ⚠️', locking: 'None', state: 'Non-Repeatable Read' }
-      }
-    ]
+        log: 'Tx 2 queries balance again inside the SAME transaction. It now sees the newly committed value of 150. Tx 2 read different values mid-transaction! (Non-Repeatable Read)',
+        metrics: {
+          dirtyReads: 'Prevented ✅',
+          repeatableReads: 'FAILED ⚠️',
+          locking: 'None',
+          state: 'Non-Repeatable Read',
+        },
+      },
+    ],
   },
   SERIALIZABLE: {
     title: 'Serializable Isolation (Two-Phase Locking)',
     desc: 'Demonstrates Serializable isolation using Two-Phase Locking (2PL). Shared read locks block exclusive write requests completely, resolving concurrency conflicts in a strict serial sequence.',
     steps: [
       {
-        desc: "Initial State: Both Transactions Idle",
+        desc: 'Initial State: Both Transactions Idle',
         t1: 'Idle',
         t2: 'Idle',
         dbValue: 'bal: 100',
@@ -167,11 +220,16 @@ const acidQueries = {
         lock: false,
         edge1Active: false,
         edge2Active: false,
-        log: "System online. Serializable isolation guarantees absolute consistency.",
-        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Prevented', locking: '2PL Shared/Exclusive', state: 'Idle' }
+        log: 'System online. Serializable isolation guarantees absolute consistency.',
+        metrics: {
+          dirtyReads: 'Prevented',
+          repeatableReads: 'Prevented',
+          locking: '2PL Shared/Exclusive',
+          state: 'Idle',
+        },
       },
       {
-        desc: "Step 1: Transaction 1 Reads and Acquires Shared Lock",
+        desc: 'Step 1: Transaction 1 Reads and Acquires Shared Lock',
         t1: 'BEGIN & SELECT balance -> 100',
         t2: 'Idle',
         dbValue: 'bal: 100',
@@ -181,11 +239,16 @@ const acidQueries = {
         edge1Active: true,
         edge1Color: '#3b82f6',
         edge2Active: false,
-        log: "Tx 1 starts and reads row. Under Serializable 2PL, a Shared Read Lock is placed. Other transactions can read, but cannot modify this row.",
-        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Guaranteed', locking: 'Shared Lock Active', state: 'Shared Read Lock' }
+        log: 'Tx 1 starts and reads row. Under Serializable 2PL, a Shared Read Lock is placed. Other transactions can read, but cannot modify this row.',
+        metrics: {
+          dirtyReads: 'Prevented',
+          repeatableReads: 'Guaranteed',
+          locking: 'Shared Lock Active',
+          state: 'Shared Read Lock',
+        },
       },
       {
-        desc: "Step 2: Transaction 2 Attempts Update and Gets Blocked",
+        desc: 'Step 2: Transaction 2 Attempts Update and Gets Blocked',
         t1: 'Active (Holds Shared Lock)',
         t2: 'BEGIN & UPDATE balance = 150 (BLOCKED)',
         dbValue: 'bal: 100',
@@ -195,11 +258,16 @@ const acidQueries = {
         edge1Active: false,
         edge2Active: true,
         edge2Color: '#f59e0b',
-        log: "Tx 2 begins and attempts to write/update balance to 150. Since Tx 1 holds a Shared Lock, Tx 2 is BLOCKED and put to sleep.",
-        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Guaranteed', locking: 'Write Request Blocked', state: 'Tx 2 Blocked' }
+        log: 'Tx 2 begins and attempts to write/update balance to 150. Since Tx 1 holds a Shared Lock, Tx 2 is BLOCKED and put to sleep.',
+        metrics: {
+          dirtyReads: 'Prevented',
+          repeatableReads: 'Guaranteed',
+          locking: 'Write Request Blocked',
+          state: 'Tx 2 Blocked',
+        },
       },
       {
-        desc: "Step 3: Transaction 1 Commits and Releases Shared Lock",
+        desc: 'Step 3: Transaction 1 Commits and Releases Shared Lock',
         t1: 'COMMIT',
         t2: 'Active (Blocked Waiting...)',
         dbValue: 'bal: 100',
@@ -208,11 +276,16 @@ const acidQueries = {
         edge1Active: true,
         edge1Color: '#10b981',
         edge2Active: false,
-        log: "Tx 1 commits its transaction, successfully releasing its Shared Lock. The database engine wakes up Tx 2.",
-        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Guaranteed', locking: 'Waking Up Tx 2', state: 'Shared Lock Released' }
+        log: 'Tx 1 commits its transaction, successfully releasing its Shared Lock. The database engine wakes up Tx 2.',
+        metrics: {
+          dirtyReads: 'Prevented',
+          repeatableReads: 'Guaranteed',
+          locking: 'Waking Up Tx 2',
+          state: 'Shared Lock Released',
+        },
       },
       {
-        desc: "Step 4: Transaction 2 Acquires Exclusive Lock and Updates",
+        desc: 'Step 4: Transaction 2 Acquires Exclusive Lock and Updates',
         t1: 'Inactive',
         t2: 'UPDATE balance = 150 (SUCCESS)',
         dbValue: 'bal: 150 (Uncommitted)',
@@ -222,11 +295,16 @@ const acidQueries = {
         edge1Active: false,
         edge2Active: true,
         edge2Color: '#ff0055',
-        log: "Tx 2 is unblocked, immediately acquires an Exclusive write lock on Row #1, and writes balance of 150.",
-        metrics: { dirtyReads: 'Prevented', repeatableReads: 'Guaranteed', locking: 'Exclusive Lock Active', state: 'Exclusive Lock' }
+        log: 'Tx 2 is unblocked, immediately acquires an Exclusive write lock on Row #1, and writes balance of 150.',
+        metrics: {
+          dirtyReads: 'Prevented',
+          repeatableReads: 'Guaranteed',
+          locking: 'Exclusive Lock Active',
+          state: 'Exclusive Lock',
+        },
       },
       {
-        desc: "Step 5: Transaction 2 Commits and Finishes",
+        desc: 'Step 5: Transaction 2 Commits and Finishes',
         t1: 'Inactive',
         t2: 'COMMIT',
         dbValue: 'bal: 150 (Committed)',
@@ -235,26 +313,24 @@ const acidQueries = {
         edge1Active: false,
         edge2Active: true,
         edge2Color: '#10b981',
-        log: "Tx 2 commits, storing the balance of 150 permanently and releasing the exclusive lock. Strict serializable sequence complete!",
-        metrics: { dirtyReads: 'Prevented ✅', repeatableReads: 'Guaranteed ✅', locking: 'None', state: 'SUCCESS' }
-      }
-    ]
-  }
+        log: 'Tx 2 commits, storing the balance of 150 permanently and releasing the exclusive lock. Strict serializable sequence complete!',
+        metrics: {
+          dirtyReads: 'Prevented ✅',
+          repeatableReads: 'Guaranteed ✅',
+          locking: 'None',
+          state: 'SUCCESS',
+        },
+      },
+    ],
+  },
 };
 
 export default function AcidLab() {
   const [activeScenario, setActiveScenario] = useState('READ_COMMITTED');
   const scenarioData = acidQueries[activeScenario];
 
-  const { 
-    currentStep, 
-    stepData, 
-    isPlaying, 
-    setIsPlaying, 
-    nextStep, 
-    prevStep, 
-    reset 
-  } = useSimulationSteps(scenarioData.steps, 1800);
+  const { currentStep, stepData, isPlaying, setIsPlaying, nextStep, prevStep, reset } =
+    useSimulationSteps(scenarioData.steps, 1800);
 
   const [logs, setLogs] = useState([]);
 
@@ -265,28 +341,36 @@ export default function AcidLab() {
 
   useEffect(() => {
     if (stepData) {
-      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      setLogs(prev => [
+      const timestamp = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      setLogs((prev) => [
         {
           id: `${currentStep}-${Date.now()}-${Math.random()}`,
           text: stepData.log,
           type: stepData.lock ? 'error' : stepData.isSuccess ? 'success' : 'system',
-          timestamp
+          timestamp,
         },
-        ...prev
+        ...prev,
       ]);
     }
   }, [currentStep, stepData]);
 
   useEffect(() => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
     setLogs([
       {
         id: 'init',
         text: `ACID Lab loaded. Scenario initialized: ${scenarioData.title}`,
         type: 'write',
-        timestamp
-      }
+        timestamp,
+      },
     ]);
   }, [activeScenario, scenarioData.title]);
 
@@ -302,8 +386,8 @@ export default function AcidLab() {
         label: 'Transaction 1',
         status: currentStepData.t1,
         color: '#a855f7',
-        isInteractive: false
-      }
+        isInteractive: false,
+      },
     },
     {
       id: 'database',
@@ -315,12 +399,16 @@ export default function AcidLab() {
         color: currentStepData.dbColor,
         isInteractive: false,
         icon: currentStepData.lock ? (
-          <Lock 
-            size={18} 
-            className={currentStepData.lockType === 'shared' ? 'text-blue-400' : 'text-rose-500 animate-pulse'} 
+          <Lock
+            size={18}
+            className={
+              currentStepData.lockType === 'shared'
+                ? 'text-blue-400'
+                : 'text-rose-500 animate-pulse'
+            }
           />
-        ) : undefined
-      }
+        ) : undefined,
+      },
     },
     {
       id: 'client2',
@@ -330,9 +418,9 @@ export default function AcidLab() {
         label: 'Transaction 2',
         status: currentStepData.t2,
         color: '#38bdf8',
-        isInteractive: false
-      }
-    }
+        isInteractive: false,
+      },
+    },
   ];
 
   // Map animated connection packets
@@ -343,10 +431,10 @@ export default function AcidLab() {
       target: 'database',
       animated: currentStepData.edge1Active,
       style: {
-        stroke: currentStepData.edge1Active ? (currentStepData.edge1Color || '#a855f7') : '#334155',
+        stroke: currentStepData.edge1Active ? currentStepData.edge1Color || '#a855f7' : '#334155',
         strokeWidth: currentStepData.edge1Active ? 3 : 2,
-        transition: 'all 0.3s ease'
-      }
+        transition: 'all 0.3s ease',
+      },
     },
     {
       id: 'e-client2-db',
@@ -354,16 +442,15 @@ export default function AcidLab() {
       target: 'database',
       animated: currentStepData.edge2Active,
       style: {
-        stroke: currentStepData.edge2Active ? (currentStepData.edge2Color || '#38bdf8') : '#334155',
+        stroke: currentStepData.edge2Active ? currentStepData.edge2Color || '#38bdf8' : '#334155',
         strokeWidth: currentStepData.edge2Active ? 3 : 2,
-        transition: 'all 0.3s ease'
-      }
-    }
+        transition: 'all 0.3s ease',
+      },
+    },
   ];
 
   return (
     <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
-      
       {/* 1. Transaction Flow Visualizer Canvas */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -385,7 +472,6 @@ export default function AcidLab() {
 
       {/* 2. Educational Info Panel */}
       <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        
         <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
           <Layers className="text-cyan-400" size={24} /> ACID Transactions
         </h2>
@@ -394,17 +480,19 @@ export default function AcidLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          The <strong>A.C.I.D.</strong> properties guarantee that database transactions are processed reliably:
-          <br /><br />
-          • <strong>Atomicity</strong>: All operations succeed, or none do (rollback).
+          The <strong>A.C.I.D.</strong> properties guarantee that database transactions are
+          processed reliably:
           <br />
-          • <strong>Consistency</strong>: Database transitions from one valid state to another.
+          <br />• <strong>Atomicity</strong>: All operations succeed, or none do (rollback).
+          <br />• <strong>Consistency</strong>: Database transitions from one valid state to
+          another.
+          <br />• <strong>Isolation</strong>: Concurrent transactions do not interfere, controlled
+          via isolation levels.
+          <br />• <strong>Durability</strong>: Committed updates survive system crashes.
           <br />
-          • <strong>Isolation</strong>: Concurrent transactions do not interfere, controlled via isolation levels.
           <br />
-          • <strong>Durability</strong>: Committed updates survive system crashes.
-          <br /><br />
-          Adjust isolation levels to watch how locking and snapshot policies solve dirty reads, non-repeatable reads, and serializable block conflicts!
+          Adjust isolation levels to watch how locking and snapshot policies solve dirty reads,
+          non-repeatable reads, and serializable block conflicts!
         </p>
 
         {/* Live Safety Metrics */}
@@ -416,13 +504,25 @@ export default function AcidLab() {
           <div className="space-y-1.5 text-slate-300">
             <div className="flex justify-between">
               <span>Dirty Reads Protection:</span>
-              <span className={currentStepData?.metrics?.dirtyReads.includes('OCCURRED') ? 'text-rose-500 font-black' : 'text-emerald-400 font-bold'}>
+              <span
+                className={
+                  currentStepData?.metrics?.dirtyReads.includes('OCCURRED')
+                    ? 'text-rose-500 font-black'
+                    : 'text-emerald-400 font-bold'
+                }
+              >
                 {currentStepData?.metrics?.dirtyReads || 'Yes'}
               </span>
             </div>
             <div className="flex justify-between">
               <span>Repeatable Reads Isolation:</span>
-              <span className={currentStepData?.metrics?.repeatableReads.includes('FAILED') ? 'text-rose-500 font-black' : 'text-emerald-400 font-bold'}>
+              <span
+                className={
+                  currentStepData?.metrics?.repeatableReads.includes('FAILED')
+                    ? 'text-rose-500 font-black'
+                    : 'text-emerald-400 font-bold'
+                }
+              >
                 {currentStepData?.metrics?.repeatableReads || 'Yes'}
               </span>
             </div>
@@ -446,15 +546,19 @@ export default function AcidLab() {
         {/* Configuration / Scenarios */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Select Isolation Level</h4>
-            
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Select Isolation Level
+            </h4>
+
             <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">Concurrency Scenario</label>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Concurrency Scenario
+              </label>
               <ClientTabs
                 tabs={[
                   { id: 'DIRTY_READ', label: 'Read Uncommitted' },
                   { id: 'READ_COMMITTED', label: 'Read Committed' },
-                  { id: 'SERIALIZABLE', label: 'Serializable' }
+                  { id: 'SERIALIZABLE', label: 'Serializable' },
                 ]}
                 activeTab={activeScenario}
                 onTabChange={handleScenarioChange}
@@ -473,10 +577,16 @@ export default function AcidLab() {
             <button
               onClick={() => setIsPlaying(!isPlaying)}
               className={`flex-1 font-black py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
-                isPlaying ? 'bg-rose-500 hover:bg-rose-400 text-white animate-pulse' : 'bg-cyan-500 hover:bg-cyan-400 text-black'
+                isPlaying
+                  ? 'bg-rose-500 hover:bg-rose-400 text-white animate-pulse'
+                  : 'bg-cyan-500 hover:bg-cyan-400 text-black'
               }`}
             >
-              {isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+              {isPlaying ? (
+                <Pause size={14} fill="currentColor" />
+              ) : (
+                <Play size={14} fill="currentColor" />
+              )}
               {isPlaying ? 'Pause' : 'Auto Play'}
             </button>
             <button
@@ -499,7 +609,6 @@ export default function AcidLab() {
         <div className="flex-1 min-h-[150px]">
           <TerminalLog logs={logs} onClear={() => setLogs([])} maxH="h-44" />
         </div>
-
       </div>
     </div>
   );

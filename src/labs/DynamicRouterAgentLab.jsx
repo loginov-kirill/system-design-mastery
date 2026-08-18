@@ -3,33 +3,117 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Brain, Play, RotateCcw, Send, Sparkles, HelpCircle, Code, DollarSign, Database } from 'lucide-react';
+import {
+  Brain,
+  Play,
+  RotateCcw,
+  Send,
+  Sparkles,
+  HelpCircle,
+  Code,
+  DollarSign,
+  Database,
+} from 'lucide-react';
 
 const initialNodes = [
-  { id: 'client', type: 'client', data: { label: 'User Terminal', status: 'Idle', color: '#22d3ee' }, position: { x: 40, y: 190 } },
-  { id: 'router', type: 'proxy', data: { label: 'Dynamic Router Agent', subLabel: 'Semantic Intent Classifier', color: '#10b981', size: 100 }, position: { x: 240, y: 190 } },
-  { id: 'coder', type: 'server', data: { label: 'Coder Agent', subLabel: 'Domain specialist', color: '#3b82f6', icon: <Code size={20} /> }, position: { x: 480, y: 70 } },
-  { id: 'fintech', type: 'server', data: { label: 'Finance Agent', subLabel: 'Domain specialist', color: '#f59e0b', icon: <DollarSign size={20} /> }, position: { x: 480, y: 190 } },
-  { id: 'db_agent', type: 'server', data: { label: 'DB Query Agent', subLabel: 'Domain specialist', color: '#ec4899', icon: <Database size={20} /> }, position: { x: 480, y: 310 } }
+  {
+    id: 'client',
+    type: 'client',
+    data: { label: 'User Terminal', status: 'Idle', color: '#22d3ee' },
+    position: { x: 40, y: 190 },
+  },
+  {
+    id: 'router',
+    type: 'proxy',
+    data: {
+      label: 'Dynamic Router Agent',
+      subLabel: 'Semantic Intent Classifier',
+      color: '#10b981',
+      size: 100,
+    },
+    position: { x: 240, y: 190 },
+  },
+  {
+    id: 'coder',
+    type: 'server',
+    data: {
+      label: 'Coder Agent',
+      subLabel: 'Domain specialist',
+      color: '#3b82f6',
+      icon: <Code size={20} />,
+    },
+    position: { x: 480, y: 70 },
+  },
+  {
+    id: 'fintech',
+    type: 'server',
+    data: {
+      label: 'Finance Agent',
+      subLabel: 'Domain specialist',
+      color: '#f59e0b',
+      icon: <DollarSign size={20} />,
+    },
+    position: { x: 480, y: 190 },
+  },
+  {
+    id: 'db_agent',
+    type: 'server',
+    data: {
+      label: 'DB Query Agent',
+      subLabel: 'Domain specialist',
+      color: '#ec4899',
+      icon: <Database size={20} />,
+    },
+    position: { x: 480, y: 310 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-c-r', source: 'client', target: 'router', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
-  { id: 'e-r-co', source: 'router', target: 'coder', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-r-f', source: 'router', target: 'fintech', type: 'packetEdge', data: { color: '#f59e0b', packets: [] } },
-  { id: 'e-r-d', source: 'router', target: 'db_agent', type: 'packetEdge', data: { color: '#ec4899', packets: [] } }
+  {
+    id: 'e-c-r',
+    source: 'client',
+    target: 'router',
+    type: 'packetEdge',
+    data: { color: '#22d3ee', packets: [] },
+  },
+  {
+    id: 'e-r-co',
+    source: 'router',
+    target: 'coder',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
+  {
+    id: 'e-r-f',
+    source: 'router',
+    target: 'fintech',
+    type: 'packetEdge',
+    data: { color: '#f59e0b', packets: [] },
+  },
+  {
+    id: 'e-r-d',
+    source: 'router',
+    target: 'db_agent',
+    type: 'packetEdge',
+    data: { color: '#ec4899', packets: [] },
+  },
 ];
 
 export default function DynamicRouterAgentLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   const [selectedPrompt, setSelectedPrompt] = useState('CODE'); // 'CODE' | 'FINANCE' | 'DATABASE'
   const [isRunning, setIsRunning] = useState(false);
   const [confidenceScores, setConfidenceScores] = useState({ coder: 0, finance: 0, db: 0 });
-  
+
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Dynamic Router Agent Lab loaded. Dispatch prompts to witness real-time semantic query classification & specialized routing.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Dynamic Router Agent Lab loaded. Dispatch prompts to witness real-time semantic query classification & specialized routing.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -37,11 +121,14 @@ export default function DynamicRouterAgentLab() {
   const packetIdCounter = useRef(0);
 
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   const animate = useCallback(() => {
@@ -49,26 +136,26 @@ export default function DynamicRouterAgentLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.022;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.022;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -79,27 +166,32 @@ export default function DynamicRouterAgentLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   const getPromptText = () => {
-    if (selectedPrompt === 'CODE') return "Write a fast Python script to scrape HTML logs.";
-    if (selectedPrompt === 'FINANCE') return "Forecast our Q3 AWS server cloud bill margins.";
-    return "Query all users who logged in from Tokyo database.";
+    if (selectedPrompt === 'CODE') return 'Write a fast Python script to scrape HTML logs.';
+    if (selectedPrompt === 'FINANCE') return 'Forecast our Q3 AWS server cloud bill margins.';
+    return 'Query all users who logged in from Tokyo database.';
   };
 
   const handleRouteQuery = () => {
@@ -112,54 +204,75 @@ export default function DynamicRouterAgentLab() {
     updateNodeData('client', { status: 'Dispatched query...' });
 
     // Client -> Router
-    pushPacket('e-c-r', '#22d3ee', false, () => {
-      updateNodeData('router', { status: 'Classifying intent...' });
-      addLog(`[Router Agent] Analyzing query embeddings & lexical structure...`, 'system');
+    pushPacket(
+      'e-c-r',
+      '#22d3ee',
+      false,
+      () => {
+        updateNodeData('router', { status: 'Classifying intent...' });
+        addLog(`[Router Agent] Analyzing query embeddings & lexical structure...`, 'system');
 
-      setTimeout(() => {
-        let scores = { coder: 1, finance: 5, db: 4 };
-        let targetAgent = '';
-        let targetEdge = '';
-        let color = '#3b82f6';
+        setTimeout(() => {
+          let scores = { coder: 1, finance: 5, db: 4 };
+          let targetAgent = '';
+          let targetEdge = '';
+          let color = '#3b82f6';
 
-        if (selectedPrompt === 'CODE') {
-          scores = { coder: 98, finance: 1, db: 1 };
-          targetAgent = 'coder';
-          targetEdge = 'e-r-co';
-          color = '#3b82f6';
-        } else if (selectedPrompt === 'FINANCE') {
-          scores = { coder: 2, finance: 95, db: 3 };
-          targetAgent = 'fintech';
-          targetEdge = 'e-r-f';
-          color = '#f59e0b';
-        } else {
-          scores = { coder: 4, finance: 1, db: 95 };
-          targetAgent = 'db_agent';
-          targetEdge = 'e-r-d';
-          color = '#ec4899';
-        }
+          if (selectedPrompt === 'CODE') {
+            scores = { coder: 98, finance: 1, db: 1 };
+            targetAgent = 'coder';
+            targetEdge = 'e-r-co';
+            color = '#3b82f6';
+          } else if (selectedPrompt === 'FINANCE') {
+            scores = { coder: 2, finance: 95, db: 3 };
+            targetAgent = 'fintech';
+            targetEdge = 'e-r-f';
+            color = '#f59e0b';
+          } else {
+            scores = { coder: 4, finance: 1, db: 95 };
+            targetAgent = 'db_agent';
+            targetEdge = 'e-r-d';
+            color = '#ec4899';
+          }
 
-        setConfidenceScores(scores);
-        addLog(`[Router Agent] Classification complete! Scores -> Coder: ${scores.coder}%, Finance: ${scores.finance}%, DB: ${scores.db}%`, 'success');
-        updateNodeData('router', { status: `Routed to ${targetAgent}` });
+          setConfidenceScores(scores);
+          addLog(
+            `[Router Agent] Classification complete! Scores -> Coder: ${scores.coder}%, Finance: ${scores.finance}%, DB: ${scores.db}%`,
+            'success'
+          );
+          updateNodeData('router', { status: `Routed to ${targetAgent}` });
 
-        // Forward to the specialized agent
-        pushPacket(targetEdge, color, false, () => {
-          updateNodeData(targetAgent, { status: 'Synthesizing response...' });
-          addLog(`[${targetAgent === 'coder' ? 'Coder Agent' : targetAgent === 'fintech' ? 'Finance Agent' : 'DB Agent'}] Processing domain logic...`, 'info');
+          // Forward to the specialized agent
+          pushPacket(
+            targetEdge,
+            color,
+            false,
+            () => {
+              updateNodeData(targetAgent, { status: 'Synthesizing response...' });
+              addLog(
+                `[${targetAgent === 'coder' ? 'Coder Agent' : targetAgent === 'fintech' ? 'Finance Agent' : 'DB Agent'}] Processing domain logic...`,
+                'info'
+              );
 
-          setTimeout(() => {
-            addLog(`[${targetAgent === 'coder' ? 'Coder Agent' : targetAgent === 'fintech' ? 'Finance Agent' : 'DB Agent'}] Task complete. Sending structured payload back to client.`, 'success');
-            updateNodeData(targetAgent, { status: 'Idle' });
-            updateNodeData('client', { status: 'Received answer!' });
-            updateNodeData('router', { status: 'Idle' });
-            setIsRunning(false);
-          }, 1200);
-        }, 'specialist_task', 0.025);
-
-      }, 1200);
-
-    }, 'USER_PROMPT', 0.025);
+              setTimeout(() => {
+                addLog(
+                  `[${targetAgent === 'coder' ? 'Coder Agent' : targetAgent === 'fintech' ? 'Finance Agent' : 'DB Agent'}] Task complete. Sending structured payload back to client.`,
+                  'success'
+                );
+                updateNodeData(targetAgent, { status: 'Idle' });
+                updateNodeData('client', { status: 'Received answer!' });
+                updateNodeData('router', { status: 'Idle' });
+                setIsRunning(false);
+              }, 1200);
+            },
+            'specialist_task',
+            0.025
+          );
+        }, 1200);
+      },
+      'USER_PROMPT',
+      0.025
+    );
   };
 
   const handleReset = () => {
@@ -168,7 +281,12 @@ export default function DynamicRouterAgentLab() {
     setEdges(initialEdges);
     setConfidenceScores({ coder: 0, finance: 0, db: 0 });
     setLogs([
-      { id: 'reset', text: "Dynamic Router Agent environment reset.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+      {
+        id: 'reset',
+        text: 'Dynamic Router Agent environment reset.',
+        type: 'system',
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
     setIsRunning(false);
   };
@@ -199,7 +317,7 @@ export default function DynamicRouterAgentLab() {
           <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
             <Sparkles size={12} /> Semantic Router Confidence
           </div>
-          
+
           <div className="space-y-1.5 text-[10px]">
             <div className="space-y-1">
               <div className="flex justify-between">
@@ -207,7 +325,10 @@ export default function DynamicRouterAgentLab() {
                 <span className="text-blue-400 font-bold">{confidenceScores.coder}%</span>
               </div>
               <div className="w-full h-1 bg-slate-900 rounded-sm">
-                <div style={{ width: `${confidenceScores.coder}%` }} className="h-full bg-blue-500 transition-all duration-500" />
+                <div
+                  style={{ width: `${confidenceScores.coder}%` }}
+                  className="h-full bg-blue-500 transition-all duration-500"
+                />
               </div>
             </div>
 
@@ -217,7 +338,10 @@ export default function DynamicRouterAgentLab() {
                 <span className="text-yellow-400 font-bold">{confidenceScores.finance}%</span>
               </div>
               <div className="w-full h-1 bg-slate-900 rounded-sm">
-                <div style={{ width: `${confidenceScores.finance}%` }} className="h-full bg-yellow-500 transition-all duration-500" />
+                <div
+                  style={{ width: `${confidenceScores.finance}%` }}
+                  className="h-full bg-yellow-500 transition-all duration-500"
+                />
               </div>
             </div>
 
@@ -227,7 +351,10 @@ export default function DynamicRouterAgentLab() {
                 <span className="text-pink-500 font-bold">{confidenceScores.db}%</span>
               </div>
               <div className="w-full h-1 bg-slate-900 rounded-sm">
-                <div style={{ width: `${confidenceScores.db}%` }} className="h-full bg-pink-500 transition-all duration-500" />
+                <div
+                  style={{ width: `${confidenceScores.db}%` }}
+                  className="h-full bg-pink-500 transition-all duration-500"
+                />
               </div>
             </div>
           </div>
@@ -244,28 +371,34 @@ export default function DynamicRouterAgentLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          In advanced multi-agent orchestrations, generic Large Language Models (LLMs) often struggle when tasked with diverse, domain-heavy problems. 
-          <br /><br />
-          The <strong>Dynamic Router Agent Pattern</strong> solves this. It acts as an intelligent semantic dispatcher. When a prompt arrives, the Router runs classification (lexical or vector-similarity matching) to dynamically identify the specialized domain agent (e.g. Coder, Accountant, SQL Writer) best suited for the query, routing the prompt instantly with maximum confidence.
+          In advanced multi-agent orchestrations, generic Large Language Models (LLMs) often
+          struggle when tasked with diverse, domain-heavy problems.
+          <br />
+          <br />
+          The <strong>Dynamic Router Agent Pattern</strong> solves this. It acts as an intelligent
+          semantic dispatcher. When a prompt arrives, the Router runs classification (lexical or
+          vector-similarity matching) to dynamically identify the specialized domain agent (e.g.
+          Coder, Accountant, SQL Writer) best suited for the query, routing the prompt instantly
+          with maximum confidence.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Choose User Prompt</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Choose User Prompt
+            </h4>
             <div className="space-y-2">
               <ClientTabs
                 tabs={[
                   { id: 'CODE', label: 'Code Prompt' },
-                  { id: 'FINANCE', label: 'Finance Prompt' }
+                  { id: 'FINANCE', label: 'Finance Prompt' },
                 ]}
                 activeTab={selectedPrompt}
                 onTabChange={(tab) => !isRunning && setSelectedPrompt(tab)}
               />
               <ClientTabs
-                tabs={[
-                  { id: 'DATABASE', label: 'Database Prompt' }
-                ]}
+                tabs={[{ id: 'DATABASE', label: 'Database Prompt' }]}
                 activeTab={selectedPrompt}
                 onTabChange={(tab) => !isRunning && setSelectedPrompt(tab)}
               />

@@ -3,7 +3,18 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Layers, Play, RefreshCw, Send, Sliders, Server, Cpu, Database, HelpCircle, ShieldAlert } from 'lucide-react';
+import {
+  Layers,
+  Play,
+  RefreshCw,
+  Send,
+  Sliders,
+  Server,
+  Cpu,
+  Database,
+  HelpCircle,
+  ShieldAlert,
+} from 'lucide-react';
 
 export default function SagaOrchestrationLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -19,7 +30,12 @@ export default function SagaOrchestrationLab() {
   const [inventoryState, setInventoryState] = useState('IN_STOCK'); // 'IN_STOCK' | 'RESERVED' | 'RESTORED' | 'OUT_OF_STOCK'
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Saga Orchestration engine active. Central coordinator waiting for client orders.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Saga Orchestration engine active. Central coordinator waiting for client orders.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -28,11 +44,14 @@ export default function SagaOrchestrationLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -43,7 +62,7 @@ export default function SagaOrchestrationLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -61,9 +80,9 @@ export default function SagaOrchestrationLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -77,21 +96,26 @@ export default function SagaOrchestrationLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
@@ -100,64 +124,108 @@ export default function SagaOrchestrationLab() {
       {
         id: 'client_app',
         type: 'client',
-        data: { label: 'Web Checkout Client', subLabel: 'Triggering Order Checkout', color: '#22d3ee', isInteractive: true },
-        position: { x: 40, y: 190 }
+        data: {
+          label: 'Web Checkout Client',
+          subLabel: 'Triggering Order Checkout',
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 40, y: 190 },
       },
       // Central Saga Orchestrator Coordinator
       {
         id: 'orchestrator',
         type: 'proxy',
-        data: { 
-          label: 'Saga Orchestrator', 
-          subLabel: isRunning ? '⚡ Managing Workflow... ⚙️' : 'Status: Listening 💤', 
-          color: '#10b981', 
-          size: 100, 
-          isInteractive: true 
+        data: {
+          label: 'Saga Orchestrator',
+          subLabel: isRunning ? '⚡ Managing Workflow... ⚙️' : 'Status: Listening 💤',
+          color: '#10b981',
+          size: 100,
+          isInteractive: true,
         },
-        position: { x: 260, y: 190 }
+        position: { x: 260, y: 190 },
       },
       // Participant microservices
       {
         id: 'order_service',
         type: 'server',
-        data: { 
-          label: 'Order Service', 
-          subLabel: `State: [${orderState}]`, 
-          color: orderState === 'CONFIRMED' ? '#10b981' : orderState === 'CANCELLED' ? '#f43f5e' : '#3b82f6', 
-          isInteractive: true 
+        data: {
+          label: 'Order Service',
+          subLabel: `State: [${orderState}]`,
+          color:
+            orderState === 'CONFIRMED'
+              ? '#10b981'
+              : orderState === 'CANCELLED'
+                ? '#f43f5e'
+                : '#3b82f6',
+          isInteractive: true,
         },
-        position: { x: 550, y: 50 }
+        position: { x: 550, y: 50 },
       },
       {
         id: 'payment_service',
         type: 'server',
-        data: { 
-          label: 'Payment Service', 
-          subLabel: `State: [${paymentState}]`, 
-          color: paymentState === 'PAID' ? '#10b981' : paymentState === 'FAILED' ? '#f43f5e' : '#3b82f6', 
-          isInteractive: true 
+        data: {
+          label: 'Payment Service',
+          subLabel: `State: [${paymentState}]`,
+          color:
+            paymentState === 'PAID' ? '#10b981' : paymentState === 'FAILED' ? '#f43f5e' : '#3b82f6',
+          isInteractive: true,
         },
-        position: { x: 550, y: 190 }
+        position: { x: 550, y: 190 },
       },
       {
         id: 'inventory_service',
         type: 'server',
-        data: { 
-          label: 'Inventory Service', 
-          subLabel: `State: [${inventoryState}]`, 
-          color: inventoryState === 'RESERVED' ? '#10b981' : inventoryState === 'OUT_OF_STOCK' ? '#f43f5e' : '#3b82f6', 
-          isInteractive: true 
+        data: {
+          label: 'Inventory Service',
+          subLabel: `State: [${inventoryState}]`,
+          color:
+            inventoryState === 'RESERVED'
+              ? '#10b981'
+              : inventoryState === 'OUT_OF_STOCK'
+                ? '#f43f5e'
+                : '#3b82f6',
+          isInteractive: true,
         },
-        position: { x: 550, y: 330 }
-      }
+        position: { x: 550, y: 330 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-orch', source: 'client_app', target: 'orchestrator', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      
-      { id: 'e-orch-order', source: 'orchestrator', target: 'order_service', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#10b981', packets: [] } },
-      { id: 'e-orch-payment', source: 'orchestrator', target: 'payment_service', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#10b981', packets: [] } },
-      { id: 'e-orch-inventory', source: 'orchestrator', target: 'inventory_service', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#10b981', packets: [] } },
+      {
+        id: 'e-client-orch',
+        source: 'client_app',
+        target: 'orchestrator',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+
+      {
+        id: 'e-orch-order',
+        source: 'orchestrator',
+        target: 'order_service',
+        type: 'packetEdge',
+        style: { stroke: '#10b981' },
+        data: { color: '#10b981', packets: [] },
+      },
+      {
+        id: 'e-orch-payment',
+        source: 'orchestrator',
+        target: 'payment_service',
+        type: 'packetEdge',
+        style: { stroke: '#10b981' },
+        data: { color: '#10b981', packets: [] },
+      },
+      {
+        id: 'e-orch-inventory',
+        source: 'orchestrator',
+        target: 'inventory_service',
+        type: 'packetEdge',
+        style: { stroke: '#10b981' },
+        data: { color: '#10b981', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -169,132 +237,260 @@ export default function SagaOrchestrationLab() {
     if (isRunning) return;
     setIsRunning(true);
 
-    addLog("[Client] Initiated POST /orders checkout request.", "read");
+    addLog('[Client] Initiated POST /orders checkout request.', 'read');
     updateNodeData('client_app', { subLabel: 'Submitting...' });
 
     // Client -> Orchestrator
     pushPacket('e-client-orch', '#22d3ee', false, () => {
-      addLog("[Orchestrator] Core Saga workflow started. Step 1: Request Order Service to create order.", "system");
+      addLog(
+        '[Orchestrator] Core Saga workflow started. Step 1: Request Order Service to create order.',
+        'system'
+      );
       updateNodeData('orchestrator', { subLabel: '1. CreateOrder (pending)' });
 
       // Step 1: Orchestrator -> Order Service (Create Pending Order)
-      pushPacket('e-orch-order', '#10b981', false, () => {
-        setOrderState('PENDING');
-        addLog("[Order Service] Created pending order record #109 (unpaid).", "success");
+      pushPacket(
+        'e-orch-order',
+        '#10b981',
+        false,
+        () => {
+          setOrderState('PENDING');
+          addLog('[Order Service] Created pending order record #109 (unpaid).', 'success');
 
-        // Order Service -> Orchestrator response
-        pushPacket('e-orch-order', '#10b981', true, () => {
-          addLog("[Orchestrator] Step 1 successful. Step 2: Request Payment Service to process payment.", "system");
-          updateNodeData('orchestrator', { subLabel: '2. ProcessPayment ($49)' });
+          // Order Service -> Orchestrator response
+          pushPacket('e-orch-order', '#10b981', true, () => {
+            addLog(
+              '[Orchestrator] Step 1 successful. Step 2: Request Payment Service to process payment.',
+              'system'
+            );
+            updateNodeData('orchestrator', { subLabel: '2. ProcessPayment ($49)' });
 
-          if (scenario === 'SAGA_COMPENSATE_PAYMENT') {
-            // Payment Failure Path
-            setTimeout(() => {
-              pushPacket('e-orch-payment', '#10b981', false, () => {
-                setPaymentState('FAILED');
-                addLog("❌ [Payment Service] Payment failed: Insufficient funds ($0.00 balance).", "error");
+            if (scenario === 'SAGA_COMPENSATE_PAYMENT') {
+              // Payment Failure Path
+              setTimeout(() => {
+                pushPacket(
+                  'e-orch-payment',
+                  '#10b981',
+                  false,
+                  () => {
+                    setPaymentState('FAILED');
+                    addLog(
+                      '❌ [Payment Service] Payment failed: Insufficient funds ($0.00 balance).',
+                      'error'
+                    );
 
-                pushPacket('e-orch-payment', '#f43f5e', true, () => {
-                  addLog("[Orchestrator] Step 2 FAILED! Initiating compensating rollback transaction...", "error");
-                  updateNodeData('orchestrator', { subLabel: '⚠️ Failure! Compensating... ⚠️' });
+                    pushPacket('e-orch-payment', '#f43f5e', true, () => {
+                      addLog(
+                        '[Orchestrator] Step 2 FAILED! Initiating compensating rollback transaction...',
+                        'error'
+                      );
+                      updateNodeData('orchestrator', {
+                        subLabel: '⚠️ Failure! Compensating... ⚠️',
+                      });
 
-                  // Compensate: Orchestrator -> Order Service (Cancel Order)
-                  pushPacket('e-orch-order', '#f43f5e', false, () => {
-                    setOrderState('CANCELLED');
-                    addLog("[Order Service] Compensation: Cancelled order #109 safely.", "success");
-
-                    pushPacket('e-orch-order', '#10b981', true, () => {
-                      addLog("[Orchestrator] Saga compensating rollback successfully executed. Transaction aborted.", "error");
-                      
-                      pushPacket('e-client-orch', '#f43f5e', true, () => {
-                        updateNodeData('client_app', { subLabel: 'Checkout Failed' });
-                        setIsRunning(false);
-                      }, '400 PAYMENT_FAILED');
-                    });
-                  }, 'CANCEL_ORDER');
-                });
-              }, 'AUTHORIZE_CARD');
-            }, 800);
-            return;
-          }
-
-          // Happy Path for Payment
-          pushPacket('e-orch-payment', '#10b981', false, () => {
-            setPaymentState('PAID');
-            addLog("[Payment Service] Payment authorized successfully. Charged $49.00.", "success");
-
-            pushPacket('e-orch-payment', '#10b981', true, () => {
-              addLog("[Orchestrator] Step 2 successful. Step 3: Request Inventory Service to reserve stock.", "system");
-              updateNodeData('orchestrator', { subLabel: '3. ReserveStock (1x)' });
-
-              if (scenario === 'SAGA_COMPENSATE_INVENTORY') {
-                // Inventory Out Of Stock Path
-                pushPacket('e-orch-inventory', '#10b981', false, () => {
-                  setInventoryState('OUT_OF_STOCK');
-                  addLog("❌ [Inventory Service] Reservation failed: Item is out of stock.", "error");
-
-                  pushPacket('e-orch-inventory', '#f43f5e', true, () => {
-                    addLog("[Orchestrator] Step 3 FAILED! Initiating cascading compensating rollbacks...", "error");
-                    updateNodeData('orchestrator', { subLabel: '⚠️ Failure! Rolling back Payment... ⚠️' });
-
-                    // Rollback Step 1: Refund Payment
-                    pushPacket('e-orch-payment', '#f43f5e', false, () => {
-                      setPaymentState('REFUNDED');
-                      addLog("[Payment Service] Compensation: Refunded $49.00 payment.", "success");
-
-                      pushPacket('e-orch-payment', '#10b981', true, () => {
-                        updateNodeData('orchestrator', { subLabel: '⚠️ Rolling back Order... ⚠️' });
-
-                        // Rollback Step 2: Cancel Order
-                        pushPacket('e-orch-order', '#f43f5e', false, () => {
+                      // Compensate: Orchestrator -> Order Service (Cancel Order)
+                      pushPacket(
+                        'e-orch-order',
+                        '#f43f5e',
+                        false,
+                        () => {
                           setOrderState('CANCELLED');
-                          addLog("[Order Service] Compensation: Cancelled order #109 safely.", "success");
+                          addLog(
+                            '[Order Service] Compensation: Cancelled order #109 safely.',
+                            'success'
+                          );
 
                           pushPacket('e-orch-order', '#10b981', true, () => {
-                            addLog("[Orchestrator] Saga cascading rollback completed. System state consistent.", "error");
+                            addLog(
+                              '[Orchestrator] Saga compensating rollback successfully executed. Transaction aborted.',
+                              'error'
+                            );
 
-                            pushPacket('e-client-orch', '#f43f5e', true, () => {
-                              updateNodeData('client_app', { subLabel: 'Checkout Failed' });
-                              setIsRunning(false);
-                            }, '400 OUT_OF_STOCK');
+                            pushPacket(
+                              'e-client-orch',
+                              '#f43f5e',
+                              true,
+                              () => {
+                                updateNodeData('client_app', { subLabel: 'Checkout Failed' });
+                                setIsRunning(false);
+                              },
+                              '400 PAYMENT_FAILED'
+                            );
                           });
-                        }, 'CANCEL_ORDER');
-                      });
-                    }, 'REFUND_CARD');
-                  });
-                }, 'RESERVE_1x');
-                return;
-              }
-
-              // Step 3 Happy Path: Reserve Stock
-              pushPacket('e-orch-inventory', '#10b981', false, () => {
-                setInventoryState('RESERVED');
-                addLog("[Inventory Service] Reserved 1x item in stock.", "success");
-
-                pushPacket('e-orch-inventory', '#10b981', true, () => {
-                  addLog("[Orchestrator] Step 3 successful. Step 4: Request Order Service to confirm order.", "system");
-                  updateNodeData('orchestrator', { subLabel: '4. ConfirmOrder' });
-
-                  // Step 4: Confirm Order
-                  pushPacket('e-orch-order', '#10b981', false, () => {
-                    setOrderState('CONFIRMED');
-                    addLog("[Order Service] Order status committed to CONFIRMED. Transaction complete.", "success");
-
-                    pushPacket('e-orch-order', '#10b981', true, () => {
-                      addLog("[Orchestrator] Saga transaction committed successfully across all microservices!", "success");
-
-                      pushPacket('e-client-orch', '#10b981', true, () => {
-                        updateNodeData('client_app', { subLabel: 'Checkout Complete!' });
-                        setIsRunning(false);
-                      }, '201 Created');
+                        },
+                        'CANCEL_ORDER'
+                      );
                     });
-                  }, 'CONFIRM_ORDER');
+                  },
+                  'AUTHORIZE_CARD'
+                );
+              }, 800);
+              return;
+            }
+
+            // Happy Path for Payment
+            pushPacket(
+              'e-orch-payment',
+              '#10b981',
+              false,
+              () => {
+                setPaymentState('PAID');
+                addLog(
+                  '[Payment Service] Payment authorized successfully. Charged $49.00.',
+                  'success'
+                );
+
+                pushPacket('e-orch-payment', '#10b981', true, () => {
+                  addLog(
+                    '[Orchestrator] Step 2 successful. Step 3: Request Inventory Service to reserve stock.',
+                    'system'
+                  );
+                  updateNodeData('orchestrator', { subLabel: '3. ReserveStock (1x)' });
+
+                  if (scenario === 'SAGA_COMPENSATE_INVENTORY') {
+                    // Inventory Out Of Stock Path
+                    pushPacket(
+                      'e-orch-inventory',
+                      '#10b981',
+                      false,
+                      () => {
+                        setInventoryState('OUT_OF_STOCK');
+                        addLog(
+                          '❌ [Inventory Service] Reservation failed: Item is out of stock.',
+                          'error'
+                        );
+
+                        pushPacket('e-orch-inventory', '#f43f5e', true, () => {
+                          addLog(
+                            '[Orchestrator] Step 3 FAILED! Initiating cascading compensating rollbacks...',
+                            'error'
+                          );
+                          updateNodeData('orchestrator', {
+                            subLabel: '⚠️ Failure! Rolling back Payment... ⚠️',
+                          });
+
+                          // Rollback Step 1: Refund Payment
+                          pushPacket(
+                            'e-orch-payment',
+                            '#f43f5e',
+                            false,
+                            () => {
+                              setPaymentState('REFUNDED');
+                              addLog(
+                                '[Payment Service] Compensation: Refunded $49.00 payment.',
+                                'success'
+                              );
+
+                              pushPacket('e-orch-payment', '#10b981', true, () => {
+                                updateNodeData('orchestrator', {
+                                  subLabel: '⚠️ Rolling back Order... ⚠️',
+                                });
+
+                                // Rollback Step 2: Cancel Order
+                                pushPacket(
+                                  'e-orch-order',
+                                  '#f43f5e',
+                                  false,
+                                  () => {
+                                    setOrderState('CANCELLED');
+                                    addLog(
+                                      '[Order Service] Compensation: Cancelled order #109 safely.',
+                                      'success'
+                                    );
+
+                                    pushPacket('e-orch-order', '#10b981', true, () => {
+                                      addLog(
+                                        '[Orchestrator] Saga cascading rollback completed. System state consistent.',
+                                        'error'
+                                      );
+
+                                      pushPacket(
+                                        'e-client-orch',
+                                        '#f43f5e',
+                                        true,
+                                        () => {
+                                          updateNodeData('client_app', {
+                                            subLabel: 'Checkout Failed',
+                                          });
+                                          setIsRunning(false);
+                                        },
+                                        '400 OUT_OF_STOCK'
+                                      );
+                                    });
+                                  },
+                                  'CANCEL_ORDER'
+                                );
+                              });
+                            },
+                            'REFUND_CARD'
+                          );
+                        });
+                      },
+                      'RESERVE_1x'
+                    );
+                    return;
+                  }
+
+                  // Step 3 Happy Path: Reserve Stock
+                  pushPacket(
+                    'e-orch-inventory',
+                    '#10b981',
+                    false,
+                    () => {
+                      setInventoryState('RESERVED');
+                      addLog('[Inventory Service] Reserved 1x item in stock.', 'success');
+
+                      pushPacket('e-orch-inventory', '#10b981', true, () => {
+                        addLog(
+                          '[Orchestrator] Step 3 successful. Step 4: Request Order Service to confirm order.',
+                          'system'
+                        );
+                        updateNodeData('orchestrator', { subLabel: '4. ConfirmOrder' });
+
+                        // Step 4: Confirm Order
+                        pushPacket(
+                          'e-orch-order',
+                          '#10b981',
+                          false,
+                          () => {
+                            setOrderState('CONFIRMED');
+                            addLog(
+                              '[Order Service] Order status committed to CONFIRMED. Transaction complete.',
+                              'success'
+                            );
+
+                            pushPacket('e-orch-order', '#10b981', true, () => {
+                              addLog(
+                                '[Orchestrator] Saga transaction committed successfully across all microservices!',
+                                'success'
+                              );
+
+                              pushPacket(
+                                'e-client-orch',
+                                '#10b981',
+                                true,
+                                () => {
+                                  updateNodeData('client_app', { subLabel: 'Checkout Complete!' });
+                                  setIsRunning(false);
+                                },
+                                '201 Created'
+                              );
+                            });
+                          },
+                          'CONFIRM_ORDER'
+                        );
+                      });
+                    },
+                    'RESERVE_1x'
+                  );
                 });
-              }, 'RESERVE_1x');
-            });
-          }, 'AUTHORIZE_CARD');
-        });
-      }, 'CREATE_ORDER');
+              },
+              'AUTHORIZE_CARD'
+            );
+          });
+        },
+        'CREATE_ORDER'
+      );
     });
   };
 
@@ -304,7 +500,7 @@ export default function SagaOrchestrationLab() {
     setPaymentState('UNPAID');
     setInventoryState('IN_STOCK');
     setIsRunning(false);
-    addLog("Saga Orchestration state reset.", "system");
+    addLog('Saga Orchestration state reset.', 'system');
   };
 
   return (
@@ -330,7 +526,9 @@ export default function SagaOrchestrationLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">Saga Orchestration</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Saga Orchestration
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#10b981] rounded-full inline-block" />
             <span className="text-slate-300">Central Orchestrator (Coordinates flow)</span>
@@ -352,43 +550,67 @@ export default function SagaOrchestrationLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Distributed transactions cannot use standard database locks across networks (which violates microservice autonomy). The <strong>Saga Orchestration Pattern</strong> solves this by using a centralized <strong>Orchestrator</strong> that commands participants sequentially. If a step fails, the orchestrator triggers <strong>compensating rollback transactions</strong> in reverse order to restore consistency.
+          Distributed transactions cannot use standard database locks across networks (which
+          violates microservice autonomy). The <strong>Saga Orchestration Pattern</strong> solves
+          this by using a centralized <strong>Orchestrator</strong> that commands participants
+          sequentially. If a step fails, the orchestrator triggers{' '}
+          <strong>compensating rollback transactions</strong> in reverse order to restore
+          consistency.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Saga Scenario</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Saga Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'SAGA_SUCCESS', label: 'Happy Path' },
                 { id: 'SAGA_COMPENSATE_PAYMENT', label: 'Payment Fail' },
-                { id: 'SAGA_COMPENSATE_INVENTORY', label: 'Inventory Fail' }
+                { id: 'SAGA_COMPENSATE_INVENTORY', label: 'Inventory Fail' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched Saga scenario to: ${tab === 'SAGA_SUCCESS' ? 'Success (Happy Path)' : tab === 'SAGA_COMPENSATE_PAYMENT' ? 'Payment failure (1-step compensation)' : 'Inventory failure (multi-step cascading compensation)'}.`, 'system');
+                  addLog(
+                    `Switched Saga scenario to: ${tab === 'SAGA_SUCCESS' ? 'Success (Happy Path)' : tab === 'SAGA_COMPENSATE_PAYMENT' ? 'Payment failure (1-step compensation)' : 'Inventory failure (multi-step cascading compensation)'}.`,
+                    'system'
+                  );
                 }
               }}
             />
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">Saga Execution Diagnostics</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              Saga Execution Diagnostics
+            </h4>
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-slate-500">Order Service state:</span>
-                <span className={`font-bold ${orderState === 'CONFIRMED' ? 'text-emerald-400' : orderState === 'CANCELLED' ? 'text-rose-500' : 'text-blue-400'}`}>{orderState}</span>
+                <span
+                  className={`font-bold ${orderState === 'CONFIRMED' ? 'text-emerald-400' : orderState === 'CANCELLED' ? 'text-rose-500' : 'text-blue-400'}`}
+                >
+                  {orderState}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Payment Service state:</span>
-                <span className={`font-bold ${paymentState === 'PAID' ? 'text-emerald-400' : paymentState === 'FAILED' ? 'text-rose-500' : 'text-blue-400'}`}>{paymentState}</span>
+                <span
+                  className={`font-bold ${paymentState === 'PAID' ? 'text-emerald-400' : paymentState === 'FAILED' ? 'text-rose-500' : 'text-blue-400'}`}
+                >
+                  {paymentState}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Inventory Service state:</span>
-                <span className={`font-bold ${inventoryState === 'RESERVED' ? 'text-emerald-400' : inventoryState === 'OUT_OF_STOCK' ? 'text-rose-500' : 'text-blue-400'}`}>{inventoryState}</span>
+                <span
+                  className={`font-bold ${inventoryState === 'RESERVED' ? 'text-emerald-400' : inventoryState === 'OUT_OF_STOCK' ? 'text-rose-500' : 'text-blue-400'}`}
+                >
+                  {inventoryState}
+                </span>
               </div>
             </div>
 

@@ -6,30 +6,84 @@ import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import { Zap, HelpCircle, Brain, Database, RefreshCw, Send } from 'lucide-react';
 
 const initialNodes = [
-  { id: 'client', type: 'client', data: { label: 'Client (User Browser)', status: 'Idle', color: '#22d3ee' }, position: { x: 40, y: 160 } },
-  { id: 'orch', type: 'proxy', data: { label: 'RAG Orchestrator', subLabel: 'Enriches Prompt', color: '#10b981', size: 100 }, position: { x: 270, y: 140 } },
-  { id: 'embed', type: 'service', data: { label: 'Embedding Model', subLabel: 'text-embedding-004', color: '#facc15' }, position: { x: 255, y: 340 } },
-  { id: 'vdb', type: 'db', data: { label: 'Vector DB (Qdrant)', subLabel: '12,500 Vectors', color: '#a855f7' }, position: { x: 500, y: 340 } },
-  { id: 'llm', type: 'server', data: { label: 'LLM Node (Gemini)', subLabel: 'gemini-1.5-flash', color: '#3b82f6' }, position: { x: 500, y: 140 } }
+  {
+    id: 'client',
+    type: 'client',
+    data: { label: 'Client (User Browser)', status: 'Idle', color: '#22d3ee' },
+    position: { x: 40, y: 160 },
+  },
+  {
+    id: 'orch',
+    type: 'proxy',
+    data: { label: 'RAG Orchestrator', subLabel: 'Enriches Prompt', color: '#10b981', size: 100 },
+    position: { x: 270, y: 140 },
+  },
+  {
+    id: 'embed',
+    type: 'service',
+    data: { label: 'Embedding Model', subLabel: 'text-embedding-004', color: '#facc15' },
+    position: { x: 255, y: 340 },
+  },
+  {
+    id: 'vdb',
+    type: 'db',
+    data: { label: 'Vector DB (Qdrant)', subLabel: '12,500 Vectors', color: '#a855f7' },
+    position: { x: 500, y: 340 },
+  },
+  {
+    id: 'llm',
+    type: 'server',
+    data: { label: 'LLM Node (Gemini)', subLabel: 'gemini-1.5-flash', color: '#3b82f6' },
+    position: { x: 500, y: 140 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-c-o', source: 'client', target: 'orch', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
-  { id: 'e-o-e', source: 'orch', target: 'embed', type: 'packetEdge', data: { color: '#facc15', packets: [] } },
-  { id: 'e-o-v', source: 'orch', target: 'vdb', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
-  { id: 'e-o-l', source: 'orch', target: 'llm', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } }
+  {
+    id: 'e-c-o',
+    source: 'client',
+    target: 'orch',
+    type: 'packetEdge',
+    data: { color: '#22d3ee', packets: [] },
+  },
+  {
+    id: 'e-o-e',
+    source: 'orch',
+    target: 'embed',
+    type: 'packetEdge',
+    data: { color: '#facc15', packets: [] },
+  },
+  {
+    id: 'e-o-v',
+    source: 'orch',
+    target: 'vdb',
+    type: 'packetEdge',
+    data: { color: '#a855f7', packets: [] },
+  },
+  {
+    id: 'e-o-l',
+    source: 'orch',
+    target: 'llm',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
 ];
 
 export default function RagLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   // Scenario tab: 'UNGROUNDED' | 'RAG_GROUNDED'
   const [scenario, setScenario] = useState('RAG_GROUNDED');
   const [isRunning, setIsRunning] = useState(false);
   const [query, setQuery] = useState("What is Alice's account subscription rate?");
   const [logs, setLogs] = useState([
-    { id: 'init', text: "RAG Pipeline Lab initialized. Select a scenario and click 'Run Simulation'.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: "RAG Pipeline Lab initialized. Select a scenario and click 'Run Simulation'.",
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -38,11 +92,14 @@ export default function RagLab() {
 
   // Helper to add logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -51,26 +108,26 @@ export default function RagLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.02;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.02;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -81,21 +138,26 @@ export default function RagLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   const handleRun = () => {
@@ -106,99 +168,211 @@ export default function RagLab() {
     updateNodeData('client', { status: 'Sending query...' });
 
     // Client -> Orchestrator
-    pushPacket('e-c-o', '#22d3ee', false, () => {
+    pushPacket(
+      'e-c-o',
+      '#22d3ee',
+      false,
+      () => {
         updateNodeData('client', { status: 'Awaiting response...' });
-        
-        if (scenario === 'UNGROUNDED') {
-            // Ungrounded RAG - bypass retrieval and go straight to LLM
-            addLog("Ungrounded Scenario: Bypassing embedding and vector search. Routing raw prompt directly to LLM.", "system");
-            updateNodeData('orch', { status: 'Routing raw prompt' });
-            
-            pushPacket('e-o-l', '#3b82f6', false, () => {
-                updateNodeData('orch', { status: 'Generating answer...' });
-                updateNodeData('llm', { status: 'Computing inference...' });
-                addLog("LLM is processing prompt without grounding documents.", "system");
-                
-                setTimeout(() => {
-                    updateNodeData('llm', { status: 'Completed' });
-                    // LLM -> Orchestrator
-                    pushPacket('e-o-l', '#3b82f6', true, () => {
-                        updateNodeData('orch', { status: 'Formatting answer' });
-                        // Orchestrator -> Client
-                        pushPacket('e-c-o', '#ff0055', true, () => {
-                            updateNodeData('client', { status: 'Answer: Hallucinated!' });
-                            updateNodeData('orch', { status: 'Idle' });
-                            updateNodeData('llm', { status: 'Idle' });
-                            addLog("Error: LLM hallucinated response: 'I do not have access to real-time client account subscription files.'", "error");
-                            setIsRunning(false);
-                        }, 'ERR', 0.02);
-                    }, 'ERR', 0.02);
-                }, 1500);
-            }, 'REQ', 0.025);
 
+        if (scenario === 'UNGROUNDED') {
+          // Ungrounded RAG - bypass retrieval and go straight to LLM
+          addLog(
+            'Ungrounded Scenario: Bypassing embedding and vector search. Routing raw prompt directly to LLM.',
+            'system'
+          );
+          updateNodeData('orch', { status: 'Routing raw prompt' });
+
+          pushPacket(
+            'e-o-l',
+            '#3b82f6',
+            false,
+            () => {
+              updateNodeData('orch', { status: 'Generating answer...' });
+              updateNodeData('llm', { status: 'Computing inference...' });
+              addLog('LLM is processing prompt without grounding documents.', 'system');
+
+              setTimeout(() => {
+                updateNodeData('llm', { status: 'Completed' });
+                // LLM -> Orchestrator
+                pushPacket(
+                  'e-o-l',
+                  '#3b82f6',
+                  true,
+                  () => {
+                    updateNodeData('orch', { status: 'Formatting answer' });
+                    // Orchestrator -> Client
+                    pushPacket(
+                      'e-c-o',
+                      '#ff0055',
+                      true,
+                      () => {
+                        updateNodeData('client', { status: 'Answer: Hallucinated!' });
+                        updateNodeData('orch', { status: 'Idle' });
+                        updateNodeData('llm', { status: 'Idle' });
+                        addLog(
+                          "Error: LLM hallucinated response: 'I do not have access to real-time client account subscription files.'",
+                          'error'
+                        );
+                        setIsRunning(false);
+                      },
+                      'ERR',
+                      0.02
+                    );
+                  },
+                  'ERR',
+                  0.02
+                );
+              }, 1500);
+            },
+            'REQ',
+            0.025
+          );
         } else {
-            // Grounded RAG scenario
-            addLog("Grounded Scenario: Forwarding text query to text-embedding-004 model to generate dense semantic vector.", "system");
-            updateNodeData('orch', { status: 'Embedding query...' });
-            
-            // Orchestrator -> Embedding Server
-            pushPacket('e-o-e', '#facc15', false, () => {
-                updateNodeData('embed', { status: 'Computing vector float32...' });
-                addLog("Embedding model converted string query into a 768-dimension coordinate vector.", "success");
-                
-                setTimeout(() => {
-                    updateNodeData('embed', { status: 'Idle' });
-                    // Embedding Server -> Orchestrator (reverse)
-                    pushPacket('e-o-e', '#facc15', true, () => {
-                        updateNodeData('orch', { status: 'Querying Vector DB' });
-                        addLog("Vector query coordinates retrieved. Initiating cosine similarity distance search inside Vector DB.", "replicate");
-                        
-                        // Orchestrator -> Vector DB
-                        pushPacket('e-o-v', '#a855f7', false, () => {
-                            updateNodeData('vdb', { status: 'Computing Cosine Similarity...' });
-                            addLog("Qdrant index scanned: Found 1 matching document chunk with similarity score: 0.94", "success");
-                            
-                            setTimeout(() => {
-                                updateNodeData('vdb', { status: 'Idle' });
-                                // Vector DB -> Orchestrator (reverse)
-                                pushPacket('e-o-v', '#a855f7', true, () => {
-                                    addLog("Context retrieved: 'Document #409: Alice is on the premium subscription tier ($19.99/mo).'", "write");
-                                    updateNodeData('orch', { status: 'Augmenting Prompt' });
-                                    addLog("Prompt augmented: Injected document context into system prompt instructions.", "system");
-                                    
+          // Grounded RAG scenario
+          addLog(
+            'Grounded Scenario: Forwarding text query to text-embedding-004 model to generate dense semantic vector.',
+            'system'
+          );
+          updateNodeData('orch', { status: 'Embedding query...' });
+
+          // Orchestrator -> Embedding Server
+          pushPacket(
+            'e-o-e',
+            '#facc15',
+            false,
+            () => {
+              updateNodeData('embed', { status: 'Computing vector float32...' });
+              addLog(
+                'Embedding model converted string query into a 768-dimension coordinate vector.',
+                'success'
+              );
+
+              setTimeout(() => {
+                updateNodeData('embed', { status: 'Idle' });
+                // Embedding Server -> Orchestrator (reverse)
+                pushPacket(
+                  'e-o-e',
+                  '#facc15',
+                  true,
+                  () => {
+                    updateNodeData('orch', { status: 'Querying Vector DB' });
+                    addLog(
+                      'Vector query coordinates retrieved. Initiating cosine similarity distance search inside Vector DB.',
+                      'replicate'
+                    );
+
+                    // Orchestrator -> Vector DB
+                    pushPacket(
+                      'e-o-v',
+                      '#a855f7',
+                      false,
+                      () => {
+                        updateNodeData('vdb', { status: 'Computing Cosine Similarity...' });
+                        addLog(
+                          'Qdrant index scanned: Found 1 matching document chunk with similarity score: 0.94',
+                          'success'
+                        );
+
+                        setTimeout(() => {
+                          updateNodeData('vdb', { status: 'Idle' });
+                          // Vector DB -> Orchestrator (reverse)
+                          pushPacket(
+                            'e-o-v',
+                            '#a855f7',
+                            true,
+                            () => {
+                              addLog(
+                                "Context retrieved: 'Document #409: Alice is on the premium subscription tier ($19.99/mo).'",
+                                'write'
+                              );
+                              updateNodeData('orch', { status: 'Augmenting Prompt' });
+                              addLog(
+                                'Prompt augmented: Injected document context into system prompt instructions.',
+                                'system'
+                              );
+
+                              setTimeout(() => {
+                                updateNodeData('orch', { status: 'Sending grounded prompt' });
+
+                                // Orchestrator -> LLM
+                                pushPacket(
+                                  'e-o-l',
+                                  '#3b82f6',
+                                  false,
+                                  () => {
+                                    updateNodeData('llm', {
+                                      status: 'Processing Grounded Prompt...',
+                                    });
+                                    addLog(
+                                      'LLM processes query grounded with retrieved context document.',
+                                      'system'
+                                    );
+
                                     setTimeout(() => {
-                                        updateNodeData('orch', { status: 'Sending grounded prompt' });
-                                        
-                                        // Orchestrator -> LLM
-                                        pushPacket('e-o-l', '#3b82f6', false, () => {
-                                            updateNodeData('llm', { status: 'Processing Grounded Prompt...' });
-                                            addLog("LLM processes query grounded with retrieved context document.", "system");
-                                            
-                                            setTimeout(() => {
-                                                updateNodeData('llm', { status: 'Idle' });
-                                                // LLM -> Orchestrator (reverse)
-                                                pushPacket('e-o-l', '#3b82f6', true, () => {
-                                                    updateNodeData('orch', { status: 'Formatting grounded response' });
-                                                    
-                                                    // Orchestrator -> Client
-                                                    pushPacket('e-c-o', '#10b981', true, () => {
-                                                        updateNodeData('client', { status: 'Answer: Grounded!' });
-                                                        updateNodeData('orch', { status: 'Idle' });
-                                                        addLog("Success! Client received verified answer: 'Alice's premium subscription rate is $19.99/mo.'", "success");
-                                                        setIsRunning(false);
-                                                    }, '200 OK', 0.025);
-                                                }, 'GEN', 0.025);
-                                            }, 1500);
-                                        }, 'PROMPT', 0.025);
-                                    }, 800);
-                                }, 'DOCS', 0.025);
-                            }, 1000);
-                        }, 'VECTOR', 0.025);
-                    }, 'VEC', 0.025);
-                }, 1000);
-            }, 'REQ', 0.025);
+                                      updateNodeData('llm', { status: 'Idle' });
+                                      // LLM -> Orchestrator (reverse)
+                                      pushPacket(
+                                        'e-o-l',
+                                        '#3b82f6',
+                                        true,
+                                        () => {
+                                          updateNodeData('orch', {
+                                            status: 'Formatting grounded response',
+                                          });
+
+                                          // Orchestrator -> Client
+                                          pushPacket(
+                                            'e-c-o',
+                                            '#10b981',
+                                            true,
+                                            () => {
+                                              updateNodeData('client', {
+                                                status: 'Answer: Grounded!',
+                                              });
+                                              updateNodeData('orch', { status: 'Idle' });
+                                              addLog(
+                                                "Success! Client received verified answer: 'Alice's premium subscription rate is $19.99/mo.'",
+                                                'success'
+                                              );
+                                              setIsRunning(false);
+                                            },
+                                            '200 OK',
+                                            0.025
+                                          );
+                                        },
+                                        'GEN',
+                                        0.025
+                                      );
+                                    }, 1500);
+                                  },
+                                  'PROMPT',
+                                  0.025
+                                );
+                              }, 800);
+                            },
+                            'DOCS',
+                            0.025
+                          );
+                        }, 1000);
+                      },
+                      'VECTOR',
+                      0.025
+                    );
+                  },
+                  'VEC',
+                  0.025
+                );
+              }, 1000);
+            },
+            'REQ',
+            0.025
+          );
         }
-    }, 'REQ', 0.025);
+      },
+      'REQ',
+      0.025
+    );
   };
 
   const handleReset = () => {
@@ -206,7 +380,12 @@ export default function RagLab() {
     setNodes(initialNodes);
     setEdges(initialEdges);
     setLogs([
-      { id: 'reset', text: "Simulator reset. Choose scenario to simulate.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+      {
+        id: 'reset',
+        text: 'Simulator reset. Choose scenario to simulate.',
+        type: 'system',
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
     setIsRunning(false);
   };
@@ -243,31 +422,40 @@ export default function RagLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Large Language Models (LLMs) are frozen in time post-training and lack private, real-time knowledge. <strong>Retrieval-Augmented Generation (RAG)</strong> solves this by converting text into high-dimensional embedding vectors, searching a vector database for relevant documents, and injecting that context directly into the prompt before query inference.
+          Large Language Models (LLMs) are frozen in time post-training and lack private, real-time
+          knowledge. <strong>Retrieval-Augmented Generation (RAG)</strong> solves this by converting
+          text into high-dimensional embedding vectors, searching a vector database for relevant
+          documents, and injecting that context directly into the prompt before query inference.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Configuration</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Configuration
+            </h4>
             <div className="space-y-3">
               <div>
-                <label className="text-[10px] text-slate-500 font-mono block mb-1">User Query</label>
-                <input 
-                  type="text" 
+                <label className="text-[10px] text-slate-500 font-mono block mb-1">
+                  User Query
+                </label>
+                <input
+                  type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   disabled={isRunning}
                   className="w-full bg-[#050510] border border-slate-800 rounded px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500"
                 />
               </div>
-              
+
               <div>
-                <label className="text-[10px] text-slate-500 font-mono block mb-1">Orchestration Mode</label>
+                <label className="text-[10px] text-slate-500 font-mono block mb-1">
+                  Orchestration Mode
+                </label>
                 <ClientTabs
                   tabs={[
                     { id: 'RAG_GROUNDED', label: 'Grounded RAG' },
-                    { id: 'UNGROUNDED', label: 'Ungrounded' }
+                    { id: 'UNGROUNDED', label: 'Ungrounded' },
                   ]}
                   activeTab={scenario}
                   onTabChange={(tab) => !isRunning && setScenario(tab)}
@@ -277,7 +465,9 @@ export default function RagLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Simulation Controls</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Simulation Controls
+            </h4>
             <div className="flex gap-2">
               <button
                 onClick={handleRun}

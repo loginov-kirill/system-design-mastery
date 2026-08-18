@@ -3,7 +3,16 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Send, Play, RefreshCw, Layers, Database, Server, HelpCircle, Activity } from 'lucide-react';
+import {
+  Send,
+  Play,
+  RefreshCw,
+  Layers,
+  Database,
+  Server,
+  HelpCircle,
+  Activity,
+} from 'lucide-react';
 
 export default function SagaChoreographyLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -19,7 +28,12 @@ export default function SagaChoreographyLab() {
   const [inventoryState, setInventoryState] = useState('IN_STOCK'); // 'IN_STOCK' | 'RESERVED' | 'RESTORED' | 'OUT_OF_STOCK'
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Saga Choreography engine online. Participant services listening on Event Bus topics.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Saga Choreography engine online. Participant services listening on Event Bus topics.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -28,11 +42,14 @@ export default function SagaChoreographyLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -43,7 +60,7 @@ export default function SagaChoreographyLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -61,9 +78,9 @@ export default function SagaChoreographyLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -77,21 +94,26 @@ export default function SagaChoreographyLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
@@ -100,65 +122,115 @@ export default function SagaChoreographyLab() {
       {
         id: 'client_app',
         type: 'client',
-        data: { label: 'User Browser', subLabel: 'Checkout submitter', color: '#22d3ee', isInteractive: true },
-        position: { x: 30, y: 190 }
+        data: {
+          label: 'User Browser',
+          subLabel: 'Checkout submitter',
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
       },
       // Order Service
       {
         id: 'order_service',
         type: 'server',
-        data: { 
-          label: 'Order Service', 
-          subLabel: `State: [${orderState}]`, 
-          color: orderState === 'CONFIRMED' ? '#10b981' : orderState === 'CANCELLED' ? '#f43f5e' : '#3b82f6', 
-          isInteractive: true 
+        data: {
+          label: 'Order Service',
+          subLabel: `State: [${orderState}]`,
+          color:
+            orderState === 'CONFIRMED'
+              ? '#10b981'
+              : orderState === 'CANCELLED'
+                ? '#f43f5e'
+                : '#3b82f6',
+          isInteractive: true,
         },
-        position: { x: 230, y: 50 }
+        position: { x: 230, y: 50 },
       },
       // Decentralized Message Event Broker (Kafka)
       {
         id: 'event_broker',
         type: 'proxy',
-        data: { label: 'Apache Kafka Broker', subLabel: 'Saga Event Bus', color: '#10b981', size: 95, isInteractive: true },
-        position: { x: 420, y: 190 }
+        data: {
+          label: 'Apache Kafka Broker',
+          subLabel: 'Saga Event Bus',
+          color: '#10b981',
+          size: 95,
+          isInteractive: true,
+        },
+        position: { x: 420, y: 190 },
       },
       // Payment Service
       {
         id: 'payment_service',
         type: 'server',
-        data: { 
-          label: 'Payment Service', 
-          subLabel: `State: [${paymentState}]`, 
-          color: paymentState === 'PAID' ? '#10b981' : paymentState === 'FAILED' ? '#f43f5e' : '#3b82f6', 
-          isInteractive: true 
+        data: {
+          label: 'Payment Service',
+          subLabel: `State: [${paymentState}]`,
+          color:
+            paymentState === 'PAID' ? '#10b981' : paymentState === 'FAILED' ? '#f43f5e' : '#3b82f6',
+          isInteractive: true,
         },
-        position: { x: 610, y: 310 }
+        position: { x: 610, y: 310 },
       },
       // Inventory Service
       {
         id: 'inventory_service',
         type: 'server',
-        data: { 
-          label: 'Inventory Service', 
-          subLabel: `State: [${inventoryState}]`, 
-          color: inventoryState === 'RESERVED' ? '#10b981' : inventoryState === 'OUT_OF_STOCK' ? '#f43f5e' : '#3b82f6', 
-          isInteractive: true 
+        data: {
+          label: 'Inventory Service',
+          subLabel: `State: [${inventoryState}]`,
+          color:
+            inventoryState === 'RESERVED'
+              ? '#10b981'
+              : inventoryState === 'OUT_OF_STOCK'
+                ? '#f43f5e'
+                : '#3b82f6',
+          isInteractive: true,
         },
-        position: { x: 610, y: 50 }
-      }
+        position: { x: 610, y: 50 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-order', source: 'client_app', target: 'order_service', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      
+      {
+        id: 'e-client-order',
+        source: 'client_app',
+        target: 'order_service',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+
       // Order Service <-> Broker
-      { id: 'e-order-broker', source: 'order_service', target: 'event_broker', type: 'packetEdge', style: { stroke: '#3b82f6' }, data: { color: '#3b82f6', packets: [] } },
-      
+      {
+        id: 'e-order-broker',
+        source: 'order_service',
+        target: 'event_broker',
+        type: 'packetEdge',
+        style: { stroke: '#3b82f6' },
+        data: { color: '#3b82f6', packets: [] },
+      },
+
       // Broker <-> Payment Service
-      { id: 'e-broker-payment', source: 'event_broker', target: 'payment_service', type: 'packetEdge', style: { stroke: '#a855f7' }, data: { color: '#a855f7', packets: [] } },
-      
+      {
+        id: 'e-broker-payment',
+        source: 'event_broker',
+        target: 'payment_service',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7' },
+        data: { color: '#a855f7', packets: [] },
+      },
+
       // Broker <-> Inventory Service
-      { id: 'e-broker-inventory', source: 'event_broker', target: 'inventory_service', type: 'packetEdge', style: { stroke: '#ec4899' }, data: { color: '#ec4899', packets: [] } },
+      {
+        id: 'e-broker-inventory',
+        source: 'event_broker',
+        target: 'inventory_service',
+        type: 'packetEdge',
+        style: { stroke: '#ec4899' },
+        data: { color: '#ec4899', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -170,131 +242,233 @@ export default function SagaChoreographyLab() {
     if (isRunning) return;
     setIsRunning(true);
 
-    addLog("[Client] Submitted POST /orders checkout trigger.", "read");
+    addLog('[Client] Submitted POST /orders checkout trigger.', 'read');
     updateNodeData('client_app', { subLabel: 'Checkout submitted...' });
 
     // 1. Client -> Order Service
     pushPacket('e-client-order', '#22d3ee', false, () => {
       setOrderState('PENDING');
-      addLog("[Order Service] Created pending order locally. Publishing 'OrderCreated' event.", "success");
+      addLog(
+        "[Order Service] Created pending order locally. Publishing 'OrderCreated' event.",
+        'success'
+      );
       updateNodeData('order_service', { subLabel: 'Saved pending order' });
 
       // 2. Order Service -> Broker (Publish OrderCreated)
-      pushPacket('e-order-broker', '#3b82f6', false, () => {
-        addLog("[Event Bus] Topic 'orders': Appended event 'OrderCreated' (ID: #109). Broadcasting to subscribers.", "system");
+      pushPacket(
+        'e-order-broker',
+        '#3b82f6',
+        false,
+        () => {
+          addLog(
+            "[Event Bus] Topic 'orders': Appended event 'OrderCreated' (ID: #109). Broadcasting to subscribers.",
+            'system'
+          );
 
-        // 3. Broker -> Payment Service (Subscribed to OrderCreated)
-        pushPacket('e-broker-payment', '#a855f7', false, () => {
-          addLog("[Payment Service] Detected 'OrderCreated'. Charging customer card balance ($49.00)...", "system");
-          updateNodeData('payment_service', { subLabel: 'Processing payment...' });
+          // 3. Broker -> Payment Service (Subscribed to OrderCreated)
+          pushPacket('e-broker-payment', '#a855f7', false, () => {
+            addLog(
+              "[Payment Service] Detected 'OrderCreated'. Charging customer card balance ($49.00)...",
+              'system'
+            );
+            updateNodeData('payment_service', { subLabel: 'Processing payment...' });
 
-          if (scenario === 'CHOREO_COMPENSATE_PAYMENT') {
-            // Payment failure path
-            setTimeout(() => {
-              setPaymentState('FAILED');
-              addLog("❌ [Payment Service] Transaction Failed: Insufficient funds. Publishing 'PaymentFailed' event.", "error");
+            if (scenario === 'CHOREO_COMPENSATE_PAYMENT') {
+              // Payment failure path
+              setTimeout(() => {
+                setPaymentState('FAILED');
+                addLog(
+                  "❌ [Payment Service] Transaction Failed: Insufficient funds. Publishing 'PaymentFailed' event.",
+                  'error'
+                );
 
-              // Payment -> Broker (Publish PaymentFailed)
-              pushPacket('e-broker-payment', '#f43f5e', true, () => {
-                addLog("[Event Bus] Topic 'payments': Appended 'PaymentFailed'. Fanout broadcasting to subscribers.", "system");
+                // Payment -> Broker (Publish PaymentFailed)
+                pushPacket(
+                  'e-broker-payment',
+                  '#f43f5e',
+                  true,
+                  () => {
+                    addLog(
+                      "[Event Bus] Topic 'payments': Appended 'PaymentFailed'. Fanout broadcasting to subscribers.",
+                      'system'
+                    );
 
-                // Broker -> Order Service (Subscribed to PaymentFailed)
-                pushPacket('e-order-broker', '#f43f5e', true, () => {
-                  setOrderState('CANCELLED');
-                  addLog("[Order Service] Detected 'PaymentFailed'. Compensation: Cancelled local order #109 safely.", "success");
-                  updateNodeData('order_service', { subLabel: 'Order CANCELLED' });
+                    // Broker -> Order Service (Subscribed to PaymentFailed)
+                    pushPacket('e-order-broker', '#f43f5e', true, () => {
+                      setOrderState('CANCELLED');
+                      addLog(
+                        "[Order Service] Detected 'PaymentFailed'. Compensation: Cancelled local order #109 safely.",
+                        'success'
+                      );
+                      updateNodeData('order_service', { subLabel: 'Order CANCELLED' });
 
-                  // Confirm back to client
-                  pushPacket('e-client-order', '#f43f5e', true, () => {
-                    updateNodeData('client_app', { subLabel: 'Checkout Aborted' });
-                    setIsRunning(false);
-                  }, '400 PAY_FAIL');
-                });
-              }, 'PAY_FAILED');
-            }, 1000);
-            return;
-          }
-
-          // Payment Success Path
-          setTimeout(() => {
-            setPaymentState('PAID');
-            addLog("[Payment Service] Charged successfully! Publishing 'PaymentProcessed' event.", "success");
-            updateNodeData('payment_service', { subLabel: 'Payment PAID' });
-
-            // Payment -> Broker (Publish PaymentProcessed)
-            pushPacket('e-broker-payment', '#10b981', true, () => {
-              addLog("[Event Bus] Topic 'payments': Appended 'PaymentProcessed'. Broadcasting to subscribers.", "system");
-
-              // Broker -> Inventory Service (Subscribed to PaymentProcessed)
-              pushPacket('e-broker-inventory', '#ec4899', false, () => {
-                addLog("[Inventory Service] Detected 'PaymentProcessed'. Reserving 1x stock item...", "system");
-                updateNodeData('inventory_service', { subLabel: 'Reserving stock...' });
-
-                if (scenario === 'CHOREO_COMPENSATE_INVENTORY') {
-                  // Inventory Out Of Stock Path
-                  setTimeout(() => {
-                    setInventoryState('OUT_OF_STOCK');
-                    addLog("❌ [Inventory Service] Reservation Failed: Item out of stock. Publishing 'StockReservationFailed' event.", "error");
-                    updateNodeData('inventory_service', { subLabel: 'Stock OUT_OF_STOCK' });
-
-                    // Inventory -> Broker (Publish StockReservationFailed)
-                    pushPacket('e-broker-inventory', '#f43f5e', true, () => {
-                      addLog("[Event Bus] Topic 'inventory': Appended 'StockReservationFailed'. Broadcasting parallel compensations.", "system");
-
-                      // Parallel Compensations: Broker -> Payment Service & Order Service
-                      // 1. Broker -> Payment Service (Compensate: Refund card)
-                      pushPacket('e-broker-payment', '#f43f5e', false, () => {
-                        setPaymentState('REFUNDED');
-                        addLog("[Payment Service] Detected 'StockReservationFailed'. Compensation: Refunding $49.00.", "success");
-                        updateNodeData('payment_service', { subLabel: 'Refunded PAID' });
-                      }, 'REFUND_CARD');
-
-                      // 2. Broker -> Order Service (Compensate: Cancel Order)
-                      pushPacket('e-order-broker', '#f43f5e', true, () => {
-                        setOrderState('CANCELLED');
-                        addLog("[Order Service] Detected 'StockReservationFailed'. Compensation: Cancelling order.", "success");
-                        updateNodeData('order_service', { subLabel: 'Order CANCELLED' });
-
-                        // Return back failure
-                        pushPacket('e-client-order', '#f43f5e', true, () => {
-                          updateNodeData('client_app', { subLabel: 'Checkout Failed' });
+                      // Confirm back to client
+                      pushPacket(
+                        'e-client-order',
+                        '#f43f5e',
+                        true,
+                        () => {
+                          updateNodeData('client_app', { subLabel: 'Checkout Aborted' });
                           setIsRunning(false);
-                        }, '400 NO_STOCK');
-                      });
-                    }, 'STOCK_FAILED');
-                  }, 1000);
-                  return;
-                }
-
-                // Inventory Success
-                setTimeout(() => {
-                  setInventoryState('RESERVED');
-                  addLog("[Inventory Service] Reserved 1x item. Publishing 'StockReserved' event.", "success");
-                  updateNodeData('inventory_service', { subLabel: 'Stock RESERVED' });
-
-                  // Inventory -> Broker (Publish StockReserved)
-                  pushPacket('e-broker-inventory', '#10b981', true, () => {
-                    addLog("[Event Bus] Topic 'inventory': Appended 'StockReserved'. Broadcasting to subscribers.", "system");
-
-                    // Broker -> Order Service (Subscribed to StockReserved)
-                    pushPacket('e-order-broker', '#10b981', true, () => {
-                      setOrderState('CONFIRMED');
-                      addLog("[Order Service] Detected 'StockReserved'. Local order status committed to CONFIRMED.", "success");
-                      updateNodeData('order_service', { subLabel: 'Order CONFIRMED' });
-
-                      // Reply success back to client
-                      pushPacket('e-client-order', '#10b981', true, () => {
-                        updateNodeData('client_app', { subLabel: 'Checkout Successful!' });
-                        setIsRunning(false);
-                      }, '201 Created');
+                        },
+                        '400 PAY_FAIL'
+                      );
                     });
-                  }, 'STOCK_RESERVED');
-                }, 1000);
-              });
-            }, 'PAY_PROCESSED');
-          }, 1000);
-        });
-      }, 'ORDER_CREATED');
+                  },
+                  'PAY_FAILED'
+                );
+              }, 1000);
+              return;
+            }
+
+            // Payment Success Path
+            setTimeout(() => {
+              setPaymentState('PAID');
+              addLog(
+                "[Payment Service] Charged successfully! Publishing 'PaymentProcessed' event.",
+                'success'
+              );
+              updateNodeData('payment_service', { subLabel: 'Payment PAID' });
+
+              // Payment -> Broker (Publish PaymentProcessed)
+              pushPacket(
+                'e-broker-payment',
+                '#10b981',
+                true,
+                () => {
+                  addLog(
+                    "[Event Bus] Topic 'payments': Appended 'PaymentProcessed'. Broadcasting to subscribers.",
+                    'system'
+                  );
+
+                  // Broker -> Inventory Service (Subscribed to PaymentProcessed)
+                  pushPacket('e-broker-inventory', '#ec4899', false, () => {
+                    addLog(
+                      "[Inventory Service] Detected 'PaymentProcessed'. Reserving 1x stock item...",
+                      'system'
+                    );
+                    updateNodeData('inventory_service', { subLabel: 'Reserving stock...' });
+
+                    if (scenario === 'CHOREO_COMPENSATE_INVENTORY') {
+                      // Inventory Out Of Stock Path
+                      setTimeout(() => {
+                        setInventoryState('OUT_OF_STOCK');
+                        addLog(
+                          "❌ [Inventory Service] Reservation Failed: Item out of stock. Publishing 'StockReservationFailed' event.",
+                          'error'
+                        );
+                        updateNodeData('inventory_service', { subLabel: 'Stock OUT_OF_STOCK' });
+
+                        // Inventory -> Broker (Publish StockReservationFailed)
+                        pushPacket(
+                          'e-broker-inventory',
+                          '#f43f5e',
+                          true,
+                          () => {
+                            addLog(
+                              "[Event Bus] Topic 'inventory': Appended 'StockReservationFailed'. Broadcasting parallel compensations.",
+                              'system'
+                            );
+
+                            // Parallel Compensations: Broker -> Payment Service & Order Service
+                            // 1. Broker -> Payment Service (Compensate: Refund card)
+                            pushPacket(
+                              'e-broker-payment',
+                              '#f43f5e',
+                              false,
+                              () => {
+                                setPaymentState('REFUNDED');
+                                addLog(
+                                  "[Payment Service] Detected 'StockReservationFailed'. Compensation: Refunding $49.00.",
+                                  'success'
+                                );
+                                updateNodeData('payment_service', { subLabel: 'Refunded PAID' });
+                              },
+                              'REFUND_CARD'
+                            );
+
+                            // 2. Broker -> Order Service (Compensate: Cancel Order)
+                            pushPacket('e-order-broker', '#f43f5e', true, () => {
+                              setOrderState('CANCELLED');
+                              addLog(
+                                "[Order Service] Detected 'StockReservationFailed'. Compensation: Cancelling order.",
+                                'success'
+                              );
+                              updateNodeData('order_service', { subLabel: 'Order CANCELLED' });
+
+                              // Return back failure
+                              pushPacket(
+                                'e-client-order',
+                                '#f43f5e',
+                                true,
+                                () => {
+                                  updateNodeData('client_app', { subLabel: 'Checkout Failed' });
+                                  setIsRunning(false);
+                                },
+                                '400 NO_STOCK'
+                              );
+                            });
+                          },
+                          'STOCK_FAILED'
+                        );
+                      }, 1000);
+                      return;
+                    }
+
+                    // Inventory Success
+                    setTimeout(() => {
+                      setInventoryState('RESERVED');
+                      addLog(
+                        "[Inventory Service] Reserved 1x item. Publishing 'StockReserved' event.",
+                        'success'
+                      );
+                      updateNodeData('inventory_service', { subLabel: 'Stock RESERVED' });
+
+                      // Inventory -> Broker (Publish StockReserved)
+                      pushPacket(
+                        'e-broker-inventory',
+                        '#10b981',
+                        true,
+                        () => {
+                          addLog(
+                            "[Event Bus] Topic 'inventory': Appended 'StockReserved'. Broadcasting to subscribers.",
+                            'system'
+                          );
+
+                          // Broker -> Order Service (Subscribed to StockReserved)
+                          pushPacket('e-order-broker', '#10b981', true, () => {
+                            setOrderState('CONFIRMED');
+                            addLog(
+                              "[Order Service] Detected 'StockReserved'. Local order status committed to CONFIRMED.",
+                              'success'
+                            );
+                            updateNodeData('order_service', { subLabel: 'Order CONFIRMED' });
+
+                            // Reply success back to client
+                            pushPacket(
+                              'e-client-order',
+                              '#10b981',
+                              true,
+                              () => {
+                                updateNodeData('client_app', { subLabel: 'Checkout Successful!' });
+                                setIsRunning(false);
+                              },
+                              '201 Created'
+                            );
+                          });
+                        },
+                        'STOCK_RESERVED'
+                      );
+                    }, 1000);
+                  });
+                },
+                'PAY_PROCESSED'
+              );
+            }, 1000);
+          });
+        },
+        'ORDER_CREATED'
+      );
     });
   };
 
@@ -304,7 +478,7 @@ export default function SagaChoreographyLab() {
     setPaymentState('UNPAID');
     setInventoryState('IN_STOCK');
     setIsRunning(false);
-    addLog("Saga Choreography state reset.", "system");
+    addLog('Saga Choreography state reset.', 'system');
   };
 
   return (
@@ -330,10 +504,14 @@ export default function SagaChoreographyLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">Saga Choreography</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Saga Choreography
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#10b981] rounded-full inline-block animate-pulse" />
-            <span className="text-emerald-400 font-bold">Pub/Sub Broker Event Bus (Loose Coupling)</span>
+            <span className="text-emerald-400 font-bold">
+              Pub/Sub Broker Event Bus (Loose Coupling)
+            </span>
           </div>
           <div className="flex items-center gap-2 text-slate-400">
             <span>Decentralized: Nodes trigger dynamically on event topics</span>
@@ -351,43 +529,66 @@ export default function SagaChoreographyLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Centralized orchestrators introduce a single point of dependency. The <strong>Saga Choreography Pattern</strong> solves this by using decentralized reactive integration. Participants publish and subscribe to topics on a central <strong>Event Bus (Kafka/RabbitMQ)</strong>, triggering local transactions or parallel compensations entirely reactively.
+          Centralized orchestrators introduce a single point of dependency. The{' '}
+          <strong>Saga Choreography Pattern</strong> solves this by using decentralized reactive
+          integration. Participants publish and subscribe to topics on a central{' '}
+          <strong>Event Bus (Kafka/RabbitMQ)</strong>, triggering local transactions or parallel
+          compensations entirely reactively.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Choreography Scenario</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Choreography Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'CHOREO_SUCCESS', label: 'Reactive Success' },
                 { id: 'CHOREO_COMPENSATE_PAYMENT', label: 'Payment Fail' },
-                { id: 'CHOREO_COMPENSATE_INVENTORY', label: 'Inventory Fail' }
+                { id: 'CHOREO_COMPENSATE_INVENTORY', label: 'Inventory Fail' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched Choreography scenario to: ${tab === 'CHOREO_SUCCESS' ? 'Decentralized Success' : tab === 'CHOREO_COMPENSATE_PAYMENT' ? 'Payment failure (Single compensation)' : 'Inventory failure (Parallel compensations)'}.`, 'system');
+                  addLog(
+                    `Switched Choreography scenario to: ${tab === 'CHOREO_SUCCESS' ? 'Decentralized Success' : tab === 'CHOREO_COMPENSATE_PAYMENT' ? 'Payment failure (Single compensation)' : 'Inventory failure (Parallel compensations)'}.`,
+                    'system'
+                  );
                 }
               }}
             />
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">Choreography Execution Diagnostics</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              Choreography Execution Diagnostics
+            </h4>
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-slate-500">Order Service state:</span>
-                <span className={`font-bold ${orderState === 'CONFIRMED' ? 'text-emerald-400' : orderState === 'CANCELLED' ? 'text-rose-500' : 'text-blue-400'}`}>{orderState}</span>
+                <span
+                  className={`font-bold ${orderState === 'CONFIRMED' ? 'text-emerald-400' : orderState === 'CANCELLED' ? 'text-rose-500' : 'text-blue-400'}`}
+                >
+                  {orderState}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Payment Service state:</span>
-                <span className={`font-bold ${paymentState === 'PAID' ? 'text-emerald-400' : paymentState === 'FAILED' ? 'text-rose-500' : 'text-blue-400'}`}>{paymentState}</span>
+                <span
+                  className={`font-bold ${paymentState === 'PAID' ? 'text-emerald-400' : paymentState === 'FAILED' ? 'text-rose-500' : 'text-blue-400'}`}
+                >
+                  {paymentState}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Inventory Service state:</span>
-                <span className={`font-bold ${inventoryState === 'RESERVED' ? 'text-emerald-400' : inventoryState === 'OUT_OF_STOCK' ? 'text-rose-500' : 'text-blue-400'}`}>{inventoryState}</span>
+                <span
+                  className={`font-bold ${inventoryState === 'RESERVED' ? 'text-emerald-400' : inventoryState === 'OUT_OF_STOCK' ? 'text-rose-500' : 'text-blue-400'}`}
+                >
+                  {inventoryState}
+                </span>
               </div>
             </div>
 

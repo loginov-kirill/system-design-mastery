@@ -3,7 +3,18 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Share2, Play, RefreshCw, Send, Sliders, Cpu, Activity, ShieldCheck, Heart, UserMinus } from 'lucide-react';
+import {
+  Share2,
+  Play,
+  RefreshCw,
+  Send,
+  Sliders,
+  Cpu,
+  Activity,
+  ShieldCheck,
+  Heart,
+  UserMinus,
+} from 'lucide-react';
 
 export default function P2pGossipLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -23,11 +34,16 @@ export default function P2pGossipLab() {
     peer_b: { value: 'OK', version: 1, status: 'ALIVE' },
     peer_c: { value: 'OK', version: 1, status: 'ALIVE' },
     peer_d: { value: 'OK', version: 1, status: 'ALIVE' },
-    peer_e: { value: 'OK', version: 1, status: 'ALIVE' }
+    peer_e: { value: 'OK', version: 1, status: 'ALIVE' },
   });
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "P2P Gossip Network ready. Peer nodes listening on TCP gossip channels.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'P2P Gossip Network ready. Peer nodes listening on TCP gossip channels.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -36,11 +52,14 @@ export default function P2pGossipLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -51,7 +70,7 @@ export default function P2pGossipLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.02;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -69,9 +88,9 @@ export default function P2pGossipLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -85,18 +104,21 @@ export default function P2pGossipLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   // Synchronize React Flow nodes & edges
   useEffect(() => {
@@ -104,76 +126,167 @@ export default function P2pGossipLab() {
       {
         id: 'peer_a',
         type: 'server',
-        data: { 
-          label: 'Peer Node A', 
-          subLabel: `State: "${nodeData.peer_a.value}" (v${nodeData.peer_a.version}) • [${nodeData.peer_a.status}]`, 
-          color: nodeData.peer_a.status === 'DEAD' ? '#f43f5e' : nodeData.peer_a.status === 'SUSPECT' ? '#eab308' : nodeData.peer_a.value !== 'OK' ? '#10b981' : '#3b82f6', 
+        data: {
+          label: 'Peer Node A',
+          subLabel: `State: "${nodeData.peer_a.value}" (v${nodeData.peer_a.version}) • [${nodeData.peer_a.status}]`,
+          color:
+            nodeData.peer_a.status === 'DEAD'
+              ? '#f43f5e'
+              : nodeData.peer_a.status === 'SUSPECT'
+                ? '#eab308'
+                : nodeData.peer_a.value !== 'OK'
+                  ? '#10b981'
+                  : '#3b82f6',
           isCrashed: nodeData.peer_a.status === 'DEAD',
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 260, y: 40 }
+        position: { x: 260, y: 40 },
       },
       {
         id: 'peer_b',
         type: 'server',
-        data: { 
-          label: 'Peer Node B', 
-          subLabel: `State: "${nodeData.peer_b.value}" (v${nodeData.peer_b.version}) • [${nodeData.peer_b.status}]`, 
-          color: nodeData.peer_b.status === 'DEAD' ? '#f43f5e' : nodeData.peer_b.status === 'SUSPECT' ? '#eab308' : nodeData.peer_b.value !== 'OK' ? '#10b981' : '#3b82f6', 
+        data: {
+          label: 'Peer Node B',
+          subLabel: `State: "${nodeData.peer_b.value}" (v${nodeData.peer_b.version}) • [${nodeData.peer_b.status}]`,
+          color:
+            nodeData.peer_b.status === 'DEAD'
+              ? '#f43f5e'
+              : nodeData.peer_b.status === 'SUSPECT'
+                ? '#eab308'
+                : nodeData.peer_b.value !== 'OK'
+                  ? '#10b981'
+                  : '#3b82f6',
           isCrashed: nodeData.peer_b.status === 'DEAD',
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 480, y: 100 }
+        position: { x: 480, y: 100 },
       },
       {
         id: 'peer_c',
         type: 'server',
-        data: { 
-          label: 'Peer Node C', 
-          subLabel: `State: "${nodeData.peer_c.value}" (v${nodeData.peer_c.version}) • [${nodeData.peer_c.status}]`, 
-          color: nodeData.peer_c.status === 'DEAD' ? '#f43f5e' : nodeData.peer_c.status === 'SUSPECT' ? '#eab308' : nodeData.peer_c.value !== 'OK' ? '#10b981' : '#3b82f6', 
+        data: {
+          label: 'Peer Node C',
+          subLabel: `State: "${nodeData.peer_c.value}" (v${nodeData.peer_c.version}) • [${nodeData.peer_c.status}]`,
+          color:
+            nodeData.peer_c.status === 'DEAD'
+              ? '#f43f5e'
+              : nodeData.peer_c.status === 'SUSPECT'
+                ? '#eab308'
+                : nodeData.peer_c.value !== 'OK'
+                  ? '#10b981'
+                  : '#3b82f6',
           isCrashed: nodeData.peer_c.status === 'DEAD',
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 410, y: 300 }
+        position: { x: 410, y: 300 },
       },
       {
         id: 'peer_d',
         type: 'server',
-        data: { 
-          label: 'Peer Node D', 
-          subLabel: `State: "${nodeData.peer_d.value}" (v${nodeData.peer_d.version}) • [${nodeData.peer_d.status}]`, 
-          color: nodeData.peer_d.status === 'DEAD' ? '#f43f5e' : nodeData.peer_d.status === 'SUSPECT' ? '#eab308' : nodeData.peer_d.value !== 'OK' ? '#10b981' : '#3b82f6', 
+        data: {
+          label: 'Peer Node D',
+          subLabel: `State: "${nodeData.peer_d.value}" (v${nodeData.peer_d.version}) • [${nodeData.peer_d.status}]`,
+          color:
+            nodeData.peer_d.status === 'DEAD'
+              ? '#f43f5e'
+              : nodeData.peer_d.status === 'SUSPECT'
+                ? '#eab308'
+                : nodeData.peer_d.value !== 'OK'
+                  ? '#10b981'
+                  : '#3b82f6',
           isCrashed: nodeData.peer_d.status === 'DEAD',
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 110, y: 300 }
+        position: { x: 110, y: 300 },
       },
       {
         id: 'peer_e',
         type: 'server',
-        data: { 
-          label: 'Peer Node E', 
-          subLabel: `State: "${nodeData.peer_e.value}" (v${nodeData.peer_e.version}) • [${nodeData.peer_e.status}]`, 
-          color: nodeData.peer_e.status === 'DEAD' ? '#f43f5e' : nodeData.peer_e.status === 'SUSPECT' ? '#eab308' : nodeData.peer_e.value !== 'OK' ? '#10b981' : '#3b82f6', 
+        data: {
+          label: 'Peer Node E',
+          subLabel: `State: "${nodeData.peer_e.value}" (v${nodeData.peer_e.version}) • [${nodeData.peer_e.status}]`,
+          color:
+            nodeData.peer_e.status === 'DEAD'
+              ? '#f43f5e'
+              : nodeData.peer_e.status === 'SUSPECT'
+                ? '#eab308'
+                : nodeData.peer_e.value !== 'OK'
+                  ? '#10b981'
+                  : '#3b82f6',
           isCrashed: nodeData.peer_e.status === 'DEAD',
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 40, y: 100 }
-      }
+        position: { x: 40, y: 100 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-a-b', source: 'peer_a', target: 'peer_b', type: 'packetEdge', style: { stroke: '#a855f7/30' }, data: { color: '#a855f7', packets: [] } },
-      { id: 'e-b-c', source: 'peer_b', target: 'peer_c', type: 'packetEdge', style: { stroke: '#a855f7/30' }, data: { color: '#a855f7', packets: [] } },
-      { id: 'e-c-d', source: 'peer_c', target: 'peer_d', type: 'packetEdge', style: { stroke: '#a855f7/30' }, data: { color: '#a855f7', packets: [] } },
-      { id: 'e-d-e', source: 'peer_d', target: 'peer_e', type: 'packetEdge', style: { stroke: '#a855f7/30' }, data: { color: '#a855f7', packets: [] } },
-      { id: 'e-e-a', source: 'peer_e', target: 'peer_a', type: 'packetEdge', style: { stroke: '#a855f7/30' }, data: { color: '#a855f7', packets: [] } },
-      
+      {
+        id: 'e-a-b',
+        source: 'peer_a',
+        target: 'peer_b',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7/30' },
+        data: { color: '#a855f7', packets: [] },
+      },
+      {
+        id: 'e-b-c',
+        source: 'peer_b',
+        target: 'peer_c',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7/30' },
+        data: { color: '#a855f7', packets: [] },
+      },
+      {
+        id: 'e-c-d',
+        source: 'peer_c',
+        target: 'peer_d',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7/30' },
+        data: { color: '#a855f7', packets: [] },
+      },
+      {
+        id: 'e-d-e',
+        source: 'peer_d',
+        target: 'peer_e',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7/30' },
+        data: { color: '#a855f7', packets: [] },
+      },
+      {
+        id: 'e-e-a',
+        source: 'peer_e',
+        target: 'peer_a',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7/30' },
+        data: { color: '#a855f7', packets: [] },
+      },
+
       // Cross mesh connections
-      { id: 'e-a-c', source: 'peer_a', target: 'peer_c', type: 'packetEdge', style: { stroke: '#a855f7/30' }, data: { color: '#a855f7', packets: [] } },
-      { id: 'e-b-d', source: 'peer_b', target: 'peer_d', type: 'packetEdge', style: { stroke: '#a855f7/30' }, data: { color: '#a855f7', packets: [] } },
-      { id: 'e-e-c', source: 'peer_e', target: 'peer_c', type: 'packetEdge', style: { stroke: '#a855f7/30' }, data: { color: '#a855f7', packets: [] } }
+      {
+        id: 'e-a-c',
+        source: 'peer_a',
+        target: 'peer_c',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7/30' },
+        data: { color: '#a855f7', packets: [] },
+      },
+      {
+        id: 'e-b-d',
+        source: 'peer_b',
+        target: 'peer_d',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7/30' },
+        data: { color: '#a855f7', packets: [] },
+      },
+      {
+        id: 'e-e-c',
+        source: 'peer_e',
+        target: 'peer_c',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7/30' },
+        data: { color: '#a855f7', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -183,19 +296,25 @@ export default function P2pGossipLab() {
   // Execute random epidemic propagation step
   const triggerGossipRound = (activeNodeIds, val, ver, completedNodeIds = new Set()) => {
     if (activeNodeIds.length === 0) {
-      addLog("🎉 Gossip consensus complete! All reachable peer nodes synchronized to the same state version.", "success");
+      addLog(
+        '🎉 Gossip consensus complete! All reachable peer nodes synchronized to the same state version.',
+        'success'
+      );
       setIsRunning(false);
       setGossipRound(0);
       return;
     }
 
-    setGossipRound(prev => prev + 1);
-    addLog(`[Gossip Round] Propagating state updates from nodes: [${activeNodeIds.join(', ')}]...`, 'system');
+    setGossipRound((prev) => prev + 1);
+    addLog(
+      `[Gossip Round] Propagating state updates from nodes: [${activeNodeIds.join(', ')}]...`,
+      'system'
+    );
 
     const nextRoundNodes = new Set();
     let packetsSent = 0;
 
-    activeNodeIds.forEach(nodeId => {
+    activeNodeIds.forEach((nodeId) => {
       completedNodeIds.add(nodeId);
 
       // Define potential peer targets
@@ -204,21 +323,23 @@ export default function P2pGossipLab() {
         peer_b: ['peer_a', 'peer_c', 'peer_d'],
         peer_c: ['peer_b', 'peer_d', 'peer_a', 'peer_e'],
         peer_d: ['peer_c', 'peer_e', 'peer_b'],
-        peer_e: ['peer_a', 'peer_d', 'peer_c']
+        peer_e: ['peer_a', 'peer_d', 'peer_c'],
       };
 
-      const targets = allPeersMap[nodeId].filter(p => !completedNodeIds.has(p) && nodeData[p].status === 'ALIVE');
-      
+      const targets = allPeersMap[nodeId].filter(
+        (p) => !completedNodeIds.has(p) && nodeData[p].status === 'ALIVE'
+      );
+
       // Randomly select N peers based on Fan-out
       const selectedPeers = targets.sort(() => 0.5 - Math.random()).slice(0, fanout);
 
-      selectedPeers.forEach(peerId => {
+      selectedPeers.forEach((peerId) => {
         // Find linking edge
         let edgeId = `e-${nodeId.split('_')[1]}-${peerId.split('_')[1]}`;
         let isRev = false;
 
         // Symmetric check
-        if (!edges.some(e => e.id === edgeId)) {
+        if (!edges.some((e) => e.id === edgeId)) {
           edgeId = `e-${peerId.split('_')[1]}-${nodeId.split('_')[1]}`;
           isRev = true;
         }
@@ -226,25 +347,34 @@ export default function P2pGossipLab() {
         packetsSent++;
         nextRoundNodes.add(peerId);
 
-        pushPacket(edgeId, '#10b981', isRev, () => {
-          // Merge state update on peer
-          setNodeData(prev => {
-            const currentPeerData = prev[peerId];
-            if (ver > currentPeerData.version) {
-              addLog(`[${peerId.toUpperCase()}] Merged gossip: value updated to "${val}" (version: ${ver}) from ${nodeId.toUpperCase()}.`, 'success');
-              return {
-                ...prev,
-                [peerId]: { value: val, version: ver, status: 'ALIVE' }
-              };
-            }
-            return prev;
-          });
-        }, `GOSSIP: ${val}`);
+        pushPacket(
+          edgeId,
+          '#10b981',
+          isRev,
+          () => {
+            // Merge state update on peer
+            setNodeData((prev) => {
+              const currentPeerData = prev[peerId];
+              if (ver > currentPeerData.version) {
+                addLog(
+                  `[${peerId.toUpperCase()}] Merged gossip: value updated to "${val}" (version: ${ver}) from ${nodeId.toUpperCase()}.`,
+                  'success'
+                );
+                return {
+                  ...prev,
+                  [peerId]: { value: val, version: ver, status: 'ALIVE' },
+                };
+              }
+              return prev;
+            });
+          },
+          `GOSSIP: ${val}`
+        );
       });
     });
 
     if (packetsSent === 0) {
-      addLog("🎉 Consensus reached. No more healthy peers need syncing.", "success");
+      addLog('🎉 Consensus reached. No more healthy peers need syncing.', 'success');
       setIsRunning(false);
       setGossipRound(0);
       return;
@@ -263,10 +393,13 @@ export default function P2pGossipLab() {
     const newVal = 'HEALTHY_UP';
     const nextVer = nodeData.peer_a.version + 1;
 
-    addLog(`[Node A] Local State mutated manually: "${newVal}" (v${nextVer}). Broadcasting to neighbors.`, 'write');
-    setNodeData(prev => ({
+    addLog(
+      `[Node A] Local State mutated manually: "${newVal}" (v${nextVer}). Broadcasting to neighbors.`,
+      'write'
+    );
+    setNodeData((prev) => ({
       ...prev,
-      peer_a: { value: newVal, version: nextVer, status: 'ALIVE' }
+      peer_a: { value: newVal, version: nextVer, status: 'ALIVE' },
     }));
 
     setTimeout(() => {
@@ -279,62 +412,86 @@ export default function P2pGossipLab() {
     if (isRunning) return;
     setIsRunning(true);
 
-    addLog("[SW SWIM Detection] Triggering peer membership failure heartbeats...", 'write');
+    addLog('[SW SWIM Detection] Triggering peer membership failure heartbeats...', 'write');
 
     // Node A gossips ping to Node C
-    pushPacket('e-a-c', '#10b981', false, () => {
-      const isDead = nodeData.peer_c.status === 'DEAD';
+    pushPacket(
+      'e-a-c',
+      '#10b981',
+      false,
+      () => {
+        const isDead = nodeData.peer_c.status === 'DEAD';
 
-      if (isDead) {
-        addLog("[Node A] Ping to Node C timed out! Marking Node C as SUSPECT.", "error");
-        setNodeData(prev => ({
-          ...prev,
-          peer_c: { ...prev.peer_c, status: 'SUSPECT' }
-        }));
+        if (isDead) {
+          addLog('[Node A] Ping to Node C timed out! Marking Node C as SUSPECT.', 'error');
+          setNodeData((prev) => ({
+            ...prev,
+            peer_c: { ...prev.peer_c, status: 'SUSPECT' },
+          }));
 
-        setTimeout(() => {
-          addLog("[Node A] Gossip suspect flag: 'C_SUSPECT' out to cluster neighbors...", "system");
-          
-          pushPacket('e-a-b', '#eab308', false, () => {
-            addLog("[Node B] Received 'C_SUSPECT'. Re-pinging Node C directly...", "system");
+          setTimeout(() => {
+            addLog(
+              "[Node A] Gossip suspect flag: 'C_SUSPECT' out to cluster neighbors...",
+              'system'
+            );
 
-            // Node B pings C (offline) -> gets 2nd failure
-            pushPacket('e-b-c', '#f43f5e', false, () => {
-              addLog("[Node B] Node C fails to refute SUSPECT ping. Voting Node C as DEAD.", "error");
-              
-              setNodeData(prev => ({
-                ...prev,
-                peer_c: { ...prev.peer_c, status: 'DEAD' }
-              }));
-              addLog("[Consensus SWIM] All active peers confirmed Node C is DEAD. Node C reaped from membership directory.", "error");
-              setIsRunning(false);
-            }, 'PING');
+            pushPacket('e-a-b', '#eab308', false, () => {
+              addLog("[Node B] Received 'C_SUSPECT'. Re-pinging Node C directly...", 'system');
+
+              // Node B pings C (offline) -> gets 2nd failure
+              pushPacket(
+                'e-b-c',
+                '#f43f5e',
+                false,
+                () => {
+                  addLog(
+                    '[Node B] Node C fails to refute SUSPECT ping. Voting Node C as DEAD.',
+                    'error'
+                  );
+
+                  setNodeData((prev) => ({
+                    ...prev,
+                    peer_c: { ...prev.peer_c, status: 'DEAD' },
+                  }));
+                  addLog(
+                    '[Consensus SWIM] All active peers confirmed Node C is DEAD. Node C reaped from membership directory.',
+                    'error'
+                  );
+                  setIsRunning(false);
+                },
+                'PING'
+              );
+            });
+          }, 800);
+        } else {
+          // C is Alive
+          addLog('[Node A] Ping response returned. Node C confirmed ALIVE.', 'success');
+          pushPacket('e-a-c', '#10b981', true, () => {
+            setIsRunning(false);
           });
-        }, 800);
-      } else {
-        // C is Alive
-        addLog("[Node A] Ping response returned. Node C confirmed ALIVE.", "success");
-        pushPacket('e-a-c', '#10b981', true, () => {
-          setIsRunning(false);
-        });
-      }
-    }, 'PING');
+        }
+      },
+      'PING'
+    );
   };
 
   // Trigger Node C crash
   const handleCrashNodeC = () => {
     if (isRunning) return;
     const isCurrentlyDead = nodeData.peer_c.status === 'DEAD';
-    
-    setNodeData(prev => ({
+
+    setNodeData((prev) => ({
       ...prev,
-      peer_c: { 
-        ...prev.peer_c, 
+      peer_c: {
+        ...prev.peer_c,
         status: isCurrentlyDead ? 'ALIVE' : 'DEAD',
-        value: isCurrentlyDead ? 'OK' : 'OK'
-      }
+        value: isCurrentlyDead ? 'OK' : 'OK',
+      },
     }));
-    addLog(`[Failing Injector] Node C was brought ${isCurrentlyDead ? 'ONLINE' : 'OFFLINE'}. SWIM failure checks can now run.`, 'system');
+    addLog(
+      `[Failing Injector] Node C was brought ${isCurrentlyDead ? 'ONLINE' : 'OFFLINE'}. SWIM failure checks can now run.`,
+      'system'
+    );
   };
 
   const handleReset = () => {
@@ -344,11 +501,11 @@ export default function P2pGossipLab() {
       peer_b: { value: 'OK', version: 1, status: 'ALIVE' },
       peer_c: { value: 'OK', version: 1, status: 'ALIVE' },
       peer_d: { value: 'OK', version: 1, status: 'ALIVE' },
-      peer_e: { value: 'OK', version: 1, status: 'ALIVE' }
+      peer_e: { value: 'OK', version: 1, status: 'ALIVE' },
     });
     setGossipRound(0);
     setIsRunning(false);
-    addLog("P2P Mesh cluster reset to unified baseline.", "system");
+    addLog('P2P Mesh cluster reset to unified baseline.', 'system');
   };
 
   return (
@@ -374,7 +531,9 @@ export default function P2pGossipLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">Mesh Health</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Mesh Health
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#3b82f6] rounded-full inline-block" />
             <span className="text-slate-300">Cluster Member Node (Listening)</span>
@@ -400,23 +559,31 @@ export default function P2pGossipLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Centralized master nodes create bottlenecks and single points of failure. <strong>P2P Gossip Protocols</strong> distribute state peer-to-peer using randomized communication. Similar to the spread of biological epidemics, a node randomly selects neighbors to update, ensuring exponential convergence across millions of servers.
+          Centralized master nodes create bottlenecks and single points of failure.{' '}
+          <strong>P2P Gossip Protocols</strong> distribute state peer-to-peer using randomized
+          communication. Similar to the spread of biological epidemics, a node randomly selects
+          neighbors to update, ensuring exponential convergence across millions of servers.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Gossip Protocol Concept</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Gossip Protocol Concept
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'EPIDEMIC_PROPAGATION', label: 'Epidemic Gossip' },
-                { id: 'MEMBERSHIP_HEARTBEAT', label: 'SWIM Membership' }
+                { id: 'MEMBERSHIP_HEARTBEAT', label: 'SWIM Membership' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched concept to: ${tab === 'EPIDEMIC_PROPAGATION' ? 'Epidemic State Propagation' : 'SWIM Failure Detection Heartbeats'}.`, 'system');
+                  addLog(
+                    `Switched concept to: ${tab === 'EPIDEMIC_PROPAGATION' ? 'Epidemic State Propagation' : 'SWIM Failure Detection Heartbeats'}.`,
+                    'system'
+                  );
                 }
               }}
             />
@@ -424,8 +591,10 @@ export default function P2pGossipLab() {
 
           {scenario === 'EPIDEMIC_PROPAGATION' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Propagation Configuration</h4>
-              
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Propagation Configuration
+              </h4>
+
               <div>
                 <div className="flex justify-between text-[11px] text-slate-400 mb-1.5 font-mono">
                   <span>Gossip Fan-Out Rate (F):</span>
@@ -444,7 +613,8 @@ export default function P2pGossipLab() {
               </div>
 
               <p className="text-[11px] text-slate-400 leading-normal italic">
-                A higher Fan-out (F) means faster data synchronization across the mesh, but increases redundant network message payload overhead.
+                A higher Fan-out (F) means faster data synchronization across the mesh, but
+                increases redundant network message payload overhead.
               </p>
 
               <button
@@ -459,9 +629,12 @@ export default function P2pGossipLab() {
 
           {scenario === 'MEMBERSHIP_HEARTBEAT' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">SWIM Failure Detection</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                SWIM Failure Detection
+              </h4>
               <p className="text-[11px] text-slate-400">
-                Crash Node C, then execute a heartbeat checking round. Watch how peer consensus identifies the failure, flags membership as SUSPECT, and safely drops it.
+                Crash Node C, then execute a heartbeat checking round. Watch how peer consensus
+                identifies the failure, flags membership as SUSPECT, and safely drops it.
               </p>
 
               <div className="flex gap-2">
@@ -469,8 +642,8 @@ export default function P2pGossipLab() {
                   onClick={handleCrashNodeC}
                   disabled={isRunning}
                   className={`flex-1 font-mono text-xs py-2 rounded cursor-pointer border transition-colors ${
-                    nodeData.peer_c.status === 'DEAD' 
-                      ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                    nodeData.peer_c.status === 'DEAD'
+                      ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                       : 'bg-red-500/10 border-red-500/20 text-red-500'
                   }`}
                 >

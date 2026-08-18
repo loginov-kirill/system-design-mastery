@@ -5,7 +5,13 @@ import AppRoutes from './routes';
 function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<div className="flex items-center justify-center w-full h-full min-h-[50vh] text-cyan-500 font-mono">Loading lab...</div>}>
+      <Suspense
+        fallback={
+          <div className="flex items-center justify-center w-full h-full min-h-[50vh] text-cyan-500 font-mono">
+            Loading lab...
+          </div>
+        }
+      >
         <AppRoutes />
       </Suspense>
     </BrowserRouter>

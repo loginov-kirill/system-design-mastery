@@ -15,5 +15,4 @@ describe('Navbar', () => {
     expect(screen.getByText(/SYSTEM/i)).toBeInTheDocument();
     expect(screen.getByText(/BLOCKS/i)).toBeInTheDocument();
   });
-
 });

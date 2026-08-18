@@ -3,9 +3,17 @@ import ReactFlow, { Background, Controls, Handle, Position } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { useSimulationSteps } from '../hooks/useSimulationSteps';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { 
-  Search, Database, Play, Pause, ChevronLeft, ChevronRight, 
-  RotateCcw, BarChart3, Compass, Layers 
+import {
+  Search,
+  Database,
+  Play,
+  Pause,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  BarChart3,
+  Compass,
+  Layers,
 } from 'lucide-react';
 
 // Define the static tree positions
@@ -21,18 +29,18 @@ const initialNodes = [
   { id: 'l2-3', position: { x: 300, y: 230 } },
   { id: 'l2-4', position: { x: 460, y: 230 } },
   { id: 'l2-5', position: { x: 590, y: 230 } },
-  { id: 'l2-6', position: { x: 720, y: 230 } }
+  { id: 'l2-6', position: { x: 720, y: 230 } },
 ];
 
 const baseEdges = [
   // Vertical branch connections (Parent to Children)
   { id: 'e-root-l11', source: 'root', target: 'l1-1' },
   { id: 'e-root-l12', source: 'root', target: 'l1-2' },
-  
+
   { id: 'e-l11-l21', source: 'l1-1', target: 'l2-1' },
   { id: 'e-l11-l22', source: 'l1-1', target: 'l2-2' },
   { id: 'e-l11-l23', source: 'l1-1', target: 'l2-3' },
-  
+
   { id: 'e-l12-l24', source: 'l1-2', target: 'l2-4' },
   { id: 'e-l12-l25', source: 'l1-2', target: 'l2-5' },
   { id: 'e-l12-l26', source: 'l1-2', target: 'l2-6' },
@@ -42,7 +50,7 @@ const baseEdges = [
   { id: 'e-leaf-2-3', source: 'l2-2', target: 'l2-3', isSibling: true },
   { id: 'e-leaf-3-4', source: 'l2-3', target: 'l2-4', isSibling: true },
   { id: 'e-leaf-4-5', source: 'l2-4', target: 'l2-5', isSibling: true },
-  { id: 'e-leaf-5-6', source: 'l2-5', target: 'l2-6', isSibling: true }
+  { id: 'e-leaf-5-6', source: 'l2-5', target: 'l2-6', isSibling: true },
 ];
 
 const btreeQueries = {
@@ -50,213 +58,217 @@ const btreeQueries = {
     title: 'SELECT * FROM users WHERE id = 70',
     steps: [
       {
-        desc: "Starting point lookup for ID = 70",
+        desc: 'Starting point lookup for ID = 70',
         activeNode: 'root',
         highlightedKeys: [],
         edgeId: null,
-        log: "Dispatched point lookup. Seeking key 70 starting at root node [ 50 ].",
+        log: 'Dispatched point lookup. Seeking key 70 starting at root node [ 50 ].',
         isSuccess: false,
-        metrics: { complexity: 'O(log N)', io: '1 Page', state: 'Root Search' }
+        metrics: { complexity: 'O(log N)', io: '1 Page', state: 'Root Search' },
       },
       {
-        desc: "Compare 70 with root key 50",
+        desc: 'Compare 70 with root key 50',
         activeNode: 'root',
         highlightedKeys: [50],
         edgeId: 'e-root-l12',
-        log: "70 >= 50. Root points right. Loading internal node page from disk.",
+        log: '70 >= 50. Root points right. Loading internal node page from disk.',
         isSuccess: false,
-        metrics: { complexity: 'O(log N)', io: '1 Page', state: 'Descending Right' }
+        metrics: { complexity: 'O(log N)', io: '1 Page', state: 'Descending Right' },
       },
       {
-        desc: "Check Internal Node [ 65 | 80 ]",
+        desc: 'Check Internal Node [ 65 | 80 ]',
         activeNode: 'l1-2',
         highlightedKeys: [],
         edgeId: null,
-        log: "Internal Node [ 65 | 80 ] loaded. Comparing search key 70.",
+        log: 'Internal Node [ 65 | 80 ] loaded. Comparing search key 70.',
         isSuccess: false,
-        metrics: { complexity: 'O(log N)', io: '2 Pages', state: 'Internal Node Search' }
+        metrics: { complexity: 'O(log N)', io: '2 Pages', state: 'Internal Node Search' },
       },
       {
-        desc: "Traverse to matching leaf partition",
+        desc: 'Traverse to matching leaf partition',
         activeNode: 'l1-2',
         highlightedKeys: [65, 80],
         edgeId: 'e-l12-l25',
-        log: "Since 65 < 70 < 80, we follow the middle child pointer.",
+        log: 'Since 65 < 70 < 80, we follow the middle child pointer.',
         isSuccess: false,
-        metrics: { complexity: 'O(log N)', io: '2 Pages', state: 'Descending Middle' }
+        metrics: { complexity: 'O(log N)', io: '2 Pages', state: 'Descending Middle' },
       },
       {
-        desc: "Match found in Leaf Node [ 70 | 75 ]",
+        desc: 'Match found in Leaf Node [ 70 | 75 ]',
         activeNode: 'l2-5',
         highlightedKeys: [70],
         edgeId: null,
-        log: "Leaf Node [ 70 | 75 ] loaded. Key 70 found! Returning user row.",
+        log: 'Leaf Node [ 70 | 75 ] loaded. Key 70 found! Returning user row.',
         isSuccess: true,
-        metrics: { complexity: 'O(log N)', io: '3 Pages', state: 'SUCCESS' }
-      }
-    ]
+        metrics: { complexity: 'O(log N)', io: '3 Pages', state: 'SUCCESS' },
+      },
+    ],
   },
   RANGE_SCAN: {
     title: 'SELECT * FROM users WHERE id >= 30 AND id <= 60',
     steps: [
       {
-        desc: "Starting Range Scan (30 to 60)",
+        desc: 'Starting Range Scan (30 to 60)',
         activeNode: 'root',
         highlightedKeys: [],
         edgeId: null,
-        log: "Dispatched range scan. Finding lower bound key (30) starting at root [ 50 ].",
+        log: 'Dispatched range scan. Finding lower bound key (30) starting at root [ 50 ].',
         isSuccess: false,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '1 Page', state: 'Root Search' }
+        metrics: { complexity: 'O(log N) + Leaf Scan', io: '1 Page', state: 'Root Search' },
       },
       {
-        desc: "Root compare for lower bound 30",
+        desc: 'Root compare for lower bound 30',
         activeNode: 'root',
         highlightedKeys: [50],
         edgeId: 'e-root-l11',
-        log: "30 < 50. Lower bound is in left subtree. Traversing down left pointer.",
+        log: '30 < 50. Lower bound is in left subtree. Traversing down left pointer.',
         isSuccess: false,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '1 Page', state: 'Descending Left' }
+        metrics: { complexity: 'O(log N) + Leaf Scan', io: '1 Page', state: 'Descending Left' },
       },
       {
-        desc: "Check Internal Node [ 20 | 35 ]",
+        desc: 'Check Internal Node [ 20 | 35 ]',
         activeNode: 'l1-1',
         highlightedKeys: [],
         edgeId: null,
-        log: "Internal Node [ 20 | 35 ] loaded. Searching partition containing 30.",
+        log: 'Internal Node [ 20 | 35 ] loaded. Searching partition containing 30.',
         isSuccess: false,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '2 Pages', state: 'Internal Node Search' }
+        metrics: {
+          complexity: 'O(log N) + Leaf Scan',
+          io: '2 Pages',
+          state: 'Internal Node Search',
+        },
       },
       {
-        desc: "Traverse to target starting leaf",
+        desc: 'Traverse to target starting leaf',
         activeNode: 'l1-1',
         highlightedKeys: [20, 35],
         edgeId: 'e-l11-l22',
-        log: "Since 20 < 30 < 35, descending to the middle leaf node.",
+        log: 'Since 20 < 30 < 35, descending to the middle leaf node.',
         isSuccess: false,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '2 Pages', state: 'Descending Middle' }
+        metrics: { complexity: 'O(log N) + Leaf Scan', io: '2 Pages', state: 'Descending Middle' },
       },
       {
-        desc: "Locate lower bound key 30",
+        desc: 'Locate lower bound key 30',
         activeNode: 'l2-2',
         highlightedKeys: [30],
         edgeId: null,
-        log: "Leaf [ 25 | 30 ] loaded. Found lower bound key 30. Adding to results.",
+        log: 'Leaf [ 25 | 30 ] loaded. Found lower bound key 30. Adding to results.',
         isSuccess: true,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '3 Pages', state: 'Scanning Leaf' }
+        metrics: { complexity: 'O(log N) + Leaf Scan', io: '3 Pages', state: 'Scanning Leaf' },
       },
       {
-        desc: "Follow horizontal sibling pointer",
+        desc: 'Follow horizontal sibling pointer',
         activeNode: 'l2-2',
         highlightedKeys: [30],
         edgeId: 'e-leaf-2-3',
-        log: "Using B+ Tree sibling chain to scan next leaf page sequentially without re-traversing the root.",
+        log: 'Using B+ Tree sibling chain to scan next leaf page sequentially without re-traversing the root.',
         isSuccess: true,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '4 Pages', state: 'Sibling Traversal' }
+        metrics: { complexity: 'O(log N) + Leaf Scan', io: '4 Pages', state: 'Sibling Traversal' },
       },
       {
-        desc: "Scan next leaf page [ 40 | 45 ]",
+        desc: 'Scan next leaf page [ 40 | 45 ]',
         activeNode: 'l2-3',
         highlightedKeys: [40, 45],
         edgeId: null,
-        log: "Leaf [ 40 | 45 ] contains keys 40 and 45. Both are <= 60. Adding to results.",
+        log: 'Leaf [ 40 | 45 ] contains keys 40 and 45. Both are <= 60. Adding to results.',
         isSuccess: true,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '4 Pages', state: 'Scanning Leaf' }
+        metrics: { complexity: 'O(log N) + Leaf Scan', io: '4 Pages', state: 'Scanning Leaf' },
       },
       {
-        desc: "Follow horizontal sibling pointer",
+        desc: 'Follow horizontal sibling pointer',
         activeNode: 'l2-3',
         highlightedKeys: [40, 45],
         edgeId: 'e-leaf-3-4',
-        log: "Moving to next sibling page in contiguous disk layout.",
+        log: 'Moving to next sibling page in contiguous disk layout.',
         isSuccess: true,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '5 Pages', state: 'Sibling Traversal' }
+        metrics: { complexity: 'O(log N) + Leaf Scan', io: '5 Pages', state: 'Sibling Traversal' },
       },
       {
-        desc: "Scan next leaf page [ 55 | 60 ]",
+        desc: 'Scan next leaf page [ 55 | 60 ]',
         activeNode: 'l2-4',
         highlightedKeys: [55, 60],
         edgeId: null,
-        log: "Leaf [ 55 | 60 ] contains keys 55 and 60. Both are <= 60. Adding to results.",
+        log: 'Leaf [ 55 | 60 ] contains keys 55 and 60. Both are <= 60. Adding to results.',
         isSuccess: true,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '5 Pages', state: 'Scanning Leaf' }
+        metrics: { complexity: 'O(log N) + Leaf Scan', io: '5 Pages', state: 'Scanning Leaf' },
       },
       {
-        desc: "Follow horizontal sibling pointer",
+        desc: 'Follow horizontal sibling pointer',
         activeNode: 'l2-4',
         highlightedKeys: [55, 60],
         edgeId: 'e-leaf-4-5',
-        log: "Moving to next sibling page to check for any remaining matches.",
+        log: 'Moving to next sibling page to check for any remaining matches.',
         isSuccess: true,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '6 Pages', state: 'Sibling Traversal' }
+        metrics: { complexity: 'O(log N) + Leaf Scan', io: '6 Pages', state: 'Sibling Traversal' },
       },
       {
-        desc: "Scan next leaf page [ 70 | 75 ]",
+        desc: 'Scan next leaf page [ 70 | 75 ]',
         activeNode: 'l2-5',
         highlightedKeys: [70],
         edgeId: null,
-        log: "Leaf [ 70 | 75 ] contains key 70. Since 70 > upper bound 60, range scan terminates successfully.",
+        log: 'Leaf [ 70 | 75 ] contains key 70. Since 70 > upper bound 60, range scan terminates successfully.',
         isSuccess: true,
-        metrics: { complexity: 'O(log N) + Leaf Scan', io: '6 Pages', state: 'SUCCESS' }
-      }
-    ]
+        metrics: { complexity: 'O(log N) + Leaf Scan', io: '6 Pages', state: 'SUCCESS' },
+      },
+    ],
   },
   EMPTY_RESULT: {
     title: 'SELECT * FROM users WHERE id = 42',
     steps: [
       {
-        desc: "Starting point lookup for ID = 42",
+        desc: 'Starting point lookup for ID = 42',
         activeNode: 'root',
         highlightedKeys: [],
         edgeId: null,
-        log: "Dispatched point lookup. Comparing search key 42 at root [ 50 ].",
+        log: 'Dispatched point lookup. Comparing search key 42 at root [ 50 ].',
         isSuccess: false,
-        metrics: { complexity: 'O(log N)', io: '1 Page', state: 'Root Search' }
+        metrics: { complexity: 'O(log N)', io: '1 Page', state: 'Root Search' },
       },
       {
-        desc: "Root compare for key 42",
+        desc: 'Root compare for key 42',
         activeNode: 'root',
         highlightedKeys: [50],
         edgeId: 'e-root-l11',
-        log: "42 < 50. Lower bound in left branch. Loading left internal node.",
+        log: '42 < 50. Lower bound in left branch. Loading left internal node.',
         isSuccess: false,
-        metrics: { complexity: 'O(log N)', io: '1 Page', state: 'Descending Left' }
+        metrics: { complexity: 'O(log N)', io: '1 Page', state: 'Descending Left' },
       },
       {
-        desc: "Check Internal Node [ 20 | 35 ]",
+        desc: 'Check Internal Node [ 20 | 35 ]',
         activeNode: 'l1-1',
         highlightedKeys: [],
         edgeId: null,
-        log: "Internal Node [ 20 | 35 ] loaded. Comparing key 42.",
+        log: 'Internal Node [ 20 | 35 ] loaded. Comparing key 42.',
         isSuccess: false,
-        metrics: { complexity: 'O(log N)', io: '2 Pages', state: 'Internal Node Search' }
+        metrics: { complexity: 'O(log N)', io: '2 Pages', state: 'Internal Node Search' },
       },
       {
-        desc: "Traverse to rightmost child partition",
+        desc: 'Traverse to rightmost child partition',
         activeNode: 'l1-1',
         highlightedKeys: [20, 35],
         edgeId: 'e-l11-l23',
-        log: "Since 42 > 35, follow rightmost pointer of internal node.",
+        log: 'Since 42 > 35, follow rightmost pointer of internal node.',
         isSuccess: false,
-        metrics: { complexity: 'O(log N)', io: '2 Pages', state: 'Descending Right' }
+        metrics: { complexity: 'O(log N)', io: '2 Pages', state: 'Descending Right' },
       },
       {
-        desc: "Search leaf page [ 40 | 45 ]",
+        desc: 'Search leaf page [ 40 | 45 ]',
         activeNode: 'l2-3',
         highlightedKeys: [40, 45],
         edgeId: null,
-        log: "Leaf Node [ 40 | 45 ] loaded. Search range would fall between 40 and 45. Key 42 is absent.",
+        log: 'Leaf Node [ 40 | 45 ] loaded. Search range would fall between 40 and 45. Key 42 is absent.',
         isSuccess: false,
-        metrics: { complexity: 'O(log N)', io: '3 Pages', state: 'NOT FOUND' }
-      }
-    ]
-  }
+        metrics: { complexity: 'O(log N)', io: '3 Pages', state: 'NOT FOUND' },
+      },
+    ],
+  },
 };
 
 // Beautiful Custom B-Tree Node Component
 const BTreeNode = ({ data }) => {
   const keys = data.keys || [];
   return (
-    <div 
+    <div
       style={{
         background: '#0a0f1e',
         color: '#fff',
@@ -271,26 +283,26 @@ const BTreeNode = ({ data }) => {
         gap: '2px',
         transition: 'all 0.3s ease-in-out',
         transform: data.transform,
-        position: 'relative'
+        position: 'relative',
       }}
     >
       {!data.isRoot && (
-        <Handle 
-          type="target" 
-          position={Position.Top} 
-          style={{ background: '#38bdf8', width: 6, height: 6 }} 
+        <Handle
+          type="target"
+          position={Position.Top}
+          style={{ background: '#38bdf8', width: 6, height: 6 }}
         />
       )}
-      
+
       <span className="text-slate-500 font-bold mr-1">[</span>
       {keys.map((key, idx) => (
         <React.Fragment key={idx}>
           {idx > 0 && <span className="text-slate-600 px-1 font-bold">|</span>}
-          <span 
+          <span
             className={`px-1.5 py-0.5 rounded font-black transition-all duration-300 ${
               data.highlightedKeys && data.highlightedKeys.includes(key)
-                ? data.isSuccess 
-                  ? 'bg-emerald-500 text-slate-950 shadow-[0_0_8px_#10b981]' 
+                ? data.isSuccess
+                  ? 'bg-emerald-500 text-slate-950 shadow-[0_0_8px_#10b981]'
                   : 'bg-amber-500 text-slate-950 shadow-[0_0_8px_#f59e0b]'
                 : 'text-cyan-400'
             }`}
@@ -302,10 +314,10 @@ const BTreeNode = ({ data }) => {
       <span className="text-slate-500 font-bold ml-1">]</span>
 
       {!data.isLeaf && (
-        <Handle 
-          type="source" 
-          position={Position.Bottom} 
-          style={{ background: '#38bdf8', width: 6, height: 6 }} 
+        <Handle
+          type="source"
+          position={Position.Bottom}
+          style={{ background: '#38bdf8', width: 6, height: 6 }}
         />
       )}
     </div>
@@ -313,22 +325,15 @@ const BTreeNode = ({ data }) => {
 };
 
 const nodeTypes = {
-  btreeNode: BTreeNode
+  btreeNode: BTreeNode,
 };
 
 export default function BTreeLab() {
   const [activeScenario, setActiveScenario] = useState('POINT_LOOKUP');
   const scenarioData = btreeQueries[activeScenario];
 
-  const { 
-    currentStep, 
-    stepData, 
-    isPlaying, 
-    setIsPlaying, 
-    nextStep, 
-    prevStep, 
-    reset 
-  } = useSimulationSteps(scenarioData.steps, 1500);
+  const { currentStep, stepData, isPlaying, setIsPlaying, nextStep, prevStep, reset } =
+    useSimulationSteps(scenarioData.steps, 1500);
 
   const [logs, setLogs] = useState([]);
 
@@ -341,37 +346,45 @@ export default function BTreeLab() {
   // Push new event logs whenever step transitions
   useEffect(() => {
     if (stepData) {
-      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      setLogs(prev => [
+      const timestamp = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      setLogs((prev) => [
         {
           id: `${currentStep}-${Date.now()}-${Math.random()}`,
           text: stepData.log,
           type: stepData.isSuccess ? 'success' : 'system',
-          timestamp
+          timestamp,
         },
-        ...prev
+        ...prev,
       ]);
     }
   }, [currentStep, stepData]);
 
   // Set an initialization log on scenario swap
   useEffect(() => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
     setLogs([
       {
         id: 'init',
         text: `B-Tree Lab loaded. Initialized query scenario: ${scenarioData.title}`,
         type: 'write',
-        timestamp
-      }
+        timestamp,
+      },
     ]);
   }, [activeScenario, scenarioData.title]);
 
   // Dynamically map base node positions with active step states
-  const nodes = initialNodes.map(node => {
+  const nodes = initialNodes.map((node) => {
     const isRoot = node.id === 'root';
     const isLeaf = node.id.startsWith('l2-');
-    
+
     let keys = [];
     if (node.id === 'root') keys = [50];
     else if (node.id === 'l1-1') keys = [20, 35];
@@ -385,7 +398,7 @@ export default function BTreeLab() {
 
     const isActive = stepData && stepData.activeNode === node.id;
     const isSuccess = stepData && stepData.isSuccess;
-    const highlightedKeys = isActive ? (stepData.highlightedKeys || []) : [];
+    const highlightedKeys = isActive ? stepData.highlightedKeys || [] : [];
 
     let borderColor = '#334155';
     let boxShadow = '0 0 10px rgba(51, 65, 85, 0.1)';
@@ -416,15 +429,15 @@ export default function BTreeLab() {
         borderColor,
         boxShadow,
         transform,
-        isSuccess
-      }
+        isSuccess,
+      },
     };
   });
 
   // Dynamically map base edges with dynamic highlights & sibling paths
-  const edges = baseEdges.map(edge => {
+  const edges = baseEdges.map((edge) => {
     const isActive = stepData && stepData.edgeId === edge.id;
-    
+
     let stroke = edge.isSibling ? '#db2777' : '#334155';
     let strokeWidth = edge.isSibling ? 1.5 : 2;
     let strokeDasharray = edge.isSibling ? '4,4' : '0';
@@ -445,16 +458,15 @@ export default function BTreeLab() {
         stroke,
         strokeWidth,
         strokeDasharray,
-        transition: 'all 0.3s ease'
+        transition: 'all 0.3s ease',
       },
       label: edge.isSibling && isActive ? 'scan next leaf' : '',
-      labelStyle: { fill: '#f59e0b', fontSize: 8, fontFamily: 'monospace', fontWeight: 'black' }
+      labelStyle: { fill: '#f59e0b', fontSize: 8, fontFamily: 'monospace', fontWeight: 'black' },
     };
   });
 
   return (
     <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
-      
       {/* 1. Interactive Simulation Canvas */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -475,7 +487,6 @@ export default function BTreeLab() {
 
       {/* 2. Educational Info Panel */}
       <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        
         <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
           <Layers className="text-cyan-500" size={24} /> B-Tree Indexing
         </h2>
@@ -484,9 +495,13 @@ export default function BTreeLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Relational databases store records on physical disk blocks. Without an index, finding a row forces a full table scan ($O(N)$ pages loaded). 
-          <strong> B-Trees and B+ Trees</strong> construct a balanced search tree of contiguous blocks (pages). Traversal starts at the root, compares keys, and jumps down child pointers to retrieve targets in logarithmic ($O(\log N)$) search time. 
-          In a B+ Tree, leaf nodes also link horizontally as a sibling chain, allowing contiguous range queries to scan pages sequentially without backtracking!
+          Relational databases store records on physical disk blocks. Without an index, finding a
+          row forces a full table scan ($O(N)$ pages loaded).
+          <strong> B-Trees and B+ Trees</strong> construct a balanced search tree of contiguous
+          blocks (pages). Traversal starts at the root, compares keys, and jumps down child pointers
+          to retrieve targets in logarithmic ($O(\log N)$) search time. In a B+ Tree, leaf nodes
+          also link horizontally as a sibling chain, allowing contiguous range queries to scan pages
+          sequentially without backtracking!
         </p>
 
         {/* Live Benchmarks Dashboard */}
@@ -504,15 +519,11 @@ export default function BTreeLab() {
             </div>
             <div className="flex justify-between">
               <span>Disk page access (I/O):</span>
-              <span className="text-purple-400 font-bold">
-                {stepData?.metrics?.io || '1 Page'}
-              </span>
+              <span className="text-purple-400 font-bold">{stepData?.metrics?.io || '1 Page'}</span>
             </div>
             <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
               <span>Traversal State:</span>
-              <span className="text-cyan-400 font-bold">
-                {stepData?.metrics?.state || 'Idle'}
-              </span>
+              <span className="text-cyan-400 font-bold">{stepData?.metrics?.state || 'Idle'}</span>
             </div>
             <div className="flex justify-between pt-1.5 text-[11px]">
               <span className="font-bold text-white flex items-center gap-1">
@@ -528,15 +539,19 @@ export default function BTreeLab() {
         {/* Configuration / Scenarios */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Select Query Scenario</h4>
-            
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Select Query Scenario
+            </h4>
+
             <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">Query Operation</label>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Query Operation
+              </label>
               <ClientTabs
                 tabs={[
                   { id: 'POINT_LOOKUP', label: 'Point Lookup (ID = 70)' },
                   { id: 'RANGE_SCAN', label: 'Range Scan (30 to 60)' },
-                  { id: 'EMPTY_RESULT', label: 'Empty (ID = 42)' }
+                  { id: 'EMPTY_RESULT', label: 'Empty (ID = 42)' },
                 ]}
                 activeTab={activeScenario}
                 onTabChange={handleScenarioChange}
@@ -555,10 +570,16 @@ export default function BTreeLab() {
             <button
               onClick={() => setIsPlaying(!isPlaying)}
               className={`flex-1 font-black py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
-                isPlaying ? 'bg-rose-500 hover:bg-rose-400 text-white animate-pulse' : 'bg-cyan-500 hover:bg-cyan-400 text-black'
+                isPlaying
+                  ? 'bg-rose-500 hover:bg-rose-400 text-white animate-pulse'
+                  : 'bg-cyan-500 hover:bg-cyan-400 text-black'
               }`}
             >
-              {isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+              {isPlaying ? (
+                <Pause size={14} fill="currentColor" />
+              ) : (
+                <Play size={14} fill="currentColor" />
+              )}
               {isPlaying ? 'Pause' : 'Auto Play'}
             </button>
             <button
@@ -581,7 +602,6 @@ export default function BTreeLab() {
         <div className="flex-1 min-h-[150px]">
           <TerminalLog logs={logs} onClear={() => setLogs([])} maxH="h-44" />
         </div>
-
       </div>
     </div>
   );

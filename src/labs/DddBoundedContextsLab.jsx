@@ -3,7 +3,17 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Layers, Play, RefreshCw, Send, Network, ShieldCheck, Database, Server, GitMerge } from 'lucide-react';
+import {
+  Layers,
+  Play,
+  RefreshCw,
+  Send,
+  Network,
+  ShieldCheck,
+  Database,
+  Server,
+  GitMerge,
+} from 'lucide-react';
 
 export default function DddBoundedContextsLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -21,7 +31,12 @@ export default function DddBoundedContextsLab() {
   const [billingTotal, setBillingTotal] = useState(0);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "DDD Bounded Contexts Lab loaded. Select a scenario tab to explore domain architecture.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'DDD Bounded Contexts Lab loaded. Select a scenario tab to explore domain architecture.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -30,11 +45,14 @@ export default function DddBoundedContextsLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -45,7 +63,7 @@ export default function DddBoundedContextsLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.02;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -63,9 +81,9 @@ export default function DddBoundedContextsLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -79,21 +97,26 @@ export default function DddBoundedContextsLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes and edges based on scenario and configuration
@@ -107,26 +130,57 @@ export default function DddBoundedContextsLab() {
           {
             id: 'client',
             type: 'client',
-            data: { label: 'Web Browser', subLabel: 'Submitting request', color: '#22d3ee', isInteractive: true },
-            position: { x: 50, y: 180 }
+            data: {
+              label: 'Web Browser',
+              subLabel: 'Submitting request',
+              color: '#22d3ee',
+              isInteractive: true,
+            },
+            position: { x: 50, y: 180 },
           },
           {
             id: 'monolith_app',
             type: 'server',
-            data: { label: 'Monolithic App', subLabel: 'Handles Auth, Orders, Inv, Billing', color: '#eab308', size: 'large', showSpecs: true, isInteractive: true },
-            position: { x: 260, y: 110 }
+            data: {
+              label: 'Monolithic App',
+              subLabel: 'Handles Auth, Orders, Inv, Billing',
+              color: '#eab308',
+              size: 'large',
+              showSpecs: true,
+              isInteractive: true,
+            },
+            position: { x: 260, y: 110 },
           },
           {
             id: 'shared_db',
             type: 'db',
-            data: { label: 'Shared DB', subLabel: 'Coupled Tables / Spaghetti Schemas', color: '#eab308', isInteractive: true },
-            position: { x: 550, y: 180 }
-          }
+            data: {
+              label: 'Shared DB',
+              subLabel: 'Coupled Tables / Spaghetti Schemas',
+              color: '#eab308',
+              isInteractive: true,
+            },
+            position: { x: 550, y: 180 },
+          },
         ];
 
         layoutEdges = [
-          { id: 'e-client-monolith', source: 'client', target: 'monolith_app', type: 'packetEdge', style: { stroke: '#eab308' }, data: { color: '#22d3ee', packets: [] } },
-          { id: 'e-monolith-db', source: 'monolith_app', target: 'shared_db', type: 'packetEdge', style: { stroke: '#eab308' }, data: { color: '#eab308', packets: [] } }
+          {
+            id: 'e-client-monolith',
+            source: 'client',
+            target: 'monolith_app',
+            type: 'packetEdge',
+            style: { stroke: '#eab308' },
+            data: { color: '#22d3ee', packets: [] },
+          },
+          {
+            id: 'e-monolith-db',
+            source: 'monolith_app',
+            target: 'shared_db',
+            type: 'packetEdge',
+            style: { stroke: '#eab308' },
+            data: { color: '#eab308', packets: [] },
+          },
         ];
       } else {
         // Bounded Contexts mode
@@ -134,40 +188,93 @@ export default function DddBoundedContextsLab() {
           {
             id: 'client',
             type: 'client',
-            data: { label: 'Web Browser', subLabel: 'Submitting request', color: '#22d3ee', isInteractive: true },
-            position: { x: 40, y: 180 }
+            data: {
+              label: 'Web Browser',
+              subLabel: 'Submitting request',
+              color: '#22d3ee',
+              isInteractive: true,
+            },
+            position: { x: 40, y: 180 },
           },
           {
             id: 'order_service',
             type: 'service',
-            data: { label: 'Order Microservice', subLabel: 'Ubiquitous: "Order/Customer"', color: '#3b82f6', isInteractive: true },
-            position: { x: 250, y: 70 }
+            data: {
+              label: 'Order Microservice',
+              subLabel: 'Ubiquitous: "Order/Customer"',
+              color: '#3b82f6',
+              isInteractive: true,
+            },
+            position: { x: 250, y: 70 },
           },
           {
             id: 'order_db',
             type: 'db',
-            data: { label: 'Order DB', subLabel: 'Schema: Orders only', color: '#3b82f6', isInteractive: true },
-            position: { x: 480, y: 50 }
+            data: {
+              label: 'Order DB',
+              subLabel: 'Schema: Orders only',
+              color: '#3b82f6',
+              isInteractive: true,
+            },
+            position: { x: 480, y: 50 },
           },
           {
             id: 'inventory_service',
             type: 'service',
-            data: { label: 'Inventory Service', subLabel: 'Ubiquitous: "SKU/Warehouse"', color: '#a855f7', isInteractive: true },
-            position: { x: 250, y: 270 }
+            data: {
+              label: 'Inventory Service',
+              subLabel: 'Ubiquitous: "SKU/Warehouse"',
+              color: '#a855f7',
+              isInteractive: true,
+            },
+            position: { x: 250, y: 270 },
           },
           {
             id: 'inventory_db',
             type: 'db',
-            data: { label: 'Inventory DB', subLabel: 'Schema: SKU/Stock', color: '#a855f7', isInteractive: true },
-            position: { x: 480, y: 290 }
-          }
+            data: {
+              label: 'Inventory DB',
+              subLabel: 'Schema: SKU/Stock',
+              color: '#a855f7',
+              isInteractive: true,
+            },
+            position: { x: 480, y: 290 },
+          },
         ];
 
         layoutEdges = [
-          { id: 'e-client-order', source: 'client', target: 'order_service', type: 'packetEdge', style: { stroke: '#3b82f6' }, data: { color: '#22d3ee', packets: [] } },
-          { id: 'e-order-db', source: 'order_service', target: 'order_db', type: 'packetEdge', style: { stroke: '#3b82f6' }, data: { color: '#3b82f6', packets: [] } },
-          { id: 'e-client-inv', source: 'client', target: 'inventory_service', type: 'packetEdge', style: { stroke: '#a855f7' }, data: { color: '#22d3ee', packets: [] } },
-          { id: 'e-inv-db', source: 'inventory_service', target: 'inventory_db', type: 'packetEdge', style: { stroke: '#a855f7' }, data: { color: '#a855f7', packets: [] } }
+          {
+            id: 'e-client-order',
+            source: 'client',
+            target: 'order_service',
+            type: 'packetEdge',
+            style: { stroke: '#3b82f6' },
+            data: { color: '#22d3ee', packets: [] },
+          },
+          {
+            id: 'e-order-db',
+            source: 'order_service',
+            target: 'order_db',
+            type: 'packetEdge',
+            style: { stroke: '#3b82f6' },
+            data: { color: '#3b82f6', packets: [] },
+          },
+          {
+            id: 'e-client-inv',
+            source: 'client',
+            target: 'inventory_service',
+            type: 'packetEdge',
+            style: { stroke: '#a855f7' },
+            data: { color: '#22d3ee', packets: [] },
+          },
+          {
+            id: 'e-inv-db',
+            source: 'inventory_service',
+            target: 'inventory_db',
+            type: 'packetEdge',
+            style: { stroke: '#a855f7' },
+            data: { color: '#a855f7', packets: [] },
+          },
         ];
       }
     } else if (scenario === 'CONTEXT_MAPPING') {
@@ -175,59 +282,130 @@ export default function DddBoundedContextsLab() {
         {
           id: 'client',
           type: 'client',
-          data: { label: 'Client App', subLabel: 'Triggers Checkout', color: '#22d3ee', isInteractive: true },
-          position: { x: 30, y: 180 }
+          data: {
+            label: 'Client App',
+            subLabel: 'Triggers Checkout',
+            color: '#22d3ee',
+            isInteractive: true,
+          },
+          position: { x: 30, y: 180 },
         },
         {
           id: 'order_context',
           type: 'service',
-          data: { label: 'Order Context', subLabel: 'Aggregate Root: Order', color: '#3b82f6', isInteractive: true },
-          position: { x: 220, y: 160 }
+          data: {
+            label: 'Order Context',
+            subLabel: 'Aggregate Root: Order',
+            color: '#3b82f6',
+            isInteractive: true,
+          },
+          position: { x: 220, y: 160 },
         },
         {
           id: 'inventory_context',
           type: 'service',
-          data: { label: 'Inventory Context', subLabel: `Stock Left: ${stockLevel}`, color: '#a855f7', isInteractive: true },
-          position: { x: 500, y: 50 }
+          data: {
+            label: 'Inventory Context',
+            subLabel: `Stock Left: ${stockLevel}`,
+            color: '#a855f7',
+            isInteractive: true,
+          },
+          position: { x: 500, y: 50 },
         },
         {
           id: 'billing_context',
           type: 'service',
-          data: { label: 'Billing Context', subLabel: `Revenue: $${billingTotal}`, color: '#ec4899', isInteractive: true },
-          position: { x: 500, y: 270 }
-        }
+          data: {
+            label: 'Billing Context',
+            subLabel: `Revenue: $${billingTotal}`,
+            color: '#ec4899',
+            isInteractive: true,
+          },
+          position: { x: 500, y: 270 },
+        },
       ];
 
       layoutEdges = [
-        { id: 'e-client-order', source: 'client', target: 'order_context', type: 'packetEdge', style: { stroke: '#3b82f6' }, data: { color: '#22d3ee', packets: [] } },
-        { id: 'e-order-inv', source: 'order_context', target: 'inventory_context', type: 'packetEdge', style: { stroke: '#a855f7', strokeDasharray: '4 4' }, data: { color: '#a855f7', packets: [] } },
-        { id: 'e-order-bill', source: 'order_context', target: 'billing_context', type: 'packetEdge', style: { stroke: '#ec4899', strokeDasharray: '4 4' }, data: { color: '#ec4899', packets: [] } }
+        {
+          id: 'e-client-order',
+          source: 'client',
+          target: 'order_context',
+          type: 'packetEdge',
+          style: { stroke: '#3b82f6' },
+          data: { color: '#22d3ee', packets: [] },
+        },
+        {
+          id: 'e-order-inv',
+          source: 'order_context',
+          target: 'inventory_context',
+          type: 'packetEdge',
+          style: { stroke: '#a855f7', strokeDasharray: '4 4' },
+          data: { color: '#a855f7', packets: [] },
+        },
+        {
+          id: 'e-order-bill',
+          source: 'order_context',
+          target: 'billing_context',
+          type: 'packetEdge',
+          style: { stroke: '#ec4899', strokeDasharray: '4 4' },
+          data: { color: '#ec4899', packets: [] },
+        },
       ];
     } else if (scenario === 'ACL_PATTERN') {
       layoutNodes = [
         {
           id: 'order_context',
           type: 'service',
-          data: { label: 'Order Context', subLabel: 'Status: Modern Domain', color: '#3b82f6', isInteractive: true },
-          position: { x: 50, y: 160 }
+          data: {
+            label: 'Order Context',
+            subLabel: 'Status: Modern Domain',
+            color: '#3b82f6',
+            isInteractive: true,
+          },
+          position: { x: 50, y: 160 },
         },
         {
           id: 'acl_node',
           type: 'proxy',
-          data: { label: 'Anti-Corruption Layer', subLabel: 'Translation Adapter', color: '#10b981', size: 95, isInteractive: true },
-          position: { x: 300, y: 130 }
+          data: {
+            label: 'Anti-Corruption Layer',
+            subLabel: 'Translation Adapter',
+            color: '#10b981',
+            size: 95,
+            isInteractive: true,
+          },
+          position: { x: 300, y: 130 },
         },
         {
           id: 'legacy_mainframe',
           type: 'server',
-          data: { label: 'Legacy Mainframe', subLabel: 'COBOL System / Flat Tables', color: '#eab308', isInteractive: true },
-          position: { x: 540, y: 140 }
-        }
+          data: {
+            label: 'Legacy Mainframe',
+            subLabel: 'COBOL System / Flat Tables',
+            color: '#eab308',
+            isInteractive: true,
+          },
+          position: { x: 540, y: 140 },
+        },
       ];
 
       layoutEdges = [
-        { id: 'e-order-acl', source: 'order_context', target: 'acl_node', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#3b82f6', packets: [] } },
-        { id: 'e-acl-legacy', source: 'acl_node', target: 'legacy_mainframe', type: 'packetEdge', style: { stroke: '#eab308' }, data: { color: '#eab308', packets: [] } }
+        {
+          id: 'e-order-acl',
+          source: 'order_context',
+          target: 'acl_node',
+          type: 'packetEdge',
+          style: { stroke: '#10b981' },
+          data: { color: '#3b82f6', packets: [] },
+        },
+        {
+          id: 'e-acl-legacy',
+          source: 'acl_node',
+          target: 'legacy_mainframe',
+          type: 'packetEdge',
+          style: { stroke: '#eab308' },
+          data: { color: '#eab308', packets: [] },
+        },
       ];
     }
 
@@ -242,145 +420,300 @@ export default function DddBoundedContextsLab() {
 
     if (scenario === 'MONOLITH_VS_DDD') {
       if (mode === 'MONOLITH') {
-        addLog("Monolith Scenario: Client sending POST /orders request...", "read");
+        addLog('Monolith Scenario: Client sending POST /orders request...', 'read');
         updateNodeData('client', { subLabel: 'Sending order...' });
-        
-        pushPacket('e-client-monolith', '#22d3ee', false, () => {
-          addLog("Monolithic App received order request. Authenticating user, locking tables, processing payment, and saving.", "system");
-          updateNodeData('monolith_app', { subLabel: 'Processing (Heavy Lock) ⚙️' });
 
-          pushPacket('e-monolith-db', '#eab308', false, () => {
-            addLog("Database: Order inserted, payment row inserted, stock decremented. High-risk cross-boundary JOIN committed.", "write");
-            updateNodeData('shared_db', { subLabel: 'Tables Locked! commit transaction' });
+        pushPacket(
+          'e-client-monolith',
+          '#22d3ee',
+          false,
+          () => {
+            addLog(
+              'Monolithic App received order request. Authenticating user, locking tables, processing payment, and saving.',
+              'system'
+            );
+            updateNodeData('monolith_app', { subLabel: 'Processing (Heavy Lock) ⚙️' });
 
-            setTimeout(() => {
-              updateNodeData('shared_db', { subLabel: 'Idle' });
-              pushPacket('e-monolith-db', '#eab308', true, () => {
-                updateNodeData('monolith_app', { subLabel: 'Formatting response' });
+            pushPacket(
+              'e-monolith-db',
+              '#eab308',
+              false,
+              () => {
+                addLog(
+                  'Database: Order inserted, payment row inserted, stock decremented. High-risk cross-boundary JOIN committed.',
+                  'write'
+                );
+                updateNodeData('shared_db', { subLabel: 'Tables Locked! commit transaction' });
 
-                pushPacket('e-client-monolith', '#22d3ee', true, () => {
-                  addLog("Success! Order placed in 120ms (Spaghetti schema updated directly).", "success");
-                  updateNodeData('client', { subLabel: 'Order Completed' });
-                  updateNodeData('monolith_app', { subLabel: 'Handles Auth, Orders, Inv, Billing' });
-                  setIsRunning(false);
-                }, '200 OK');
-              }, 'RESULT');
-            }, 1000);
-          }, 'INSERT/UPDATE');
-        }, 'POST /orders');
+                setTimeout(() => {
+                  updateNodeData('shared_db', { subLabel: 'Idle' });
+                  pushPacket(
+                    'e-monolith-db',
+                    '#eab308',
+                    true,
+                    () => {
+                      updateNodeData('monolith_app', { subLabel: 'Formatting response' });
+
+                      pushPacket(
+                        'e-client-monolith',
+                        '#22d3ee',
+                        true,
+                        () => {
+                          addLog(
+                            'Success! Order placed in 120ms (Spaghetti schema updated directly).',
+                            'success'
+                          );
+                          updateNodeData('client', { subLabel: 'Order Completed' });
+                          updateNodeData('monolith_app', {
+                            subLabel: 'Handles Auth, Orders, Inv, Billing',
+                          });
+                          setIsRunning(false);
+                        },
+                        '200 OK'
+                      );
+                    },
+                    'RESULT'
+                  );
+                }, 1000);
+              },
+              'INSERT/UPDATE'
+            );
+          },
+          'POST /orders'
+        );
       } else {
         // Bounded Contexts
-        addLog("DDD Scenario: Client sending POST /orders request...", "read");
+        addLog('DDD Scenario: Client sending POST /orders request...', 'read');
         updateNodeData('client', { subLabel: 'Sending...' });
 
         // Trigger both in parallel or sequence
-        pushPacket('e-client-order', '#22d3ee', false, () => {
-          addLog("Order Bounded Context: Received request. Appending to isolated Order database schema.", "system");
-          updateNodeData('order_service', { subLabel: 'Writing Order...' });
+        pushPacket(
+          'e-client-order',
+          '#22d3ee',
+          false,
+          () => {
+            addLog(
+              'Order Bounded Context: Received request. Appending to isolated Order database schema.',
+              'system'
+            );
+            updateNodeData('order_service', { subLabel: 'Writing Order...' });
 
-          pushPacket('e-order-db', '#3b82f6', false, () => {
-            updateNodeData('order_db', { subLabel: 'Order Committed' });
+            pushPacket(
+              'e-order-db',
+              '#3b82f6',
+              false,
+              () => {
+                updateNodeData('order_db', { subLabel: 'Order Committed' });
 
-            setTimeout(() => {
-              updateNodeData('order_db', { subLabel: 'Schema: Orders only' });
-              pushPacket('e-order-db', '#3b82f6', true, () => {
-                updateNodeData('order_service', { subLabel: 'Completed Order Context Write' });
+                setTimeout(() => {
+                  updateNodeData('order_db', { subLabel: 'Schema: Orders only' });
+                  pushPacket(
+                    'e-order-db',
+                    '#3b82f6',
+                    true,
+                    () => {
+                      updateNodeData('order_service', {
+                        subLabel: 'Completed Order Context Write',
+                      });
 
-                pushPacket('e-client-order', '#3b82f6', true, () => {
-                  addLog("Success! Order Context processed request safely inside isolated boundary.", "success");
-                  updateNodeData('client', { subLabel: 'Order Placed!' });
-                  updateNodeData('order_service', { subLabel: 'Ubiquitous: "Order/Customer"' });
-                  setIsRunning(false);
-                }, '201 Created');
-              }, 'ORDER_ID: ' + orderCount);
-            }, 800);
-          }, 'SAVE_ORDER');
-        }, 'POST /orders');
+                      pushPacket(
+                        'e-client-order',
+                        '#3b82f6',
+                        true,
+                        () => {
+                          addLog(
+                            'Success! Order Context processed request safely inside isolated boundary.',
+                            'success'
+                          );
+                          updateNodeData('client', { subLabel: 'Order Placed!' });
+                          updateNodeData('order_service', {
+                            subLabel: 'Ubiquitous: "Order/Customer"',
+                          });
+                          setIsRunning(false);
+                        },
+                        '201 Created'
+                      );
+                    },
+                    'ORDER_ID: ' + orderCount
+                  );
+                }, 800);
+              },
+              'SAVE_ORDER'
+            );
+          },
+          'POST /orders'
+        );
       }
     } else if (scenario === 'CONTEXT_MAPPING') {
       if (stockLevel <= 0) {
-        addLog("Simulation aborted: Inventory is out of stock!", "error");
+        addLog('Simulation aborted: Inventory is out of stock!', 'error');
         setIsRunning(false);
         return;
       }
 
-      addLog(`Event-Driven Domain Integration: Client checkout for order #${orderCount} (price: $49.00)`, "read");
+      addLog(
+        `Event-Driven Domain Integration: Client checkout for order #${orderCount} (price: $49.00)`,
+        'read'
+      );
       updateNodeData('client', { subLabel: 'Checkout...' });
 
       // Client -> Order Context
-      pushPacket('e-client-order', '#22d3ee', false, () => {
-        addLog("Order Context: Saved order with state = PLACED.", "success");
-        updateNodeData('order_context', { subLabel: `Saved Order #${orderCount} (State: PLACED)` });
+      pushPacket(
+        'e-client-order',
+        '#22d3ee',
+        false,
+        () => {
+          addLog('Order Context: Saved order with state = PLACED.', 'success');
+          updateNodeData('order_context', {
+            subLabel: `Saved Order #${orderCount} (State: PLACED)`,
+          });
 
-        // Order Context publishes "OrderPlaced" Domain Event asynchronously to other contexts
-        addLog(`Order Context: Broadcasted Domain Event "OrderPlaced(ID: ${orderCount})" into the event backbone.`, "system");
+          // Order Context publishes "OrderPlaced" Domain Event asynchronously to other contexts
+          addLog(
+            `Order Context: Broadcasted Domain Event "OrderPlaced(ID: ${orderCount})" into the event backbone.`,
+            'system'
+          );
 
-        // Broadcast packets in parallel
-        pushPacket('e-order-inv', '#a855f7', false, () => {
-          addLog("Inventory Context: Received 'OrderPlaced'. Translating to local SKU model to reserve stock.", "replicate");
-          setStockLevel(prev => Math.max(0, prev - 1));
-          updateNodeData('inventory_context', { subLabel: 'Stock Decremented (-1) ✅' });
-          setTimeout(() => {
-            updateNodeData('inventory_context', { subLabel: `Stock Left: ${stockLevel - 1}` });
-          }, 1500);
-        }, 'OrderPlaced');
+          // Broadcast packets in parallel
+          pushPacket(
+            'e-order-inv',
+            '#a855f7',
+            false,
+            () => {
+              addLog(
+                "Inventory Context: Received 'OrderPlaced'. Translating to local SKU model to reserve stock.",
+                'replicate'
+              );
+              setStockLevel((prev) => Math.max(0, prev - 1));
+              updateNodeData('inventory_context', { subLabel: 'Stock Decremented (-1) ✅' });
+              setTimeout(() => {
+                updateNodeData('inventory_context', { subLabel: `Stock Left: ${stockLevel - 1}` });
+              }, 1500);
+            },
+            'OrderPlaced'
+          );
 
-        pushPacket('e-order-bill', '#ec4899', false, () => {
-          addLog("Billing Context: Received 'OrderPlaced'. Creating invoice and initiating payment authorization.", "replicate");
-          setBillingTotal(prev => prev + 49);
-          updateNodeData('billing_context', { subLabel: 'Payment Authorized (+$49) 💳' });
-          setTimeout(() => {
-            updateNodeData('billing_context', { subLabel: `Revenue: $${billingTotal + 49}` });
-          }, 1500);
-        }, 'OrderPlaced');
+          pushPacket(
+            'e-order-bill',
+            '#ec4899',
+            false,
+            () => {
+              addLog(
+                "Billing Context: Received 'OrderPlaced'. Creating invoice and initiating payment authorization.",
+                'replicate'
+              );
+              setBillingTotal((prev) => prev + 49);
+              updateNodeData('billing_context', { subLabel: 'Payment Authorized (+$49) 💳' });
+              setTimeout(() => {
+                updateNodeData('billing_context', { subLabel: `Revenue: $${billingTotal + 49}` });
+              }, 1500);
+            },
+            'OrderPlaced'
+          );
 
-        // Complete the client request instantly (Asynchronous Event integration makes client response fast!)
-        pushPacket('e-client-order', '#3b82f6', true, () => {
-          addLog("Success! Client received fast check-out confirmation. Other contexts are handling eventual consistency.", "success");
-          updateNodeData('client', { subLabel: `Order #${orderCount} Placed` });
-          setOrderCounter(prev => prev + 1);
-          setIsRunning(false);
-        }, '202 Accepted');
-      }, 'POST /checkout');
+          // Complete the client request instantly (Asynchronous Event integration makes client response fast!)
+          pushPacket(
+            'e-client-order',
+            '#3b82f6',
+            true,
+            () => {
+              addLog(
+                'Success! Client received fast check-out confirmation. Other contexts are handling eventual consistency.',
+                'success'
+              );
+              updateNodeData('client', { subLabel: `Order #${orderCount} Placed` });
+              setOrderCounter((prev) => prev + 1);
+              setIsRunning(false);
+            },
+            '202 Accepted'
+          );
+        },
+        'POST /checkout'
+      );
     } else if (scenario === 'ACL_PATTERN') {
-      addLog("Modern Order Context needs legacy customer profile. Sending domain query...", "read");
+      addLog('Modern Order Context needs legacy customer profile. Sending domain query...', 'read');
       updateNodeData('order_context', { subLabel: 'Requesting Customer v1.2' });
 
       // Order Context -> ACL
-      pushPacket('e-order-acl', '#3b82f6', false, () => {
-        addLog("Anti-Corruption Layer (ACL): Translating domain query: `GetCustomerInfo(id: 409)` into COBOL-friendly RPC call.", "system");
-        updateNodeData('acl_node', { subLabel: 'Translating -> Legacy' });
+      pushPacket(
+        'e-order-acl',
+        '#3b82f6',
+        false,
+        () => {
+          addLog(
+            'Anti-Corruption Layer (ACL): Translating domain query: `GetCustomerInfo(id: 409)` into COBOL-friendly RPC call.',
+            'system'
+          );
+          updateNodeData('acl_node', { subLabel: 'Translating -> Legacy' });
 
-        // ACL -> Legacy Mainframe
-        pushPacket('e-acl-legacy', '#eab308', false, () => {
-          addLog("Legacy Mainframe: Executing raw SELECT query against flat CUST_MSTR ledger.", "system");
-          updateNodeData('legacy_mainframe', { subLabel: 'Querying CUST_MSTR Table...' });
-
-          setTimeout(() => {
-            updateNodeData('legacy_mainframe', { subLabel: 'COBOL Response Generated' });
-
-            // Legacy Mainframe -> ACL (with flat raw schema)
-            pushPacket('e-acl-legacy', '#eab308', true, () => {
-              addLog("ACL: Received raw COBOL payload: { CUST_NM_V2: 'Jane Doe', ADDR_STR_TXT: '456 Cyber St', BL_FLG: 1 }", "replicate");
-              updateNodeData('acl_node', { subLabel: 'Translating Raw -> Clean Domain Model' });
+          // ACL -> Legacy Mainframe
+          pushPacket(
+            'e-acl-legacy',
+            '#eab308',
+            false,
+            () => {
+              addLog(
+                'Legacy Mainframe: Executing raw SELECT query against flat CUST_MSTR ledger.',
+                'system'
+              );
+              updateNodeData('legacy_mainframe', { subLabel: 'Querying CUST_MSTR Table...' });
 
               setTimeout(() => {
-                addLog("ACL: Translating payload to unified Domain Model: { id: 409, name: 'Jane Doe', address: '456 Cyber St', isEligible: true }", "success");
-                updateNodeData('acl_node', { subLabel: 'Adaptation Complete ✨' });
+                updateNodeData('legacy_mainframe', { subLabel: 'COBOL Response Generated' });
 
-                // ACL -> Order Context (with clean domain model)
-                pushPacket('e-order-acl', '#10b981', true, () => {
-                  addLog("Success! Order Context received clean modern object, completely insulated from legacy spaghetti code.", "success");
-                  updateNodeData('order_context', { subLabel: 'Customer: Jane Doe (Insulated!)' });
-                  updateNodeData('acl_node', { subLabel: 'Translation Adapter' });
-                  updateNodeData('legacy_mainframe', { subLabel: 'COBOL System / Flat Tables' });
-                  setIsRunning(false);
-                }, 'Customer(id: 409)');
-              }, 1200);
-            }, 'RAW_DATA');
-          }, 800);
-        }, 'RPC:GET_CUST');
-      }, 'GetCustomerInfo');
+                // Legacy Mainframe -> ACL (with flat raw schema)
+                pushPacket(
+                  'e-acl-legacy',
+                  '#eab308',
+                  true,
+                  () => {
+                    addLog(
+                      "ACL: Received raw COBOL payload: { CUST_NM_V2: 'Jane Doe', ADDR_STR_TXT: '456 Cyber St', BL_FLG: 1 }",
+                      'replicate'
+                    );
+                    updateNodeData('acl_node', {
+                      subLabel: 'Translating Raw -> Clean Domain Model',
+                    });
+
+                    setTimeout(() => {
+                      addLog(
+                        "ACL: Translating payload to unified Domain Model: { id: 409, name: 'Jane Doe', address: '456 Cyber St', isEligible: true }",
+                        'success'
+                      );
+                      updateNodeData('acl_node', { subLabel: 'Adaptation Complete ✨' });
+
+                      // ACL -> Order Context (with clean domain model)
+                      pushPacket(
+                        'e-order-acl',
+                        '#10b981',
+                        true,
+                        () => {
+                          addLog(
+                            'Success! Order Context received clean modern object, completely insulated from legacy spaghetti code.',
+                            'success'
+                          );
+                          updateNodeData('order_context', {
+                            subLabel: 'Customer: Jane Doe (Insulated!)',
+                          });
+                          updateNodeData('acl_node', { subLabel: 'Translation Adapter' });
+                          updateNodeData('legacy_mainframe', {
+                            subLabel: 'COBOL System / Flat Tables',
+                          });
+                          setIsRunning(false);
+                        },
+                        'Customer(id: 409)'
+                      );
+                    }, 1200);
+                  },
+                  'RAW_DATA'
+                );
+              }, 800);
+            },
+            'RPC:GET_CUST'
+          );
+        },
+        'GetCustomerInfo'
+      );
     }
   };
 
@@ -390,7 +723,7 @@ export default function DddBoundedContextsLab() {
     setBillingTotal(0);
     setOrderCounter(1);
     setIsRunning(false);
-    addLog("Simulator reset. Choose scenario to simulate.", "system");
+    addLog('Simulator reset. Choose scenario to simulate.', 'system');
   };
 
   return (
@@ -416,19 +749,25 @@ export default function DddBoundedContextsLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">Bounded Contexts Legand</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Bounded Contexts Legand
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-blue-500 rounded-full inline-block" />
             <span className="text-slate-300">Order Context Boundary (Ubiquitous Language A)</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-purple-500 rounded-full inline-block" />
-            <span className="text-slate-300">Inventory Context Boundary (Ubiquitous Language B)</span>
+            <span className="text-slate-300">
+              Inventory Context Boundary (Ubiquitous Language B)
+            </span>
           </div>
           {scenario === 'CONTEXT_MAPPING' && (
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 bg-pink-500 rounded-full inline-block" />
-              <span className="text-slate-300">Billing Context Boundary (Ubiquitous Language C)</span>
+              <span className="text-slate-300">
+                Billing Context Boundary (Ubiquitous Language C)
+              </span>
             </div>
           )}
           {scenario === 'ACL_PATTERN' && (
@@ -450,24 +789,33 @@ export default function DddBoundedContextsLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          In complex enterprise architectures, monolithic models fall apart because terms mean different things to different divisions. <strong>Domain-Driven Design (DDD)</strong> solves this by defining strict <strong>Bounded Contexts</strong>, where each context has its own isolated <strong>Ubiquitous Language</strong>, data stores, and services. Inter-context communication is explicitly mapped.
+          In complex enterprise architectures, monolithic models fall apart because terms mean
+          different things to different divisions. <strong>Domain-Driven Design (DDD)</strong>{' '}
+          solves this by defining strict <strong>Bounded Contexts</strong>, where each context has
+          its own isolated <strong>Ubiquitous Language</strong>, data stores, and services.
+          Inter-context communication is explicitly mapped.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select DDD Scenario</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select DDD Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'MONOLITH_VS_DDD', label: 'Monolith vs Bounded' },
                 { id: 'CONTEXT_MAPPING', label: 'Context Mapping' },
-                { id: 'ACL_PATTERN', label: 'ACL (Legacy)' }
+                { id: 'ACL_PATTERN', label: 'ACL (Legacy)' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched scenario to: ${tab === 'MONOLITH_VS_DDD' ? 'Monolith vs Bounded Contexts' : tab === 'CONTEXT_MAPPING' ? 'Context Mapping & Domain Events' : 'Anti-Corruption Layer Pattern'}.`, 'system');
+                  addLog(
+                    `Switched scenario to: ${tab === 'MONOLITH_VS_DDD' ? 'Monolith vs Bounded Contexts' : tab === 'CONTEXT_MAPPING' ? 'Context Mapping & Domain Events' : 'Anti-Corruption Layer Pattern'}.`,
+                    'system'
+                  );
                 }
               }}
             />
@@ -475,14 +823,17 @@ export default function DddBoundedContextsLab() {
 
           {scenario === 'MONOLITH_VS_DDD' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-              <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">Boundary Selection</h4>
+              <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+                Boundary Selection
+              </h4>
               <p className="text-[11px] text-slate-400 mb-3">
-                Contrast a highly coupled Monolith sharing a single DB versus decoupled Bounded Contexts containing isolated models.
+                Contrast a highly coupled Monolith sharing a single DB versus decoupled Bounded
+                Contexts containing isolated models.
               </p>
               <ClientTabs
                 tabs={[
                   { id: 'MONOLITH', label: 'Monolithic Shared DB' },
-                  { id: 'BOUNDED_CONTEXTS', label: 'DDD Bounded Contexts' }
+                  { id: 'BOUNDED_CONTEXTS', label: 'DDD Bounded Contexts' },
                 ]}
                 activeTab={mode}
                 onTabChange={(m) => !isRunning && setMode(m)}
@@ -492,10 +843,14 @@ export default function DddBoundedContextsLab() {
 
           {scenario === 'CONTEXT_MAPPING' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Event Integration State</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Event Integration State
+              </h4>
               <div className="grid grid-cols-2 gap-3 text-xs font-mono">
                 <div className="bg-slate-950 p-2 rounded border border-slate-800">
-                  <span className="text-slate-500 text-[10px] block uppercase">Inventory Stock</span>
+                  <span className="text-slate-500 text-[10px] block uppercase">
+                    Inventory Stock
+                  </span>
                   <span className="text-purple-400 font-bold text-sm">{stockLevel} items</span>
                 </div>
                 <div className="bg-slate-950 p-2 rounded border border-slate-800">
@@ -508,15 +863,21 @@ export default function DddBoundedContextsLab() {
 
           {scenario === 'ACL_PATTERN' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-              <h4 className="font-bold text-xs text-white mb-1 uppercase tracking-wide">The Anti-Corruption Shield</h4>
+              <h4 className="font-bold text-xs text-white mb-1 uppercase tracking-wide">
+                The Anti-Corruption Shield
+              </h4>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                The <strong>Anti-Corruption Layer (ACL)</strong> translates request payloads on the fly, ensuring modern domain logic is not polluted by archaic database schemas or deprecated mainframe protocols.
+                The <strong>Anti-Corruption Layer (ACL)</strong> translates request payloads on the
+                fly, ensuring modern domain logic is not polluted by archaic database schemas or
+                deprecated mainframe protocols.
               </p>
             </div>
           )}
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Simulation Controls</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Simulation Controls
+            </h4>
             <div className="flex gap-2">
               <button
                 onClick={handleRunSimulation}

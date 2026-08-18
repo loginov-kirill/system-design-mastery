@@ -3,45 +3,117 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { ShieldCheck, Cpu, Play, RotateCcw, BarChart3, HelpCircle, ChevronRight, Check, X, AlertTriangle } from 'lucide-react';
+import {
+  ShieldCheck,
+  Cpu,
+  Play,
+  RotateCcw,
+  BarChart3,
+  HelpCircle,
+  ChevronRight,
+  Check,
+  X,
+  AlertTriangle,
+} from 'lucide-react';
 
 const initialNodes = [
-  { id: 'client', type: 'client', data: { label: 'Client (Code Task)', status: 'Idle', color: '#22d3ee' }, position: { x: 30, y: 180 } },
-  { id: 'supervisor', type: 'proxy', data: { label: 'Supervisor Agent', subLabel: 'Reflexion Orchestrator', color: '#10b981', size: 95 }, position: { x: 220, y: 180 } },
-  { id: 'coderLlm', type: 'server', data: { label: 'Coder LLM', subLabel: 'Writes Python Code', color: '#3b82f6', maxLoad: 10, load: 0 }, position: { x: 500, y: 40 } },
-  { id: 'compiler', type: 'service', data: { label: 'Python Compiler', subLabel: 'Runs Unit Tests', color: '#ec4899' }, position: { x: 480, y: 320 } }
+  {
+    id: 'client',
+    type: 'client',
+    data: { label: 'Client (Code Task)', status: 'Idle', color: '#22d3ee' },
+    position: { x: 30, y: 180 },
+  },
+  {
+    id: 'supervisor',
+    type: 'proxy',
+    data: {
+      label: 'Supervisor Agent',
+      subLabel: 'Reflexion Orchestrator',
+      color: '#10b981',
+      size: 95,
+    },
+    position: { x: 220, y: 180 },
+  },
+  {
+    id: 'coderLlm',
+    type: 'server',
+    data: {
+      label: 'Coder LLM',
+      subLabel: 'Writes Python Code',
+      color: '#3b82f6',
+      maxLoad: 10,
+      load: 0,
+    },
+    position: { x: 500, y: 40 },
+  },
+  {
+    id: 'compiler',
+    type: 'service',
+    data: { label: 'Python Compiler', subLabel: 'Runs Unit Tests', color: '#ec4899' },
+    position: { x: 480, y: 320 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-c-s', source: 'client', target: 'supervisor', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
-  { id: 'e-s-cl', source: 'supervisor', target: 'coderLlm', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-s-v', source: 'supervisor', target: 'compiler', type: 'packetEdge', data: { color: '#ec4899', packets: [] } }
+  {
+    id: 'e-c-s',
+    source: 'client',
+    target: 'supervisor',
+    type: 'packetEdge',
+    data: { color: '#22d3ee', packets: [] },
+  },
+  {
+    id: 'e-s-cl',
+    source: 'supervisor',
+    target: 'coderLlm',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
+  {
+    id: 'e-s-v',
+    source: 'supervisor',
+    target: 'compiler',
+    type: 'packetEdge',
+    data: { color: '#ec4899', packets: [] },
+  },
 ];
 
 export default function SelfCorrectionLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   // Scenarios: 'SELF_CORRECT_ON' | 'SINGLE_ATTEMPT'
   const [scenarioMode, setScenarioMode] = useState('SELF_CORRECT_ON');
   const [isRunning, setIsRunning] = useState(false);
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Agentic Self-Correction & Reflexion Lab online. Choose scenario and start execution loop.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Agentic Self-Correction & Reflexion Lab online. Choose scenario and start execution loop.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const [activeLoopStep, setActiveLoopStep] = useState(0); // 0: Idle, 1 to 5: loop phases
-  const [runMetrics, setRunMetrics] = useState({ codeResult: '', compileStatus: 'Pending...', loopsUsed: '0' });
+  const [runMetrics, setRunMetrics] = useState({
+    codeResult: '',
+    compileStatus: 'Pending...',
+    loopsUsed: '0',
+  });
 
   const packetsRef = useRef([]);
   const requestRef = useRef();
   const packetIdCounter = useRef(0);
 
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   const animate = useCallback(() => {
@@ -49,26 +121,26 @@ export default function SelfCorrectionLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.022;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.022;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -79,175 +151,349 @@ export default function SelfCorrectionLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   const runSingleAttemptMode = () => {
-    addLog("Single Attempt Mode: Coder LLM will write Python code and return it immediately without compiling.", "system");
+    addLog(
+      'Single Attempt Mode: Coder LLM will write Python code and return it immediately without compiling.',
+      'system'
+    );
     setActiveLoopStep(1);
     updateNodeData('client', { status: 'Generating code...' });
 
     // Client -> Supervisor
-    pushPacket('e-c-s', '#22d3ee', false, () => {
+    pushPacket(
+      'e-c-s',
+      '#22d3ee',
+      false,
+      () => {
         updateNodeData('client', { status: 'Awaiting answer...' });
         updateNodeData('supervisor', { status: 'Routing task...' });
-        addLog("Supervisor: Routing coding instruction to Coder LLM.", "system");
+        addLog('Supervisor: Routing coding instruction to Coder LLM.', 'system');
 
         // Supervisor -> Coder
-        pushPacket('e-s-cl', '#3b82f6', false, () => {
+        pushPacket(
+          'e-s-cl',
+          '#3b82f6',
+          false,
+          () => {
             updateNodeData('coderLlm', { status: 'Writing code...', load: 6 });
-            addLog("Coder LLM: Drafting Python script. Made a tiny typo (missing a colon ':').", "system");
+            addLog(
+              "Coder LLM: Drafting Python script. Made a tiny typo (missing a colon ':').",
+              'system'
+            );
 
             setTimeout(() => {
-                updateNodeData('coderLlm', { status: 'Completed' });
-                addLog("Coder LLM: Returned draft code: 'def quicksort(arr) [missing : ]'.", "success");
+              updateNodeData('coderLlm', { status: 'Completed' });
+              addLog(
+                "Coder LLM: Returned draft code: 'def quicksort(arr) [missing : ]'.",
+                'success'
+              );
 
-                // Coder -> Supervisor
-                pushPacket('e-s-cl', '#3b82f6', true, () => {
-                    updateNodeData('supervisor', { status: 'Bypassing tests...' });
-                    addLog("Supervisor: Test validation disabled. Forwarding raw code directly to Client.", "error");
+              // Coder -> Supervisor
+              pushPacket(
+                'e-s-cl',
+                '#3b82f6',
+                true,
+                () => {
+                  updateNodeData('supervisor', { status: 'Bypassing tests...' });
+                  addLog(
+                    'Supervisor: Test validation disabled. Forwarding raw code directly to Client.',
+                    'error'
+                  );
 
-                    setRunMetrics({
-                        codeResult: 'def quicksort(arr)\n  if len(arr) <= 1: return arr',
-                        compileStatus: 'UNTESTED: Broken Syntax',
-                        loopsUsed: '1 Attempt'
-                    });
+                  setRunMetrics({
+                    codeResult: 'def quicksort(arr)\n  if len(arr) <= 1: return arr',
+                    compileStatus: 'UNTESTED: Broken Syntax',
+                    loopsUsed: '1 Attempt',
+                  });
 
-                    // Supervisor -> Client (reverse)
-                    pushPacket('e-c-s', '#ff0055', true, () => {
-                        updateNodeData('client', { status: 'CRASHED: SyntaxError' });
-                        updateNodeData('supervisor', { status: 'Idle' });
-                        updateNodeData('coderLlm', { status: 'Idle' });
-                        setIsRunning(false);
-                        setActiveLoopStep(5);
-                        addLog("Error: Downstream client received broken Python code. Compilation failed with SyntaxError: expected ':'.", "error");
-                    }, 'BROKEN_CODE', 0.025);
-                }, 'CODE_RES', 0.025);
+                  // Supervisor -> Client (reverse)
+                  pushPacket(
+                    'e-c-s',
+                    '#ff0055',
+                    true,
+                    () => {
+                      updateNodeData('client', { status: 'CRASHED: SyntaxError' });
+                      updateNodeData('supervisor', { status: 'Idle' });
+                      updateNodeData('coderLlm', { status: 'Idle' });
+                      setIsRunning(false);
+                      setActiveLoopStep(5);
+                      addLog(
+                        "Error: Downstream client received broken Python code. Compilation failed with SyntaxError: expected ':'.",
+                        'error'
+                      );
+                    },
+                    'BROKEN_CODE',
+                    0.025
+                  );
+                },
+                'CODE_RES',
+                0.025
+              );
             }, 1200);
-        }, 'PROMPT', 0.025);
-    }, 'REQ', 0.025);
+          },
+          'PROMPT',
+          0.025
+        );
+      },
+      'REQ',
+      0.025
+    );
   };
 
   const runSelfCorrectionMode = () => {
-    addLog("Self-Correction Mode: Initiating loops with unit test feedback compilers.", "system");
+    const simSpeed = 1;
+    addLog('Self-Correction Mode: Initiating loops with unit test feedback compilers.', 'system');
     setActiveLoopStep(1);
     updateNodeData('client', { status: 'Generating code...' });
 
     // Client -> Supervisor
-    pushPacket('e-c-s', '#22d3ee', false, () => {
+    pushPacket(
+      'e-c-s',
+      '#22d3ee',
+      false,
+      () => {
         updateNodeData('client', { status: 'Awaiting verified code...' });
         updateNodeData('supervisor', { status: 'Routing task...' });
-        
+
         // Loop 1: Coder LLM writes broken code
-        addLog("Loop 1: Routing coding instruction to Coder LLM.", "system");
-        pushPacket('e-s-cl', '#3b82f6', false, () => {
+        addLog('Loop 1: Routing coding instruction to Coder LLM.', 'system');
+        pushPacket(
+          'e-s-cl',
+          '#3b82f6',
+          false,
+          () => {
             updateNodeData('coderLlm', { status: 'Writing draft...' });
 
             setTimeout(() => {
-                updateNodeData('coderLlm', { status: 'Draft written' });
-                addLog("Loop 1: Coder LLM returned buggy script containing missing colon typo.", "success");
+              updateNodeData('coderLlm', { status: 'Draft written' });
+              addLog(
+                'Loop 1: Coder LLM returned buggy script containing missing colon typo.',
+                'success'
+              );
 
-                // Coder -> Supervisor
-                pushPacket('e-s-cl', '#3b82f6', true, () => {
-                    updateNodeData('supervisor', { status: 'Routing to Compiler...' });
-                    addLog("Supervisor: Forwarding draft script to Python compiler for unit testing.", "system");
+              // Coder -> Supervisor
+              pushPacket(
+                'e-s-cl',
+                '#3b82f6',
+                true,
+                () => {
+                  updateNodeData('supervisor', { status: 'Routing to Compiler...' });
+                  addLog(
+                    'Supervisor: Forwarding draft script to Python compiler for unit testing.',
+                    'system'
+                  );
 
-                    // Supervisor -> Compiler
-                    setActiveLoopStep(2);
-                    pushPacket('e-s-v', '#ec4899', false, () => {
-                        updateNodeData('compiler', { status: 'Running tests...' });
-                        addLog("Python Compiler: Found Python SyntaxError: expected ':' on line 1.", "error");
+                  // Supervisor -> Compiler
+                  setActiveLoopStep(2);
+                  pushPacket(
+                    'e-s-v',
+                    '#ec4899',
+                    false,
+                    () => {
+                      updateNodeData('compiler', { status: 'Running tests...' });
+                      addLog(
+                        "Python Compiler: Found Python SyntaxError: expected ':' on line 1.",
+                        'error'
+                      );
 
-                        setTimeout(() => {
-                            updateNodeData('compiler', { status: 'FAILED (SyntaxError)' });
-                            setRunMetrics({
-                                codeResult: 'def quicksort(arr)\n  if len(arr) <= 1: return arr',
-                                compileStatus: 'FAILED: SyntaxError: expected \':\'',
-                                loopsUsed: 'Loop 1 Failed'
-                            });
+                      setTimeout(() => {
+                        updateNodeData('compiler', { status: 'FAILED (SyntaxError)' });
+                        setRunMetrics({
+                          codeResult: 'def quicksort(arr)\n  if len(arr) <= 1: return arr',
+                          compileStatus: "FAILED: SyntaxError: expected ':'",
+                          loopsUsed: 'Loop 1 Failed',
+                        });
 
-                            // Compiler -> Supervisor
-                            pushPacket('e-s-v', '#ec4899', true, () => {
-                                updateNodeData('supervisor', { status: 'Preparing Reflexion...' });
-                                addLog("ALERT: Unit tests failed. Preparing Reflexion prompt containing error logs and tracebacks.", "error");
+                        // Compiler -> Supervisor
+                        pushPacket(
+                          'e-s-v',
+                          '#ec4899',
+                          true,
+                          () => {
+                            updateNodeData('supervisor', { status: 'Preparing Reflexion...' });
+                            addLog(
+                              'ALERT: Unit tests failed. Preparing Reflexion prompt containing error logs and tracebacks.',
+                              'error'
+                            );
 
-                                // Loop 2: Supervisor -> Coder with error traceback!
-                                setTimeout(() => {
-                                    setActiveLoopStep(3);
-                                    updateNodeData('supervisor', { status: 'Reflexion feedback routing...' });
-                                    addLog("Loop 2: Forwarding compiler SyntaxError feedback back to Coder LLM.", "replicate");
+                            // Loop 2: Supervisor -> Coder with error traceback!
+                            setTimeout(() => {
+                              setActiveLoopStep(3);
+                              updateNodeData('supervisor', {
+                                status: 'Reflexion feedback routing...',
+                              });
+                              addLog(
+                                'Loop 2: Forwarding compiler SyntaxError feedback back to Coder LLM.',
+                                'replicate'
+                              );
 
-                                    // Supervisor -> Coder with error logs
-                                    pushPacket('e-s-cl', '#3b82f6', false, () => {
-                                        updateNodeData('coderLlm', { status: 'Evaluating exceptions...', load: 7 });
-                                        addLog("Coder LLM (Reflexion): 'Thought: Ah, I missed the colon on line 1 in def quicksort(arr). Let let me correct it.'", "success");
+                              // Supervisor -> Coder with error logs
+                              pushPacket(
+                                'e-s-cl',
+                                '#3b82f6',
+                                false,
+                                () => {
+                                  updateNodeData('coderLlm', {
+                                    status: 'Evaluating exceptions...',
+                                    load: 7,
+                                  });
+                                  addLog(
+                                    "Coder LLM (Reflexion): 'Thought: Ah, I missed the colon on line 1 in def quicksort(arr). Let let me correct it.'",
+                                    'success'
+                                  );
 
-                                        setTimeout(() => {
-                                            updateNodeData('coderLlm', { status: 'Correction completed' });
-                                            addLog("Loop 2: Coder LLM returned corrected script: 'def quicksort(arr): [fixed]'.", "success");
+                                  setTimeout(() => {
+                                    updateNodeData('coderLlm', { status: 'Correction completed' });
+                                    addLog(
+                                      "Loop 2: Coder LLM returned corrected script: 'def quicksort(arr): [fixed]'.",
+                                      'success'
+                                    );
 
-                                            // Coder -> Supervisor
-                                            pushPacket('e-s-cl', '#3b82f6', true, () => {
-                                                updateNodeData('supervisor', { status: 'Re-routing to Compiler...' });
-                                                addLog("Supervisor: Forwarding corrected script to Python compiler for validation.", "system");
+                                    // Coder -> Supervisor
+                                    pushPacket(
+                                      'e-s-cl',
+                                      '#3b82f6',
+                                      true,
+                                      () => {
+                                        updateNodeData('supervisor', {
+                                          status: 'Re-routing to Compiler...',
+                                        });
+                                        addLog(
+                                          'Supervisor: Forwarding corrected script to Python compiler for validation.',
+                                          'system'
+                                        );
 
-                                                // Supervisor -> Compiler (Loop 2 tests)
-                                                setActiveLoopStep(4);
-                                                pushPacket('e-s-v', '#ec4899', false, () => {
-                                                    updateNodeData('compiler', { status: 'Compiling & testing...' });
-                                                    addLog("Python Compiler: Syntax check passed. Executing quicksort tests... [Quicksort on empty, random, sorted arrays passed].", "success");
+                                        // Supervisor -> Compiler (Loop 2 tests)
+                                        setActiveLoopStep(4);
+                                        pushPacket(
+                                          'e-s-v',
+                                          '#ec4899',
+                                          false,
+                                          () => {
+                                            updateNodeData('compiler', {
+                                              status: 'Compiling & testing...',
+                                            });
+                                            addLog(
+                                              'Python Compiler: Syntax check passed. Executing quicksort tests... [Quicksort on empty, random, sorted arrays passed].',
+                                              'success'
+                                            );
 
-                                                    setTimeout(() => {
-                                                        updateNodeData('compiler', { status: 'SUCCESS (100% Passed)' });
-                                                        setRunMetrics({
-                                                            codeResult: 'def quicksort(arr):\n  if len(arr) <= 1: return arr',
-                                                            compileStatus: 'SUCCESS: 100% Tests Passed',
-                                                            loopsUsed: '2 Loops (Auto-Repaired)'
-                                                        });
+                                            setTimeout(() => {
+                                              updateNodeData('compiler', {
+                                                status: 'SUCCESS (100% Passed)',
+                                              });
+                                              setRunMetrics({
+                                                codeResult:
+                                                  'def quicksort(arr):\n  if len(arr) <= 1: return arr',
+                                                compileStatus: 'SUCCESS: 100% Tests Passed',
+                                                loopsUsed: '2 Loops (Auto-Repaired)',
+                                              });
 
-                                                        // Compiler -> Supervisor
-                                                        pushPacket('e-s-v', '#ec4899', true, () => {
-                                                            updateNodeData('supervisor', { status: 'Completed!' });
-                                                            addLog("Supervisor: Test validation succeeded. Delivering perfect code to client.", "success");
+                                              // Compiler -> Supervisor
+                                              pushPacket(
+                                                'e-s-v',
+                                                '#ec4899',
+                                                true,
+                                                () => {
+                                                  updateNodeData('supervisor', {
+                                                    status: 'Completed!',
+                                                  });
+                                                  addLog(
+                                                    'Supervisor: Test validation succeeded. Delivering perfect code to client.',
+                                                    'success'
+                                                  );
 
-                                                            // Supervisor -> Client
-                                                            pushPacket('e-c-s', '#10b981', true, () => {
-                                                                updateNodeData('client', { status: 'Success!' });
-                                                                updateNodeData('supervisor', { status: 'Idle' });
-                                                                updateNodeData('coderLlm', { status: 'Idle' });
-                                                                updateNodeData('compiler', { status: 'Idle' });
-                                                                setIsRunning(false);
-                                                                setActiveLoopStep(5);
-                                                                addLog("Success! Client received fully verified, compiled python code.", "success");
-                                                            }, 'VERIFIED_CODE', 0.02 * simSpeed);
-                                                        }, 'TEST_SUCCESS', 0.02 * simSpeed);
-                                                    }, 1200);
-                                                }, 'RETEST', 0.02 * simSpeed);
-                                            }, 'FIXED_CODE', 0.02 * simSpeed);
-                                        }, 1500);
-                                    }, 'ERROR_FEEDBACK', 0.02 * simSpeed);
-                                }, 1000);
-                            }, 'TEST_FAIL', 0.02 * simSpeed);
-                        }, 1200);
-                    }, 'TESTS_RUN', 0.02 * simSpeed);
-                }, 'DRAFT_CODE', 0.02 * simSpeed);
+                                                  // Supervisor -> Client
+                                                  pushPacket(
+                                                    'e-c-s',
+                                                    '#10b981',
+                                                    true,
+                                                    () => {
+                                                      updateNodeData('client', {
+                                                        status: 'Success!',
+                                                      });
+                                                      updateNodeData('supervisor', {
+                                                        status: 'Idle',
+                                                      });
+                                                      updateNodeData('coderLlm', {
+                                                        status: 'Idle',
+                                                      });
+                                                      updateNodeData('compiler', {
+                                                        status: 'Idle',
+                                                      });
+                                                      setIsRunning(false);
+                                                      setActiveLoopStep(5);
+                                                      addLog(
+                                                        'Success! Client received fully verified, compiled python code.',
+                                                        'success'
+                                                      );
+                                                    },
+                                                    'VERIFIED_CODE',
+                                                    0.02 * simSpeed
+                                                  );
+                                                },
+                                                'TEST_SUCCESS',
+                                                0.02 * simSpeed
+                                              );
+                                            }, 1200);
+                                          },
+                                          'RETEST',
+                                          0.02 * simSpeed
+                                        );
+                                      },
+                                      'FIXED_CODE',
+                                      0.02 * simSpeed
+                                    );
+                                  }, 1500);
+                                },
+                                'ERROR_FEEDBACK',
+                                0.02 * simSpeed
+                              );
+                            }, 1000);
+                          },
+                          'TEST_FAIL',
+                          0.02 * simSpeed
+                        );
+                      }, 1200);
+                    },
+                    'TESTS_RUN',
+                    0.02 * simSpeed
+                  );
+                },
+                'DRAFT_CODE',
+                0.02 * simSpeed
+              );
             }, 1200);
-        }, 'PROMPT', 0.02 * simSpeed);
-    }, 'REQ', 0.02 * simSpeed);
+          },
+          'PROMPT',
+          0.02 * simSpeed
+        );
+      },
+      'REQ',
+      0.02 * simSpeed
+    );
   };
 
   const handleRun = () => {
@@ -256,9 +502,9 @@ export default function SelfCorrectionLab() {
     setRunMetrics({ codeResult: '', compileStatus: 'Evaluating...', loopsUsed: '0' });
 
     if (scenarioMode === 'SINGLE_ATTEMPT') {
-        runSingleAttemptMode();
+      runSingleAttemptMode();
     } else {
-        runSelfCorrectionMode();
+      runSelfCorrectionMode();
     }
   };
 
@@ -270,7 +516,12 @@ export default function SelfCorrectionLab() {
     setIsRunning(false);
     setRunMetrics({ codeResult: '', compileStatus: 'Pending...', loopsUsed: '0' });
     setLogs([
-      { id: 'reset', text: "Reflexion loop simulation reset.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+      {
+        id: 'reset',
+        text: 'Reflexion loop simulation reset.',
+        type: 'system',
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
   };
 
@@ -306,7 +557,11 @@ export default function SelfCorrectionLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Complex programming tasks or structured extractions often fail on the first LLM attempt due to subtle syntax slips. <strong>Agentic Self-Correction & Reflexion</strong> constructs an iterative verification loop. If an execution validator (like a Python Compiler or Jest test suite) fails, it captures the error logs and feeds them back to the LLM, triggering <strong>Reflexion</strong> and automated self-repair.
+          Complex programming tasks or structured extractions often fail on the first LLM attempt
+          due to subtle syntax slips. <strong>Agentic Self-Correction & Reflexion</strong>{' '}
+          constructs an iterative verification loop. If an execution validator (like a Python
+          Compiler or Jest test suite) fails, it captures the error logs and feeds them back to the
+          LLM, triggering <strong>Reflexion</strong> and automated self-repair.
         </p>
 
         {/* Live Code Solver Dashboard */}
@@ -322,14 +577,23 @@ export default function SelfCorrectionLab() {
                 {runMetrics.codeResult || 'No script compiled yet...'}
               </pre>
             </div>
-            
+
             <div className="border-t border-slate-900/60 pt-2 flex justify-between text-[11px]">
               <span>Compiler Verdict:</span>
-              <span className={runMetrics.compileStatus.includes('SUCCESS') ? 'text-emerald-400 font-bold' : runMetrics.compileStatus.includes('FAILED') || runMetrics.compileStatus.includes('BROKEN') ? 'text-rose-500 font-bold' : 'text-slate-500'}>
+              <span
+                className={
+                  runMetrics.compileStatus.includes('SUCCESS')
+                    ? 'text-emerald-400 font-bold'
+                    : runMetrics.compileStatus.includes('FAILED') ||
+                        runMetrics.compileStatus.includes('BROKEN')
+                      ? 'text-rose-500 font-bold'
+                      : 'text-slate-500'
+                }
+              >
                 {runMetrics.compileStatus}
               </span>
             </div>
-            
+
             <div className="flex justify-between text-[11px]">
               <span>loops consumed:</span>
               <span className="text-yellow-400 font-bold">{runMetrics.loopsUsed}</span>
@@ -340,15 +604,19 @@ export default function SelfCorrectionLab() {
         {/* Configurations Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Configuration</h4>
-            
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Configuration
+            </h4>
+
             {/* Indexing Mode */}
             <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">Alignment Strategy</label>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Alignment Strategy
+              </label>
               <ClientTabs
                 tabs={[
                   { id: 'SELF_CORRECT_ON', label: 'Self-Correction (Reflexion)' },
-                  { id: 'SINGLE_ATTEMPT', label: 'Single Attempt (Raw)' }
+                  { id: 'SINGLE_ATTEMPT', label: 'Single Attempt (Raw)' },
                 ]}
                 activeTab={scenarioMode}
                 onTabChange={(tab) => !isRunning && setScenarioMode(tab)}

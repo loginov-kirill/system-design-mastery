@@ -5,7 +5,7 @@ import { useAppContext } from '../context/AppContext';
 
 const getEnabledLabs = () => {
   return topics.reduce((acc, category) => {
-    const activeItems = category.items.filter(item => !item.disabled);
+    const activeItems = category.items.filter((item) => !item.disabled);
     return [...acc, ...activeItems];
   }, []);
 };
@@ -14,10 +14,10 @@ export default function LabNavigation() {
   const location = useLocation();
   const navigate = useNavigate();
   const { markLabCompleted, isLabCompleted } = useAppContext();
-  
+
   const enabledLabs = getEnabledLabs();
-  const currentIndex = enabledLabs.findIndex(lab => lab.path === location.pathname);
-  
+  const currentIndex = enabledLabs.findIndex((lab) => lab.path === location.pathname);
+
   const currentLabPath = location.pathname;
   const alreadyCompleted = isLabCompleted(currentLabPath);
 

@@ -127,13 +127,12 @@ describe('Page Load Performance Tests', () => {
     .filter((file) => file.endsWith('.jsx'));
 
   beforeAll(async () => {
-    // Warm up Vitest's dynamic import loader and module cache for all labs in parallel
-    const promises = labFiles.map((file) => {
+    // Warm up Vitest's dynamic import loader and module cache sequentially to avoid temp cache collision
+    for (const file of labFiles) {
       const name = file.replace('.jsx', '');
-      return import(`../../labs/${name}.jsx`);
-    });
-    await Promise.all(promises);
-  }, 30000);
+      await import(`../../labs/${name}.jsx`);
+    }
+  }, 60000);
 
   const runPerformanceTest = async (importFn, name) => {
     const t0 = performance.now();

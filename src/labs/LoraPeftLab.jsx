@@ -6,36 +6,119 @@ import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import { Cpu, RotateCcw, Sliders, Shield, Zap, Lock, Unlock, Play } from 'lucide-react';
 
 const initialNodes = [
-  { id: 'client', type: 'client', data: { label: 'Client (User Query)', status: 'Idle', color: '#22d3ee' }, position: { x: 30, y: 180 } },
-  { id: 'preModel', type: 'proxy', data: { label: 'Split Input', subLabel: 'Branches x', color: '#10b981', size: 80 }, position: { x: 210, y: 180 } },
-  { id: 'baseWeights', type: 'server', data: { label: 'Frozen Base Weights W0', subLabel: '70B Parameters (Locked)', color: '#38bdf8', showSpecs: true, ignoreWarning: true }, position: { x: 400, y: 30 } },
-  { id: 'loraA', type: 'service', data: { label: 'Adapter A (Down-Proj)', subLabel: 'Rank r=8 (Trainable)', color: '#ec4899' }, position: { x: 340, y: 310 } },
-  { id: 'loraB', type: 'service', data: { label: 'Adapter B (Up-Proj)', subLabel: 'Rank r=8 (Trainable)', color: '#a855f7' }, position: { x: 520, y: 310 } },
-  { id: 'postModel', type: 'proxy', data: { label: 'Addition Node', subLabel: 'y = W0x + BAx', color: '#10b981', size: 80 }, position: { x: 670, y: 180 } }
+  {
+    id: 'client',
+    type: 'client',
+    data: { label: 'Client (User Query)', status: 'Idle', color: '#22d3ee' },
+    position: { x: 30, y: 180 },
+  },
+  {
+    id: 'preModel',
+    type: 'proxy',
+    data: { label: 'Split Input', subLabel: 'Branches x', color: '#10b981', size: 80 },
+    position: { x: 210, y: 180 },
+  },
+  {
+    id: 'baseWeights',
+    type: 'server',
+    data: {
+      label: 'Frozen Base Weights W0',
+      subLabel: '70B Parameters (Locked)',
+      color: '#38bdf8',
+      showSpecs: true,
+      ignoreWarning: true,
+    },
+    position: { x: 400, y: 30 },
+  },
+  {
+    id: 'loraA',
+    type: 'service',
+    data: { label: 'Adapter A (Down-Proj)', subLabel: 'Rank r=8 (Trainable)', color: '#ec4899' },
+    position: { x: 340, y: 310 },
+  },
+  {
+    id: 'loraB',
+    type: 'service',
+    data: { label: 'Adapter B (Up-Proj)', subLabel: 'Rank r=8 (Trainable)', color: '#a855f7' },
+    position: { x: 520, y: 310 },
+  },
+  {
+    id: 'postModel',
+    type: 'proxy',
+    data: { label: 'Addition Node', subLabel: 'y = W0x + BAx', color: '#10b981', size: 80 },
+    position: { x: 670, y: 180 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-c-p', source: 'client', target: 'preModel', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
-  { id: 'e-p-b', source: 'preModel', target: 'baseWeights', type: 'packetEdge', data: { color: '#38bdf8', packets: [] } },
-  { id: 'e-p-la', source: 'preModel', target: 'loraA', type: 'packetEdge', data: { color: '#ec4899', packets: [] } },
-  { id: 'e-la-lb', source: 'loraA', target: 'loraB', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
-  { id: 'e-b-post', source: 'baseWeights', target: 'postModel', type: 'packetEdge', data: { color: '#38bdf8', packets: [] } },
-  { id: 'e-lb-post', source: 'loraB', target: 'postModel', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
-  { id: 'e-post-c', source: 'postModel', target: 'client', type: 'packetEdge', data: { color: '#10b981', packets: [] } }
+  {
+    id: 'e-c-p',
+    source: 'client',
+    target: 'preModel',
+    type: 'packetEdge',
+    data: { color: '#22d3ee', packets: [] },
+  },
+  {
+    id: 'e-p-b',
+    source: 'preModel',
+    target: 'baseWeights',
+    type: 'packetEdge',
+    data: { color: '#38bdf8', packets: [] },
+  },
+  {
+    id: 'e-p-la',
+    source: 'preModel',
+    target: 'loraA',
+    type: 'packetEdge',
+    data: { color: '#ec4899', packets: [] },
+  },
+  {
+    id: 'e-la-lb',
+    source: 'loraA',
+    target: 'loraB',
+    type: 'packetEdge',
+    data: { color: '#a855f7', packets: [] },
+  },
+  {
+    id: 'e-b-post',
+    source: 'baseWeights',
+    target: 'postModel',
+    type: 'packetEdge',
+    data: { color: '#38bdf8', packets: [] },
+  },
+  {
+    id: 'e-lb-post',
+    source: 'loraB',
+    target: 'postModel',
+    type: 'packetEdge',
+    data: { color: '#a855f7', packets: [] },
+  },
+  {
+    id: 'e-post-c',
+    source: 'postModel',
+    target: 'client',
+    type: 'packetEdge',
+    data: { color: '#10b981', packets: [] },
+  },
 ];
 
 export default function LoraPeftLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   // Scenarios: 'BASE_ONLY' | 'LORA_ACTIVE'
   const [adapterScenario, setAdapterScenario] = useState('LORA_ACTIVE');
   const [loraRank, setLoraRank] = useState(8);
   const [loraAlpha, setLoraAlpha] = useState(16);
   const [isRunning, setIsRunning] = useState(false);
-  
+
   const [logs, setLogs] = useState([
-    { id: 'init', text: "LoRA PEFT Architecture Lab online. Configure Rank (r), Alpha (α), and trigger inference.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'LoRA PEFT Architecture Lab online. Configure Rank (r), Alpha (α), and trigger inference.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -43,11 +126,14 @@ export default function LoraPeftLab() {
   const packetIdCounter = useRef(0);
 
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   const animate = useCallback(() => {
@@ -55,26 +141,26 @@ export default function LoraPeftLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.022;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.022;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -85,21 +171,26 @@ export default function LoraPeftLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   const handleInference = () => {
@@ -110,7 +201,11 @@ export default function LoraPeftLab() {
     updateNodeData('client', { status: 'Computing...' });
 
     // Client -> Split Input
-    pushPacket('e-c-p', '#22d3ee', false, () => {
+    pushPacket(
+      'e-c-p',
+      '#22d3ee',
+      false,
+      () => {
         updateNodeData('client', { status: 'Waiting...' });
         updateNodeData('preModel', { status: 'x vector split' });
 
@@ -118,73 +213,138 @@ export default function LoraPeftLab() {
         let loraCompleted = false;
 
         const checkForwardPassDone = () => {
-            if (baseWeightsCompleted && (loraCompleted || adapterScenario === 'BASE_ONLY')) {
-                updateNodeData('postModel', { status: 'Summing representations' });
-                addLog(`Inference addition step: computing y = W0x + ${(adapterScenario === 'LORA_ACTIVE' ? `(α/r)BAx` : '0')}.`, "system");
+          if (baseWeightsCompleted && (loraCompleted || adapterScenario === 'BASE_ONLY')) {
+            updateNodeData('postModel', { status: 'Summing representations' });
+            addLog(
+              `Inference addition step: computing y = W0x + ${adapterScenario === 'LORA_ACTIVE' ? `(α/r)BAx` : '0'}.`,
+              'system'
+            );
 
-                setTimeout(() => {
-                    updateNodeData('postModel', { status: 'Formatting output' });
-                    // Addition -> Client (reverse)
-                    pushPacket('e-post-c', '#10b981', false, () => {
-                        updateNodeData('client', { status: adapterScenario === 'LORA_ACTIVE' ? 'Fine-Tuned Done' : 'Base Done' });
-                        updateNodeData('preModel', { status: 'Idle' });
-                        updateNodeData('postModel', { status: 'Idle' });
-                        setIsRunning(false);
-                        if (adapterScenario === 'LORA_ACTIVE') {
-                            addLog("Success! Adaption response received: 'Document matched medical billing code ICD-10-CM with 99.4% probability.'", "success");
-                        } else {
-                            addLog("Inference complete. Standard response: 'I can help you review medical documents. Please describe them.'", "write");
-                        }
-                    }, 'y = W0x + BAx', 0.025);
-                }, 1000);
-            }
+            setTimeout(() => {
+              updateNodeData('postModel', { status: 'Formatting output' });
+              // Addition -> Client (reverse)
+              pushPacket(
+                'e-post-c',
+                '#10b981',
+                false,
+                () => {
+                  updateNodeData('client', {
+                    status: adapterScenario === 'LORA_ACTIVE' ? 'Fine-Tuned Done' : 'Base Done',
+                  });
+                  updateNodeData('preModel', { status: 'Idle' });
+                  updateNodeData('postModel', { status: 'Idle' });
+                  setIsRunning(false);
+                  if (adapterScenario === 'LORA_ACTIVE') {
+                    addLog(
+                      "Success! Adaption response received: 'Document matched medical billing code ICD-10-CM with 99.4% probability.'",
+                      'success'
+                    );
+                  } else {
+                    addLog(
+                      "Inference complete. Standard response: 'I can help you review medical documents. Please describe them.'",
+                      'write'
+                    );
+                  }
+                },
+                'y = W0x + BAx',
+                0.025
+              );
+            }, 1000);
+          }
         };
 
         // 1. Base Weights Path (Parallel)
-        addLog("Base Path: Computing forward pass on frozen 70B parameter weights matrix W0.", "system");
+        addLog(
+          'Base Path: Computing forward pass on frozen 70B parameter weights matrix W0.',
+          'system'
+        );
         updateNodeData('baseWeights', { status: 'Computing W0 * x...' });
-        
-        pushPacket('e-p-b', '#38bdf8', false, () => {
+
+        pushPacket(
+          'e-p-b',
+          '#38bdf8',
+          false,
+          () => {
             setTimeout(() => {
-                updateNodeData('baseWeights', { status: 'Completed' });
-                // Base weights -> Addition Node
-                pushPacket('e-b-post', '#38bdf8', false, () => {
-                    baseWeightsCompleted = true;
-                    checkForwardPassDone();
-                }, 'W0x', 0.025);
+              updateNodeData('baseWeights', { status: 'Completed' });
+              // Base weights -> Addition Node
+              pushPacket(
+                'e-b-post',
+                '#38bdf8',
+                false,
+                () => {
+                  baseWeightsCompleted = true;
+                  checkForwardPassDone();
+                },
+                'W0x',
+                0.025
+              );
             }, 1200);
-        }, 'x', 0.025);
+          },
+          'x',
+          0.025
+        );
 
         // 2. LoRA Path (Parallel - Only if Active)
         if (adapterScenario === 'LORA_ACTIVE') {
-            addLog(`LoRA Path: Down-projecting x vectors to rank r=${loraRank} (Matrix A).`, "system");
-            updateNodeData('loraA', { status: `Down-Proj (r=${loraRank})...` });
+          addLog(
+            `LoRA Path: Down-projecting x vectors to rank r=${loraRank} (Matrix A).`,
+            'system'
+          );
+          updateNodeData('loraA', { status: `Down-Proj (r=${loraRank})...` });
 
-            pushPacket('e-p-la', '#ec4899', false, () => {
-                setTimeout(() => {
-                    updateNodeData('loraA', { status: 'Completed' });
-                    addLog(`LoRA Path: Up-projecting Rank r=${loraRank} bottleneck to base dimension d (Matrix B). Scale factor α/r = ${(loraAlpha / loraRank).toFixed(2)}.`, "system");
-                    updateNodeData('loraB', { status: 'Up-Proj (BAx)...' });
+          pushPacket(
+            'e-p-la',
+            '#ec4899',
+            false,
+            () => {
+              setTimeout(() => {
+                updateNodeData('loraA', { status: 'Completed' });
+                addLog(
+                  `LoRA Path: Up-projecting Rank r=${loraRank} bottleneck to base dimension d (Matrix B). Scale factor α/r = ${(loraAlpha / loraRank).toFixed(2)}.`,
+                  'system'
+                );
+                updateNodeData('loraB', { status: 'Up-Proj (BAx)...' });
 
-                    // LoRA A -> LoRA B
-                    pushPacket('e-la-lb', '#a855f7', false, () => {
-                        setTimeout(() => {
-                            updateNodeData('loraB', { status: 'Completed' });
-                            // LoRA B -> Addition Node
-                            pushPacket('e-lb-post', '#a855f7', false, () => {
-                                loraCompleted = true;
-                                checkForwardPassDone();
-                            }, 'BAx', 0.025);
-                        }, 1200);
-                    }, 'Ax', 0.025);
-                }, 1000);
-            }, 'x', 0.025);
+                // LoRA A -> LoRA B
+                pushPacket(
+                  'e-la-lb',
+                  '#a855f7',
+                  false,
+                  () => {
+                    setTimeout(() => {
+                      updateNodeData('loraB', { status: 'Completed' });
+                      // LoRA B -> Addition Node
+                      pushPacket(
+                        'e-lb-post',
+                        '#a855f7',
+                        false,
+                        () => {
+                          loraCompleted = true;
+                          checkForwardPassDone();
+                        },
+                        'BAx',
+                        0.025
+                      );
+                    }, 1200);
+                  },
+                  'Ax',
+                  0.025
+                );
+              }, 1000);
+            },
+            'x',
+            0.025
+          );
         } else {
-            // Standard base model only
-            addLog("LoRA Path: INACTIVE. Adapter weights set to zero.", "error");
-            checkForwardPassDone();
+          // Standard base model only
+          addLog('LoRA Path: INACTIVE. Adapter weights set to zero.', 'error');
+          checkForwardPassDone();
         }
-    }, 'REQ', 0.025);
+      },
+      'REQ',
+      0.025
+    );
   };
 
   const handleReset = () => {
@@ -195,7 +355,12 @@ export default function LoraPeftLab() {
     setLoraAlpha(16);
     setIsRunning(false);
     setLogs([
-      { id: 'reset', text: "LoRA PEFT simulation reset.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+      {
+        id: 'reset',
+        text: 'LoRA PEFT simulation reset.',
+        type: 'system',
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
   };
 
@@ -240,7 +405,13 @@ export default function LoraPeftLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Full fine-tuning of Large Language Models (LLMs) requires modifying billions of base parameters, which is extremely expensive and requires massive memory. <strong>Low-Rank Adaptation (LoRA)</strong> freezes the original weights matrix <strong>W0</strong>, and injects trainable rank decomposition matrices (<strong>A</strong> and <strong>B</strong>) in parallel to model layers. This allows training only a tiny fraction of parameters (e.g. <strong>0.02%</strong>) while adapting the model to specific domain tasks!
+          Full fine-tuning of Large Language Models (LLMs) requires modifying billions of base
+          parameters, which is extremely expensive and requires massive memory.{' '}
+          <strong>Low-Rank Adaptation (LoRA)</strong> freezes the original weights matrix{' '}
+          <strong>W0</strong>, and injects trainable rank decomposition matrices (<strong>A</strong>{' '}
+          and <strong>B</strong>) in parallel to model layers. This allows training only a tiny
+          fraction of parameters (e.g. <strong>0.02%</strong>) while adapting the model to specific
+          domain tasks!
         </p>
 
         {/* Live Parameter Allocation Table */}
@@ -257,7 +428,9 @@ export default function LoraPeftLab() {
             </div>
             <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
               <span>Adapter Matrix A + B parameters:</span>
-              <span className="text-pink-400 font-bold">{trainableParams.toLocaleString()} (Rank {loraRank})</span>
+              <span className="text-pink-400 font-bold">
+                {trainableParams.toLocaleString()} (Rank {loraRank})
+              </span>
             </div>
             <div className="flex justify-between pt-1.5 text-xs">
               <span className="font-bold text-white">Active Trainable %:</span>
@@ -269,15 +442,19 @@ export default function LoraPeftLab() {
         {/* Configurations Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Model Configuration</h4>
-            
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Model Configuration
+            </h4>
+
             {/* Mode Tabs */}
             <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">Adapter Configuration</label>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Adapter Configuration
+              </label>
               <ClientTabs
                 tabs={[
                   { id: 'LORA_ACTIVE', label: 'LoRA PEFT Active' },
-                  { id: 'BASE_ONLY', label: 'Base Model Only' }
+                  { id: 'BASE_ONLY', label: 'Base Model Only' },
                 ]}
                 activeTab={adapterScenario}
                 onTabChange={(tab) => !isRunning && setAdapterScenario(tab)}

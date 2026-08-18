@@ -3,7 +3,19 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Play, RefreshCw, Send, Sliders, Database, Server, Cpu, Layers, Timer, ShieldCheck, HelpCircle } from 'lucide-react';
+import {
+  Play,
+  RefreshCw,
+  Send,
+  Sliders,
+  Database,
+  Server,
+  Cpu,
+  Layers,
+  Timer,
+  ShieldCheck,
+  HelpCircle,
+} from 'lucide-react';
 
 export default function ConnectionPoolingLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -22,7 +34,7 @@ export default function ConnectionPoolingLab() {
     conn_1: 'IDLE',
     conn_2: 'IDLE',
     conn_3: 'IDLE',
-    conn_4: 'IDLE'
+    conn_4: 'IDLE',
   });
 
   const [waitQueue, setWaitQueue] = useState([]);
@@ -30,7 +42,12 @@ export default function ConnectionPoolingLab() {
   const [timeoutsCount, setTimeoutsCount] = useState(0);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Hikari Connection Pool manager active. Database pre-warmed sockets ready in memory.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Hikari Connection Pool manager active. Database pre-warmed sockets ready in memory.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -39,11 +56,14 @@ export default function ConnectionPoolingLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -54,7 +74,7 @@ export default function ConnectionPoolingLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -72,9 +92,9 @@ export default function ConnectionPoolingLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -88,21 +108,26 @@ export default function ConnectionPoolingLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
@@ -113,91 +138,200 @@ export default function ConnectionPoolingLab() {
       {
         id: 'client_threads',
         type: 'client',
-        data: { label: 'Application Threads', subLabel: isNoPoolMode ? 'Opening fresh sockets' : `Queue Wait: ${waitQueue.length} threads`, color: '#22d3ee', isInteractive: true },
-        position: { x: 30, y: 190 }
+        data: {
+          label: 'Application Threads',
+          subLabel: isNoPoolMode
+            ? 'Opening fresh sockets'
+            : `Queue Wait: ${waitQueue.length} threads`,
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
       },
       // Hikari Pool Manager
       {
         id: 'pool_manager',
         type: 'proxy',
-        data: { 
-          label: isNoPoolMode ? 'Direct Connector' : 'HikariCP Pool', 
-          subLabel: isNoPoolMode ? 'No Caching Proxy' : `Warmed Sockets: ${poolSize}`, 
-          color: isNoPoolMode ? '#f43f5e' : '#10b981', 
-          size: 95, 
-          isInteractive: true 
+        data: {
+          label: isNoPoolMode ? 'Direct Connector' : 'HikariCP Pool',
+          subLabel: isNoPoolMode ? 'No Caching Proxy' : `Warmed Sockets: ${poolSize}`,
+          color: isNoPoolMode ? '#f43f5e' : '#10b981',
+          size: 95,
+          isInteractive: true,
         },
-        position: { x: 260, y: 190 }
+        position: { x: 260, y: 190 },
       },
       // Database Connection sockets (Level 0)
       {
         id: 'conn_1',
         type: 'service',
-        data: { 
-          label: 'Connection Socket 1', 
-          subLabel: isNoPoolMode ? 'TCP handshake needed' : `Status: [${connectionStates.conn_1}]`, 
-          color: isNoPoolMode ? '#64748b' : connectionStates.conn_1 === 'ACTIVE' ? '#a855f7' : '#10b981', 
-          isInteractive: true 
+        data: {
+          label: 'Connection Socket 1',
+          subLabel: isNoPoolMode ? 'TCP handshake needed' : `Status: [${connectionStates.conn_1}]`,
+          color: isNoPoolMode
+            ? '#64748b'
+            : connectionStates.conn_1 === 'ACTIVE'
+              ? '#a855f7'
+              : '#10b981',
+          isInteractive: true,
         },
-        position: { x: 500, y: 50 }
+        position: { x: 500, y: 50 },
       },
       {
         id: 'conn_2',
         type: 'service',
-        data: { 
-          label: 'Connection Socket 2', 
-          subLabel: isNoPoolMode ? 'TCP handshake needed' : poolSize < 2 ? 'OFFLINE (Closed)' : `Status: [${connectionStates.conn_2}]`, 
-          color: isNoPoolMode ? '#64748b' : poolSize < 2 ? '#64748b' : connectionStates.conn_2 === 'ACTIVE' ? '#a855f7' : '#10b981', 
+        data: {
+          label: 'Connection Socket 2',
+          subLabel: isNoPoolMode
+            ? 'TCP handshake needed'
+            : poolSize < 2
+              ? 'OFFLINE (Closed)'
+              : `Status: [${connectionStates.conn_2}]`,
+          color: isNoPoolMode
+            ? '#64748b'
+            : poolSize < 2
+              ? '#64748b'
+              : connectionStates.conn_2 === 'ACTIVE'
+                ? '#a855f7'
+                : '#10b981',
           isCrashed: poolSize < 2,
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 500, y: 140 }
+        position: { x: 500, y: 140 },
       },
       {
         id: 'conn_3',
         type: 'service',
-        data: { 
-          label: 'Connection Socket 3', 
-          subLabel: isNoPoolMode ? 'TCP handshake needed' : poolSize < 3 ? 'OFFLINE (Closed)' : `Status: [${connectionStates.conn_3}]`, 
-          color: isNoPoolMode ? '#64748b' : poolSize < 3 ? '#64748b' : connectionStates.conn_3 === 'ACTIVE' ? '#a855f7' : '#10b981', 
+        data: {
+          label: 'Connection Socket 3',
+          subLabel: isNoPoolMode
+            ? 'TCP handshake needed'
+            : poolSize < 3
+              ? 'OFFLINE (Closed)'
+              : `Status: [${connectionStates.conn_3}]`,
+          color: isNoPoolMode
+            ? '#64748b'
+            : poolSize < 3
+              ? '#64748b'
+              : connectionStates.conn_3 === 'ACTIVE'
+                ? '#a855f7'
+                : '#10b981',
           isCrashed: poolSize < 3,
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 500, y: 230 }
+        position: { x: 500, y: 230 },
       },
       {
         id: 'conn_4',
         type: 'service',
-        data: { 
-          label: 'Connection Socket 4', 
-          subLabel: isNoPoolMode ? 'TCP handshake needed' : poolSize < 4 ? 'OFFLINE (Closed)' : `Status: [${connectionStates.conn_4}]`, 
-          color: isNoPoolMode ? '#64748b' : poolSize < 4 ? '#64748b' : connectionStates.conn_4 === 'ACTIVE' ? '#a855f7' : '#10b981', 
+        data: {
+          label: 'Connection Socket 4',
+          subLabel: isNoPoolMode
+            ? 'TCP handshake needed'
+            : poolSize < 4
+              ? 'OFFLINE (Closed)'
+              : `Status: [${connectionStates.conn_4}]`,
+          color: isNoPoolMode
+            ? '#64748b'
+            : poolSize < 4
+              ? '#64748b'
+              : connectionStates.conn_4 === 'ACTIVE'
+                ? '#a855f7'
+                : '#10b981',
           isCrashed: poolSize < 4,
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 500, y: 320 }
+        position: { x: 500, y: 320 },
       },
       // PostgreSQL database
       {
         id: 'database_server',
         type: 'db',
-        data: { label: 'PostgreSQL DB', subLabel: 'Sockets on disk', color: '#eab308', isInteractive: true },
-        position: { x: 740, y: 190 }
-      }
+        data: {
+          label: 'PostgreSQL DB',
+          subLabel: 'Sockets on disk',
+          color: '#eab308',
+          isInteractive: true,
+        },
+        position: { x: 740, y: 190 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-pool', source: 'client_threads', target: 'pool_manager', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      
-      { id: 'e-pool-conn1', source: 'pool_manager', target: 'conn_1', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#10b981', packets: [] } },
-      { id: 'e-pool-conn2', source: 'pool_manager', target: 'conn_2', type: 'packetEdge', style: { stroke: '#10b981', opacity: poolSize >= 2 ? 1 : 0.15 }, data: { color: '#10b981', packets: [] } },
-      { id: 'e-pool-conn3', source: 'pool_manager', target: 'conn_3', type: 'packetEdge', style: { stroke: '#10b981', opacity: poolSize >= 3 ? 1 : 0.15 }, data: { color: '#10b981', packets: [] } },
-      { id: 'e-pool-conn4', source: 'pool_manager', target: 'conn_4', type: 'packetEdge', style: { stroke: '#10b981', opacity: poolSize >= 4 ? 1 : 0.15 }, data: { color: '#10b981', packets: [] } },
+      {
+        id: 'e-client-pool',
+        source: 'client_threads',
+        target: 'pool_manager',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
 
-      { id: 'e-conn1-db', source: 'conn_1', target: 'database_server', type: 'packetEdge', style: { stroke: '#eab308' }, data: { color: '#eab308', packets: [] } },
-      { id: 'e-conn2-db', source: 'conn_2', target: 'database_server', type: 'packetEdge', style: { stroke: '#eab308', opacity: poolSize >= 2 ? 1 : 0.15 }, data: { color: '#eab308', packets: [] } },
-      { id: 'e-conn3-db', source: 'conn_3', target: 'database_server', type: 'packetEdge', style: { stroke: '#eab308', opacity: poolSize >= 3 ? 1 : 0.15 }, data: { color: '#eab308', packets: [] } },
-      { id: 'e-conn4-db', source: 'conn_4', target: 'database_server', type: 'packetEdge', style: { stroke: '#eab308', opacity: poolSize >= 4 ? 1 : 0.15 }, data: { color: '#eab308', packets: [] } }
+      {
+        id: 'e-pool-conn1',
+        source: 'pool_manager',
+        target: 'conn_1',
+        type: 'packetEdge',
+        style: { stroke: '#10b981' },
+        data: { color: '#10b981', packets: [] },
+      },
+      {
+        id: 'e-pool-conn2',
+        source: 'pool_manager',
+        target: 'conn_2',
+        type: 'packetEdge',
+        style: { stroke: '#10b981', opacity: poolSize >= 2 ? 1 : 0.15 },
+        data: { color: '#10b981', packets: [] },
+      },
+      {
+        id: 'e-pool-conn3',
+        source: 'pool_manager',
+        target: 'conn_3',
+        type: 'packetEdge',
+        style: { stroke: '#10b981', opacity: poolSize >= 3 ? 1 : 0.15 },
+        data: { color: '#10b981', packets: [] },
+      },
+      {
+        id: 'e-pool-conn4',
+        source: 'pool_manager',
+        target: 'conn_4',
+        type: 'packetEdge',
+        style: { stroke: '#10b981', opacity: poolSize >= 4 ? 1 : 0.15 },
+        data: { color: '#10b981', packets: [] },
+      },
+
+      {
+        id: 'e-conn1-db',
+        source: 'conn_1',
+        target: 'database_server',
+        type: 'packetEdge',
+        style: { stroke: '#eab308' },
+        data: { color: '#eab308', packets: [] },
+      },
+      {
+        id: 'e-conn2-db',
+        source: 'conn_2',
+        target: 'database_server',
+        type: 'packetEdge',
+        style: { stroke: '#eab308', opacity: poolSize >= 2 ? 1 : 0.15 },
+        data: { color: '#eab308', packets: [] },
+      },
+      {
+        id: 'e-conn3-db',
+        source: 'conn_3',
+        target: 'database_server',
+        type: 'packetEdge',
+        style: { stroke: '#eab308', opacity: poolSize >= 3 ? 1 : 0.15 },
+        data: { color: '#eab308', packets: [] },
+      },
+      {
+        id: 'e-conn4-db',
+        source: 'conn_4',
+        target: 'database_server',
+        type: 'packetEdge',
+        style: { stroke: '#eab308', opacity: poolSize >= 4 ? 1 : 0.15 },
+        data: { color: '#eab308', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -216,37 +350,69 @@ export default function ConnectionPoolingLab() {
 
     // Client -> Pool Manager
     pushPacket('e-client-pool', '#22d3ee', false, () => {
-      
       if (isNoPoolMode) {
         // Direct Direct Socket Outage (slow handshake + db process block)
-        addLog(`[App Thread] Bypassing Pool. Initializing fresh physical TCP + SSL handshake socket on DB port 5432...`, 'error');
+        addLog(
+          `[App Thread] Bypassing Pool. Initializing fresh physical TCP + SSL handshake socket on DB port 5432...`,
+          'error'
+        );
         setLatencyResult(250); // 250ms handshake overhead
 
         // Animate slow handshakes to database
-        pushPacket('e-pool-conn1', '#f43f5e', false, () => {
-          pushPacket('e-conn1-db', '#f43f5e', false, () => {
-            addLog("[PostgreSQL] Handshake success. Socket allocated. Executing SQL query...", "system");
+        pushPacket(
+          'e-pool-conn1',
+          '#f43f5e',
+          false,
+          () => {
+            pushPacket(
+              'e-conn1-db',
+              '#f43f5e',
+              false,
+              () => {
+                addLog(
+                  '[PostgreSQL] Handshake success. Socket allocated. Executing SQL query...',
+                  'system'
+                );
 
-            setTimeout(() => {
-              // Return results
-              pushPacket('e-conn1-db', '#f43f5e', true, () => {
-                pushPacket('e-pool-conn1', '#f43f5e', true, () => {
-                  pushPacket('e-client-pool', '#22d3ee', true, () => {
-                    addLog(`[PostgreSQL] Socket closed/reaped. Connection teardown complete.`, 'system');
-                    addLog(`❌ Direct Write finished. Total duration: 250ms (Handshake: 200ms, SQL: 50ms). Exhausts process limits!`, 'error');
-                    updateNodeData('client_threads', { subLabel: 'Application Threads' });
-                    setIsRunning(false);
-                  }, '200 OK');
-                });
-              });
-            }, 800);
-          }, 'TCP_SYN_ACK');
-        }, 'TCP_SYN');
+                setTimeout(() => {
+                  // Return results
+                  pushPacket('e-conn1-db', '#f43f5e', true, () => {
+                    pushPacket('e-pool-conn1', '#f43f5e', true, () => {
+                      pushPacket(
+                        'e-client-pool',
+                        '#22d3ee',
+                        true,
+                        () => {
+                          addLog(
+                            `[PostgreSQL] Socket closed/reaped. Connection teardown complete.`,
+                            'system'
+                          );
+                          addLog(
+                            `❌ Direct Write finished. Total duration: 250ms (Handshake: 200ms, SQL: 50ms). Exhausts process limits!`,
+                            'error'
+                          );
+                          updateNodeData('client_threads', { subLabel: 'Application Threads' });
+                          setIsRunning(false);
+                        },
+                        '200 OK'
+                      );
+                    });
+                  });
+                }, 800);
+              },
+              'TCP_SYN_ACK'
+            );
+          },
+          'TCP_SYN'
+        );
         return;
       }
 
       // Hikari Pool Standard Path (Lend warm connection instantly!)
-      addLog("[HikariCP] Searching active pool directories for IDLE connection sockets...", "system");
+      addLog(
+        '[HikariCP] Searching active pool directories for IDLE connection sockets...',
+        'system'
+      );
 
       // Find first available idle connection within limits of poolSize
       let targetConn = null;
@@ -257,26 +423,41 @@ export default function ConnectionPoolingLab() {
 
       if (!targetConn) {
         // Pool Exhaustion! Add to wait queue
-        addLog(`⚠️ [HikariCP Warning] Pool exhausted! All ${poolSize} sockets are ACTIVE. Queuing ${threadName} (Timeout: 5s)...`, 'error');
-        setWaitQueue(prev => [...prev, threadName]);
+        addLog(
+          `⚠️ [HikariCP Warning] Pool exhausted! All ${poolSize} sockets are ACTIVE. Queuing ${threadName} (Timeout: 5s)...`,
+          'error'
+        );
+        setWaitQueue((prev) => [...prev, threadName]);
 
         if (isQuerySlow) {
           // Slow query causes timeout exhaustion
-          setTimeoutsCount(prev => prev + 1);
+          setTimeoutsCount((prev) => prev + 1);
           setTimeout(() => {
-            setWaitQueue(prev => prev.filter(t => t !== threadName));
-            addLog(`💥 [HikariCP Timeout] ${threadName} timed out waiting for socket! Threw SQLTransientConnectionException.`, 'error');
-            
-            pushPacket('e-client-pool', '#f43f5e', true, () => {
-              setIsRunning(false);
-              updateNodeData('client_threads', { subLabel: 'Connection timeout! ❌' });
-            }, '500_TIMEOUT');
+            setWaitQueue((prev) => prev.filter((t) => t !== threadName));
+            addLog(
+              `💥 [HikariCP Timeout] ${threadName} timed out waiting for socket! Threw SQLTransientConnectionException.`,
+              'error'
+            );
+
+            pushPacket(
+              'e-client-pool',
+              '#f43f5e',
+              true,
+              () => {
+                setIsRunning(false);
+                updateNodeData('client_threads', { subLabel: 'Connection timeout! ❌' });
+              },
+              '500_TIMEOUT'
+            );
           }, 4000); // Wait timeout
         } else {
           // Standard queue resolution
           setTimeout(() => {
-            addLog(`[HikariCP Queue] Sockets released. Allocating Connection to queued ${threadName}.`, 'replicate');
-            setWaitQueue(prev => prev.filter(t => t !== threadName));
+            addLog(
+              `[HikariCP Queue] Sockets released. Allocating Connection to queued ${threadName}.`,
+              'replicate'
+            );
+            setWaitQueue((prev) => prev.filter((t) => t !== threadName));
             leaseWarmedConnection('conn_1', threadName);
           }, 1500);
         }
@@ -287,8 +468,11 @@ export default function ConnectionPoolingLab() {
     });
 
     const leaseWarmedConnection = (connId, tName) => {
-      setConnectionStates(prev => ({ ...prev, [connId]: 'ACTIVE' }));
-      addLog(`[HikariCP] Connection socket leased in <0.2ms! Executing SQL via ${connId.toUpperCase()}...`, 'success');
+      setConnectionStates((prev) => ({ ...prev, [connId]: 'ACTIVE' }));
+      addLog(
+        `[HikariCP] Connection socket leased in <0.2ms! Executing SQL via ${connId.toUpperCase()}...`,
+        'success'
+      );
       setLatencyResult(50); // only 50ms (no handshake overhead!)
 
       const connEdge = `e-pool-${connId === 'conn_1' ? 'conn1' : connId === 'conn_2' ? 'conn2' : connId === 'conn_3' ? 'conn3' : 'conn4'}`;
@@ -296,25 +480,49 @@ export default function ConnectionPoolingLab() {
 
       // Pool -> Connection -> Database
       pushPacket(connEdge, '#a855f7', false, () => {
-        pushPacket(dbEdge, '#eab308', false, () => {
-          addLog(`[PostgreSQL] Committed SQL select transaction. Returning records payload.`, 'success');
+        pushPacket(
+          dbEdge,
+          '#eab308',
+          false,
+          () => {
+            addLog(
+              `[PostgreSQL] Committed SQL select transaction. Returning records payload.`,
+              'success'
+            );
 
-          setTimeout(() => {
-            pushPacket(dbEdge, '#eab308', true, () => {
-              pushPacket(connEdge, '#a855f7', true, () => {
-                // Return connection back to IDLE
-                setConnectionStates(prev => ({ ...prev, [connId]: 'IDLE' }));
-                addLog(`[HikariCP] Returned socket ${connId.toUpperCase()} back to warm pool directory.`, 'success');
+            setTimeout(
+              () => {
+                pushPacket(dbEdge, '#eab308', true, () => {
+                  pushPacket(connEdge, '#a855f7', true, () => {
+                    // Return connection back to IDLE
+                    setConnectionStates((prev) => ({ ...prev, [connId]: 'IDLE' }));
+                    addLog(
+                      `[HikariCP] Returned socket ${connId.toUpperCase()} back to warm pool directory.`,
+                      'success'
+                    );
 
-                pushPacket('e-client-pool', '#10b981', true, () => {
-                  addLog(`✅ Query complete! Leased socket in <1ms, Query took 50ms. Total: 51ms.`, 'success');
-                  updateNodeData('client_threads', { subLabel: 'Application Threads' });
-                  setIsRunning(false);
-                }, '200 OK');
-              });
-            });
-          }, isQuerySlow ? 3000 : 800); // 3 seconds query latency simulation
-        }, 'SELECT * FROM users');
+                    pushPacket(
+                      'e-client-pool',
+                      '#10b981',
+                      true,
+                      () => {
+                        addLog(
+                          `✅ Query complete! Leased socket in <1ms, Query took 50ms. Total: 51ms.`,
+                          'success'
+                        );
+                        updateNodeData('client_threads', { subLabel: 'Application Threads' });
+                        setIsRunning(false);
+                      },
+                      '200 OK'
+                    );
+                  });
+                });
+              },
+              isQuerySlow ? 3000 : 800
+            ); // 3 seconds query latency simulation
+          },
+          'SELECT * FROM users'
+        );
       });
     };
   };
@@ -322,8 +530,11 @@ export default function ConnectionPoolingLab() {
   // Simulate High Concurrency Thread Spike
   const handleSimulateThreadSpike = () => {
     if (isRunning) return;
-    addLog("🚨 [Load Generator] Triggering high-concurrency thread spike: firing 5 concurrent queries...", 'write');
-    
+    addLog(
+      '🚨 [Load Generator] Triggering high-concurrency thread spike: firing 5 concurrent queries...',
+      'write'
+    );
+
     // Fire concurrent threads
     handleQueryInPool('Thread #1');
     setTimeout(() => handleQueryInPool('Thread #2'), 100);
@@ -339,14 +550,14 @@ export default function ConnectionPoolingLab() {
       conn_1: 'IDLE',
       conn_2: 'IDLE',
       conn_3: 'IDLE',
-      conn_4: 'IDLE'
+      conn_4: 'IDLE',
     });
     setWaitQueue([]);
     setLatencyResult(0);
     setTimeoutsCount(0);
     setIsQuerySlow(false);
     setIsRunning(false);
-    addLog("Hikari Connection Pool manager state reset.", "system");
+    addLog('Hikari Connection Pool manager state reset.', 'system');
   };
 
   return (
@@ -372,7 +583,9 @@ export default function ConnectionPoolingLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">Pool Diagnostics</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Pool Diagnostics
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#10b981] rounded-full inline-block" />
             <span className="text-slate-300">Warmed Connection (Idle, ready)</span>
@@ -398,24 +611,33 @@ export default function ConnectionPoolingLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Opening a physical database connection for every single transaction is extremely slow because it requires full TCP handshakes, SSL/TLS, and authentication. A <strong>Connection Pool (HikariCP)</strong> solves this by maintaining a pool of pre-warmed, pre-authenticated connection sockets. Threads borrow sockets in &lt;1ms, execute queries, and return them instantly.
+          Opening a physical database connection for every single transaction is extremely slow
+          because it requires full TCP handshakes, SSL/TLS, and authentication. A{' '}
+          <strong>Connection Pool (HikariCP)</strong> solves this by maintaining a pool of
+          pre-warmed, pre-authenticated connection sockets. Threads borrow sockets in &lt;1ms,
+          execute queries, and return them instantly.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Pooling Scenario</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Pooling Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'POOL_BORROW', label: 'Warmed Lease' },
                 { id: 'POOL_EXHAUSTION', label: 'Pool Exhaustion' },
-                { id: 'NO_POOL_OUTAGE', label: 'No-Pool Outage' }
+                { id: 'NO_POOL_OUTAGE', label: 'No-Pool Outage' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched scenario to: ${tab === 'POOL_BORROW' ? 'Pre-Warmed Connection Leasing' : tab === 'POOL_EXHAUSTION' ? 'Connection Pool Exhaustion & Queue Timeouts' : 'Direct Database Socket Allocation Outage'}.`, 'system');
+                  addLog(
+                    `Switched scenario to: ${tab === 'POOL_BORROW' ? 'Pre-Warmed Connection Leasing' : tab === 'POOL_EXHAUSTION' ? 'Connection Pool Exhaustion & Queue Timeouts' : 'Direct Database Socket Allocation Outage'}.`,
+                    'system'
+                  );
                 }
               }}
             />
@@ -423,9 +645,12 @@ export default function ConnectionPoolingLab() {
 
           {scenario === 'POOL_BORROW' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Pre-Warmed Borrowing</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Pre-Warmed Borrowing
+              </h4>
               <p className="text-[11px] text-slate-400 mb-2">
-                Click Execute to lease an idle connection from the pool. Watch it instantly glow purple and return to green when finished.
+                Click Execute to lease an idle connection from the pool. Watch it instantly glow
+                purple and return to green when finished.
               </p>
 
               <button
@@ -440,8 +665,10 @@ export default function ConnectionPoolingLab() {
 
           {scenario === 'POOL_EXHAUSTION' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Pool Sizing & Concurrency</h4>
-              
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Pool Sizing & Concurrency
+              </h4>
+
               <div>
                 <div className="flex justify-between text-[11px] text-slate-400 mb-1.5 font-mono">
                   <span>Pool Sockets Limit:</span>
@@ -471,11 +698,13 @@ export default function ConnectionPoolingLab() {
               </div>
 
               <div>
-                <label className="text-[10px] text-slate-500 font-mono block mb-1">Database Performance</label>
+                <label className="text-[10px] text-slate-500 font-mono block mb-1">
+                  Database Performance
+                </label>
                 <ClientTabs
                   tabs={[
                     { id: false, label: 'Fast Query (50ms)' },
-                    { id: true, label: 'Slow Query (3000ms)' }
+                    { id: true, label: 'Slow Query (3000ms)' },
                   ]}
                   activeTab={isQuerySlow}
                   onTabChange={(slow) => !isRunning && setIsQuerySlow(slow)}
@@ -494,9 +723,13 @@ export default function ConnectionPoolingLab() {
 
           {scenario === 'NO_POOL_OUTAGE' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-rose-500 uppercase tracking-wide">Direct Handshake Outage</h4>
+              <h4 className="font-bold text-xs text-rose-500 uppercase tracking-wide">
+                Direct Handshake Outage
+              </h4>
               <p className="text-[11px] text-slate-400 leading-relaxed mb-2">
-                Without connection pooling, the application experiences massive 250ms latency (200ms spent in TCP handshakes and Auth). This limits DB process throughput and triggers resource outages under concurrent load.
+                Without connection pooling, the application experiences massive 250ms latency (200ms
+                spent in TCP handshakes and Auth). This limits DB process throughput and triggers
+                resource outages under concurrent load.
               </p>
 
               <button

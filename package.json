@@ -8,8 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
-    "lint": "eslint src/components/__tests__/ src/hooks/__tests__/ src/pages/Home.jsx",
-    "format:check": "prettier --check \"src/components/__tests__/**/*.{js,jsx}\" \"src/hooks/__tests__/**/*.js\" \"src/pages/Home.jsx\""
+    "lint": "eslint src/components/ src/hooks/ src/pages/",
+    "format:check": "prettier --check \"src/**/*.{js,jsx}\""
   },
   "keywords": [],
   "author": "",

@@ -143,163 +143,161 @@ const IacDriftLab = lazy(() => import('./labs/IacDriftLab'));
 
 export default function AppRoutes() {
   return (
-        <Routes>
-        {/* Layout wrapper for the whole app */}
-        <Route path="/" element={<Layout />}>
-          
-          {/* Landing Page */}
-          <Route index element={<Home />} />
-          
-          {/* Whiteboard Page */}
-          <Route path="whiteboard" element={<Whiteboard />} />
-          
-          {/* Learning Section */}
-          <Route path="learn">
-            <Route index element={<Navigate to="/learn/dns" replace />} />
-            
-            <Route path="dns" element={<DnsLab />} />
-            <Route path="client-server" element={<ClientServerLab />} />
-            <Route path="microservices" element={<MicroservicesLab />} />
-            <Route path="scaling" element={<ScalingLab />} />
-            <Route path="load-balancing" element={<LoadBalancerLab />} />
-            <Route path="reverse-proxies" element={<ReverseProxyLab />} />
-            <Route path="api-gateway" element={<ApiGatewayLab />} />
-            <Route path="cap-theorem" element={<CapTheoremLab />} />
-            <Route path="replication" element={<ReplicationLab />} />
-            <Route path="sharding" element={<ShardingLab />} />
-            <Route path="databases" element={<SqlVsNoSqlLab />} />
-            <Route path="b-tree" element={<BTreeLab />} />
-            <Route path="acid" element={<AcidLab />} />
-            <Route path="caching" element={<CachingLab />} />
-            <Route path="cdn" element={<CdnLab />} />
-            <Route path="rate-limiting" element={<RateLimitingLab />} />
-            <Route path="consistent-hashing" element={<ConsistentHashingLab />} />
-            <Route path="distributed-locking" element={<DistributedLockingLab />} />
-            <Route path="message-queues" element={<MessageQueuesLab />} />
-            <Route path="pub-sub" element={<PubSubLab />} />
-            <Route path="event-driven" element={<EventDrivenLab />} />
-            <Route path="ddd-bounded-contexts" element={<DddBoundedContextsLab />} />
-            <Route path="cqrs" element={<CqrsLab />} />
-            <Route path="event-sourcing" element={<EventSourcingLab />} />
-            <Route path="hexagonal-architecture" element={<HexagonalArchitectureLab />} />
-            <Route path="clean-architecture" element={<CleanArchitectureLab />} />
-            <Route path="service-mesh" element={<ServiceMeshLab />} />
-            <Route path="serverless-scaling" element={<ServerlessScalingLab />} />
-            <Route path="micro-frontends" element={<MicroFrontendsLab />} />
-            <Route path="p2p-gossip" element={<P2pGossipLab />} />
-            <Route path="space-based" element={<SpaceBasedArchitectureLab />} />
-            <Route path="lambda-architecture" element={<LambdaArchitectureLab />} />
-            <Route path="kappa-architecture" element={<KappaArchitectureLab />} />
-            <Route path="wal-system" element={<WalSystemLab />} />
-            <Route path="lsm-tree" element={<LsmTreeLab />} />
-            <Route path="saga-orchestration" element={<SagaOrchestrationLab />} />
-            <Route path="saga-choreography" element={<SagaChoreographyLab />} />
-            <Route path="two-phase-commit" element={<TwoPhaseCommitLab />} />
-            <Route path="three-phase-commit" element={<ThreePhaseCommitLab />} />
-            <Route path="transactional-outbox" element={<TransactionalOutboxLab />} />
-            <Route path="cdc-debezium" element={<CdcDebeziumLab />} />
-            <Route path="read-replica-sync" element={<ReadReplicaSyncLab />} />
-            <Route path="materialized-view" element={<MaterializedViewLab />} />
-            <Route path="connection-pooling" element={<ConnectionPoolingLab />} />
-            <Route path="sharding-key-routing" element={<ShardingKeyRoutingLab />} />
-            <Route path="vector-clocks" element={<VectorClocksLab />} />
-            <Route path="multi-leader-conflict" element={<MultiLeaderConflictLab />} />
-            <Route path="circuit-breaker" element={<CircuitBreakerLab />} />
-            <Route path="bulkhead" element={<BulkheadLab />} />
-            <Route path="retry-pattern" element={<RetryPatternLab />} />
-            <Route path="idempotency" element={<IdempotencyLab />} />
-            <Route path="fallback" element={<FallbackLab />} />
-            <Route path="idempotent-consumer" element={<IdempotentConsumerLab />} />
-            <Route path="dlq-redrive" element={<DlqRedriveLab />} />
-            <Route path="heartbeat-health" element={<HeartbeatHealthLab />} />
-            <Route path="raft-consensus" element={<RaftConsensusLab />} />
-            <Route path="load-shedding" element={<LoadSheddingLab />} />
-            <Route path="active-active-failover" element={<ActiveActiveFailoverLab />} />
-            <Route path="active-passive-failover" element={<ActivePassiveFailoverLab />} />
-            <Route path="cache-aside" element={<CacheAsideLab />} />
-            <Route path="write-through" element={<WriteThroughLab />} />
-            <Route path="write-behind" element={<WriteBehindLab />} />
-            <Route path="refresh-ahead" element={<RefreshAheadLab />} />
-            <Route path="cache-stampede" element={<CacheStampedeLab />} />
-            <Route path="bloom-filter" element={<BloomFilterLab />} />
-            <Route path="serialization" element={<SerializationLab />} />
-            <Route path="backpressure" element={<BackpressureLab />} />
-            <Route path="fan-out-in" element={<FanOutInLab />} />
-            <Route path="edge-routing" element={<EdgeRoutingLab />} />
-            <Route path="competing-consumers" element={<CompetingConsumersLab />} />
-            <Route path="claim-check" element={<ClaimCheckLab />} />
-            <Route path="content-router" element={<ContentRouterLab />} />
-            <Route path="message-aggregator" element={<MessageAggregatorLab />} />
-            <Route path="sse-stream" element={<SseStreamLab />} />
-            <Route path="websockets" element={<WebSocketsLab />} />
-            <Route path="long-polling" element={<LongPollingLab />} />
-            <Route path="graphql-federation" element={<GraphQlFederationLab />} />
-            <Route path="bff-pattern" element={<BffPatternLab />} />
-            <Route path="rbac-verification" element={<RbacVerificationLab />} />
-            <Route path="abac-engine" element={<AbacEngineLab />} />
-            <Route path="token-introspection" element={<TokenIntrospectionLab />} />
-            <Route path="mtls-handshake" element={<MtlsHandshakeLab />} />
-            <Route path="token-bucket" element={<TokenBucketLab />} />
-            <Route path="leaky-bucket" element={<LeakyBucketLab />} />
-            <Route path="sliding-window-log" element={<SlidingWindowLogLab />} />
-            <Route path="waf-filtering" element={<WafFilteringLab />} />
-            <Route path="distributed-tracing" element={<DistributedTracingLab />} />
-            <Route path="logging-pipeline" element={<LoggingAggregationLab />} />
-            <Route path="metrics-collection" element={<MetricsCollectionLab />} />
-            <Route path="health-check-aggregation" element={<HealthCheckAggregationLab />} />
-            <Route path="chaos-monkey" element={<ChaosMonkeyLab />} />
-            <Route path="dynamic-router-agent" element={<DynamicRouterAgentLab />} />
-            <Route path="evaluator-optimizer" element={<EvaluatorOptimizerLab />} />
-            <Route path="orchestrator-workers" element={<OrchestratorWorkersLab />} />
-            <Route path="multi-agent-debate" element={<MultiAgentDebateLab />} />
-            <Route path="semantic-cache" element={<SemanticCacheLab />} />
-            <Route path="ivf-vector" element={<IvfVectorAccelerationLab />} />
-            <Route path="graph-rag-triplet" element={<KnowledgeGraphRagLab />} />
-            <Route path="prompt-injection-defenses" element={<PromptInjectionDefensesLab />} />
-            <Route path="output-repair" element={<OutputRepairLab />} />
-            <Route path="tree-of-thoughts" element={<TreeOfThoughtsLab />} />
-            <Route path="query-transformation" element={<QueryTransformationLab />} />
-            <Route path="prompt-ensembling" element={<PromptEnsemblingLab />} />
-            <Route path="case-url-shortener" element={<UrlShortenerLab />} />
-            <Route path="case-chat-app" element={<ChatAppLab />} />
-            <Route path="pathfinding" element={<PathfindingLab />} />
-            <Route path="tree-traversals" element={<TreeTraversalLab />} />
-            <Route path="jwt" element={<JwtLab />} />
-            <Route path="oauth" element={<OAuthLab />} />
-            <Route path="tls" element={<TlsLab />} />
-            <Route path="ci-cd" element={<CiCdLab />} />
-            <Route path="blue-green-deploy" element={<BlueGreenDeploymentLab />} />
-            <Route path="canary-deploy" element={<CanaryDeploymentLab />} />
-            <Route path="rolling-deploy" element={<RollingDeploymentLab />} />
-            <Route path="gitops-sync" element={<GitOpsSyncLab />} />
-            <Route path="shadow-deploy" element={<ShadowDeploymentLab />} />
-            <Route path="feature-toggles" element={<FeatureToggleLab />} />
-            <Route path="db-migrations" element={<DbMigrationLab />} />
-            <Route path="iac-drift" element={<IacDriftLab />} />
-            <Route path="challenge-spof" element={<ChallengeSpofLab />} />
-            <Route path="rag-pipeline" element={<RagLab />} />
-            <Route path="ai-gateway" element={<AiGatewayLab />} />
-            <Route path="agent-react" element={<AgentReactLab />} />
-            <Route path="hybrid-search" element={<HybridSearchLab />} />
-            <Route path="ai-guardrails" element={<AiGuardrailsLab />} />
-            <Route path="moe-routing" element={<MoeRoutingLab />} />
-            <Route path="speculative-decoding" element={<SpeculativeDecodingLab />} />
-            <Route path="lora-peft" element={<LoraPeftLab />} />
-            <Route path="graph-rag" element={<GraphRagLab />} />
-            <Route path="reasoning-paths" element={<ReasoningPathsLab />} />
-            <Route path="dpo-alignment" element={<DpoAlignmentLab />} />
-            <Route path="vector-indexing" element={<HnswIndexLab />} />
-            <Route path="agent-swarm" element={<AgentSwarmLab />} />
-            <Route path="structured-outputs" element={<StructuredOutputsLab />} />
-            <Route path="llm-judge" element={<LlmJudgeLab />} />
-            <Route path="dspy-optimizer" element={<DspyOptimizerLab />} />
-            <Route path="self-correction" element={<SelfCorrectionLab />} />
-            
-          </Route>
-          
-          {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+    <Routes>
+      {/* Layout wrapper for the whole app */}
+      <Route path="/" element={<Layout />}>
+        {/* Landing Page */}
+        <Route index element={<Home />} />
+
+        {/* Whiteboard Page */}
+        <Route path="whiteboard" element={<Whiteboard />} />
+
+        {/* Learning Section */}
+        <Route path="learn">
+          <Route index element={<Navigate to="/learn/dns" replace />} />
+
+          <Route path="dns" element={<DnsLab />} />
+          <Route path="client-server" element={<ClientServerLab />} />
+          <Route path="microservices" element={<MicroservicesLab />} />
+          <Route path="scaling" element={<ScalingLab />} />
+          <Route path="load-balancing" element={<LoadBalancerLab />} />
+          <Route path="reverse-proxies" element={<ReverseProxyLab />} />
+          <Route path="api-gateway" element={<ApiGatewayLab />} />
+          <Route path="cap-theorem" element={<CapTheoremLab />} />
+          <Route path="replication" element={<ReplicationLab />} />
+          <Route path="sharding" element={<ShardingLab />} />
+          <Route path="databases" element={<SqlVsNoSqlLab />} />
+          <Route path="b-tree" element={<BTreeLab />} />
+          <Route path="acid" element={<AcidLab />} />
+          <Route path="caching" element={<CachingLab />} />
+          <Route path="cdn" element={<CdnLab />} />
+          <Route path="rate-limiting" element={<RateLimitingLab />} />
+          <Route path="consistent-hashing" element={<ConsistentHashingLab />} />
+          <Route path="distributed-locking" element={<DistributedLockingLab />} />
+          <Route path="message-queues" element={<MessageQueuesLab />} />
+          <Route path="pub-sub" element={<PubSubLab />} />
+          <Route path="event-driven" element={<EventDrivenLab />} />
+          <Route path="ddd-bounded-contexts" element={<DddBoundedContextsLab />} />
+          <Route path="cqrs" element={<CqrsLab />} />
+          <Route path="event-sourcing" element={<EventSourcingLab />} />
+          <Route path="hexagonal-architecture" element={<HexagonalArchitectureLab />} />
+          <Route path="clean-architecture" element={<CleanArchitectureLab />} />
+          <Route path="service-mesh" element={<ServiceMeshLab />} />
+          <Route path="serverless-scaling" element={<ServerlessScalingLab />} />
+          <Route path="micro-frontends" element={<MicroFrontendsLab />} />
+          <Route path="p2p-gossip" element={<P2pGossipLab />} />
+          <Route path="space-based" element={<SpaceBasedArchitectureLab />} />
+          <Route path="lambda-architecture" element={<LambdaArchitectureLab />} />
+          <Route path="kappa-architecture" element={<KappaArchitectureLab />} />
+          <Route path="wal-system" element={<WalSystemLab />} />
+          <Route path="lsm-tree" element={<LsmTreeLab />} />
+          <Route path="saga-orchestration" element={<SagaOrchestrationLab />} />
+          <Route path="saga-choreography" element={<SagaChoreographyLab />} />
+          <Route path="two-phase-commit" element={<TwoPhaseCommitLab />} />
+          <Route path="three-phase-commit" element={<ThreePhaseCommitLab />} />
+          <Route path="transactional-outbox" element={<TransactionalOutboxLab />} />
+          <Route path="cdc-debezium" element={<CdcDebeziumLab />} />
+          <Route path="read-replica-sync" element={<ReadReplicaSyncLab />} />
+          <Route path="materialized-view" element={<MaterializedViewLab />} />
+          <Route path="connection-pooling" element={<ConnectionPoolingLab />} />
+          <Route path="sharding-key-routing" element={<ShardingKeyRoutingLab />} />
+          <Route path="vector-clocks" element={<VectorClocksLab />} />
+          <Route path="multi-leader-conflict" element={<MultiLeaderConflictLab />} />
+          <Route path="circuit-breaker" element={<CircuitBreakerLab />} />
+          <Route path="bulkhead" element={<BulkheadLab />} />
+          <Route path="retry-pattern" element={<RetryPatternLab />} />
+          <Route path="idempotency" element={<IdempotencyLab />} />
+          <Route path="fallback" element={<FallbackLab />} />
+          <Route path="idempotent-consumer" element={<IdempotentConsumerLab />} />
+          <Route path="dlq-redrive" element={<DlqRedriveLab />} />
+          <Route path="heartbeat-health" element={<HeartbeatHealthLab />} />
+          <Route path="raft-consensus" element={<RaftConsensusLab />} />
+          <Route path="load-shedding" element={<LoadSheddingLab />} />
+          <Route path="active-active-failover" element={<ActiveActiveFailoverLab />} />
+          <Route path="active-passive-failover" element={<ActivePassiveFailoverLab />} />
+          <Route path="cache-aside" element={<CacheAsideLab />} />
+          <Route path="write-through" element={<WriteThroughLab />} />
+          <Route path="write-behind" element={<WriteBehindLab />} />
+          <Route path="refresh-ahead" element={<RefreshAheadLab />} />
+          <Route path="cache-stampede" element={<CacheStampedeLab />} />
+          <Route path="bloom-filter" element={<BloomFilterLab />} />
+          <Route path="serialization" element={<SerializationLab />} />
+          <Route path="backpressure" element={<BackpressureLab />} />
+          <Route path="fan-out-in" element={<FanOutInLab />} />
+          <Route path="edge-routing" element={<EdgeRoutingLab />} />
+          <Route path="competing-consumers" element={<CompetingConsumersLab />} />
+          <Route path="claim-check" element={<ClaimCheckLab />} />
+          <Route path="content-router" element={<ContentRouterLab />} />
+          <Route path="message-aggregator" element={<MessageAggregatorLab />} />
+          <Route path="sse-stream" element={<SseStreamLab />} />
+          <Route path="websockets" element={<WebSocketsLab />} />
+          <Route path="long-polling" element={<LongPollingLab />} />
+          <Route path="graphql-federation" element={<GraphQlFederationLab />} />
+          <Route path="bff-pattern" element={<BffPatternLab />} />
+          <Route path="rbac-verification" element={<RbacVerificationLab />} />
+          <Route path="abac-engine" element={<AbacEngineLab />} />
+          <Route path="token-introspection" element={<TokenIntrospectionLab />} />
+          <Route path="mtls-handshake" element={<MtlsHandshakeLab />} />
+          <Route path="token-bucket" element={<TokenBucketLab />} />
+          <Route path="leaky-bucket" element={<LeakyBucketLab />} />
+          <Route path="sliding-window-log" element={<SlidingWindowLogLab />} />
+          <Route path="waf-filtering" element={<WafFilteringLab />} />
+          <Route path="distributed-tracing" element={<DistributedTracingLab />} />
+          <Route path="logging-pipeline" element={<LoggingAggregationLab />} />
+          <Route path="metrics-collection" element={<MetricsCollectionLab />} />
+          <Route path="health-check-aggregation" element={<HealthCheckAggregationLab />} />
+          <Route path="chaos-monkey" element={<ChaosMonkeyLab />} />
+          <Route path="dynamic-router-agent" element={<DynamicRouterAgentLab />} />
+          <Route path="evaluator-optimizer" element={<EvaluatorOptimizerLab />} />
+          <Route path="orchestrator-workers" element={<OrchestratorWorkersLab />} />
+          <Route path="multi-agent-debate" element={<MultiAgentDebateLab />} />
+          <Route path="semantic-cache" element={<SemanticCacheLab />} />
+          <Route path="ivf-vector" element={<IvfVectorAccelerationLab />} />
+          <Route path="graph-rag-triplet" element={<KnowledgeGraphRagLab />} />
+          <Route path="prompt-injection-defenses" element={<PromptInjectionDefensesLab />} />
+          <Route path="output-repair" element={<OutputRepairLab />} />
+          <Route path="tree-of-thoughts" element={<TreeOfThoughtsLab />} />
+          <Route path="query-transformation" element={<QueryTransformationLab />} />
+          <Route path="prompt-ensembling" element={<PromptEnsemblingLab />} />
+          <Route path="case-url-shortener" element={<UrlShortenerLab />} />
+          <Route path="case-chat-app" element={<ChatAppLab />} />
+          <Route path="pathfinding" element={<PathfindingLab />} />
+          <Route path="tree-traversals" element={<TreeTraversalLab />} />
+          <Route path="jwt" element={<JwtLab />} />
+          <Route path="oauth" element={<OAuthLab />} />
+          <Route path="tls" element={<TlsLab />} />
+          <Route path="ci-cd" element={<CiCdLab />} />
+          <Route path="blue-green-deploy" element={<BlueGreenDeploymentLab />} />
+          <Route path="canary-deploy" element={<CanaryDeploymentLab />} />
+          <Route path="rolling-deploy" element={<RollingDeploymentLab />} />
+          <Route path="gitops-sync" element={<GitOpsSyncLab />} />
+          <Route path="shadow-deploy" element={<ShadowDeploymentLab />} />
+          <Route path="feature-toggles" element={<FeatureToggleLab />} />
+          <Route path="db-migrations" element={<DbMigrationLab />} />
+          <Route path="iac-drift" element={<IacDriftLab />} />
+          <Route path="challenge-spof" element={<ChallengeSpofLab />} />
+          <Route path="rag-pipeline" element={<RagLab />} />
+          <Route path="ai-gateway" element={<AiGatewayLab />} />
+          <Route path="agent-react" element={<AgentReactLab />} />
+          <Route path="hybrid-search" element={<HybridSearchLab />} />
+          <Route path="ai-guardrails" element={<AiGuardrailsLab />} />
+          <Route path="moe-routing" element={<MoeRoutingLab />} />
+          <Route path="speculative-decoding" element={<SpeculativeDecodingLab />} />
+          <Route path="lora-peft" element={<LoraPeftLab />} />
+          <Route path="graph-rag" element={<GraphRagLab />} />
+          <Route path="reasoning-paths" element={<ReasoningPathsLab />} />
+          <Route path="dpo-alignment" element={<DpoAlignmentLab />} />
+          <Route path="vector-indexing" element={<HnswIndexLab />} />
+          <Route path="agent-swarm" element={<AgentSwarmLab />} />
+          <Route path="structured-outputs" element={<StructuredOutputsLab />} />
+          <Route path="llm-judge" element={<LlmJudgeLab />} />
+          <Route path="dspy-optimizer" element={<DspyOptimizerLab />} />
+          <Route path="self-correction" element={<SelfCorrectionLab />} />
         </Route>
-      </Routes>
+
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }

@@ -3,37 +3,107 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Activity, Play, RotateCcw, AlertTriangle, Cpu, Database, Network, Server, ArrowRight } from 'lucide-react';
+import {
+  Activity,
+  Play,
+  RotateCcw,
+  AlertTriangle,
+  Cpu,
+  Database,
+  Network,
+  Server,
+  ArrowRight,
+} from 'lucide-react';
 
 const initialNodes = [
-  { id: 'client', type: 'client', data: { label: 'Web Client App', status: 'Idle', color: '#22d3ee' }, position: { x: 30, y: 190 } },
-  { id: 'gateway', type: 'proxy', data: { label: 'API Gateway', subLabel: 'Trace Init', color: '#10b981', size: 90 }, position: { x: 210, y: 190 } },
-  { id: 'order_service', type: 'service', data: { label: 'Order Service', subLabel: 'Microservice', color: '#3b82f6' }, position: { x: 380, y: 100 } },
-  { id: 'inventory_service', type: 'service', data: { label: 'Inventory Service', subLabel: 'Microservice', color: '#f59e0b' }, position: { x: 380, y: 280 } },
-  { id: 'db', type: 'db', data: { label: 'Shared DB', subLabel: 'PostgreSQL', color: '#ec4899' }, position: { x: 550, y: 190 } }
+  {
+    id: 'client',
+    type: 'client',
+    data: { label: 'Web Client App', status: 'Idle', color: '#22d3ee' },
+    position: { x: 30, y: 190 },
+  },
+  {
+    id: 'gateway',
+    type: 'proxy',
+    data: { label: 'API Gateway', subLabel: 'Trace Init', color: '#10b981', size: 90 },
+    position: { x: 210, y: 190 },
+  },
+  {
+    id: 'order_service',
+    type: 'service',
+    data: { label: 'Order Service', subLabel: 'Microservice', color: '#3b82f6' },
+    position: { x: 380, y: 100 },
+  },
+  {
+    id: 'inventory_service',
+    type: 'service',
+    data: { label: 'Inventory Service', subLabel: 'Microservice', color: '#f59e0b' },
+    position: { x: 380, y: 280 },
+  },
+  {
+    id: 'db',
+    type: 'db',
+    data: { label: 'Shared DB', subLabel: 'PostgreSQL', color: '#ec4899' },
+    position: { x: 550, y: 190 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-c-g', source: 'client', target: 'gateway', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
-  { id: 'e-g-o', source: 'gateway', target: 'order_service', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-g-i', source: 'gateway', target: 'inventory_service', type: 'packetEdge', data: { color: '#f59e0b', packets: [] } },
-  { id: 'e-o-d', source: 'order_service', target: 'db', type: 'packetEdge', data: { color: '#ec4899', packets: [] } },
-  { id: 'e-i-d', source: 'inventory_service', target: 'db', type: 'packetEdge', data: { color: '#ec4899', packets: [] } }
+  {
+    id: 'e-c-g',
+    source: 'client',
+    target: 'gateway',
+    type: 'packetEdge',
+    data: { color: '#22d3ee', packets: [] },
+  },
+  {
+    id: 'e-g-o',
+    source: 'gateway',
+    target: 'order_service',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
+  {
+    id: 'e-g-i',
+    source: 'gateway',
+    target: 'inventory_service',
+    type: 'packetEdge',
+    data: { color: '#f59e0b', packets: [] },
+  },
+  {
+    id: 'e-o-d',
+    source: 'order_service',
+    target: 'db',
+    type: 'packetEdge',
+    data: { color: '#ec4899', packets: [] },
+  },
+  {
+    id: 'e-i-d',
+    source: 'inventory_service',
+    target: 'db',
+    type: 'packetEdge',
+    data: { color: '#ec4899', packets: [] },
+  },
 ];
 
 export default function DistributedTracingLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   const [scenario, setScenario] = useState('SUCCESS_FLOW'); // 'SUCCESS_FLOW' | 'LATENCY_SPIKE'
   const [isRunning, setIsRunning] = useState(false);
   const [activeTraceId, setActiveTraceId] = useState('');
-  
+
   // Real-time rendering of trace span timeline
   const [spans, setSpans] = useState([]);
-  
+
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Distributed Tracing visualizer initialized. Press 'Dispatch Trace' to view Span & context propagation.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: "Distributed Tracing visualizer initialized. Press 'Dispatch Trace' to view Span & context propagation.",
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -41,11 +111,14 @@ export default function DistributedTracingLab() {
   const packetIdCounter = useRef(0);
 
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   const animate = useCallback(() => {
@@ -53,26 +126,26 @@ export default function DistributedTracingLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.022;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.022;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -83,21 +156,26 @@ export default function DistributedTracingLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   const generateTraceId = () => {
@@ -111,141 +189,200 @@ export default function DistributedTracingLab() {
 
     const traceId = generateTraceId();
     setActiveTraceId(traceId);
-    
+
     // Gateway span details
     const gatewaySpanId = '00f067aa0ba902b7';
 
-    addLog(`Client HTTP Checkout. Creating Trace Parent. Header initialized. Trace ID: ${traceId}`, "read");
+    addLog(
+      `Client HTTP Checkout. Creating Trace Parent. Header initialized. Trace ID: ${traceId}`,
+      'read'
+    );
     updateNodeData('client', { status: 'Dispatched trace context' });
 
     // Client -> Gateway
-    pushPacket('e-c-g', '#22d3ee', false, () => {
-      updateNodeData('gateway', { status: `Span: gw-01` });
-      addLog(`[API Gateway] Received request. Extracted W3C traceparent context. Root Span created.`, "success");
-      
-      const gwSpan = {
-        name: 'API Gateway (L7 proxy)',
-        id: 'gw-01',
-        startOffset: 0,
-        width: 15,
-        duration: 15,
-        color: '#10b981',
-        isSlow: false
-      };
-      setSpans(prev => [...prev, gwSpan]);
+    pushPacket(
+      'e-c-g',
+      '#22d3ee',
+      false,
+      () => {
+        updateNodeData('gateway', { status: `Span: gw-01` });
+        addLog(
+          `[API Gateway] Received request. Extracted W3C traceparent context. Root Span created.`,
+          'success'
+        );
 
-      setTimeout(() => {
-        // Parallel fan-out
-        updateNodeData('gateway', { status: 'Fan-out services...' });
-        addLog(`[API Gateway] Forwarding Trace Context context to Order & Inventory Services. Injecting headers.`, "system");
-
-        let orderCompleted = false;
-        let inventoryCompleted = false;
-
-        const checkCompletion = () => {
-          if (orderCompleted && inventoryCompleted) {
-            // Done with trace pipeline!
-            addLog(`All distributed dependencies responded. Span map successfully assembled.`, "success");
-            updateNodeData('client', { status: 'Checkout Completed!' });
-            updateNodeData('gateway', { status: 'Idle' });
-            updateNodeData('order_service', { status: 'Idle' });
-            updateNodeData('inventory_service', { status: 'Idle' });
-            setIsRunning(false);
-          }
+        const gwSpan = {
+          name: 'API Gateway (L7 proxy)',
+          id: 'gw-01',
+          startOffset: 0,
+          width: 15,
+          duration: 15,
+          color: '#10b981',
+          isSlow: false,
         };
+        setSpans((prev) => [...prev, gwSpan]);
 
-        // Order Service child span path
-        const orderSpanId = '11f067aa0ba90201';
-        pushPacket('e-g-o', '#3b82f6', false, () => {
-          updateNodeData('order_service', { status: 'Span: order-srv' });
-          addLog(`[Order Service] Received span. ParentSpanId matches Gateway. Trace ID preserved.`, "info");
-          
-          const orderSpan = {
-            name: 'Order Service (Checkout)',
-            id: 'order-srv',
-            startOffset: 15,
-            width: 45,
-            duration: 120,
-            color: '#3b82f6',
-            isSlow: false
+        setTimeout(() => {
+          // Parallel fan-out
+          updateNodeData('gateway', { status: 'Fan-out services...' });
+          addLog(
+            `[API Gateway] Forwarding Trace Context context to Order & Inventory Services. Injecting headers.`,
+            'system'
+          );
+
+          let orderCompleted = false;
+          let inventoryCompleted = false;
+
+          const checkCompletion = () => {
+            if (orderCompleted && inventoryCompleted) {
+              // Done with trace pipeline!
+              addLog(
+                `All distributed dependencies responded. Span map successfully assembled.`,
+                'success'
+              );
+              updateNodeData('client', { status: 'Checkout Completed!' });
+              updateNodeData('gateway', { status: 'Idle' });
+              updateNodeData('order_service', { status: 'Idle' });
+              updateNodeData('inventory_service', { status: 'Idle' });
+              setIsRunning(false);
+            }
           };
-          setSpans(prev => [...prev, orderSpan]);
 
-          // Order Service database write
-          setTimeout(() => {
-            pushPacket('e-o-d', '#ec4899', false, () => {
-              addLog(`[PostgreSQL DB] Processing ORDER INSERT query under trace transaction.`, "info");
-              const dbOrderSpan = {
-                name: '  -> PostgreSQL: INSERT Order',
-                id: 'db-order',
-                startOffset: 60,
-                width: 25,
-                duration: 40,
-                color: '#ec4899',
-                isSlow: false
+          // Order Service child span path
+          const orderSpanId = '11f067aa0ba90201';
+          pushPacket(
+            'e-g-o',
+            '#3b82f6',
+            false,
+            () => {
+              updateNodeData('order_service', { status: 'Span: order-srv' });
+              addLog(
+                `[Order Service] Received span. ParentSpanId matches Gateway. Trace ID preserved.`,
+                'info'
+              );
+
+              const orderSpan = {
+                name: 'Order Service (Checkout)',
+                id: 'order-srv',
+                startOffset: 15,
+                width: 45,
+                duration: 120,
+                color: '#3b82f6',
+                isSlow: false,
               };
-              setSpans(prev => [...prev, dbOrderSpan]);
+              setSpans((prev) => [...prev, orderSpan]);
 
+              // Order Service database write
               setTimeout(() => {
-                // Done order path
-                orderCompleted = true;
-                checkCompletion();
-              }, 400);
-            }, 'PG INSERT', 0.03);
-          }, 200);
+                pushPacket(
+                  'e-o-d',
+                  '#ec4899',
+                  false,
+                  () => {
+                    addLog(
+                      `[PostgreSQL DB] Processing ORDER INSERT query under trace transaction.`,
+                      'info'
+                    );
+                    const dbOrderSpan = {
+                      name: '  -> PostgreSQL: INSERT Order',
+                      id: 'db-order',
+                      startOffset: 60,
+                      width: 25,
+                      duration: 40,
+                      color: '#ec4899',
+                      isSlow: false,
+                    };
+                    setSpans((prev) => [...prev, dbOrderSpan]);
 
-        }, `order_span`, 0.025);
+                    setTimeout(() => {
+                      // Done order path
+                      orderCompleted = true;
+                      checkCompletion();
+                    }, 400);
+                  },
+                  'PG INSERT',
+                  0.03
+                );
+              }, 200);
+            },
+            `order_span`,
+            0.025
+          );
 
-        // Inventory Service child span path
-        const isSpike = scenario === 'LATENCY_SPIKE';
-        const invDuration = isSpike ? 800 : 150;
-        const invWidth = isSpike ? 75 : 40;
+          // Inventory Service child span path
+          const isSpike = scenario === 'LATENCY_SPIKE';
+          const invDuration = isSpike ? 800 : 150;
+          const invWidth = isSpike ? 75 : 40;
 
-        pushPacket('e-g-i', '#f59e0b', false, () => {
-          updateNodeData('inventory_service', { status: 'Span: inv-srv' });
-          addLog(`[Inventory Service] Extracted headers. ParentSpanId matches Gateway.`, "info");
+          pushPacket(
+            'e-g-i',
+            '#f59e0b',
+            false,
+            () => {
+              updateNodeData('inventory_service', { status: 'Span: inv-srv' });
+              addLog(
+                `[Inventory Service] Extracted headers. ParentSpanId matches Gateway.`,
+                'info'
+              );
 
-          const invSpan = {
-            name: 'Inventory Service (Deduct Stock)',
-            id: 'inv-srv',
-            startOffset: 15,
-            width: invWidth,
-            duration: invDuration,
-            color: '#f59e0b',
-            isSlow: isSpike
-          };
-          setSpans(prev => [...prev, invSpan]);
-
-          // Inventory DB query
-          setTimeout(() => {
-            pushPacket('e-i-d', '#ec4899', false, () => {
-              if (isSpike) {
-                addLog(`[ALERT] High latency detected on Stock DB lookup! Trace log indicates table lock.`, "error");
-              } else {
-                addLog(`[PostgreSQL DB] Processing stock deduction query safely.`, "info");
-              }
-              const dbInvSpan = {
-                name: '  -> PostgreSQL: UPDATE Stock',
-                id: 'db-stock',
-                startOffset: 55,
-                width: isSpike ? 60 : 20,
-                duration: isSpike ? 650 : 35,
-                color: '#ec4899',
-                isSlow: isSpike
+              const invSpan = {
+                name: 'Inventory Service (Deduct Stock)',
+                id: 'inv-srv',
+                startOffset: 15,
+                width: invWidth,
+                duration: invDuration,
+                color: '#f59e0b',
+                isSlow: isSpike,
               };
-              setSpans(prev => [...prev, dbInvSpan]);
+              setSpans((prev) => [...prev, invSpan]);
 
+              // Inventory DB query
               setTimeout(() => {
-                inventoryCompleted = true;
-                checkCompletion();
-              }, isSpike ? 1500 : 300);
-            }, 'PG UPDATE', 0.025);
-          }, 300);
+                pushPacket(
+                  'e-i-d',
+                  '#ec4899',
+                  false,
+                  () => {
+                    if (isSpike) {
+                      addLog(
+                        `[ALERT] High latency detected on Stock DB lookup! Trace log indicates table lock.`,
+                        'error'
+                      );
+                    } else {
+                      addLog(`[PostgreSQL DB] Processing stock deduction query safely.`, 'info');
+                    }
+                    const dbInvSpan = {
+                      name: '  -> PostgreSQL: UPDATE Stock',
+                      id: 'db-stock',
+                      startOffset: 55,
+                      width: isSpike ? 60 : 20,
+                      duration: isSpike ? 650 : 35,
+                      color: '#ec4899',
+                      isSlow: isSpike,
+                    };
+                    setSpans((prev) => [...prev, dbInvSpan]);
 
-        }, `inv_span`, 0.025);
-
-      }, 500);
-    }, 'GET /checkout', 0.03);
+                    setTimeout(
+                      () => {
+                        inventoryCompleted = true;
+                        checkCompletion();
+                      },
+                      isSpike ? 1500 : 300
+                    );
+                  },
+                  'PG UPDATE',
+                  0.025
+                );
+              }, 300);
+            },
+            `inv_span`,
+            0.025
+          );
+        }, 500);
+      },
+      'GET /checkout',
+      0.03
+    );
   };
 
   const handleReset = () => {
@@ -255,7 +392,12 @@ export default function DistributedTracingLab() {
     setSpans([]);
     setActiveTraceId('');
     setLogs([
-      { id: 'reset', text: "Distributed Tracing visualizer reset.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+      {
+        id: 'reset',
+        text: 'Distributed Tracing visualizer reset.',
+        type: 'system',
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
     setIsRunning(false);
   };
@@ -283,9 +425,13 @@ export default function DistributedTracingLab() {
 
         {/* Live Trace Parent Propagation Header */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/95 border border-cyan-500/20 rounded-lg p-3 text-xs space-y-1.5 z-10 font-mono w-[320px]">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px]">W3C Context Header</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px]">
+            W3C Context Header
+          </div>
           <div className="bg-black/50 p-2 rounded text-[10px] space-y-1 select-all break-all border border-slate-900">
-            <span className="text-pink-500 font-bold">traceparent:</span> 00-<span className="text-cyan-400 font-bold">{activeTraceId || '0000000000000000'}</span>-0102030405060708-01
+            <span className="text-pink-500 font-bold">traceparent:</span> 00-
+            <span className="text-cyan-400 font-bold">{activeTraceId || '0000000000000000'}</span>
+            -0102030405060708-01
           </div>
           <div className="text-[9px] text-slate-500">
             Format: version - traceId - parentSpanId - traceFlags
@@ -303,17 +449,23 @@ export default function DistributedTracingLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          In microservices, a single client request can trigger a chain of nested calls across dozens of databases and APIs. <strong>Distributed Tracing</strong> maps this dependency path by propagating a unified <strong>Trace ID</strong> through HTTP headers, measuring individual execution windows called <strong>Spans</strong> to construct a parent-child span tree.
+          In microservices, a single client request can trigger a chain of nested calls across
+          dozens of databases and APIs. <strong>Distributed Tracing</strong> maps this dependency
+          path by propagating a unified <strong>Trace ID</strong> through HTTP headers, measuring
+          individual execution windows called <strong>Spans</strong> to construct a parent-child
+          span tree.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Tracing Scenario</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Tracing Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'SUCCESS_FLOW', label: 'Healthy Flow' },
-                { id: 'LATENCY_SPIKE', label: 'DB Latency Spike' }
+                { id: 'LATENCY_SPIKE', label: 'DB Latency Spike' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => !isRunning && setScenario(tab)}
@@ -325,7 +477,7 @@ export default function DistributedTracingLab() {
             <h4 className="font-bold text-xs text-white uppercase tracking-wide flex items-center gap-1">
               <Activity size={14} className="text-cyan-400" /> Jaeger Trace Timeline
             </h4>
-            
+
             {spans.length === 0 ? (
               <div className="text-[10px] font-mono text-slate-500 text-center italic py-4 border border-dashed border-slate-800 rounded bg-[#050510]">
                 - Dispatch trace to view span timeline -
@@ -341,20 +493,24 @@ export default function DistributedTracingLab() {
                   {spans.map((span, idx) => (
                     <div key={idx} className="space-y-1">
                       <div className="flex justify-between items-center text-[10px]">
-                        <span className="text-slate-300 font-bold truncate max-w-[190px]">{span.name}</span>
-                        <span className={`font-mono text-[9px] ${span.isSlow ? 'text-rose-500 font-bold animate-pulse' : 'text-slate-400'}`}>
+                        <span className="text-slate-300 font-bold truncate max-w-[190px]">
+                          {span.name}
+                        </span>
+                        <span
+                          className={`font-mono text-[9px] ${span.isSlow ? 'text-rose-500 font-bold animate-pulse' : 'text-slate-400'}`}
+                        >
                           {span.duration}ms
                         </span>
                       </div>
-                      
+
                       {/* Gantt Bar representation */}
                       <div className="w-full h-2 bg-slate-900 rounded overflow-hidden relative">
-                        <div 
-                          style={{ 
-                            marginLeft: `${span.startOffset}%`, 
+                        <div
+                          style={{
+                            marginLeft: `${span.startOffset}%`,
                             width: `${span.width}%`,
-                            background: span.color 
-                          }} 
+                            background: span.color,
+                          }}
                           className={`h-full rounded-sm ${span.isSlow ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.7)] animate-pulse' : ''}`}
                         />
                       </div>

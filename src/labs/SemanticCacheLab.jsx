@@ -3,36 +3,105 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Sparkles, Play, RotateCcw, AlertTriangle, ShieldCheck, Database, Server, Cpu, HelpCircle, HardDrive } from 'lucide-react';
+import {
+  Sparkles,
+  Play,
+  RotateCcw,
+  AlertTriangle,
+  ShieldCheck,
+  Database,
+  Server,
+  Cpu,
+  HelpCircle,
+  HardDrive,
+} from 'lucide-react';
 
 const initialNodes = [
-  { id: 'client', type: 'client', data: { label: 'Web Client', status: 'Idle', color: '#22d3ee' }, position: { x: 30, y: 190 } },
-  { id: 'cache_engine', type: 'proxy', data: { label: 'Semantic Cache Filter', subLabel: 'Embedding Similarity', color: '#10b981', size: 100 }, position: { x: 220, y: 190 } },
-  { id: 'vector_cache', type: 'db', data: { label: 'Redis Vector Cache', subLabel: 'Stores query vectors', color: '#f59e0b' }, position: { x: 420, y: 80 } },
-  { id: 'llm', type: 'server', data: { label: 'Core Gemini LLM', subLabel: 'Standard Inference', color: '#ec4899' }, position: { x: 450, y: 300 } }
+  {
+    id: 'client',
+    type: 'client',
+    data: { label: 'Web Client', status: 'Idle', color: '#22d3ee' },
+    position: { x: 30, y: 190 },
+  },
+  {
+    id: 'cache_engine',
+    type: 'proxy',
+    data: {
+      label: 'Semantic Cache Filter',
+      subLabel: 'Embedding Similarity',
+      color: '#10b981',
+      size: 100,
+    },
+    position: { x: 220, y: 190 },
+  },
+  {
+    id: 'vector_cache',
+    type: 'db',
+    data: { label: 'Redis Vector Cache', subLabel: 'Stores query vectors', color: '#f59e0b' },
+    position: { x: 420, y: 80 },
+  },
+  {
+    id: 'llm',
+    type: 'server',
+    data: { label: 'Core Gemini LLM', subLabel: 'Standard Inference', color: '#ec4899' },
+    position: { x: 450, y: 300 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-c-eng', source: 'client', target: 'cache_engine', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
-  { id: 'e-eng-vc', source: 'cache_engine', target: 'vector_cache', type: 'packetEdge', data: { color: '#f59e0b', packets: [] } },
-  { id: 'e-eng-llm', source: 'cache_engine', target: 'llm', type: 'packetEdge', data: { color: '#ec4899', packets: [] } },
-  { id: 'e-llm-c', source: 'llm', target: 'client', type: 'packetEdge', data: { color: '#ec4899', packets: [] } }
+  {
+    id: 'e-c-eng',
+    source: 'client',
+    target: 'cache_engine',
+    type: 'packetEdge',
+    data: { color: '#22d3ee', packets: [] },
+  },
+  {
+    id: 'e-eng-vc',
+    source: 'cache_engine',
+    target: 'vector_cache',
+    type: 'packetEdge',
+    data: { color: '#f59e0b', packets: [] },
+  },
+  {
+    id: 'e-eng-llm',
+    source: 'cache_engine',
+    target: 'llm',
+    type: 'packetEdge',
+    data: { color: '#ec4899', packets: [] },
+  },
+  {
+    id: 'e-llm-c',
+    source: 'llm',
+    target: 'client',
+    type: 'packetEdge',
+    data: { color: '#ec4899', packets: [] },
+  },
 ];
 
 export default function SemanticCacheLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   const [selectedQuery, setSelectedQuery] = useState('QUERY_EXACT'); // 'QUERY_EXACT' | 'QUERY_SEMANTIC' | 'QUERY_NEW'
-  const [threshold, setThreshold] = useState(0.90);
+  const [threshold, setThreshold] = useState(0.9);
   const [isRunning, setIsRunning] = useState(false);
   const [lastSimilarity, setLastSimilarity] = useState(0);
   const [cacheEntries, setCacheEntries] = useState([
-    { query: "How do I configure mTLS?", response: "To configure mutual TLS (mTLS), generate client-server keys, distribute certificates, and configure server Truststore validation." }
+    {
+      query: 'How do I configure mTLS?',
+      response:
+        'To configure mutual TLS (mTLS), generate client-server keys, distribute certificates, and configure server Truststore validation.',
+    },
   ]);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "RAG Semantic Cache (Embedding-based caching) online. Standard cache populated with: 'How do I configure mTLS?'", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: "RAG Semantic Cache (Embedding-based caching) online. Standard cache populated with: 'How do I configure mTLS?'",
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -40,11 +109,14 @@ export default function SemanticCacheLab() {
   const packetIdCounter = useRef(0);
 
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   const animate = useCallback(() => {
@@ -52,26 +124,26 @@ export default function SemanticCacheLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.022;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.022;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -82,27 +154,32 @@ export default function SemanticCacheLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   const getQueryLabel = () => {
-    if (selectedQuery === 'QUERY_EXACT') return "How do I configure mTLS?";
-    if (selectedQuery === 'QUERY_SEMANTIC') return "Can you guide me on setting up mutual TLS?";
-    return "What is a load balancer?";
+    if (selectedQuery === 'QUERY_EXACT') return 'How do I configure mTLS?';
+    if (selectedQuery === 'QUERY_SEMANTIC') return 'Can you guide me on setting up mutual TLS?';
+    return 'What is a load balancer?';
   };
 
   const handleQuery = () => {
@@ -115,92 +192,145 @@ export default function SemanticCacheLab() {
     updateNodeData('client', { status: 'Dispatched query...' });
 
     // Client -> Cache Filter
-    pushPacket('e-c-eng', '#22d3ee', false, () => {
-      updateNodeData('cache_engine', { status: 'Embedding query...' });
-      addLog(`[Semantic Cache Filter] Generating vector embeddings for input query.`, 'system');
+    pushPacket(
+      'e-c-eng',
+      '#22d3ee',
+      false,
+      () => {
+        updateNodeData('cache_engine', { status: 'Embedding query...' });
+        addLog(`[Semantic Cache Filter] Generating vector embeddings for input query.`, 'system');
 
-      setTimeout(() => {
-        updateNodeData('cache_engine', { status: 'Searching Vector DB...' });
-        addLog(`[Semantic Cache] Searching Redis Vector store. Calculating Cosine Similarity against cache keys.`, 'system');
+        setTimeout(() => {
+          updateNodeData('cache_engine', { status: 'Searching Vector DB...' });
+          addLog(
+            `[Semantic Cache] Searching Redis Vector store. Calculating Cosine Similarity against cache keys.`,
+            'system'
+          );
 
-        // Cache Engine -> Vector DB
-        pushPacket('e-eng-vc', '#f59e0b', false, () => {
-          let similarity = 0;
-          let matchedEntry = null;
+          // Cache Engine -> Vector DB
+          pushPacket(
+            'e-eng-vc',
+            '#f59e0b',
+            false,
+            () => {
+              let similarity = 0;
+              let matchedEntry = null;
 
-          if (selectedQuery === 'QUERY_EXACT') {
-            similarity = 1.00;
-            matchedEntry = cacheEntries[0];
-          } else if (selectedQuery === 'QUERY_SEMANTIC') {
-            similarity = 0.94;
-            matchedEntry = cacheEntries[0];
-          } else {
-            similarity = 0.28;
-          }
-
-          setLastSimilarity(similarity);
-
-          setTimeout(() => {
-            // Return back to cache filter
-            pushPacket('e-eng-vc', '#f59e0b', true, () => {
-              const isHit = similarity >= threshold;
-
-              if (isHit) {
-                // CACHE HIT!
-                addLog(`CACHE HIT! Similarity: ${(similarity * 100).toFixed(1)}% exceeds threshold: ${(threshold * 100).toFixed(1)}%. Returning cached response immediately.`, 'success');
-                updateNodeData('cache_engine', { status: `HIT (Sim: ${(similarity * 100).toFixed(0)}%)` });
-
-                // Respond immediately to Client
-                pushPacket('e-c-eng', '#10b981', true, () => {
-                  updateNodeData('client', { status: 'Cache Hit Response loaded' });
-                  updateNodeData('cache_engine', { status: 'Idle' });
-                  setIsRunning(false);
-                }, 'CACHE_HIT_200', 0.025);
-
+              if (selectedQuery === 'QUERY_EXACT') {
+                similarity = 1.0;
+                matchedEntry = cacheEntries[0];
+              } else if (selectedQuery === 'QUERY_SEMANTIC') {
+                similarity = 0.94;
+                matchedEntry = cacheEntries[0];
               } else {
-                // CACHE MISS!
-                addLog(`CACHE MISS. Similarity: ${(similarity * 100).toFixed(1)}% is below threshold: ${(threshold * 100).toFixed(1)}%. Routing fallback query to Gemini LLM.`, 'error');
-                updateNodeData('cache_engine', { status: 'MISS (Routing to LLM)' });
+                similarity = 0.28;
+              }
 
-                // Filter -> LLM Fallback
-                pushPacket('e-eng-llm', '#ec4899', false, () => {
-                  updateNodeData('llm', { status: 'Inference processing...' });
-                  addLog(`[Core LLM] Generating full-inference response token sequence...`, 'info');
+              setLastSimilarity(similarity);
 
-                  setTimeout(() => {
-                    addLog(`[Core LLM] Inference complete. Output resolved. Writing query/response back to Redis cache index.`, 'success');
-                    updateNodeData('llm', { status: 'Writing to cache...' });
+              setTimeout(() => {
+                // Return back to cache filter
+                pushPacket('e-eng-vc', '#f59e0b', true, () => {
+                  const isHit = similarity >= threshold;
 
-                    // Add new result to cache
-                    const newCacheData = {
-                      query: queryText,
-                      response: selectedQuery === 'QUERY_NEW' ? "A load balancer distributes incoming network traffic across multiple servers to ensure high availability and reliability." : "To configure mutual TLS (mTLS)..."
-                    };
-
-                    setCacheEntries(prev => {
-                      // Check if already in cache
-                      if (!prev.some(c => c.query === queryText)) {
-                        return [...prev, newCacheData];
-                      }
-                      return prev;
+                  if (isHit) {
+                    // CACHE HIT!
+                    addLog(
+                      `CACHE HIT! Similarity: ${(similarity * 100).toFixed(1)}% exceeds threshold: ${(threshold * 100).toFixed(1)}%. Returning cached response immediately.`,
+                      'success'
+                    );
+                    updateNodeData('cache_engine', {
+                      status: `HIT (Sim: ${(similarity * 100).toFixed(0)}%)`,
                     });
 
-                    // LLM -> Client (response path)
-                    pushPacket('e-llm-c', '#ec4899', false, () => {
-                      updateNodeData('client', { status: 'LLM Response loaded' });
-                      updateNodeData('llm', { status: 'Idle' });
-                      updateNodeData('cache_engine', { status: 'Idle' });
-                      setIsRunning(false);
-                    }, 'LLM_RESPONSE', 0.025);
+                    // Respond immediately to Client
+                    pushPacket(
+                      'e-c-eng',
+                      '#10b981',
+                      true,
+                      () => {
+                        updateNodeData('client', { status: 'Cache Hit Response loaded' });
+                        updateNodeData('cache_engine', { status: 'Idle' });
+                        setIsRunning(false);
+                      },
+                      'CACHE_HIT_200',
+                      0.025
+                    );
+                  } else {
+                    // CACHE MISS!
+                    addLog(
+                      `CACHE MISS. Similarity: ${(similarity * 100).toFixed(1)}% is below threshold: ${(threshold * 100).toFixed(1)}%. Routing fallback query to Gemini LLM.`,
+                      'error'
+                    );
+                    updateNodeData('cache_engine', { status: 'MISS (Routing to LLM)' });
 
-                  }, 1200);
-                }, 'PROMPT', 0.025);
-              }
-            });
-          }, 600);
-        }, 'VEC SEARCH', 0.03);
-      }, 800);
-    }, 'GET QUERY', 0.025);
+                    // Filter -> LLM Fallback
+                    pushPacket(
+                      'e-eng-llm',
+                      '#ec4899',
+                      false,
+                      () => {
+                        updateNodeData('llm', { status: 'Inference processing...' });
+                        addLog(
+                          `[Core LLM] Generating full-inference response token sequence...`,
+                          'info'
+                        );
+
+                        setTimeout(() => {
+                          addLog(
+                            `[Core LLM] Inference complete. Output resolved. Writing query/response back to Redis cache index.`,
+                            'success'
+                          );
+                          updateNodeData('llm', { status: 'Writing to cache...' });
+
+                          // Add new result to cache
+                          const newCacheData = {
+                            query: queryText,
+                            response:
+                              selectedQuery === 'QUERY_NEW'
+                                ? 'A load balancer distributes incoming network traffic across multiple servers to ensure high availability and reliability.'
+                                : 'To configure mutual TLS (mTLS)...',
+                          };
+
+                          setCacheEntries((prev) => {
+                            // Check if already in cache
+                            if (!prev.some((c) => c.query === queryText)) {
+                              return [...prev, newCacheData];
+                            }
+                            return prev;
+                          });
+
+                          // LLM -> Client (response path)
+                          pushPacket(
+                            'e-llm-c',
+                            '#ec4899',
+                            false,
+                            () => {
+                              updateNodeData('client', { status: 'LLM Response loaded' });
+                              updateNodeData('llm', { status: 'Idle' });
+                              updateNodeData('cache_engine', { status: 'Idle' });
+                              setIsRunning(false);
+                            },
+                            'LLM_RESPONSE',
+                            0.025
+                          );
+                        }, 1200);
+                      },
+                      'PROMPT',
+                      0.025
+                    );
+                  }
+                });
+              }, 600);
+            },
+            'VEC SEARCH',
+            0.03
+          );
+        }, 800);
+      },
+      'GET QUERY',
+      0.025
+    );
   };
 
   const handleReset = () => {
@@ -209,10 +339,19 @@ export default function SemanticCacheLab() {
     setEdges(initialEdges);
     setLastSimilarity(0);
     setCacheEntries([
-      { query: "How do I configure mTLS?", response: "To configure mutual TLS (mTLS), generate client-server keys, distribute certificates, and configure server Truststore validation." }
+      {
+        query: 'How do I configure mTLS?',
+        response:
+          'To configure mutual TLS (mTLS), generate client-server keys, distribute certificates, and configure server Truststore validation.',
+      },
     ]);
     setLogs([
-      { id: 'reset', text: "Semantic Cache simulator reset.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+      {
+        id: 'reset',
+        text: 'Semantic Cache simulator reset.',
+        type: 'system',
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
     setIsRunning(false);
   };
@@ -243,13 +382,18 @@ export default function SemanticCacheLab() {
           <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
             <Database size={12} /> Redis Vector Cache Entries
           </div>
-          
+
           <div className="space-y-2 max-h-[160px] overflow-y-auto custom-scrollbar font-mono text-[9px] leading-normal">
             {cacheEntries.map((c, idx) => (
               <div key={idx} className="bg-slate-950 p-2 rounded border border-slate-900 space-y-1">
                 <div className="text-cyan-400 font-bold uppercase">Cached Vector [{idx + 1}]</div>
-                <div><strong className="text-slate-500">Query:</strong> "{c.query}"</div>
-                <div><strong className="text-slate-500">Payload:</strong> "{c.response.slice(0, 70)}..."</div>
+                <div>
+                  <strong className="text-slate-500">Query:</strong> "{c.query}"
+                </div>
+                <div>
+                  <strong className="text-slate-500">Payload:</strong> "{c.response.slice(0, 70)}
+                  ..."
+                </div>
               </div>
             ))}
           </div>
@@ -266,26 +410,34 @@ export default function SemanticCacheLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard caching engines (like Redis or Memcached) operate on exact key string matching. If a user changes a single character, punctuation, or word ordering, it triggers a cache miss, resulting in redundant, high-latency, and expensive LLM API calls.
-          <br /><br />
-          A <strong>RAG Semantic Cache</strong> resolves this. By converting incoming user queries into high-dimensional vector embeddings, the cache calculates the cosine similarity against cached vectors. If the similarity score exceeds an adjustable <strong>Threshold</strong> (e.g. 90%), it returns the cached response immediately, dropping latency from seconds to milliseconds.
+          Standard caching engines (like Redis or Memcached) operate on exact key string matching.
+          If a user changes a single character, punctuation, or word ordering, it triggers a cache
+          miss, resulting in redundant, high-latency, and expensive LLM API calls.
+          <br />
+          <br />A <strong>RAG Semantic Cache</strong> resolves this. By converting incoming user
+          queries into high-dimensional vector embeddings, the cache calculates the cosine
+          similarity against cached vectors. If the similarity score exceeds an adjustable{' '}
+          <strong>Threshold</strong> (e.g. 90%), it returns the cached response immediately,
+          dropping latency from seconds to milliseconds.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Slide Similarity Threshold</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Slide Similarity Threshold
+            </h4>
             <div className="space-y-1">
               <div className="flex justify-between text-[11px] font-mono">
                 <span className="text-slate-400">Match Strictness:</span>
                 <span className="text-cyan-400 font-bold">{(threshold * 100).toFixed(0)}%</span>
               </div>
-              <input 
-                type="range" 
-                min="0.75" 
-                max="0.98" 
-                step="0.01" 
-                value={threshold} 
+              <input
+                type="range"
+                min="0.75"
+                max="0.98"
+                step="0.01"
+                value={threshold}
                 onChange={(e) => setThreshold(parseFloat(e.target.value))}
                 disabled={isRunning}
                 className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500"
@@ -298,19 +450,19 @@ export default function SemanticCacheLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Choose Probe Query</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Choose Probe Query
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'QUERY_EXACT', label: 'Exact Match' },
-                { id: 'QUERY_SEMANTIC', label: 'Equivalent Match' }
+                { id: 'QUERY_SEMANTIC', label: 'Equivalent Match' },
               ]}
               activeTab={selectedQuery}
               onTabChange={(tab) => !isRunning && setSelectedQuery(tab)}
             />
             <ClientTabs
-              tabs={[
-                { id: 'QUERY_NEW', label: 'Completely New Query' }
-              ]}
+              tabs={[{ id: 'QUERY_NEW', label: 'Completely New Query' }]}
               activeTab={selectedQuery}
               onTabChange={(tab) => !isRunning && setSelectedQuery(tab)}
             />
@@ -320,8 +472,11 @@ export default function SemanticCacheLab() {
             {lastSimilarity > 0 && (
               <div className="text-[10px] font-mono flex justify-between bg-slate-950 p-2 rounded border border-slate-900">
                 <span className="text-slate-500">Calculated Cosine Sim:</span>
-                <span className={`font-bold ${lastSimilarity >= threshold ? 'text-emerald-400' : 'text-rose-500'}`}>
-                  {(lastSimilarity * 100).toFixed(1)}% {lastSimilarity >= threshold ? '(HIT)' : '(MISS)'}
+                <span
+                  className={`font-bold ${lastSimilarity >= threshold ? 'text-emerald-400' : 'text-rose-500'}`}
+                >
+                  {(lastSimilarity * 100).toFixed(1)}%{' '}
+                  {lastSimilarity >= threshold ? '(HIT)' : '(MISS)'}
                 </span>
               </div>
             )}

@@ -3,7 +3,18 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Layers, Play, RefreshCw, Send, Sliders, Server, Cpu, Database, Activity, Flame } from 'lucide-react';
+import {
+  Layers,
+  Play,
+  RefreshCw,
+  Send,
+  Sliders,
+  Server,
+  Cpu,
+  Database,
+  Activity,
+  Flame,
+} from 'lucide-react';
 
 export default function SpaceBasedArchitectureLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -27,20 +38,30 @@ export default function SpaceBasedArchitectureLab() {
   const [isPu1Crashed, setIsPu1Crashed] = useState(false);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Space-Based Grid online. Processing Units loaded with in-memory transaction engines.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Space-Based Grid online. Processing Units loaded with in-memory transaction engines.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
   const packetIdCounter = useRef(0);
+  const logIdCounter = useRef(0);
+  const itemCounterRef = useRef(1);
   const requestRef = useRef();
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: logIdCounter.current++, text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -51,7 +72,7 @@ export default function SpaceBasedArchitectureLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -69,9 +90,9 @@ export default function SpaceBasedArchitectureLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -85,21 +106,26 @@ export default function SpaceBasedArchitectureLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
@@ -108,74 +134,137 @@ export default function SpaceBasedArchitectureLab() {
       {
         id: 'client_app',
         type: 'client',
-        data: { label: 'Web UI Client', subLabel: 'Transactional Orders', color: '#22d3ee', isInteractive: true },
-        position: { x: 30, y: 190 }
+        data: {
+          label: 'Web UI Client',
+          subLabel: 'Transactional Orders',
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
       },
       // Processing Unit 1
       {
         id: 'pu_1',
         type: 'server',
-        data: { 
-          label: 'Processing Unit #1', 
-          subLabel: isPu1Crashed ? 'CRASHED (Offline) ❌' : `In-Memory Items: ${pu1MemoryData.length}`, 
-          color: isPu1Crashed ? '#f43f5e' : '#a855f7', 
+        data: {
+          label: 'Processing Unit #1',
+          subLabel: isPu1Crashed
+            ? 'CRASHED (Offline) ❌'
+            : `In-Memory Items: ${pu1MemoryData.length}`,
+          color: isPu1Crashed ? '#f43f5e' : '#a855f7',
           isCrashed: isPu1Crashed,
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 260, y: 60 }
+        position: { x: 260, y: 60 },
       },
       // Processing Unit 2
       {
         id: 'pu_2',
         type: 'server',
-        data: { 
-          label: 'Processing Unit #2', 
-          subLabel: `In-Memory Items: ${pu2MemoryData.length}`, 
-          color: '#a855f7', 
-          isInteractive: true 
+        data: {
+          label: 'Processing Unit #2',
+          subLabel: `In-Memory Items: ${pu2MemoryData.length}`,
+          color: '#a855f7',
+          isInteractive: true,
         },
-        position: { x: 260, y: 310 }
+        position: { x: 260, y: 310 },
       },
       // Mirror Service
       {
         id: 'mirror_service',
         type: 'proxy',
-        data: { 
-          label: 'Mirror Service', 
-          subLabel: `Write-Behind: ${mirrorQueueSize} records`, 
-          color: '#10b981', 
-          size: 95, 
-          isInteractive: true 
+        data: {
+          label: 'Mirror Service',
+          subLabel: `Write-Behind: ${mirrorQueueSize} records`,
+          color: '#10b981',
+          size: 95,
+          isInteractive: true,
         },
-        position: { x: 530, y: 180 }
+        position: { x: 530, y: 180 },
       },
       // Relational Database
       {
         id: 'central_db',
         type: 'db',
-        data: { label: 'Central PostgreSQL', subLabel: `Disk Records: ${dbData.length}`, color: '#eab308', isInteractive: true },
-        position: { x: 780, y: 180 }
-      }
+        data: {
+          label: 'Central PostgreSQL',
+          subLabel: `Disk Records: ${dbData.length}`,
+          color: '#eab308',
+          isInteractive: true,
+        },
+        position: { x: 780, y: 180 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-pu1', source: 'client_app', target: 'pu_1', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      { id: 'e-client-pu2', source: 'client_app', target: 'pu_2', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      
+      {
+        id: 'e-client-pu1',
+        source: 'client_app',
+        target: 'pu_1',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+      {
+        id: 'e-client-pu2',
+        source: 'client_app',
+        target: 'pu_2',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+
       // Memory Grid Inter-Node Sync
-      { id: 'e-pu1-pu2', source: 'pu_1', target: 'pu_2', type: 'packetEdge', style: { stroke: '#a855f7', strokeWidth: 3 }, data: { color: '#a855f7', packets: [] } },
-      
+      {
+        id: 'e-pu1-pu2',
+        source: 'pu_1',
+        target: 'pu_2',
+        type: 'packetEdge',
+        style: { stroke: '#a855f7', strokeWidth: 3 },
+        data: { color: '#a855f7', packets: [] },
+      },
+
       // Async Write Behind Channels
-      { id: 'e-pu1-mirror', source: 'pu_1', target: 'mirror_service', type: 'packetEdge', style: { stroke: '#10b981', strokeDasharray: '3 3' }, data: { color: '#10b981', packets: [] } },
-      { id: 'e-pu2-mirror', source: 'pu_2', target: 'mirror_service', type: 'packetEdge', style: { stroke: '#10b981', strokeDasharray: '3 3' }, data: { color: '#10b981', packets: [] } },
-      
+      {
+        id: 'e-pu1-mirror',
+        source: 'pu_1',
+        target: 'mirror_service',
+        type: 'packetEdge',
+        style: { stroke: '#10b981', strokeDasharray: '3 3' },
+        data: { color: '#10b981', packets: [] },
+      },
+      {
+        id: 'e-pu2-mirror',
+        source: 'pu_2',
+        target: 'mirror_service',
+        type: 'packetEdge',
+        style: { stroke: '#10b981', strokeDasharray: '3 3' },
+        data: { color: '#10b981', packets: [] },
+      },
+
       // Mirror persistence to DB
-      { id: 'e-mirror-db', source: 'mirror_service', target: 'central_db', type: 'packetEdge', style: { stroke: '#eab308' }, data: { color: '#eab308', packets: [] } },
+      {
+        id: 'e-mirror-db',
+        source: 'mirror_service',
+        target: 'central_db',
+        type: 'packetEdge',
+        style: { stroke: '#eab308' },
+        data: { color: '#eab308', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
     setEdges(layoutEdges);
-  }, [scenario, pu1MemoryData, pu2MemoryData, dbData, mirrorQueueSize, isPu1Crashed, setNodes, setEdges]);
+  }, [
+    scenario,
+    pu1MemoryData,
+    pu2MemoryData,
+    dbData,
+    mirrorQueueSize,
+    isPu1Crashed,
+    setNodes,
+    setEdges,
+  ]);
 
   // Execute Space Based Transaction write
   const handleSpaceTransaction = (amountVal) => {
@@ -188,56 +277,89 @@ export default function SpaceBasedArchitectureLab() {
     const clientEdge = isPu1Available ? 'e-client-pu1' : 'e-client-pu2';
     const mirrorEdge = isPu1Available ? 'e-pu1-mirror' : 'e-pu2-mirror';
 
-    const newItemId = Date.now() + Math.random().toString().slice(0, 3);
+    const newItemId = 'rec_' + itemCounterRef.current++;
     const newRecord = { id: newItemId, val: amountVal };
 
     addLog(`[Client] Submitting transaction to space: Buy Ticket (qty: ${amountVal})`, 'read');
     updateNodeData('client_app', { subLabel: 'Writing transaction...' });
 
     // Client -> PU
-    pushPacket(clientEdge, '#22d3ee', false, () => {
-      addLog(`[${puLabel}] Transaction written directly to local RAM cache (XAP IMDG Grid) in <1.2ms.`, 'success');
-      
-      // Add record to PU memory instantly and return response to client!
-      if (isPu1Available) {
-        setPu1MemoryData(prev => [...prev, newRecord]);
-      } else {
-        setPu2MemoryData(prev => [...prev, newRecord]);
-      }
+    pushPacket(
+      clientEdge,
+      '#22d3ee',
+      false,
+      () => {
+        addLog(
+          `[${puLabel}] Transaction written directly to local RAM cache (XAP IMDG Grid) in <1.2ms.`,
+          'success'
+        );
 
-      // Return fast response to client instantly
-      pushPacket(clientEdge, '#22d3ee', true, () => {
-        addLog("🎉 Success! Client received transaction confirmation in <2ms! (Database was completely bypassed)", 'success');
-        updateNodeData('client_app', { subLabel: 'Transaction Confirmed' });
-        setIsRunning(false);
+        // Add record to PU memory instantly and return response to client!
+        if (isPu1Available) {
+          setPu1MemoryData((prev) => [...prev, newRecord]);
+        } else {
+          setPu2MemoryData((prev) => [...prev, newRecord]);
+        }
 
-        // TRIGGER ASYNCHRONOUS REPLICATION & MIRROR WRITES
-        triggerBackgroundProcesses(targetPu, newRecord, mirrorEdge);
-      }, '201 OK');
-    }, `BUY ${amountVal}`);
+        // Return fast response to client instantly
+        pushPacket(
+          clientEdge,
+          '#22d3ee',
+          true,
+          () => {
+            addLog(
+              '🎉 Success! Client received transaction confirmation in <2ms! (Database was completely bypassed)',
+              'success'
+            );
+            updateNodeData('client_app', { subLabel: 'Transaction Confirmed' });
+            setIsRunning(false);
+
+            // TRIGGER ASYNCHRONOUS REPLICATION & MIRROR WRITES
+            triggerBackgroundProcesses(targetPu, newRecord, mirrorEdge);
+          },
+          '201 OK'
+        );
+      },
+      `BUY ${amountVal}`
+    );
 
     const triggerBackgroundProcesses = (activePu, record, mirrorEdge) => {
       // 1. Asynchronous replication across Memory Grid
       addLog(`[IMDG Grid] Asynchronously replicating record across memory nodes...`, 'replicate');
-      pushPacket('e-pu1-pu2', '#a855f7', activePu === 'pu_2', () => {
-        if (activePu === 'pu_1') {
-          setPu2MemoryData(prev => [...prev, record]);
-        } else {
-          setPu1MemoryData(prev => [...prev, record]);
-        }
-        addLog("[IMDG Grid] Real-time memory replication complete. PU #1 & PU #2 memories are synchronized.", "replicate");
-      }, 'SYNC_RAM');
+      pushPacket(
+        'e-pu1-pu2',
+        '#a855f7',
+        activePu === 'pu_2',
+        () => {
+          if (activePu === 'pu_1') {
+            setPu2MemoryData((prev) => [...prev, record]);
+          } else {
+            setPu1MemoryData((prev) => [...prev, record]);
+          }
+          addLog(
+            '[IMDG Grid] Real-time memory replication complete. PU #1 & PU #2 memories are synchronized.',
+            'replicate'
+          );
+        },
+        'SYNC_RAM'
+      );
 
       // 2. Queue write-behind mirror service task
       addLog(`[${activePu.toUpperCase()}] Adding write task to background Mirror queue.`, 'system');
-      
-      pushPacket(mirrorEdge, '#10b981', false, () => {
-        setMirrorQueueSize(prev => prev + 1);
-        addLog("[Mirror Service] Transaction queued. Batch buffer updated.", "system");
 
-        // Process Mirror persistence asynchronously if not already running
-        triggerMirrorPersistence();
-      }, 'QUEUE_WRITE');
+      pushPacket(
+        mirrorEdge,
+        '#10b981',
+        false,
+        () => {
+          setMirrorQueueSize((prev) => prev + 1);
+          addLog('[Mirror Service] Transaction queued. Batch buffer updated.', 'system');
+
+          // Process Mirror persistence asynchronously if not already running
+          triggerMirrorPersistence();
+        },
+        'QUEUE_WRITE'
+      );
     };
   };
 
@@ -246,22 +368,34 @@ export default function SpaceBasedArchitectureLab() {
     setIsMirrorProcessing(true);
 
     const processNextQueueItem = () => {
-      setMirrorQueueSize(prev => {
+      setMirrorQueueSize((prev) => {
         if (prev <= 0) {
           setIsMirrorProcessing(false);
           return 0;
         }
 
-        addLog("[Mirror Service] Polling batch queue. Flashing records asynchronously to relational Database...", "system");
-        
-        pushPacket('e-mirror-db', '#eab308', false, () => {
-          setDbData(prev => [...prev, { id: Date.now() }]);
-          addLog("[Central DB] Disk insert committed successfully. Write-Behind loop completed.", "success");
+        addLog(
+          '[Mirror Service] Polling batch queue. Flashing records asynchronously to relational Database...',
+          'system'
+        );
 
-          setTimeout(() => {
-            processNextQueueItem();
-          }, 1200); // 1.2s delay between DB writes representing slower write paths
-        }, 'INSERT_BATCH');
+        pushPacket(
+          'e-mirror-db',
+          '#eab308',
+          false,
+          () => {
+            setDbData((prev) => [...prev, { id: Date.now() }]);
+            addLog(
+              '[Central DB] Disk insert committed successfully. Write-Behind loop completed.',
+              'success'
+            );
+
+            setTimeout(() => {
+              processNextQueueItem();
+            }, 1200); // 1.2s delay between DB writes representing slower write paths
+          },
+          'INSERT_BATCH'
+        );
 
         return prev - 1;
       });
@@ -273,7 +407,10 @@ export default function SpaceBasedArchitectureLab() {
   // Simulate High Concurrency Surge
   const handleRunSurgeTest = () => {
     if (isRunning) return;
-    addLog("🚨 [Load Generator] Triggering high-velocity transactional surge: 8 rapid checkouts...", 'write');
+    addLog(
+      '🚨 [Load Generator] Triggering high-velocity transactional surge: 8 rapid checkouts...',
+      'write'
+    );
 
     let triggered = 0;
     const interval = setInterval(() => {
@@ -292,14 +429,23 @@ export default function SpaceBasedArchitectureLab() {
 
     if (isOffline) {
       setPu1MemoryData([]); // wipe RAM
-      addLog("💥 [Failing Injector] Processing Unit #1 crashed! Memory is completely wiped.", "error");
+      addLog(
+        '💥 [Failing Injector] Processing Unit #1 crashed! Memory is completely wiped.',
+        'error'
+      );
     } else {
-      addLog("[Failing Injector] Processing Unit #1 restored. Connecting to IMDG replication grid...", "system");
-      
+      addLog(
+        '[Failing Injector] Processing Unit #1 restored. Connecting to IMDG replication grid...',
+        'system'
+      );
+
       // Auto synchronize memory from PU 2
       setTimeout(() => {
         setPu1MemoryData(pu2MemoryData);
-        addLog("[IMDG Grid] Active State recovery complete! PU #1 fully synchronized from PU #2 memory.", "success");
+        addLog(
+          '[IMDG Grid] Active State recovery complete! PU #1 fully synchronized from PU #2 memory.',
+          'success'
+        );
       }, 1000);
     }
   };
@@ -313,7 +459,7 @@ export default function SpaceBasedArchitectureLab() {
     setIsPu1Crashed(false);
     setIsRunning(false);
     setIsMirrorProcessing(false);
-    addLog("Space-Based Grid cleared. Memory nodes empty.", "system");
+    addLog('Space-Based Grid cleared. Memory nodes empty.', 'system');
   };
 
   return (
@@ -339,7 +485,9 @@ export default function SpaceBasedArchitectureLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">Space Diagnostics</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Space Diagnostics
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#a855f7] rounded-full inline-block animate-pulse" />
             <span className="text-slate-300">Processing Unit (XAP Local IMDG RAM)</span>
@@ -364,23 +512,33 @@ export default function SpaceBasedArchitectureLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard microservices use a centralized database for transactional writes, causing database thread exhaustion under high loads. <strong>Space-Based Architecture (SBA)</strong> eliminates the DB bottleneck entirely. Transactions execute inside <strong>In-Memory Data Grid (IMDG)</strong> processing units, while an asynchronous <strong>Mirror Service</strong> flushes records to disk in the background.
+          Standard microservices use a centralized database for transactional writes, causing
+          database thread exhaustion under high loads.{' '}
+          <strong>Space-Based Architecture (SBA)</strong> eliminates the DB bottleneck entirely.
+          Transactions execute inside <strong>In-Memory Data Grid (IMDG)</strong> processing units,
+          while an asynchronous <strong>Mirror Service</strong> flushes records to disk in the
+          background.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. SBA Concepts</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. SBA Concepts
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'IMDG_NEAR_CACHE', label: 'Write-Behind' },
-                { id: 'IMDG_SYNC_GRID', label: 'Active Replication' }
+                { id: 'IMDG_SYNC_GRID', label: 'Active Replication' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched SBA concept to: ${tab === 'IMDG_NEAR_CACHE' ? 'In-Memory Write-Behind Caching' : 'Active Multi-Master In-Memory Replication Grid'}.`, 'system');
+                  addLog(
+                    `Switched SBA concept to: ${tab === 'IMDG_NEAR_CACHE' ? 'In-Memory Write-Behind Caching' : 'Active Multi-Master In-Memory Replication Grid'}.`,
+                    'system'
+                  );
                 }
               }}
             />
@@ -388,15 +546,20 @@ export default function SpaceBasedArchitectureLab() {
 
           {scenario === 'IMDG_NEAR_CACHE' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Transactional writes</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Transactional writes
+              </h4>
               <p className="text-[11px] text-slate-400">
-                Trigger transactional purchases. See how the local PU memory handles them instantly, while the Mirror Service queues write-behind tasks to prevent DB overload.
+                Trigger transactional purchases. See how the local PU memory handles them instantly,
+                while the Mirror Service queues write-behind tasks to prevent DB overload.
               </p>
 
               <div className="grid grid-cols-2 gap-2 text-[10px] font-mono bg-slate-950 p-2.5 rounded border border-slate-800">
                 <div>
                   <span className="text-slate-500 block uppercase">Write-Behind Queue</span>
-                  <span className="text-emerald-400 font-bold text-sm">{mirrorQueueSize} items</span>
+                  <span className="text-emerald-400 font-bold text-sm">
+                    {mirrorQueueSize} items
+                  </span>
                 </div>
                 <div>
                   <span className="text-slate-500 block uppercase">DB Rows Persisted</span>
@@ -425,9 +588,12 @@ export default function SpaceBasedArchitectureLab() {
 
           {scenario === 'IMDG_SYNC_GRID' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">Fault Tolerance & Recovery</h4>
+              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+                Fault Tolerance & Recovery
+              </h4>
               <p className="text-[11px] text-slate-400">
-                Submit writes, then crash PU #1. Transactions immediately route to PU #2 with zero data loss or database reads, because memory is synchronized.
+                Submit writes, then crash PU #1. Transactions immediately route to PU #2 with zero
+                data loss or database reads, because memory is synchronized.
               </p>
 
               <div className="grid grid-cols-2 gap-2 text-[10px] font-mono bg-slate-950 p-2.5 rounded border border-slate-800">
@@ -446,8 +612,8 @@ export default function SpaceBasedArchitectureLab() {
                   onClick={handleCrashPu1}
                   disabled={isRunning}
                   className={`flex-1 font-mono text-xs py-2 rounded cursor-pointer border transition-colors ${
-                    isPu1Crashed 
-                      ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                    isPu1Crashed
+                      ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                       : 'bg-red-500/10 border-red-500/20 text-red-500'
                   }`}
                 >

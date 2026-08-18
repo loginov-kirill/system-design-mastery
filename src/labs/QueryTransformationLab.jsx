@@ -3,29 +3,76 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Sparkles, Play, RotateCcw, AlertTriangle, Database, Search, Cpu, HardDrive, Send } from 'lucide-react';
+import {
+  Sparkles,
+  Play,
+  RotateCcw,
+  AlertTriangle,
+  Database,
+  Search,
+  Cpu,
+  HardDrive,
+  Send,
+} from 'lucide-react';
 
 const initialNodes = [
-  { id: 'client', type: 'client', data: { label: 'Web Client', status: 'Idle', color: '#22d3ee' }, position: { x: 40, y: 190 } },
-  { id: 'transformer', type: 'proxy', data: { label: 'Query Transformer', subLabel: 'LLM Query Rewriter', color: '#10b981', size: 100 }, position: { x: 230, y: 190 } },
-  { id: 'vdb', type: 'db', data: { label: 'Vector Database', subLabel: 'Qdrant Collection', color: '#ec4899' }, position: { x: 500, y: 190 } }
+  {
+    id: 'client',
+    type: 'client',
+    data: { label: 'Web Client', status: 'Idle', color: '#22d3ee' },
+    position: { x: 40, y: 190 },
+  },
+  {
+    id: 'transformer',
+    type: 'proxy',
+    data: {
+      label: 'Query Transformer',
+      subLabel: 'LLM Query Rewriter',
+      color: '#10b981',
+      size: 100,
+    },
+    position: { x: 230, y: 190 },
+  },
+  {
+    id: 'vdb',
+    type: 'db',
+    data: { label: 'Vector Database', subLabel: 'Qdrant Collection', color: '#ec4899' },
+    position: { x: 500, y: 190 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-c-tr', source: 'client', target: 'transformer', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
-  { id: 'e-tr-vdb', source: 'transformer', target: 'vdb', type: 'packetEdge', data: { color: '#ec4899', packets: [] } }
+  {
+    id: 'e-c-tr',
+    source: 'client',
+    target: 'transformer',
+    type: 'packetEdge',
+    data: { color: '#22d3ee', packets: [] },
+  },
+  {
+    id: 'e-tr-vdb',
+    source: 'transformer',
+    target: 'vdb',
+    type: 'packetEdge',
+    data: { color: '#ec4899', packets: [] },
+  },
 ];
 
 export default function QueryTransformationLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   const [scenario, setScenario] = useState('SUB_QUERIES'); // 'SUB_QUERIES' | 'STEP_BACK'
   const [isRunning, setIsRunning] = useState(false);
   const [transformedQueries, setTransformedQueries] = useState([]);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "RAG Query Transformation Lab initialized. Choose scenario and click Transform.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'RAG Query Transformation Lab initialized. Choose scenario and click Transform.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -33,11 +80,14 @@ export default function QueryTransformationLab() {
   const packetIdCounter = useRef(0);
 
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   const animate = useCallback(() => {
@@ -45,26 +95,26 @@ export default function QueryTransformationLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.022;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.022;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -75,26 +125,31 @@ export default function QueryTransformationLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   const getOriginalQuery = () => {
-    if (scenario === 'SUB_QUERIES') return "optimize database billing";
-    return "how can we fix RDS lock timeout 504?";
+    if (scenario === 'SUB_QUERIES') return 'optimize database billing';
+    return 'how can we fix RDS lock timeout 504?';
   };
 
   const handleTransform = () => {
@@ -107,60 +162,83 @@ export default function QueryTransformationLab() {
     updateNodeData('client', { status: 'Routing query...' });
 
     // Client -> Transformer
-    pushPacket('e-c-tr', '#22d3ee', false, () => {
-      updateNodeData('transformer', { status: 'Rewriting query...' });
-      addLog(`[Query Transformer] Parsing semantics. Expanding search vectors using ${scenario === 'SUB_QUERIES' ? 'Multi-Query Expansion' : 'Step-Back Prompting'}.`, 'system');
+    pushPacket(
+      'e-c-tr',
+      '#22d3ee',
+      false,
+      () => {
+        updateNodeData('transformer', { status: 'Rewriting query...' });
+        addLog(
+          `[Query Transformer] Parsing semantics. Expanding search vectors using ${scenario === 'SUB_QUERIES' ? 'Multi-Query Expansion' : 'Step-Back Prompting'}.`,
+          'system'
+        );
 
-      setTimeout(() => {
-        let queries = [];
-        if (scenario === 'SUB_QUERIES') {
-          queries = [
-            "AWS RDS database pricing scaling optimizations",
-            "PostgreSQL read replica cost-cutting metrics",
-            "DynamoDB write capacity unit billing guides"
-          ];
-        } else {
-          // STEP BACK
-          queries = [
-            "What causes engine-level row locking conflicts in PostgreSQL?",
-            "How does AWS RDS handle transaction lock timeout configurations?"
-          ];
-        }
-
-        setTransformedQueries(queries);
-        addLog(`[Query Transformer] Generated ${queries.length} high-recall search vectors. Executing concurrent database retrieval.`, 'success');
-        updateNodeData('transformer', { status: `Scraping Vector DB (${queries.length} queries)` });
-
-        // Fan out concurrent query requests to Vector DB!
-        // We can send multiple packets in sequence on the same edge to visualize parallelism
-        let queriesFinished = 0;
-        const completeRetrieval = () => {
-          queriesFinished++;
-          if (queriesFinished === queries.length) {
-            updateNodeData('vdb', { status: 'Context Retrieved' });
-            addLog(`[Vector DB] Bulk context retrieval successful. 12 matching document embeddings loaded.`, 'success');
-
-            setTimeout(() => {
-              // Return back to client
-              pushPacket('e-c-tr', '#10b981', true, () => {
-                updateNodeData('client', { status: 'Query answers loaded!' });
-                updateNodeData('transformer', { status: 'Idle' });
-                updateNodeData('vdb', { status: 'Idle' });
-                setIsRunning(false);
-              }, 'SYNTHESIZED_ANSWERS', 0.025);
-            }, 800);
+        setTimeout(() => {
+          let queries = [];
+          if (scenario === 'SUB_QUERIES') {
+            queries = [
+              'AWS RDS database pricing scaling optimizations',
+              'PostgreSQL read replica cost-cutting metrics',
+              'DynamoDB write capacity unit billing guides',
+            ];
+          } else {
+            // STEP BACK
+            queries = [
+              'What causes engine-level row locking conflicts in PostgreSQL?',
+              'How does AWS RDS handle transaction lock timeout configurations?',
+            ];
           }
-        };
 
-        queries.forEach((q, idx) => {
-          setTimeout(() => {
-            pushPacket('e-tr-vdb', '#ec4899', false, completeRetrieval, `SUB_Q_${idx+1}`, 0.03);
-          }, idx * 300); // slightly offset to visually stagger packets
-        });
+          setTransformedQueries(queries);
+          addLog(
+            `[Query Transformer] Generated ${queries.length} high-recall search vectors. Executing concurrent database retrieval.`,
+            'success'
+          );
+          updateNodeData('transformer', {
+            status: `Scraping Vector DB (${queries.length} queries)`,
+          });
 
-      }, 1200);
+          // Fan out concurrent query requests to Vector DB!
+          // We can send multiple packets in sequence on the same edge to visualize parallelism
+          let queriesFinished = 0;
+          const completeRetrieval = () => {
+            queriesFinished++;
+            if (queriesFinished === queries.length) {
+              updateNodeData('vdb', { status: 'Context Retrieved' });
+              addLog(
+                `[Vector DB] Bulk context retrieval successful. 12 matching document embeddings loaded.`,
+                'success'
+              );
 
-    }, 'VAGUE_PROMPT', 0.025);
+              setTimeout(() => {
+                // Return back to client
+                pushPacket(
+                  'e-c-tr',
+                  '#10b981',
+                  true,
+                  () => {
+                    updateNodeData('client', { status: 'Query answers loaded!' });
+                    updateNodeData('transformer', { status: 'Idle' });
+                    updateNodeData('vdb', { status: 'Idle' });
+                    setIsRunning(false);
+                  },
+                  'SYNTHESIZED_ANSWERS',
+                  0.025
+                );
+              }, 800);
+            }
+          };
+
+          queries.forEach((q, idx) => {
+            setTimeout(() => {
+              pushPacket('e-tr-vdb', '#ec4899', false, completeRetrieval, `SUB_Q_${idx + 1}`, 0.03);
+            }, idx * 300); // slightly offset to visually stagger packets
+          });
+        }, 1200);
+      },
+      'VAGUE_PROMPT',
+      0.025
+    );
   };
 
   const handleReset = () => {
@@ -169,7 +247,12 @@ export default function QueryTransformationLab() {
     setEdges(initialEdges);
     setTransformedQueries([]);
     setLogs([
-      { id: 'reset', text: "Query transformation environment reset.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+      {
+        id: 'reset',
+        text: 'Query transformation environment reset.',
+        type: 'system',
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
     setIsRunning(false);
   };
@@ -200,7 +283,7 @@ export default function QueryTransformationLab() {
           <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
             <Search size={12} /> Transformed Search Vectors
           </div>
-          
+
           <div className="space-y-1.5 text-[9px] font-mono leading-relaxed">
             <div className="space-y-1">
               <span className="text-slate-500 font-bold block mb-1">Vague Original Query:</span>
@@ -208,13 +291,16 @@ export default function QueryTransformationLab() {
                 "{getOriginalQuery()}"
               </pre>
             </div>
-            
+
             {transformedQueries.length > 0 && (
               <div className="space-y-1 pt-1.5 border-t border-slate-900 mt-1.5">
                 <span className="text-cyan-400 font-bold block mb-1">Expanded Sub-Queries:</span>
                 <div className="space-y-1">
                   {transformedQueries.map((q, idx) => (
-                    <div key={idx} className="bg-slate-950 p-2 rounded border border-cyan-500/10 text-cyan-300">
+                    <div
+                      key={idx}
+                      className="bg-slate-950 p-2 rounded border border-cyan-500/10 text-cyan-300"
+                    >
                       <strong>[{idx + 1}]</strong> "{q}"
                     </div>
                   ))}
@@ -235,23 +321,34 @@ export default function QueryTransformationLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          In typical RAG setups, users submit vague, conversational, or heavily nested queries (such as "optimize database billing"). Because these queries lack key terminology, searching the vector database directly yields low recall and misses crucial documents.
-          <br /><br />
-          <strong>Query Transformation</strong> solves this by placing a specialized rewriter before the index. It supports two main strategies:
-          <br /><br />
-          1. <strong>Multi-Query Expansion:</strong> Generates several specialized sub-queries from different perspectives, querying the vector database concurrently to broaden the search context.
-          <br /><br />
-          2. <strong>Step-Back Prompting:</strong> Formulates a high-level, abstract concept question to fetch fundamental principles, grounding downstream model reasoning.
+          In typical RAG setups, users submit vague, conversational, or heavily nested queries (such
+          as "optimize database billing"). Because these queries lack key terminology, searching the
+          vector database directly yields low recall and misses crucial documents.
+          <br />
+          <br />
+          <strong>Query Transformation</strong> solves this by placing a specialized rewriter before
+          the index. It supports two main strategies:
+          <br />
+          <br />
+          1. <strong>Multi-Query Expansion:</strong> Generates several specialized sub-queries from
+          different perspectives, querying the vector database concurrently to broaden the search
+          context.
+          <br />
+          <br />
+          2. <strong>Step-Back Prompting:</strong> Formulates a high-level, abstract concept
+          question to fetch fundamental principles, grounding downstream model reasoning.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Rewrite Strategy</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Rewrite Strategy
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'SUB_QUERIES', label: 'Multi-Query Expansion' },
-                { id: 'STEP_BACK', label: 'Step-Back Prompting' }
+                { id: 'STEP_BACK', label: 'Step-Back Prompting' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => !isRunning && setScenario(tab)}

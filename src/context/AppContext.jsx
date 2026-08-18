@@ -7,7 +7,7 @@ export function AppProvider({ children }) {
     const saved = localStorage.getItem('sysarch_completed_labs');
     return saved ? JSON.parse(saved) : [];
   });
-  
+
   const [favoriteLabs, setFavoriteLabs] = useState(() => {
     const saved = localStorage.getItem('sysarch_favorite_labs');
     return saved ? JSON.parse(saved) : [];
@@ -30,7 +30,7 @@ export function AppProvider({ children }) {
   const isLabCompleted = (path) => completedLabs.includes(path);
 
   const toggleFavoriteLab = (path) => {
-    setFavoriteLabs((prev) => 
+    setFavoriteLabs((prev) =>
       prev.includes(path) ? prev.filter((p) => p !== path) : [...prev, path]
     );
   };
@@ -38,14 +38,16 @@ export function AppProvider({ children }) {
   const isLabFavorite = (path) => favoriteLabs.includes(path);
 
   return (
-    <AppContext.Provider value={{ 
-      completedLabs, 
-      markLabCompleted, 
-      isLabCompleted,
-      favoriteLabs,
-      toggleFavoriteLab,
-      isLabFavorite 
-    }}>
+    <AppContext.Provider
+      value={{
+        completedLabs,
+        markLabCompleted,
+        isLabCompleted,
+        favoriteLabs,
+        toggleFavoriteLab,
+        isLabFavorite,
+      }}
+    >
       {children}
     </AppContext.Provider>
   );

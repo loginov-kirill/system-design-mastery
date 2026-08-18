@@ -3,7 +3,17 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Layers, Play, RefreshCw, Send, Database, Server, Timer, ShieldCheck, Lock } from 'lucide-react';
+import {
+  Layers,
+  Play,
+  RefreshCw,
+  Send,
+  Database,
+  Server,
+  Timer,
+  ShieldCheck,
+  Lock,
+} from 'lucide-react';
 
 export default function RbacVerificationLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -22,7 +32,12 @@ export default function RbacVerificationLab() {
   const [blockedCount, setBlockedCount] = useState(0);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "RBAC Security Interceptor active. Validating JSON Web Tokens on API gateway routes.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'RBAC Security Interceptor active. Validating JSON Web Tokens on API gateway routes.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -31,11 +46,14 @@ export default function RbacVerificationLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -46,11 +64,15 @@ export default function RbacVerificationLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
-          try { p.onComplete(); } catch (e) { console.error(e); }
+          try {
+            p.onComplete();
+          } catch (e) {
+            console.error(e);
+          }
         }
       } else {
         activePackets.push(p);
@@ -60,9 +82,9 @@ export default function RbacVerificationLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -76,42 +98,125 @@ export default function RbacVerificationLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
   useEffect(() => {
     const layoutNodes = [
-      { id: 'client_app', type: 'client', data: { label: 'Client Connection', subLabel: `Signed JWT: [Role: ${userRole}]`, color: '#22d3ee', isInteractive: true }, position: { x: 30, y: 190 } },
+      {
+        id: 'client_app',
+        type: 'client',
+        data: {
+          label: 'Client Connection',
+          subLabel: `Signed JWT: [Role: ${userRole}]`,
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
+      },
       // RBAC Gatekeeper Interceptor proxy
-      { id: 'rbac_gateway', type: 'proxy', data: { label: 'RBAC Interceptor', subLabel: verificationResult === 'ALLOWED' ? '🟢 Verification: ALLOW' : verificationResult === 'DENIED_403' ? '🔴 Verification: DENIED_403' : 'Status: Standing by 💤', color: '#10b981', size: 100, isInteractive: true }, position: { x: 260, y: 190 } },
+      {
+        id: 'rbac_gateway',
+        type: 'proxy',
+        data: {
+          label: 'RBAC Interceptor',
+          subLabel:
+            verificationResult === 'ALLOWED'
+              ? '🟢 Verification: ALLOW'
+              : verificationResult === 'DENIED_403'
+                ? '🔴 Verification: DENIED_403'
+                : 'Status: Standing by 💤',
+          color: '#10b981',
+          size: 100,
+          isInteractive: true,
+        },
+        position: { x: 260, y: 190 },
+      },
       // Permission Rule Table cache
-      { id: 'rule_table', type: 'db', data: { label: 'RBAC Rules Cache', subLabel: 'Roles: [Guest, Staff, Admin]', color: '#ec4899' }, position: { x: 260, y: 50 } },
+      {
+        id: 'rule_table',
+        type: 'db',
+        data: {
+          label: 'RBAC Rules Cache',
+          subLabel: 'Roles: [Guest, Staff, Admin]',
+          color: '#ec4899',
+        },
+        position: { x: 260, y: 50 },
+      },
       // Downstream billing write service
-      { id: 'billing_service', type: 'server', data: { label: 'Billing Service', subLabel: 'Role authorization secured', color: '#3b82f6', isInteractive: true }, position: { x: 530, y: 190 } },
+      {
+        id: 'billing_service',
+        type: 'server',
+        data: {
+          label: 'Billing Service',
+          subLabel: 'Role authorization secured',
+          color: '#3b82f6',
+          isInteractive: true,
+        },
+        position: { x: 530, y: 190 },
+      },
       // Accounting ledger SQL DB
-      { id: 'database_server', type: 'db', data: { label: 'PostgreSQL DB', subLabel: 'Transactional Ledger', color: '#eab308' }, position: { x: 760, y: 190 } }
+      {
+        id: 'database_server',
+        type: 'db',
+        data: { label: 'PostgreSQL DB', subLabel: 'Transactional Ledger', color: '#eab308' },
+        position: { x: 760, y: 190 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-proxy', source: 'client_app', target: 'rbac_gateway', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      { id: 'e-proxy-cache', source: 'rbac_gateway', target: 'rule_table', type: 'packetEdge', style: { stroke: '#ec4899' }, data: { color: '#ec4899', packets: [] } },
-      { id: 'e-proxy-service', source: 'rbac_gateway', target: 'billing_service', type: 'packetEdge', style: { stroke: '#3b82f6' }, data: { color: '#3b82f6', packets: [] } },
-      { id: 'e-service-db', source: 'billing_service', target: 'database_server', type: 'packetEdge', style: { stroke: '#eab308' }, data: { color: '#eab308', packets: [] } }
+      {
+        id: 'e-client-proxy',
+        source: 'client_app',
+        target: 'rbac_gateway',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+      {
+        id: 'e-proxy-cache',
+        source: 'rbac_gateway',
+        target: 'rule_table',
+        type: 'packetEdge',
+        style: { stroke: '#ec4899' },
+        data: { color: '#ec4899', packets: [] },
+      },
+      {
+        id: 'e-proxy-service',
+        source: 'rbac_gateway',
+        target: 'billing_service',
+        type: 'packetEdge',
+        style: { stroke: '#3b82f6' },
+        data: { color: '#3b82f6', packets: [] },
+      },
+      {
+        id: 'e-service-db',
+        source: 'billing_service',
+        target: 'database_server',
+        type: 'packetEdge',
+        style: { stroke: '#eab308' },
+        data: { color: '#eab308', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -135,70 +240,119 @@ export default function RbacVerificationLab() {
     setIsRunning(true);
     setVerificationResult('INIT');
 
-    addLog(`[Client] Ingress: Request initiated. Operation: "${operationType} /charges/id-109".`, 'read');
+    addLog(
+      `[Client] Ingress: Request initiated. Operation: "${operationType} /charges/id-109".`,
+      'read'
+    );
     updateNodeData('client_app', { subLabel: `HTTP ${operationType}...` });
 
     // Client -> Gateway
     pushPacket('e-client-proxy', '#22d3ee', false, () => {
-      addLog(`[RBAC Interceptor] Intercepted request. Extracting role claim from signed JWT: "${userRole}".`, 'system');
+      addLog(
+        `[RBAC Interceptor] Intercepted request. Extracting role claim from signed JWT: "${userRole}".`,
+        'system'
+      );
       updateNodeData('rbac_gateway', { subLabel: 'Extracting JWT claims...' });
 
       // Gateway -> Rules Cache check
-      pushPacket('e-proxy-cache', '#ec4899', false, () => {
-        addLog(`[RBAC Rules Cache] Querying role permissions mapping: "${userRole}".`, 'system');
+      pushPacket(
+        'e-proxy-cache',
+        '#ec4899',
+        false,
+        () => {
+          addLog(`[RBAC Rules Cache] Querying role permissions mapping: "${userRole}".`, 'system');
 
-        // Check permission match
-        // Rules: ADMIN gets READ/WRITE/DELETE, STAFF gets READ/WRITE, GUEST gets READ only!
-        let isAuthorized = false;
-        if (userRole === 'ADMIN') isAuthorized = true;
-        else if (userRole === 'STAFF' && operationType !== 'DELETE') isAuthorized = true;
-        else if (userRole === 'GUEST' && operationType === 'GET') isAuthorized = true;
+          // Check permission match
+          // Rules: ADMIN gets READ/WRITE/DELETE, STAFF gets READ/WRITE, GUEST gets READ only!
+          let isAuthorized = false;
+          if (userRole === 'ADMIN') isAuthorized = true;
+          else if (userRole === 'STAFF' && operationType !== 'DELETE') isAuthorized = true;
+          else if (userRole === 'GUEST' && operationType === 'GET') isAuthorized = true;
 
-        pushPacket('e-proxy-cache', '#ec4899', true, () => {
-          if (isAuthorized) {
-            setVerificationResult('ALLOWED');
-            addLog(`🟢 [RBAC Interceptor] AUTHORIZED! Role "${userRole}" possesses permission "${operationType}". Forwarding downstream.`, 'success');
-            updateNodeData('rbac_gateway', { subLabel: 'Allowed (Proxying) 🟢' });
+          pushPacket('e-proxy-cache', '#ec4899', true, () => {
+            if (isAuthorized) {
+              setVerificationResult('ALLOWED');
+              addLog(
+                `🟢 [RBAC Interceptor] AUTHORIZED! Role "${userRole}" possesses permission "${operationType}". Forwarding downstream.`,
+                'success'
+              );
+              updateNodeData('rbac_gateway', { subLabel: 'Allowed (Proxying) 🟢' });
 
-            // Forward downstream to Billing -> Postgres
-            pushPacket('e-proxy-service', '#3b82f6', false, () => {
-              addLog("[Billing Service] Received authorized transaction. Commiting ledger SQL changes...", "system");
-              updateNodeData('billing_service', { subLabel: 'Executing SQL...' });
+              // Forward downstream to Billing -> Postgres
+              pushPacket('e-proxy-service', '#3b82f6', false, () => {
+                addLog(
+                  '[Billing Service] Received authorized transaction. Commiting ledger SQL changes...',
+                  'system'
+                );
+                updateNodeData('billing_service', { subLabel: 'Executing SQL...' });
 
-              pushPacket('e-service-db', '#eab308', false, () => {
-                addLog("[PostgreSQL DB] Committed rows successfully.", "success");
+                pushPacket(
+                  'e-service-db',
+                  '#eab308',
+                  false,
+                  () => {
+                    addLog('[PostgreSQL DB] Committed rows successfully.', 'success');
 
-                pushPacket('e-service-db', '#eab308', true, () => {
-                  pushPacket('e-proxy-service', '#3b82f6', true, () => {
-                    updateNodeData('billing_service', { subLabel: 'Role authorization secured' });
+                    pushPacket('e-service-db', '#eab308', true, () => {
+                      pushPacket('e-proxy-service', '#3b82f6', true, () => {
+                        updateNodeData('billing_service', {
+                          subLabel: 'Role authorization secured',
+                        });
 
-                    pushPacket('e-client-proxy', '#10b981', true, () => {
-                      setSuccessCount(prev => prev + 1);
-                      addLog(`🎉 Success! Client transaction executed successfully. HTTP 200 OK.`, 'success');
-                      updateNodeData('client_app', { subLabel: `Signed JWT: [Role: ${userRole}]` });
-                      setVerificationResult('INIT');
-                      setIsRunning(false);
-                    }, '200 OK');
-                  });
-                });
-              }, 'SQL_COMMIT');
-            });
-          } else {
-            // UNAUTHORIZED! Block instantly at Gateway
-            setBlockedCount(prev => prev + 1);
-            setVerificationResult('DENIED_403');
-            addLog(`❌ [RBAC Interceptor] ACCESS DENIED! Role "${userRole}" lacks mandatory permission "${operationType}". Request rejected.`, 'error');
-            updateNodeData('rbac_gateway', { subLabel: '403 Forbidden 🔴' });
+                        pushPacket(
+                          'e-client-proxy',
+                          '#10b981',
+                          true,
+                          () => {
+                            setSuccessCount((prev) => prev + 1);
+                            addLog(
+                              `🎉 Success! Client transaction executed successfully. HTTP 200 OK.`,
+                              'success'
+                            );
+                            updateNodeData('client_app', {
+                              subLabel: `Signed JWT: [Role: ${userRole}]`,
+                            });
+                            setVerificationResult('INIT');
+                            setIsRunning(false);
+                          },
+                          '200 OK'
+                        );
+                      });
+                    });
+                  },
+                  'SQL_COMMIT'
+                );
+              });
+            } else {
+              // UNAUTHORIZED! Block instantly at Gateway
+              setBlockedCount((prev) => prev + 1);
+              setVerificationResult('DENIED_403');
+              addLog(
+                `❌ [RBAC Interceptor] ACCESS DENIED! Role "${userRole}" lacks mandatory permission "${operationType}". Request rejected.`,
+                'error'
+              );
+              updateNodeData('rbac_gateway', { subLabel: '403 Forbidden 🔴' });
 
-            pushPacket('e-client-proxy', '#f43f5e', true, () => {
-              addLog("❌ [Client] Received HTTP 403 Forbidden. Core billing microservice remained isolated and untouched.", "error");
-              updateNodeData('client_app', { subLabel: `Access Denied ❌` });
-              setVerificationResult('INIT');
-              setIsRunning(false);
-            }, '403 FORBIDDEN');
-          }
-        });
-      }, `role:${userRole}`);
+              pushPacket(
+                'e-client-proxy',
+                '#f43f5e',
+                true,
+                () => {
+                  addLog(
+                    '❌ [Client] Received HTTP 403 Forbidden. Core billing microservice remained isolated and untouched.',
+                    'error'
+                  );
+                  updateNodeData('client_app', { subLabel: `Access Denied ❌` });
+                  setVerificationResult('INIT');
+                  setIsRunning(false);
+                },
+                '403 FORBIDDEN'
+              );
+            }
+          });
+        },
+        `role:${userRole}`
+      );
     });
   };
 
@@ -209,7 +363,7 @@ export default function RbacVerificationLab() {
     setSuccessCount(0);
     setBlockedCount(0);
     setIsRunning(false);
-    addLog("RBAC Security Interceptor state reset.", "system");
+    addLog('RBAC Security Interceptor state reset.', 'system');
   };
 
   return (
@@ -235,7 +389,9 @@ export default function RbacVerificationLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">RBAC Gatekeeper</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            RBAC Gatekeeper
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#10b981] rounded-full inline-block animate-pulse" />
             <span className="text-slate-300">RBAC Gateway Interceptor (Enforces policy)</span>
@@ -257,24 +413,34 @@ export default function RbacVerificationLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Allowing unauthorized client transactions to reach core backend microservices compromises system security and wastes server resources. <strong>Role-Based Access Control (RBAC)</strong> secures API gateways. An <strong>RBAC Interceptor</strong> extracts signed JWT role claims, verifies permission mappings inside an in-memory cache, and rejects unauthorized requests instantly before they touch backend nodes.
+          Allowing unauthorized client transactions to reach core backend microservices compromises
+          system security and wastes server resources.{' '}
+          <strong>Role-Based Access Control (RBAC)</strong> secures API gateways. An{' '}
+          <strong>RBAC Interceptor</strong> extracts signed JWT role claims, verifies permission
+          mappings inside an in-memory cache, and rejects unauthorized requests instantly before
+          they touch backend nodes.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Signed JWT Role</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Signed JWT Role
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'ADMIN_COMMIT', label: 'Admin (Full access)' },
                 { id: 'STAFF_COMMIT', label: 'Staff (Partial write)' },
-                { id: 'GUEST_BLOCK', label: 'Guest (Read only)' }
+                { id: 'GUEST_BLOCK', label: 'Guest (Read only)' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched signed JWT client role token to: "${tab === 'ADMIN_COMMIT' ? 'ADMIN' : tab === 'STAFF_COMMIT' ? 'STAFF' : 'GUEST'}".`, 'system');
+                  addLog(
+                    `Switched signed JWT client role token to: "${tab === 'ADMIN_COMMIT' ? 'ADMIN' : tab === 'STAFF_COMMIT' ? 'STAFF' : 'GUEST'}".`,
+                    'system'
+                  );
                   setVerificationResult('INIT');
                 }
               }}
@@ -282,9 +448,13 @@ export default function RbacVerificationLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Commit Operations</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Commit Operations
+            </h4>
             <p className="text-[11px] text-slate-400">
-              Trigger a DELETE ledger operation. Admin will proceed successfully. Staff has write but lacks delete, and Guest has read-only. Un-authorized queries are blocked instantly!
+              Trigger a DELETE ledger operation. Admin will proceed successfully. Staff has write
+              but lacks delete, and Guest has read-only. Un-authorized queries are blocked
+              instantly!
             </p>
 
             <div className="flex gap-2">
@@ -306,7 +476,9 @@ export default function RbacVerificationLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">Security Metrics</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              Security Metrics
+            </h4>
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-slate-500">Authorized Commits:</span>

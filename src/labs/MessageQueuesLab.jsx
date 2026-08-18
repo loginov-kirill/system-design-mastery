@@ -4,7 +4,18 @@ import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import LabControlPanel from '../components/LabControlPanel';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Mail, Play, Pause, RefreshCw, Layers, AlertTriangle, HelpCircle, CheckCircle2, Server, Trash } from 'lucide-react';
+import {
+  Mail,
+  Play,
+  Pause,
+  RefreshCw,
+  Layers,
+  AlertTriangle,
+  HelpCircle,
+  CheckCircle2,
+  Server,
+  Trash,
+} from 'lucide-react';
 
 export default function MessageQueuesLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -12,7 +23,7 @@ export default function MessageQueuesLab() {
 
   // Active scenario/tabs: 'LOAD_LEVELING' | 'COMPETING_CONSUMERS' | 'DLQ'
   const [scenario, setScenario] = useState('LOAD_LEVELING');
-  
+
   // Simulation configuration
   const [publishRate, setPublishRate] = useState(1); // auto-publish intervals
   const [workerFailureRate, setWorkerFailureRate] = useState(0); // percentage failure
@@ -23,14 +34,19 @@ export default function MessageQueuesLab() {
   const [queue, setQueue] = useState([]); // main queue
   const [dlq, setDlq] = useState([]); // dead letter queue
   const [processingJobs, setProcessingJobs] = useState({}); // workerId -> job
-  
+
   // Job metadata counters
   const jobCounter = useRef(1);
   const autoPublishTimer = useRef(null);
   const consumerPoller = useRef(null);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Message Queue lab loaded. Ready to buffer tasks.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Message Queue lab loaded. Ready to buffer tasks.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -39,26 +55,32 @@ export default function MessageQueuesLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Push packets onto canvas edges
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.02) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   // Animation Loop
   const animate = useCallback(() => {
@@ -68,7 +90,7 @@ export default function MessageQueuesLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.02;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -86,9 +108,9 @@ export default function MessageQueuesLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -115,9 +137,9 @@ export default function MessageQueuesLab() {
           label: 'Client / Producer A',
           subLabel: 'Status: Publishing',
           color: '#0ff',
-          isInteractive: true
+          isInteractive: true,
         },
-        position: { x: 50, y: 120 }
+        position: { x: 50, y: 120 },
       },
       {
         id: 'prod_b',
@@ -126,9 +148,9 @@ export default function MessageQueuesLab() {
           label: 'Client / Producer B',
           subLabel: 'Status: Idle',
           color: '#0ff',
-          isInteractive: true
+          isInteractive: true,
         },
-        position: { x: 50, y: 320 }
+        position: { x: 50, y: 320 },
       },
       {
         id: 'queue_buffer',
@@ -138,9 +160,9 @@ export default function MessageQueuesLab() {
           subLabel: `Buffered: ${queue.length} jobs`,
           color: '#10b981',
           size: 110,
-          isInteractive: true
+          isInteractive: true,
         },
-        position: { x: 300, y: 220 }
+        position: { x: 300, y: 220 },
       },
       {
         id: 'dlq_buffer',
@@ -149,10 +171,10 @@ export default function MessageQueuesLab() {
           label: 'Dead Letter (DLQ)',
           subLabel: `Failed: ${dlq.length} records`,
           color: '#ff0055',
-          isInteractive: true
+          isInteractive: true,
         },
-        position: { x: 305, y: 380 }
-      }
+        position: { x: 305, y: 380 },
+      },
     ];
 
     if (showWorker1) {
@@ -162,12 +184,14 @@ export default function MessageQueuesLab() {
         type: 'server',
         data: {
           label: 'Worker Consumer A',
-          subLabel: activeJob ? `⚙️ Job #${activeJob.id} (${activeJob.task})` : 'Status: Listening 💤',
+          subLabel: activeJob
+            ? `⚙️ Job #${activeJob.id} (${activeJob.task})`
+            : 'Status: Listening 💤',
           color: '#3b82f6',
           isInteractive: true,
-          isCrashed: false
+          isCrashed: false,
         },
-        position: { x: 600, y: 100 }
+        position: { x: 600, y: 100 },
       });
     }
 
@@ -178,12 +202,14 @@ export default function MessageQueuesLab() {
         type: 'server',
         data: {
           label: 'Worker Consumer B',
-          subLabel: activeJob ? `⚙️ Job #${activeJob.id} (${activeJob.task})` : 'Status: Listening 💤',
+          subLabel: activeJob
+            ? `⚙️ Job #${activeJob.id} (${activeJob.task})`
+            : 'Status: Listening 💤',
           color: '#a855f7',
           isInteractive: true,
-          isCrashed: false
+          isCrashed: false,
         },
-        position: { x: 600, y: 340 }
+        position: { x: 600, y: 340 },
       });
     }
 
@@ -193,10 +219,34 @@ export default function MessageQueuesLab() {
   // Synchronize React Flow edges
   useEffect(() => {
     const baseEdges = [
-      { id: 'e-proda-queue', source: 'prod_a', target: 'queue_buffer', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
-      { id: 'e-prodb-queue', source: 'prod_b', target: 'queue_buffer', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
-      { id: 'e-queue-worker1', source: 'queue_buffer', target: 'worker_1', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-      { id: 'e-queue-dlq', source: 'queue_buffer', target: 'dlq_buffer', type: 'packetEdge', data: { color: '#ff0055', packets: [] } },
+      {
+        id: 'e-proda-queue',
+        source: 'prod_a',
+        target: 'queue_buffer',
+        type: 'packetEdge',
+        data: { color: '#0ff', packets: [] },
+      },
+      {
+        id: 'e-prodb-queue',
+        source: 'prod_b',
+        target: 'queue_buffer',
+        type: 'packetEdge',
+        data: { color: '#0ff', packets: [] },
+      },
+      {
+        id: 'e-queue-worker1',
+        source: 'queue_buffer',
+        target: 'worker_1',
+        type: 'packetEdge',
+        data: { color: '#3b82f6', packets: [] },
+      },
+      {
+        id: 'e-queue-dlq',
+        source: 'queue_buffer',
+        target: 'dlq_buffer',
+        type: 'packetEdge',
+        data: { color: '#ff0055', packets: [] },
+      },
     ];
 
     if (workerCount >= 2) {
@@ -205,7 +255,7 @@ export default function MessageQueuesLab() {
         source: 'queue_buffer',
         target: 'worker_2',
         type: 'packetEdge',
-        data: { color: '#a855f7', packets: [] }
+        data: { color: '#a855f7', packets: [] },
       });
     }
 
@@ -213,30 +263,55 @@ export default function MessageQueuesLab() {
   }, [workerCount, setEdges]);
 
   // Publish a new Job to the queue
-  const publishJob = useCallback((producerId = 'prod_a') => {
-    const tasks = ['Process Payment', 'Generate Invoice', 'Sync Stripe', 'Transcode Video', 'Send Welcome Email', 'Purge Cache'];
-    const selectedTask = tasks[Math.floor(Math.random() * tasks.length)];
-    const jobId = jobCounter.current++;
-    
-    const newJob = {
-      id: jobId,
-      task: selectedTask,
-      retries: 0,
-      maxRetries: 2,
-    };
+  const publishJob = useCallback(
+    (producerId = 'prod_a') => {
+      const tasks = [
+        'Process Payment',
+        'Generate Invoice',
+        'Sync Stripe',
+        'Transcode Video',
+        'Send Welcome Email',
+        'Purge Cache',
+      ];
+      const selectedTask = tasks[Math.floor(Math.random() * tasks.length)];
+      const jobId = jobCounter.current++;
 
-    addLog(`Producer ${producerId === 'prod_a' ? 'A' : 'B'} published Job #${jobId} ("${selectedTask}") to Queue.`, 'write');
-    
-    // Animate packet producer -> Queue
-    pushPacket(`e-${producerId === 'prod_a' ? 'proda' : 'prodb'}-queue`, '#0ff', false, () => {
-      setQueue(prev => [...prev, newJob]);
-      addLog(`Queue buffered Job #${jobId}. Total in buffer: ${queue.length + 1} tasks.`, 'replicate');
-    }, `JOB #${jobId}`);
-  }, [queue, pushPacket, addLog]);
+      const newJob = {
+        id: jobId,
+        task: selectedTask,
+        retries: 0,
+        maxRetries: 2,
+      };
+
+      addLog(
+        `Producer ${producerId === 'prod_a' ? 'A' : 'B'} published Job #${jobId} ("${selectedTask}") to Queue.`,
+        'write'
+      );
+
+      // Animate packet producer -> Queue
+      pushPacket(
+        `e-${producerId === 'prod_a' ? 'proda' : 'prodb'}-queue`,
+        '#0ff',
+        false,
+        () => {
+          setQueue((prev) => [...prev, newJob]);
+          addLog(
+            `Queue buffered Job #${jobId}. Total in buffer: ${queue.length + 1} tasks.`,
+            'replicate'
+          );
+        },
+        `JOB #${jobId}`
+      );
+    },
+    [queue, pushPacket, addLog]
+  );
 
   // Trigger high spike spike publish
   const triggerTrafficSpike = () => {
-    addLog(`⚠️ Traffic spike detected! Generating 6 concurrent job requests in parallel...`, 'system');
+    addLog(
+      `⚠️ Traffic spike detected! Generating 6 concurrent job requests in parallel...`,
+      'system'
+    );
     for (let i = 0; i < 3; i++) {
       setTimeout(() => {
         publishJob('prod_a');
@@ -259,72 +334,103 @@ export default function MessageQueuesLab() {
     const targetWorker = availableWorkers[Math.floor(Math.random() * availableWorkers.length)];
 
     // Remove from queue state and mark worker as busy immediately
-    setQueue(prev => prev.slice(1));
-    setProcessingJobs(prev => ({
+    setQueue((prev) => prev.slice(1));
+    setProcessingJobs((prev) => ({
       ...prev,
-      [targetWorker]: nextJob
+      [targetWorker]: nextJob,
     }));
 
     const edgeId = targetWorker === 'worker_1' ? 'e-queue-worker1' : 'e-queue-worker2';
     const packetColor = targetWorker === 'worker_1' ? '#3b82f6' : '#a855f7';
 
-    addLog(`Message Queue dispatched Job #${nextJob.id} to ${targetWorker === 'worker_1' ? 'Worker Consumer A' : 'Worker Consumer B'}.`, 'replicate');
+    addLog(
+      `Message Queue dispatched Job #${nextJob.id} to ${targetWorker === 'worker_1' ? 'Worker Consumer A' : 'Worker Consumer B'}.`,
+      'replicate'
+    );
 
     // Packet from Queue -> Worker
-    pushPacket(edgeId, packetColor, false, () => {
-      // Worker processes job
-      addLog(`${targetWorker === 'worker_1' ? 'Worker A' : 'Worker B'} is executing Job #${nextJob.id} ("${nextJob.task}")...`, 'replicate');
-      
-      setTimeout(() => {
-        // Simulate failure probability
-        const isFailed = Math.random() * 100 < workerFailureRate;
+    pushPacket(
+      edgeId,
+      packetColor,
+      false,
+      () => {
+        // Worker processes job
+        addLog(
+          `${targetWorker === 'worker_1' ? 'Worker A' : 'Worker B'} is executing Job #${nextJob.id} ("${nextJob.task}")...`,
+          'replicate'
+        );
 
-        if (isFailed) {
-          // Failure handling!
-          if (nextJob.retries < nextJob.maxRetries) {
-            // Re-queue the job (increment retry counter)
-            const retriedJob = {
-              ...nextJob,
-              retries: nextJob.retries + 1
-            };
-            addLog(`❌ Job #${nextJob.id} failed to process on ${targetWorker}. Attempt ${nextJob.retries + 1}/${nextJob.maxRetries + 1}. Re-queuing!`, 'error');
-            
-            // Push back onto main queue and clear worker slot
-            setQueue(prev => [...prev, retriedJob]);
-            setProcessingJobs(prev => {
-              const copy = { ...prev };
-              delete copy[targetWorker];
-              return copy;
-            });
+        setTimeout(() => {
+          // Simulate failure probability
+          const isFailed = Math.random() * 100 < workerFailureRate;
+
+          if (isFailed) {
+            // Failure handling!
+            if (nextJob.retries < nextJob.maxRetries) {
+              // Re-queue the job (increment retry counter)
+              const retriedJob = {
+                ...nextJob,
+                retries: nextJob.retries + 1,
+              };
+              addLog(
+                `❌ Job #${nextJob.id} failed to process on ${targetWorker}. Attempt ${nextJob.retries + 1}/${nextJob.maxRetries + 1}. Re-queuing!`,
+                'error'
+              );
+
+              // Push back onto main queue and clear worker slot
+              setQueue((prev) => [...prev, retriedJob]);
+              setProcessingJobs((prev) => {
+                const copy = { ...prev };
+                delete copy[targetWorker];
+                return copy;
+              });
+            } else {
+              // Sent to DLQ! (Poison pill)
+              addLog(
+                `🟥 Job #${nextJob.id} failed consistently after ${nextJob.maxRetries + 1} attempts. Sending poison pill to Dead Letter Queue (DLQ)!`,
+                'error'
+              );
+
+              setProcessingJobs((prev) => {
+                const copy = { ...prev };
+                delete copy[targetWorker];
+                return copy;
+              });
+
+              // Animate to DLQ database
+              pushPacket(
+                'e-queue-dlq',
+                '#ff0055',
+                false,
+                () => {
+                  setDlq((prev) => [...prev, nextJob]);
+                  addLog(
+                    `DLQ stored failed Job #${nextJob.id} for diagnostic inspection.`,
+                    'error'
+                  );
+                },
+                `DLQ: JOB #${nextJob.id}`,
+                0.03
+              );
+            }
           } else {
-            // Sent to DLQ! (Poison pill)
-            addLog(`🟥 Job #${nextJob.id} failed consistently after ${nextJob.maxRetries + 1} attempts. Sending poison pill to Dead Letter Queue (DLQ)!`, 'error');
-            
-            setProcessingJobs(prev => {
+            // Success!
+            addLog(
+              `✅ Job #${nextJob.id} processed successfully by ${targetWorker === 'worker_1' ? 'Worker A' : 'Worker B'}.`,
+              'success'
+            );
+
+            setProcessingJobs((prev) => {
               const copy = { ...prev };
               delete copy[targetWorker];
               return copy;
             });
-
-            // Animate to DLQ database
-            pushPacket('e-queue-dlq', '#ff0055', false, () => {
-              setDlq(prev => [...prev, nextJob]);
-              addLog(`DLQ stored failed Job #${nextJob.id} for diagnostic inspection.`, 'error');
-            }, `DLQ: JOB #${nextJob.id}`, 0.03);
           }
-        } else {
-          // Success!
-          addLog(`✅ Job #${nextJob.id} processed successfully by ${targetWorker === 'worker_1' ? 'Worker A' : 'Worker B'}.`, 'success');
-          
-          setProcessingJobs(prev => {
-            const copy = { ...prev };
-            delete copy[targetWorker];
-            return copy;
-          });
-        }
-      }, 1500); // 1.5s execution time
-    }, `TASK #${nextJob.id}`, 0.025);
-
+        }, 1500); // 1.5s execution time
+      },
+      `TASK #${nextJob.id}`,
+      0.025
+    );
   }, [queue, processingJobs, workerCount, workerFailureRate, pushPacket, addLog]);
 
   // Polling loop to simulate active consuming
@@ -355,12 +461,11 @@ export default function MessageQueuesLab() {
     setDlq([]);
     setProcessingJobs({});
     jobCounter.current = 1;
-    addLog("Simulator reset and queue empty.", "system");
+    addLog('Simulator reset and queue empty.', 'system');
   };
 
   return (
     <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
-      
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -382,7 +487,8 @@ export default function MessageQueuesLab() {
           <div className="absolute top-4 left-4 bg-rose-500/10 border border-rose-500/30 text-rose-400 font-mono text-[10px] p-3 rounded flex items-center gap-2 z-10 shadow-[0_0_15px_rgba(239,68,68,0.15)]">
             <AlertTriangle size={16} className="text-rose-500 animate-bounce shrink-0" />
             <div>
-              <span className="font-bold">DLQ Alerts:</span> {dlq.length} failed jobs detected! Diagnostics required.
+              <span className="font-bold">DLQ Alerts:</span> {dlq.length} failed jobs detected!
+              Diagnostics required.
             </div>
           </div>
         )}
@@ -390,20 +496,19 @@ export default function MessageQueuesLab() {
 
       {/* 2. Educational & Controls Sidebar */}
       <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-              <Mail className="text-emerald-400" size={24} /> Message Queues
-          </h2>
-          <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
-              CONCEPT: ASYNCHRONOUS DECOUPLING
-          </p>
+        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+          <Mail className="text-emerald-400" size={24} /> Message Queues
+        </h2>
+        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
+          CONCEPT: ASYNCHRONOUS DECOUPLING
+        </p>
 
-          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-            Message Queues provide asynchronous decoupling. Producers push messages onto a point-to-point buffer, 
-            letting workers consume tasks at a stable pace.
-          </p>
+        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+          Message Queues provide asynchronous decoupling. Producers push messages onto a
+          point-to-point buffer, letting workers consume tasks at a stable pace.
+        </p>
 
         <div className="space-y-4 mb-6 flex-1">
-          
           {/* Tab Selection */}
           <div className="space-y-1">
             <span className="text-slate-500 font-bold text-xs uppercase tracking-wider block font-mono">
@@ -418,8 +523,11 @@ export default function MessageQueuesLab() {
               activeTab={scenario}
               onTabChange={(tabId) => {
                 setScenario(tabId);
-                addLog(`Switched architectural scenario focus to: ${tabId.replace('_', ' ')}.`, 'system');
-                
+                addLog(
+                  `Switched architectural scenario focus to: ${tabId.replace('_', ' ')}.`,
+                  'system'
+                );
+
                 // Configure presets based on scenarios to guide learning!
                 if (tabId === 'LOAD_LEVELING') {
                   setWorkerCount(1);
@@ -439,20 +547,29 @@ export default function MessageQueuesLab() {
           <div className="bg-slate-900/40 p-3 rounded border border-slate-800 text-[10px] text-slate-400 leading-relaxed font-mono">
             {scenario === 'LOAD_LEVELING' && (
               <span>
-                💡 <b>Load Leveling:</b> Downstream servers can crash during traffic spikes. The queue acts as a giant sponge (buffer), absorbing traffic peaks while a single worker drains them safely. 
-                <button onClick={triggerTrafficSpike} className="mt-2 text-cyan-400 hover:text-cyan-300 block font-bold hover:underline cursor-pointer">
+                💡 <b>Load Leveling:</b> Downstream servers can crash during traffic spikes. The
+                queue acts as a giant sponge (buffer), absorbing traffic peaks while a single worker
+                drains them safely.
+                <button
+                  onClick={triggerTrafficSpike}
+                  className="mt-2 text-cyan-400 hover:text-cyan-300 block font-bold hover:underline cursor-pointer"
+                >
                   🔥 Trigger Traffic Spike (Try Me!)
                 </button>
               </span>
             )}
             {scenario === 'COMPETING_CONSUMERS' && (
               <span>
-                💡 <b>Competing Consumers:</b> As your backlog grows, scale horizontally by starting multiple workers. The Queue guarantees each task is processed by <b>exactly one</b> worker, distributing load.
+                💡 <b>Competing Consumers:</b> As your backlog grows, scale horizontally by starting
+                multiple workers. The Queue guarantees each task is processed by <b>exactly one</b>{' '}
+                worker, distributing load.
               </span>
             )}
             {scenario === 'DLQ' && (
               <span>
-                💡 <b>Dead-Letter Queue (DLQ):</b> If workers fail, the message is retried. Bad "poison pills" must not loop forever; after max retries, the queue quarantines them inside a DLQ for developer review.
+                💡 <b>Dead-Letter Queue (DLQ):</b> If workers fail, the message is retried. Bad
+                "poison pills" must not loop forever; after max retries, the queue quarantines them
+                inside a DLQ for developer review.
               </span>
             )}
           </div>
@@ -463,7 +580,9 @@ export default function MessageQueuesLab() {
               <span className="text-cyan-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
                 <Layers size={14} /> Task Producers
               </span>
-              <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-mono">Decoupled</span>
+              <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-mono">
+                Decoupled
+              </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -473,7 +592,7 @@ export default function MessageQueuesLab() {
               >
                 Publish Job (A)
               </button>
-              
+
               <button
                 onClick={() => publishJob('prod_b')}
                 className="bg-slate-800 hover:bg-slate-700 text-white font-mono text-[10px] py-2 rounded transition-all cursor-pointer"
@@ -486,14 +605,22 @@ export default function MessageQueuesLab() {
               <button
                 onClick={() => setIsAutoPublishing(!isAutoPublishing)}
                 className={`text-[10px] font-bold px-3 py-1.5 rounded flex items-center gap-1 transition-all cursor-pointer ${
-                  isAutoPublishing 
-                    ? 'bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25' 
+                  isAutoPublishing
+                    ? 'bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25'
                     : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25'
                 }`}
               >
-                {isAutoPublishing ? <><Pause size={12} /> Stop Auto-Feed</> : <><Play size={12} /> Auto-Feed Task Stream</>}
+                {isAutoPublishing ? (
+                  <>
+                    <Pause size={12} /> Stop Auto-Feed
+                  </>
+                ) : (
+                  <>
+                    <Play size={12} /> Auto-Feed Task Stream
+                  </>
+                )}
               </button>
-              
+
               {isAutoPublishing && (
                 <div className="flex flex-col items-end flex-1 ml-4">
                   <div className="flex justify-between text-[8px] text-slate-500 font-mono w-full mb-1">
@@ -527,7 +654,7 @@ export default function MessageQueuesLab() {
                 <button
                   onClick={() => {
                     setWorkerCount(1);
-                    addLog("De-provisioned Worker B. Remaining: 1 worker.", "system");
+                    addLog('De-provisioned Worker B. Remaining: 1 worker.', 'system');
                   }}
                   className={`px-2.5 py-1 text-[10px] font-bold font-mono rounded cursor-pointer ${workerCount === 1 ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}
                 >
@@ -536,7 +663,10 @@ export default function MessageQueuesLab() {
                 <button
                   onClick={() => {
                     setWorkerCount(2);
-                    addLog("Provisioned horizontal Worker B. Competing Consumers Active.", "system");
+                    addLog(
+                      'Provisioned horizontal Worker B. Competing Consumers Active.',
+                      'system'
+                    );
                   }}
                   className={`px-2.5 py-1 text-[10px] font-bold font-mono rounded cursor-pointer ${workerCount === 2 ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}
                 >
@@ -566,8 +696,12 @@ export default function MessageQueuesLab() {
           {/* Backlog Lists Inspectors */}
           <div className="bg-slate-900/40 border border-slate-800 rounded p-4 space-y-3">
             <div className="text-slate-400 font-bold text-[11px] uppercase tracking-wider flex justify-between items-center font-mono border-b border-slate-800 pb-1.5">
-              <span className="flex items-center gap-1"><Layers size={14} /> Buffer Backlog</span>
-              <span className="text-[10px] bg-slate-950 text-emerald-400 px-1.5 rounded font-bold">FIFO</span>
+              <span className="flex items-center gap-1">
+                <Layers size={14} /> Buffer Backlog
+              </span>
+              <span className="text-[10px] bg-slate-950 text-emerald-400 px-1.5 rounded font-bold">
+                FIFO
+              </span>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-[10px] font-mono">
@@ -577,16 +711,25 @@ export default function MessageQueuesLab() {
                   <span>Main Queue</span>
                   <span>({queue.length})</span>
                 </div>
-                
+
                 <div className="space-y-1 h-28 overflow-y-auto custom-scrollbar pr-1">
                   {queue.length === 0 ? (
-                    <div className="text-slate-600 italic text-[9px] text-center pt-8">No backlog</div>
+                    <div className="text-slate-600 italic text-[9px] text-center pt-8">
+                      No backlog
+                    </div>
                   ) : (
                     queue.map((job, idx) => (
-                      <div key={`${job.id}-${idx}`} className="bg-emerald-950/15 border border-emerald-500/10 rounded px-1.5 py-1 text-slate-300 flex justify-between">
+                      <div
+                        key={`${job.id}-${idx}`}
+                        className="bg-emerald-950/15 border border-emerald-500/10 rounded px-1.5 py-1 text-slate-300 flex justify-between"
+                      >
                         <span className="text-emerald-400 font-bold">#{job.id}</span>
                         <span className="truncate max-w-[65px]">{job.task}</span>
-                        {job.retries > 0 && <span className="text-[8px] bg-yellow-500/20 text-yellow-400 px-1 rounded">R{job.retries}</span>}
+                        {job.retries > 0 && (
+                          <span className="text-[8px] bg-yellow-500/20 text-yellow-400 px-1 rounded">
+                            R{job.retries}
+                          </span>
+                        )}
                       </div>
                     ))
                   )}
@@ -599,15 +742,20 @@ export default function MessageQueuesLab() {
                   <span>DLQ Buffer</span>
                   <span>({dlq.length})</span>
                 </div>
-                
+
                 <div className="space-y-1 h-28 overflow-y-auto custom-scrollbar pr-1">
                   {dlq.length === 0 ? (
                     <div className="text-slate-600 italic text-[9px] text-center pt-8">Empty</div>
                   ) : (
                     dlq.map((job, idx) => (
-                      <div key={`${job.id}-${idx}`} className="bg-rose-950/15 border border-rose-500/10 rounded px-1.5 py-1 text-slate-300 flex justify-between">
+                      <div
+                        key={`${job.id}-${idx}`}
+                        className="bg-rose-950/15 border border-rose-500/10 rounded px-1.5 py-1 text-slate-300 flex justify-between"
+                      >
                         <span className="text-rose-400 font-bold">#{job.id}</span>
-                        <span className="truncate max-w-[70px] text-rose-300 italic">{job.task}</span>
+                        <span className="truncate max-w-[70px] text-rose-300 italic">
+                          {job.task}
+                        </span>
                       </div>
                     ))
                   )}
@@ -617,11 +765,7 @@ export default function MessageQueuesLab() {
           </div>
 
           {/* Events logger */}
-          <TerminalLog
-            logs={logs}
-            onClear={() => setLogs([])}
-            maxH="h-32"
-          />
+          <TerminalLog logs={logs} onClear={() => setLogs([])} maxH="h-32" />
 
           <div className="flex gap-2">
             <button
@@ -634,7 +778,7 @@ export default function MessageQueuesLab() {
               <button
                 onClick={() => {
                   setDlq([]);
-                  addLog("Purged and cleared Dead-Letter Queue.", "system");
+                  addLog('Purged and cleared Dead-Letter Queue.', 'system');
                 }}
                 className="flex items-center gap-1 py-1.5 px-3 bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[10px] font-mono rounded hover:bg-rose-500/20 transition-all cursor-pointer"
               >
@@ -642,10 +786,8 @@ export default function MessageQueuesLab() {
               </button>
             )}
           </div>
-
         </div>
       </div>
-
     </div>
   );
 }

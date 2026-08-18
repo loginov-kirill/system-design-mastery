@@ -6,49 +6,140 @@ import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import { Brain, Award, Cpu, Play, RotateCcw, BarChart3, HelpCircle } from 'lucide-react';
 
 const initialNodes = [
-  { id: 'client', type: 'client', data: { label: 'Client (User Task)', status: 'Idle', color: '#22d3ee' }, position: { x: 30, y: 180 } },
-  { id: 'reasoningEngine', type: 'proxy', data: { label: 'CoT Router', subLabel: 'Branches Paths', color: '#10b981', size: 90 }, position: { x: 220, y: 180 } },
-  { id: 'pathA', type: 'service', data: { label: 'Reasoning Path A', subLabel: 'Temp: 0.7 (Active)', color: '#3b82f6' }, position: { x: 440, y: 30 } },
-  { id: 'pathB', type: 'service', data: { label: 'Reasoning Path B', subLabel: 'Temp: 0.7 (Active)', color: '#a855f7' }, position: { x: 440, y: 180 } },
-  { id: 'pathC', type: 'service', data: { label: 'Reasoning Path C', subLabel: 'Temp: 0.7 (Active)', color: '#ec4899' }, position: { x: 440, y: 330 } },
-  { id: 'aggregator', type: 'proxy', data: { label: 'SC Aggregator', subLabel: 'Majority Vote', color: '#10b981', size: 90 }, position: { x: 670, y: 180 } }
+  {
+    id: 'client',
+    type: 'client',
+    data: { label: 'Client (User Task)', status: 'Idle', color: '#22d3ee' },
+    position: { x: 30, y: 180 },
+  },
+  {
+    id: 'reasoningEngine',
+    type: 'proxy',
+    data: { label: 'CoT Router', subLabel: 'Branches Paths', color: '#10b981', size: 90 },
+    position: { x: 220, y: 180 },
+  },
+  {
+    id: 'pathA',
+    type: 'service',
+    data: { label: 'Reasoning Path A', subLabel: 'Temp: 0.7 (Active)', color: '#3b82f6' },
+    position: { x: 440, y: 30 },
+  },
+  {
+    id: 'pathB',
+    type: 'service',
+    data: { label: 'Reasoning Path B', subLabel: 'Temp: 0.7 (Active)', color: '#a855f7' },
+    position: { x: 440, y: 180 },
+  },
+  {
+    id: 'pathC',
+    type: 'service',
+    data: { label: 'Reasoning Path C', subLabel: 'Temp: 0.7 (Active)', color: '#ec4899' },
+    position: { x: 440, y: 330 },
+  },
+  {
+    id: 'aggregator',
+    type: 'proxy',
+    data: { label: 'SC Aggregator', subLabel: 'Majority Vote', color: '#10b981', size: 90 },
+    position: { x: 670, y: 180 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-c-re', source: 'client', target: 'reasoningEngine', type: 'packetEdge', data: { color: '#22d3ee', packets: [] } },
-  { id: 'e-re-pa', source: 'reasoningEngine', target: 'pathA', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-re-pb', source: 'reasoningEngine', target: 'pathB', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
-  { id: 'e-re-pc', source: 'reasoningEngine', target: 'pathC', type: 'packetEdge', data: { color: '#ec4899', packets: [] } },
-  { id: 'e-pa-agg', source: 'pathA', target: 'aggregator', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-pb-agg', source: 'pathB', target: 'aggregator', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
-  { id: 'e-pc-agg', source: 'pathC', target: 'aggregator', type: 'packetEdge', data: { color: '#ec4899', packets: [] } },
-  { id: 'e-agg-re', source: 'aggregator', target: 'reasoningEngine', type: 'packetEdge', data: { color: '#10b981', packets: [] } }
+  {
+    id: 'e-c-re',
+    source: 'client',
+    target: 'reasoningEngine',
+    type: 'packetEdge',
+    data: { color: '#22d3ee', packets: [] },
+  },
+  {
+    id: 'e-re-pa',
+    source: 'reasoningEngine',
+    target: 'pathA',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
+  {
+    id: 'e-re-pb',
+    source: 'reasoningEngine',
+    target: 'pathB',
+    type: 'packetEdge',
+    data: { color: '#a855f7', packets: [] },
+  },
+  {
+    id: 'e-re-pc',
+    source: 'reasoningEngine',
+    target: 'pathC',
+    type: 'packetEdge',
+    data: { color: '#ec4899', packets: [] },
+  },
+  {
+    id: 'e-pa-agg',
+    source: 'pathA',
+    target: 'aggregator',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
+  {
+    id: 'e-pb-agg',
+    source: 'pathB',
+    target: 'aggregator',
+    type: 'packetEdge',
+    data: { color: '#a855f7', packets: [] },
+  },
+  {
+    id: 'e-pc-agg',
+    source: 'pathC',
+    target: 'aggregator',
+    type: 'packetEdge',
+    data: { color: '#ec4899', packets: [] },
+  },
+  {
+    id: 'e-agg-re',
+    source: 'aggregator',
+    target: 'reasoningEngine',
+    type: 'packetEdge',
+    data: { color: '#10b981', packets: [] },
+  },
 ];
 
 export default function ReasoningPathsLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   // Tab Scenario: 'COT_SELF_CONSISTENCY' | 'DIRECT_COT'
   const [decodingMode, setDecodingMode] = useState('COT_SELF_CONSISTENCY');
   const [isRunning, setIsRunning] = useState(false);
-  
+
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Reasoning Paths & Self-Consistency Lab ready. Choose decoding mode and execute.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Reasoning Paths & Self-Consistency Lab ready. Choose decoding mode and execute.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
-  const [voteMetrics, setVoteMetrics] = useState({ pathA: '?', pathB: '?', pathC: '?', consensus: '?' });
+  const [voteMetrics, setVoteMetrics] = useState({
+    pathA: '?',
+    pathB: '?',
+    pathC: '?',
+    consensus: '?',
+  });
 
   const packetsRef = useRef([]);
   const requestRef = useRef();
   const packetIdCounter = useRef(0);
 
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   const animate = useCallback(() => {
@@ -56,26 +147,26 @@ export default function ReasoningPathsLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.022;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.022;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -86,155 +177,296 @@ export default function ReasoningPathsLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   const runDirectCotMode = () => {
-    addLog("Direct CoT Mode: Initiated single reasoning path. Temperature: 0.0 for deterministic execution.", "system");
+    addLog(
+      'Direct CoT Mode: Initiated single reasoning path. Temperature: 0.0 for deterministic execution.',
+      'system'
+    );
     updateNodeData('client', { status: 'Prompting...' });
 
     // Client -> CoT Router
-    pushPacket('e-c-re', '#22d3ee', false, () => {
+    pushPacket(
+      'e-c-re',
+      '#22d3ee',
+      false,
+      () => {
         updateNodeData('client', { status: 'Working...' });
         updateNodeData('reasoningEngine', { status: 'Routing to Path A' });
-        addLog("CoT Router: Routing query to single reasoning channel Path A.", "system");
+        addLog('CoT Router: Routing query to single reasoning channel Path A.', 'system');
 
         // Router -> Path A
-        pushPacket('e-re-pa', '#3b82f6', false, () => {
+        pushPacket(
+          'e-re-pa',
+          '#3b82f6',
+          false,
+          () => {
             updateNodeData('pathA', { status: 'Thinking out loud...' });
-            addLog("Path A: 'Thought: Total balls = 8. Blue count = 5. P(both blue) = (5/8)*(4/7) = 20/56. P(at least 1 red) = 1 - 20/56 = 36/56 = 9/14. Output: 9/14'", "success");
+            addLog(
+              "Path A: 'Thought: Total balls = 8. Blue count = 5. P(both blue) = (5/8)*(4/7) = 20/56. P(at least 1 red) = 1 - 20/56 = 36/56 = 9/14. Output: 9/14'",
+              'success'
+            );
 
             setTimeout(() => {
-                updateNodeData('pathA', { status: 'Completed' });
-                // Path A -> Aggregator (Direct bypass routing)
-                pushPacket('e-pa-agg', '#3b82f6', false, () => {
-                    updateNodeData('aggregator', { status: 'Bypassing vote' });
-                    setVoteMetrics({ pathA: '9/14', pathB: 'N/A', pathC: 'N/A', consensus: '9/14' });
-                    addLog("Aggregator: Single-path bypass active. No vote required.", "write");
+              updateNodeData('pathA', { status: 'Completed' });
+              // Path A -> Aggregator (Direct bypass routing)
+              pushPacket(
+                'e-pa-agg',
+                '#3b82f6',
+                false,
+                () => {
+                  updateNodeData('aggregator', { status: 'Bypassing vote' });
+                  setVoteMetrics({ pathA: '9/14', pathB: 'N/A', pathC: 'N/A', consensus: '9/14' });
+                  addLog('Aggregator: Single-path bypass active. No vote required.', 'write');
 
-                    setTimeout(() => {
-                        updateNodeData('aggregator', { status: 'Responding' });
-                        // Aggregator -> Router (reverse)
-                        pushPacket('e-agg-re', '#10b981', false, () => {
-                            updateNodeData('reasoningEngine', { status: 'Delivering answer' });
+                  setTimeout(() => {
+                    updateNodeData('aggregator', { status: 'Responding' });
+                    // Aggregator -> Router (reverse)
+                    pushPacket(
+                      'e-agg-re',
+                      '#10b981',
+                      false,
+                      () => {
+                        updateNodeData('reasoningEngine', { status: 'Delivering answer' });
 
-                            // Router -> Client
-                            pushPacket('e-c-re', '#10b981', true, () => {
-                                updateNodeData('client', { status: 'Success!' });
-                                updateNodeData('reasoningEngine', { status: 'Idle' });
-                                updateNodeData('pathA', { status: 'Idle' });
-                                updateNodeData('aggregator', { status: 'Idle' });
-                                setIsRunning(false);
-                                addLog("Success! Client received single-path reasoning answer: '9/14'.", "success");
-                            }, '9/14', 0.025);
-                        }, 'ANS', 0.025);
-                    }, 1000);
-                }, '9/14', 0.025);
+                        // Router -> Client
+                        pushPacket(
+                          'e-c-re',
+                          '#10b981',
+                          true,
+                          () => {
+                            updateNodeData('client', { status: 'Success!' });
+                            updateNodeData('reasoningEngine', { status: 'Idle' });
+                            updateNodeData('pathA', { status: 'Idle' });
+                            updateNodeData('aggregator', { status: 'Idle' });
+                            setIsRunning(false);
+                            addLog(
+                              "Success! Client received single-path reasoning answer: '9/14'.",
+                              'success'
+                            );
+                          },
+                          '9/14',
+                          0.025
+                        );
+                      },
+                      'ANS',
+                      0.025
+                    );
+                  }, 1000);
+                },
+                '9/14',
+                0.025
+              );
             }, 1500);
-        }, 'PROMPT', 0.025);
-    }, 'REQ', 0.025);
+          },
+          'PROMPT',
+          0.025
+        );
+      },
+      'REQ',
+      0.025
+    );
   };
 
   const runSelfConsistencyMode = () => {
-    addLog("Self-Consistency Mode: Spawning 3 parallel reasoning pathways. Temperature: 0.7 for diverse exploratory paths.", "system");
+    addLog(
+      'Self-Consistency Mode: Spawning 3 parallel reasoning pathways. Temperature: 0.7 for diverse exploratory paths.',
+      'system'
+    );
     updateNodeData('client', { status: 'Exploring...' });
 
     // Client -> CoT Router
-    pushPacket('e-c-re', '#22d3ee', false, () => {
+    pushPacket(
+      'e-c-re',
+      '#22d3ee',
+      false,
+      () => {
         updateNodeData('client', { status: 'Working...' });
         updateNodeData('reasoningEngine', { status: 'Spawning 3 Paths' });
-        addLog("CoT Router: Dispatching prompt parallelly across 3 diverse reasoning channels.", "system");
+        addLog(
+          'CoT Router: Dispatching prompt parallelly across 3 diverse reasoning channels.',
+          'system'
+        );
 
         let pathADone = false;
         let pathBDone = false;
         let pathCDone = false;
 
         const checkReasoningDone = () => {
-            if (pathADone && pathBDone && pathCDone) {
-                updateNodeData('aggregator', { status: 'VOTING...' });
-                addLog("Self-Consistency Aggregator: Received all 3 reasoning outputs: [A: 9/14, B: 9/14, C: 3/8]. Executing Majority Vote.", "write");
+          if (pathADone && pathBDone && pathCDone) {
+            updateNodeData('aggregator', { status: 'VOTING...' });
+            addLog(
+              'Self-Consistency Aggregator: Received all 3 reasoning outputs: [A: 9/14, B: 9/14, C: 3/8]. Executing Majority Vote.',
+              'write'
+            );
 
-                setTimeout(() => {
-                    const votes = { pathA: '9/14', pathB: '9/14', pathC: '3/8', consensus: '9/14 (66.7% consensus)' };
-                    setVoteMetrics(votes);
-                    updateNodeData('aggregator', { status: 'Consensus solved!' });
-                    addLog("Consensus Solver: Answer '9/14' matches majority criteria (2 of 3 votes). Outlier math '3/8' (Path C) successfully filtered.", "success");
+            setTimeout(() => {
+              const votes = {
+                pathA: '9/14',
+                pathB: '9/14',
+                pathC: '3/8',
+                consensus: '9/14 (66.7% consensus)',
+              };
+              setVoteMetrics(votes);
+              updateNodeData('aggregator', { status: 'Consensus solved!' });
+              addLog(
+                "Consensus Solver: Answer '9/14' matches majority criteria (2 of 3 votes). Outlier math '3/8' (Path C) successfully filtered.",
+                'success'
+              );
 
-                    setTimeout(() => {
-                        // Aggregator -> Router
-                        pushPacket('e-agg-re', '#10b981', false, () => {
-                            updateNodeData('reasoningEngine', { status: 'Delivering answer' });
+              setTimeout(() => {
+                // Aggregator -> Router
+                pushPacket(
+                  'e-agg-re',
+                  '#10b981',
+                  false,
+                  () => {
+                    updateNodeData('reasoningEngine', { status: 'Delivering answer' });
 
-                            // Router -> Client
-                            pushPacket('e-c-re', '#10b981', true, () => {
-                                updateNodeData('client', { status: 'Success!' });
-                                updateNodeData('reasoningEngine', { status: 'Idle' });
-                                updateNodeData('pathA', { status: 'Idle' });
-                                updateNodeData('pathB', { status: 'Idle' });
-                                updateNodeData('pathC', { status: 'Idle' });
-                                updateNodeData('aggregator', { status: 'Idle' });
-                                setIsRunning(false);
-                                addLog("Success! Client received consensus-grounded reasoning answer: '9/14'.", "success");
-                            }, '9/14', 0.025);
-                        }, '9/14', 0.025);
-                    }, 1000);
-                }, 1200);
-            }
+                    // Router -> Client
+                    pushPacket(
+                      'e-c-re',
+                      '#10b981',
+                      true,
+                      () => {
+                        updateNodeData('client', { status: 'Success!' });
+                        updateNodeData('reasoningEngine', { status: 'Idle' });
+                        updateNodeData('pathA', { status: 'Idle' });
+                        updateNodeData('pathB', { status: 'Idle' });
+                        updateNodeData('pathC', { status: 'Idle' });
+                        updateNodeData('aggregator', { status: 'Idle' });
+                        setIsRunning(false);
+                        addLog(
+                          "Success! Client received consensus-grounded reasoning answer: '9/14'.",
+                          'success'
+                        );
+                      },
+                      '9/14',
+                      0.025
+                    );
+                  },
+                  '9/14',
+                  0.025
+                );
+              }, 1000);
+            }, 1200);
+          }
         };
 
         // Path A (Parallel)
         updateNodeData('pathA', { status: 'Reasoning...' });
-        pushPacket('e-re-pa', '#3b82f6', false, () => {
-            addLog("Path A: 'Total balls = 8. P(two blue) = (5/8)*(4/7) = 5/14. P(at least one red) = 1 - 5/14 = 9/14.'", "success");
+        pushPacket(
+          'e-re-pa',
+          '#3b82f6',
+          false,
+          () => {
+            addLog(
+              "Path A: 'Total balls = 8. P(two blue) = (5/8)*(4/7) = 5/14. P(at least one red) = 1 - 5/14 = 9/14.'",
+              'success'
+            );
             setTimeout(() => {
-                updateNodeData('pathA', { status: 'Completed' });
-                pushPacket('e-pa-agg', '#3b82f6', false, () => {
-                    pathADone = true;
-                    checkReasoningDone();
-                }, '9/14', 0.025);
+              updateNodeData('pathA', { status: 'Completed' });
+              pushPacket(
+                'e-pa-agg',
+                '#3b82f6',
+                false,
+                () => {
+                  pathADone = true;
+                  checkReasoningDone();
+                },
+                '9/14',
+                0.025
+              );
             }, 1200);
-        }, 'PROMPT', 0.025);
+          },
+          'PROMPT',
+          0.025
+        );
 
         // Path B (Parallel)
         updateNodeData('pathB', { status: 'Reasoning...' });
-        pushPacket('e-re-pb', '#a855f7', false, () => {
-            addLog("Path B: 'Blue = 5, Total = 8. P(no red) = 20/56 = 5/14. P(at least 1 red) = 1 - 5/14 = 9/14.'", "success");
+        pushPacket(
+          'e-re-pb',
+          '#a855f7',
+          false,
+          () => {
+            addLog(
+              "Path B: 'Blue = 5, Total = 8. P(no red) = 20/56 = 5/14. P(at least 1 red) = 1 - 5/14 = 9/14.'",
+              'success'
+            );
             setTimeout(() => {
-                updateNodeData('pathB', { status: 'Completed' });
-                pushPacket('e-pb-agg', '#a855f7', false, () => {
-                    pathBDone = true;
-                    checkReasoningDone();
-                }, '9/14', 0.025);
+              updateNodeData('pathB', { status: 'Completed' });
+              pushPacket(
+                'e-pb-agg',
+                '#a855f7',
+                false,
+                () => {
+                  pathBDone = true;
+                  checkReasoningDone();
+                },
+                '9/14',
+                0.025
+              );
             }, 1400);
-        }, 'PROMPT', 0.025);
+          },
+          'PROMPT',
+          0.025
+        );
 
         // Path C (Parallel - makes a logic mistake!)
         updateNodeData('pathC', { status: 'Reasoning...' });
-        pushPacket('e-re-pc', '#ec4899', false, () => {
-            addLog("Path C (Outlier): 'Red count = 3. Blue count = 5. Assume P(at least 1 red) = 3/8.' [LOGICAL OUTLIER ERROR]", "error");
+        pushPacket(
+          'e-re-pc',
+          '#ec4899',
+          false,
+          () => {
+            addLog(
+              "Path C (Outlier): 'Red count = 3. Blue count = 5. Assume P(at least 1 red) = 3/8.' [LOGICAL OUTLIER ERROR]",
+              'error'
+            );
             setTimeout(() => {
-                updateNodeData('pathC', { status: 'Completed' });
-                pushPacket('e-pc-agg', '#ec4899', false, () => {
-                    pathCDone = true;
-                    checkReasoningDone();
-                }, '3/8', 0.025);
+              updateNodeData('pathC', { status: 'Completed' });
+              pushPacket(
+                'e-pc-agg',
+                '#ec4899',
+                false,
+                () => {
+                  pathCDone = true;
+                  checkReasoningDone();
+                },
+                '3/8',
+                0.025
+              );
             }, 1500);
-        }, 'PROMPT', 0.025);
-    }, 'REQ', 0.025);
+          },
+          'PROMPT',
+          0.025
+        );
+      },
+      'REQ',
+      0.025
+    );
   };
 
   const handleRun = () => {
@@ -243,9 +475,9 @@ export default function ReasoningPathsLab() {
     setVoteMetrics({ pathA: '?', pathB: '?', pathC: '?', consensus: '?' });
 
     if (decodingMode === 'DIRECT_COT') {
-        runDirectCotMode();
+      runDirectCotMode();
     } else {
-        runSelfConsistencyMode();
+      runSelfConsistencyMode();
     }
   };
 
@@ -256,7 +488,12 @@ export default function ReasoningPathsLab() {
     setVoteMetrics({ pathA: '?', pathB: '?', pathC: '?', consensus: '?' });
     setIsRunning(false);
     setLogs([
-      { id: 'reset', text: "Reasoning paths simulation reset.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+      {
+        id: 'reset',
+        text: 'Reasoning paths simulation reset.',
+        type: 'system',
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
   };
 
@@ -292,7 +529,12 @@ export default function ReasoningPathsLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard direct-decoding LLMs often suffer on multi-step math or reasoning problems. <strong>Chain of Thought (CoT)</strong> encourages the model to generate intermediate logical reasoning steps before writing the final answer. To prevent single-path logic errors, <strong>Self-Consistency (CoT-SC)</strong> explores multiple reasoning pathways in parallel, and merges outputs using a <strong>Majority Vote consensus</strong>, filtering out any hallucinated logical outliers automatically.
+          Standard direct-decoding LLMs often suffer on multi-step math or reasoning problems.{' '}
+          <strong>Chain of Thought (CoT)</strong> encourages the model to generate intermediate
+          logical reasoning steps before writing the final answer. To prevent single-path logic
+          errors, <strong>Self-Consistency (CoT-SC)</strong> explores multiple reasoning pathways in
+          parallel, and merges outputs using a <strong>Majority Vote consensus</strong>, filtering
+          out any hallucinated logical outliers automatically.
         </p>
 
         {/* Live Vote Dashboard */}
@@ -315,7 +557,9 @@ export default function ReasoningPathsLab() {
               <span className="text-pink-400 font-bold">{voteMetrics.pathC}</span>
             </div>
             <div className="flex justify-between pt-1.5 text-xs">
-              <span className="font-bold text-white flex items-center gap-1"><Award size={14} className="text-emerald-400" /> Resolved Answer:</span>
+              <span className="font-bold text-white flex items-center gap-1">
+                <Award size={14} className="text-emerald-400" /> Resolved Answer:
+              </span>
               <span className="text-emerald-400 font-black">{voteMetrics.consensus}</span>
             </div>
           </div>
@@ -324,15 +568,19 @@ export default function ReasoningPathsLab() {
         {/* Configurations Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Configuration</h4>
-            
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Configuration
+            </h4>
+
             {/* Reasoning Mode */}
             <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">Reasoning Methodology</label>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Reasoning Methodology
+              </label>
               <ClientTabs
                 tabs={[
                   { id: 'COT_SELF_CONSISTENCY', label: 'Self-Consistency' },
-                  { id: 'DIRECT_COT', label: 'Single-Path CoT' }
+                  { id: 'DIRECT_COT', label: 'Single-Path CoT' },
                 ]}
                 activeTab={decodingMode}
                 onTabChange={(tab) => !isRunning && setDecodingMode(tab)}
@@ -345,7 +593,8 @@ export default function ReasoningPathsLab() {
                 <HelpCircle size={12} /> Math Logic Prompt
               </div>
               <div className="p-3 bg-[#050510] border border-slate-800 rounded font-mono text-[10px] text-slate-300 leading-normal">
-                Query: "A box contains 3 red balls and 5 blue balls. If we pick 2 balls at random, what is the probability of getting at least 1 red ball?"
+                Query: "A box contains 3 red balls and 5 blue balls. If we pick 2 balls at random,
+                what is the probability of getting at least 1 red ball?"
               </div>
             </div>
           </div>

@@ -3,37 +3,123 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { RefreshCw, Play, RotateCcw, AlertTriangle, ShieldCheck, Database, Server, GitBranch, Cpu, HardDrive } from 'lucide-react';
+import {
+  RefreshCw,
+  Play,
+  RotateCcw,
+  AlertTriangle,
+  ShieldCheck,
+  Database,
+  Server,
+  GitBranch,
+  Cpu,
+  HardDrive,
+} from 'lucide-react';
 
 const initialNodes = [
-  { id: 'git_repo', type: 'db', data: { label: 'Git Repository', subLabel: 'desired_state.yaml', color: '#f59e0b' }, position: { x: 30, y: 190 } },
-  { id: 'argocd', type: 'proxy', data: { label: 'ArgoCD Operator', subLabel: 'Reconciliation: 10s • Synced', color: '#10b981', size: 100 }, position: { x: 230, y: 190 } },
-  { id: 'k8s', type: 'proxy', data: { label: 'Kubernetes Cluster', subLabel: 'Actual Cluster State', color: '#3b82f6', size: 90 }, position: { x: 410, y: 195 } },
-  { id: 'pod_1', type: 'service', data: { label: 'Pod Replica 1', subLabel: 'Running v1.0', color: '#3b82f6' }, position: { x: 570, y: 80 } },
-  { id: 'pod_2', type: 'service', data: { label: 'Pod Replica 2', subLabel: 'Running v1.0', color: '#3b82f6' }, position: { x: 570, y: 190 } },
-  { id: 'pod_3', type: 'service', data: { label: 'Pod Replica 3', subLabel: 'Running v1.0', color: '#3b82f6' }, position: { x: 570, y: 300 } }
+  {
+    id: 'git_repo',
+    type: 'db',
+    data: { label: 'Git Repository', subLabel: 'desired_state.yaml', color: '#f59e0b' },
+    position: { x: 30, y: 190 },
+  },
+  {
+    id: 'argocd',
+    type: 'proxy',
+    data: {
+      label: 'ArgoCD Operator',
+      subLabel: 'Reconciliation: 10s • Synced',
+      color: '#10b981',
+      size: 100,
+    },
+    position: { x: 230, y: 190 },
+  },
+  {
+    id: 'k8s',
+    type: 'proxy',
+    data: {
+      label: 'Kubernetes Cluster',
+      subLabel: 'Actual Cluster State',
+      color: '#3b82f6',
+      size: 90,
+    },
+    position: { x: 410, y: 195 },
+  },
+  {
+    id: 'pod_1',
+    type: 'service',
+    data: { label: 'Pod Replica 1', subLabel: 'Running v1.0', color: '#3b82f6' },
+    position: { x: 570, y: 80 },
+  },
+  {
+    id: 'pod_2',
+    type: 'service',
+    data: { label: 'Pod Replica 2', subLabel: 'Running v1.0', color: '#3b82f6' },
+    position: { x: 570, y: 190 },
+  },
+  {
+    id: 'pod_3',
+    type: 'service',
+    data: { label: 'Pod Replica 3', subLabel: 'Running v1.0', color: '#3b82f6' },
+    position: { x: 570, y: 300 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-g-ar', source: 'git_repo', target: 'argocd', type: 'packetEdge', data: { color: '#f59e0b', packets: [] } },
-  { id: 'e-ar-k8s', source: 'argocd', target: 'k8s', type: 'packetEdge', data: { color: '#10b981', packets: [] } },
-  { id: 'e-k8s-p1', source: 'k8s', target: 'pod_1', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-k8s-p2', source: 'k8s', target: 'pod_2', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-k8s-p3', source: 'k8s', target: 'pod_3', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } }
+  {
+    id: 'e-g-ar',
+    source: 'git_repo',
+    target: 'argocd',
+    type: 'packetEdge',
+    data: { color: '#f59e0b', packets: [] },
+  },
+  {
+    id: 'e-ar-k8s',
+    source: 'argocd',
+    target: 'k8s',
+    type: 'packetEdge',
+    data: { color: '#10b981', packets: [] },
+  },
+  {
+    id: 'e-k8s-p1',
+    source: 'k8s',
+    target: 'pod_1',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
+  {
+    id: 'e-k8s-p2',
+    source: 'k8s',
+    target: 'pod_2',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
+  {
+    id: 'e-k8s-p3',
+    source: 'k8s',
+    target: 'pod_3',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
 ];
 
 export default function GitOpsSyncLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   const [gitReplicas, setGitReplicas] = useState(2); // desired count: 2 or 3
   const [clusterReplicas, setClusterReplicas] = useState(2); // actual count in cluster
   const [syncStatus, setSyncStatus] = useState('SYNCED'); // 'SYNCED' | 'OUT_OF_SYNC' | 'RECONCILING'
-  
+
   const [isRunning, setIsRunning] = useState(false);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "GitOps Reconciliation Loop loaded. Git desired state is 2 replicas, Cluster actual state is 2 replicas. Status: Synced.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'GitOps Reconciliation Loop loaded. Git desired state is 2 replicas, Cluster actual state is 2 replicas. Status: Synced.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -41,11 +127,14 @@ export default function GitOpsSyncLab() {
   const packetIdCounter = useRef(0);
 
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   const animate = useCallback(() => {
@@ -53,26 +142,26 @@ export default function GitOpsSyncLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.022;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.022;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -83,28 +172,42 @@ export default function GitOpsSyncLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Sync Node visibility dynamically based on replica counts
   useEffect(() => {
-    updateNodeData('pod_1', { isCrashed: clusterReplicas < 1, color: clusterReplicas >= 1 ? '#3b82f6' : '#64748b' });
-    updateNodeData('pod_2', { isCrashed: clusterReplicas < 2, color: clusterReplicas >= 2 ? '#3b82f6' : '#64748b' });
-    updateNodeData('pod_3', { isCrashed: clusterReplicas < 3, color: clusterReplicas >= 3 ? '#3b82f6' : '#64748b' });
+    updateNodeData('pod_1', {
+      isCrashed: clusterReplicas < 1,
+      color: clusterReplicas >= 1 ? '#3b82f6' : '#64748b',
+    });
+    updateNodeData('pod_2', {
+      isCrashed: clusterReplicas < 2,
+      color: clusterReplicas >= 2 ? '#3b82f6' : '#64748b',
+    });
+    updateNodeData('pod_3', {
+      isCrashed: clusterReplicas < 3,
+      color: clusterReplicas >= 3 ? '#3b82f6' : '#64748b',
+    });
   }, [clusterReplicas]);
 
   // Keep Sync Status on ArgoCD operator Node updated
@@ -122,7 +225,7 @@ export default function GitOpsSyncLab() {
 
     updateNodeData('argocd', {
       color,
-      subLabel: `Reconciliation: 10s • ${label}`
+      subLabel: `Reconciliation: 10s • ${label}`,
     });
   }, [syncStatus]);
 
@@ -138,26 +241,48 @@ export default function GitOpsSyncLab() {
 
     // Step 1: Git Polling detects Desdesired change
     setTimeout(() => {
-      addLog(`[ArgoCD] Polled Git repository. Detected configuration drift! Desdesired: 3, Actual: ${clusterReplicas}.`, 'warn');
-      pushPacket('e-g-ar', '#f59e0b', false, () => {
-        setSyncStatus('RECONCILING');
-        addLog(`[ArgoCD] Triggering automated synchronization reconciliation loop...`, 'system');
+      addLog(
+        `[ArgoCD] Polled Git repository. Detected configuration drift! Desdesired: 3, Actual: ${clusterReplicas}.`,
+        'warn'
+      );
+      pushPacket(
+        'e-g-ar',
+        '#f59e0b',
+        false,
+        () => {
+          setSyncStatus('RECONCILING');
+          addLog(`[ArgoCD] Triggering automated synchronization reconciliation loop...`, 'system');
 
-        // Step 2: ArgoCD reconciles with Kubernetes Cluster
-        pushPacket('e-ar-k8s', '#a855f7', false, () => {
-          updateNodeData('k8s', { status: 'Deploying Pod 3...' });
-          addLog(`[Kubernetes API] Received replicas scale-up patch directive. Provisioning pod Replica 3...`, 'info');
+          // Step 2: ArgoCD reconciles with Kubernetes Cluster
+          pushPacket(
+            'e-ar-k8s',
+            '#a855f7',
+            false,
+            () => {
+              updateNodeData('k8s', { status: 'Deploying Pod 3...' });
+              addLog(
+                `[Kubernetes API] Received replicas scale-up patch directive. Provisioning pod Replica 3...`,
+                'info'
+              );
 
-          setTimeout(() => {
-            setClusterReplicas(3);
-            setSyncStatus('SYNCED');
-            addLog(`[Kubernetes API] Replica 3 online. Cluster matches desired Git state. Sync RESTORED.`, 'success');
-            updateNodeData('k8s', { status: 'Idle' });
-            setIsRunning(false);
-          }, 1200);
-
-        }, 'PATCH REPLICAS: 3', 0.025);
-      }, 'OUT_OF_SYNC_ALERT', 0.025);
+              setTimeout(() => {
+                setClusterReplicas(3);
+                setSyncStatus('SYNCED');
+                addLog(
+                  `[Kubernetes API] Replica 3 online. Cluster matches desired Git state. Sync RESTORED.`,
+                  'success'
+                );
+                updateNodeData('k8s', { status: 'Idle' });
+                setIsRunning(false);
+              }, 1200);
+            },
+            'PATCH REPLICAS: 3',
+            0.025
+          );
+        },
+        'OUT_OF_SYNC_ALERT',
+        0.025
+      );
     }, 1000);
   };
 
@@ -173,30 +298,58 @@ export default function GitOpsSyncLab() {
     }
 
     setSyncStatus('OUT_OF_SYNC');
-    addLog(`User executed manual out-of-band edit: "kubectl delete pod". Cluster actual state changed!`, 'read');
+    addLog(
+      `User executed manual out-of-band edit: "kubectl delete pod". Cluster actual state changed!`,
+      'read'
+    );
     updateNodeData('k8s', { status: 'Drift detected (Pod deleted)' });
 
     // ArgoCD continuously runs reconciliation polling, detects drift
     setTimeout(() => {
-      addLog(`[ArgoCD] Active cluster health probe detected drift! Git desires ${gitReplicas} replicas, but only found ${clusterReplicas} active.`, 'warn');
-      pushPacket('e-ar-k8s', '#f59e0b', true, () => {
-        setSyncStatus('RECONCILING');
-        addLog(`[ArgoCD] Automated self-healing active! Reconciliation scaling patch triggered on cluster.`, 'system');
+      addLog(
+        `[ArgoCD] Active cluster health probe detected drift! Git desires ${gitReplicas} replicas, but only found ${clusterReplicas} active.`,
+        'warn'
+      );
+      pushPacket(
+        'e-ar-k8s',
+        '#f59e0b',
+        true,
+        () => {
+          setSyncStatus('RECONCILING');
+          addLog(
+            `[ArgoCD] Automated self-healing active! Reconciliation scaling patch triggered on cluster.`,
+            'system'
+          );
 
-        pushPacket('e-ar-k8s', '#a855f7', false, () => {
-          updateNodeData('k8s', { status: 'Auto-healing pod...' });
-          addLog(`[Kubernetes API] Scaling replica set to restore desired state configurations...`, 'info');
+          pushPacket(
+            'e-ar-k8s',
+            '#a855f7',
+            false,
+            () => {
+              updateNodeData('k8s', { status: 'Auto-healing pod...' });
+              addLog(
+                `[Kubernetes API] Scaling replica set to restore desired state configurations...`,
+                'info'
+              );
 
-          setTimeout(() => {
-            setClusterReplicas(gitReplicas);
-            setSyncStatus('SYNCED');
-            addLog(`[ArgoCD] Self-healing complete. Actual cluster state matches Git source of truth. Synced.`, 'success');
-            updateNodeData('k8s', { status: 'Idle' });
-            setIsRunning(false);
-          }, 1200);
-
-        }, 'REBUILD_POD', 0.025);
-      }, 'DRIFT_ALERT', 0.025);
+              setTimeout(() => {
+                setClusterReplicas(gitReplicas);
+                setSyncStatus('SYNCED');
+                addLog(
+                  `[ArgoCD] Self-healing complete. Actual cluster state matches Git source of truth. Synced.`,
+                  'success'
+                );
+                updateNodeData('k8s', { status: 'Idle' });
+                setIsRunning(false);
+              }, 1200);
+            },
+            'REBUILD_POD',
+            0.025
+          );
+        },
+        'DRIFT_ALERT',
+        0.025
+      );
     }, 1000);
   };
 
@@ -208,7 +361,12 @@ export default function GitOpsSyncLab() {
     setClusterReplicas(2);
     setSyncStatus('SYNCED');
     setLogs([
-      { id: 'reset', text: "GitOps reconciliation loop reset.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+      {
+        id: 'reset',
+        text: 'GitOps reconciliation loop reset.',
+        type: 'system',
+        timestamp: new Date().toLocaleTimeString(),
+      },
     ]);
     setIsRunning(false);
   };
@@ -239,13 +397,13 @@ export default function GitOpsSyncLab() {
           <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
             <GitBranch size={12} /> Desdesired vs Actual State
           </div>
-          
+
           <div className="bg-slate-950 p-2 rounded border border-slate-900 text-[10px] space-y-1.5">
             <div className="flex justify-between">
               <span className="text-slate-500">Git Desdesired State:</span>
               <span className="text-yellow-400 font-bold">{gitReplicas} replicas</span>
             </div>
-            
+
             <div className="flex justify-between">
               <span className="text-slate-500">K8s Actual State:</span>
               <span className="text-blue-400 font-bold">{clusterReplicas} pods running</span>
@@ -253,7 +411,9 @@ export default function GitOpsSyncLab() {
 
             <div className="flex justify-between border-t border-slate-900 pt-1 mt-1">
               <span className="text-slate-500">Cluster Sync Status:</span>
-              <span className={`font-black ${syncStatus === 'SYNCED' ? 'text-emerald-400' : syncStatus === 'OUT_OF_SYNC' ? 'text-yellow-500 animate-pulse' : 'text-purple-400'}`}>
+              <span
+                className={`font-black ${syncStatus === 'SYNCED' ? 'text-emerald-400' : syncStatus === 'OUT_OF_SYNC' ? 'text-yellow-500 animate-pulse' : 'text-purple-400'}`}
+              >
                 {syncStatus}
               </span>
             </div>
@@ -271,19 +431,31 @@ export default function GitOpsSyncLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          In cloud-native DevOps architectures, manually making infrastructure changes using kubectl or dashboard consoles is a major hazard (introducing "configuration drift").
-          <br /><br />
-          <strong>GitOps</strong> solves this by enforcing Git as the <strong>Single Source of Truth</strong>. All cluster configurations are defined declaratively in yaml manifests inside Git.
-          <br /><br />
-          An in-cluster continuous reconciliation operator (like <strong>ArgoCD</strong>) polls Git. If a developer pushes a change to Git (e.g. scales replicas), ArgoCD detects the out-of-sync configuration and reconciles the cluster actual state. Conversely, if an operator manually deletes a pod, ArgoCD detects the drift and <strong>Self-Heals</strong>, spinning up replacements automatically.
+          In cloud-native DevOps architectures, manually making infrastructure changes using kubectl
+          or dashboard consoles is a major hazard (introducing "configuration drift").
+          <br />
+          <br />
+          <strong>GitOps</strong> solves this by enforcing Git as the{' '}
+          <strong>Single Source of Truth</strong>. All cluster configurations are defined
+          declaratively in yaml manifests inside Git.
+          <br />
+          <br />
+          An in-cluster continuous reconciliation operator (like <strong>ArgoCD</strong>) polls Git.
+          If a developer pushes a change to Git (e.g. scales replicas), ArgoCD detects the
+          out-of-sync configuration and reconciles the cluster actual state. Conversely, if an
+          operator manually deletes a pod, ArgoCD detects the drift and <strong>Self-Heals</strong>,
+          spinning up replacements automatically.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Declarative Scale-Up</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Declarative Scale-Up
+            </h4>
             <p className="text-[11px] text-slate-400 mb-1 leading-normal">
-              Commit a change directly to Git (scaling replicas to 3) to witness how ArgoCD reconciles the cluster automatically.
+              Commit a change directly to Git (scaling replicas to 3) to witness how ArgoCD
+              reconciles the cluster automatically.
             </p>
             <button
               onClick={commitScaleUp}
@@ -295,9 +467,12 @@ export default function GitOpsSyncLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Sim Drifting Failure (Self-Heal)</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Sim Drifting Failure (Self-Heal)
+            </h4>
             <p className="text-[11px] text-slate-400 mb-1 leading-normal">
-              Manually delete a cluster container pod using kubectl to see ArgoCD detect drift and auto-heal back to Synced desired state.
+              Manually delete a cluster container pod using kubectl to see ArgoCD detect drift and
+              auto-heal back to Synced desired state.
             </p>
             <button
               onClick={triggerClusterDriftDelete}

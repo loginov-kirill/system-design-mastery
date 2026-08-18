@@ -26,38 +26,40 @@ export default function CommandPalette() {
   const filteredLabs = useMemo(() => {
     if (!query.trim()) return allLabs.slice(0, 8); // show top 8 by default
     const lowerQuery = query.toLowerCase();
-    return allLabs.filter(
-      (lab) =>
-        lab.name.toLowerCase().includes(lowerQuery) ||
-        lab.category.toLowerCase().includes(lowerQuery)
-    ).slice(0, 10);
+    return allLabs
+      .filter(
+        (lab) =>
+          lab.name.toLowerCase().includes(lowerQuery) ||
+          lab.category.toLowerCase().includes(lowerQuery)
+      )
+      .slice(0, 10);
   }, [query, allLabs]);
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
+    const handleGlobalKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
-        setIsOpen((prev) => !prev);
+        setIsOpen((prev) => {
+          if (!prev) {
+            setQuery('');
+            setSelectedIndex(0);
+          }
+          return !prev;
+        });
       }
       if (e.key === 'Escape' && isOpen) {
         setIsOpen(false);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 10);
-      setQuery('');
-      setSelectedIndex(0);
     }
   }, [isOpen]);
-
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
 
   const handleSelect = (path) => {
     setIsOpen(false);
@@ -101,7 +103,10 @@ export default function CommandPalette() {
             className="w-full bg-transparent text-white placeholder-slate-500 text-lg focus:outline-none"
             placeholder="Search for a lab... (e.g. Load Balancing)"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
+            }}
             onKeyDown={handleKeyDown}
           />
           <div className="flex items-center gap-1.5 ml-3 shrink-0 bg-slate-800/60 px-2 py-1 rounded text-xs text-slate-400 font-mono">
@@ -127,7 +132,9 @@ export default function CommandPalette() {
                     } border`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`p-1.5 rounded-md ${selected ? 'bg-cyan-500/20' : 'bg-slate-800'}`}>
+                      <div
+                        className={`p-1.5 rounded-md ${selected ? 'bg-cyan-500/20' : 'bg-slate-800'}`}
+                      >
                         {lab.icon}
                       </div>
                       <div>

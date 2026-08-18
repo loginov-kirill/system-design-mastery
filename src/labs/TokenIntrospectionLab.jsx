@@ -3,7 +3,18 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Layers, Play, RefreshCw, Send, Sliders, Database, Server, Cpu, ShieldCheck, Lock } from 'lucide-react';
+import {
+  Layers,
+  Play,
+  RefreshCw,
+  Send,
+  Sliders,
+  Database,
+  Server,
+  Cpu,
+  ShieldCheck,
+  Lock,
+} from 'lucide-react';
 
 export default function TokenIntrospectionLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -22,7 +33,12 @@ export default function TokenIntrospectionLab() {
   const [blockedCount, setBlockedCount] = useState(0);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Token Introspection Engine active. Authorization Server listening on RFC 7662 /introspect endpoint.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Token Introspection Engine active. Authorization Server listening on RFC 7662 /introspect endpoint.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -31,11 +47,14 @@ export default function TokenIntrospectionLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -46,11 +65,15 @@ export default function TokenIntrospectionLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
-          try { p.onComplete(); } catch (e) { console.error(e); }
+          try {
+            p.onComplete();
+          } catch (e) {
+            console.error(e);
+          }
         }
       } else {
         activePackets.push(p);
@@ -60,9 +83,9 @@ export default function TokenIntrospectionLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -76,39 +99,108 @@ export default function TokenIntrospectionLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
   useEffect(() => {
     const layoutNodes = [
-      { id: 'client_app', type: 'client', data: { label: 'Web Client', subLabel: 'Opaque Key: "ref_abc123"', color: '#22d3ee', isInteractive: true }, position: { x: 30, y: 190 } },
+      {
+        id: 'client_app',
+        type: 'client',
+        data: {
+          label: 'Web Client',
+          subLabel: 'Opaque Key: "ref_abc123"',
+          color: '#22d3ee',
+          isInteractive: true,
+        },
+        position: { x: 30, y: 190 },
+      },
       // Resource Server (Billing)
-      { id: 'resource_server', type: 'server', data: { label: 'Resource Server', subLabel: verificationResult === 'ACTIVE' ? '🟢 Token Verified: ACTIVE' : verificationResult === 'REVOKED' ? '🔴 Token Denied: EXPIRED' : 'Status: Standing by 💤', color: '#3b82f6', isInteractive: true }, position: { x: 300, y: 190 } },
+      {
+        id: 'resource_server',
+        type: 'server',
+        data: {
+          label: 'Resource Server',
+          subLabel:
+            verificationResult === 'ACTIVE'
+              ? '🟢 Token Verified: ACTIVE'
+              : verificationResult === 'REVOKED'
+                ? '🔴 Token Denied: EXPIRED'
+                : 'Status: Standing by 💤',
+          color: '#3b82f6',
+          isInteractive: true,
+        },
+        position: { x: 300, y: 190 },
+      },
       // Authorization Server (Okta/Keycloak)
-      { id: 'auth_server', type: 'proxy', data: { label: 'Auth Server (Okta)', subLabel: isTokenActive ? 'Session state: ref_abc123 [ACTIVE]' : 'Session state: ref_abc123 [REVOKED]', color: isTokenActive ? '#10b981' : '#f43f5e', size: 95, isInteractive: true }, position: { x: 300, y: 50 } },
+      {
+        id: 'auth_server',
+        type: 'proxy',
+        data: {
+          label: 'Auth Server (Okta)',
+          subLabel: isTokenActive
+            ? 'Session state: ref_abc123 [ACTIVE]'
+            : 'Session state: ref_abc123 [REVOKED]',
+          color: isTokenActive ? '#10b981' : '#f43f5e',
+          size: 95,
+          isInteractive: true,
+        },
+        position: { x: 300, y: 50 },
+      },
       // Database
-      { id: 'database_server', type: 'db', data: { label: 'Ledger database', subLabel: 'Committed ledger', color: '#eab308' }, position: { x: 580, y: 190 } }
+      {
+        id: 'database_server',
+        type: 'db',
+        data: { label: 'Ledger database', subLabel: 'Committed ledger', color: '#eab308' },
+        position: { x: 580, y: 190 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-client-resource', source: 'client_app', target: 'resource_server', type: 'packetEdge', style: { stroke: '#22d3ee' }, data: { color: '#22d3ee', packets: [] } },
-      { id: 'e-resource-auth', source: 'resource_server', target: 'auth_server', type: 'packetEdge', style: { stroke: '#ec4899', strokeDasharray: '3 3' }, data: { color: '#ec4899', packets: [] } },
-      { id: 'e-service-db', source: 'resource_server', target: 'database_server', type: 'packetEdge', style: { stroke: '#eab308' }, data: { color: '#eab308', packets: [] } }
+      {
+        id: 'e-client-resource',
+        source: 'client_app',
+        target: 'resource_server',
+        type: 'packetEdge',
+        style: { stroke: '#22d3ee' },
+        data: { color: '#22d3ee', packets: [] },
+      },
+      {
+        id: 'e-resource-auth',
+        source: 'resource_server',
+        target: 'auth_server',
+        type: 'packetEdge',
+        style: { stroke: '#ec4899', strokeDasharray: '3 3' },
+        data: { color: '#ec4899', packets: [] },
+      },
+      {
+        id: 'e-service-db',
+        source: 'resource_server',
+        target: 'database_server',
+        type: 'packetEdge',
+        style: { stroke: '#eab308' },
+        data: { color: '#eab308', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -130,55 +222,97 @@ export default function TokenIntrospectionLab() {
     setIsRunning(true);
     setVerificationResult('INIT');
 
-    addLog("[Client] Ingress: Request initiated. Authorization: Bearer 'ref_abc123' (Opaque Reference Token)", 'read');
+    addLog(
+      "[Client] Ingress: Request initiated. Authorization: Bearer 'ref_abc123' (Opaque Reference Token)",
+      'read'
+    );
     updateNodeData('client_app', { subLabel: 'Querying Resource Server...' });
 
     // Client -> Resource Server
     pushPacket('e-client-resource', '#22d3ee', false, () => {
-      addLog("[Resource Server] Opaque token detected. Querying Authorization Server via RFC 7662 POST /introspect...", "system");
+      addLog(
+        '[Resource Server] Opaque token detected. Querying Authorization Server via RFC 7662 POST /introspect...',
+        'system'
+      );
       updateNodeData('resource_server', { subLabel: 'Introspecting Opaque Token...' });
 
       // Resource Server -> Auth Server
-      pushPacket('e-resource-auth', '#ec4899', false, () => {
-        addLog(`[Auth Server] Introspect query: Checking session DB for "ref_abc123". Active: ${isTokenActive.toString()}`, "system");
+      pushPacket(
+        'e-resource-auth',
+        '#ec4899',
+        false,
+        () => {
+          addLog(
+            `[Auth Server] Introspect query: Checking session DB for "ref_abc123". Active: ${isTokenActive.toString()}`,
+            'system'
+          );
 
-        pushPacket('e-resource-auth', '#ec4899', true, () => {
-          if (isTokenActive) {
-            setVerificationResult('ACTIVE');
-            addLog("🟢 [Resource Server] Introspection success: { active: true, scope: 'write', sub: 'john_doe' }.", "success");
-            updateNodeData('resource_server', { subLabel: 'Token Active (Allowed) 🟢' });
+          pushPacket('e-resource-auth', '#ec4899', true, () => {
+            if (isTokenActive) {
+              setVerificationResult('ACTIVE');
+              addLog(
+                "🟢 [Resource Server] Introspection success: { active: true, scope: 'write', sub: 'john_doe' }.",
+                'success'
+              );
+              updateNodeData('resource_server', { subLabel: 'Token Active (Allowed) 🟢' });
 
-            // Forward to DB
-            pushPacket('e-service-db', '#eab308', false, () => {
-              addLog("[PostgreSQL DB] Transaction committed successfully.", "success");
+              // Forward to DB
+              pushPacket(
+                'e-service-db',
+                '#eab308',
+                false,
+                () => {
+                  addLog('[PostgreSQL DB] Transaction committed successfully.', 'success');
 
-              pushPacket('e-service-db', '#eab308', true, () => {
-                pushPacket('e-client-resource', '#10b981', true, () => {
-                  setSuccessCount(prev => prev + 1);
-                  addLog("🎉 Success! Client transaction executed successfully. HTTP 200 OK.", "success");
+                  pushPacket('e-service-db', '#eab308', true, () => {
+                    pushPacket(
+                      'e-client-resource',
+                      '#10b981',
+                      true,
+                      () => {
+                        setSuccessCount((prev) => prev + 1);
+                        addLog(
+                          '🎉 Success! Client transaction executed successfully. HTTP 200 OK.',
+                          'success'
+                        );
+                        updateNodeData('client_app', { subLabel: 'Opaque Key: "ref_abc123"' });
+                        setVerificationResult('INIT');
+                        setIsRunning(false);
+                      },
+                      '200 OK'
+                    );
+                  });
+                },
+                'SQL_COMMIT'
+              );
+            } else {
+              // Token is REVOKED/EXPIRED
+              setBlockedCount((prev) => prev + 1);
+              setVerificationResult('REVOKED');
+              addLog(
+                '❌ [Resource Server] Introspection failed: { active: false }. Reference token is invalid or has been revoked.',
+                'error'
+              );
+              updateNodeData('resource_server', { subLabel: '401 Unauthorized 🔴' });
+
+              // Return 401 back to client
+              pushPacket(
+                'e-client-resource',
+                '#f43f5e',
+                true,
+                () => {
+                  addLog('❌ [Client] Received HTTP 401 Unauthorized. Access denied.', 'error');
                   updateNodeData('client_app', { subLabel: 'Opaque Key: "ref_abc123"' });
                   setVerificationResult('INIT');
                   setIsRunning(false);
-                }, '200 OK');
-              });
-            }, 'SQL_COMMIT');
-          } else {
-            // Token is REVOKED/EXPIRED
-            setBlockedCount(prev => prev + 1);
-            setVerificationResult('REVOKED');
-            addLog("❌ [Resource Server] Introspection failed: { active: false }. Reference token is invalid or has been revoked.", "error");
-            updateNodeData('resource_server', { subLabel: '401 Unauthorized 🔴' });
-
-            // Return 401 back to client
-            pushPacket('e-client-resource', '#f43f5e', true, () => {
-              addLog("❌ [Client] Received HTTP 401 Unauthorized. Access denied.", "error");
-              updateNodeData('client_app', { subLabel: 'Opaque Key: "ref_abc123"' });
-              setVerificationResult('INIT');
-              setIsRunning(false);
-            }, '401 UNAUTHORIZED');
-          }
-        });
-      }, 'POST /introspect');
+                },
+                '401 UNAUTHORIZED'
+              );
+            }
+          });
+        },
+        'POST /introspect'
+      );
     });
   };
 
@@ -189,19 +323,34 @@ export default function TokenIntrospectionLab() {
     setSuccessCount(0);
     setBlockedCount(0);
     setIsRunning(false);
-    addLog("Token Introspection Engine state reset.", "system");
+    addLog('Token Introspection Engine state reset.', 'system');
   };
 
   return (
     <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
-        <ReactFlow nodes={nodes} edges={edges} nodeTypes={SharedNodeTypes} edgeTypes={SharedEdgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} fitView fitViewOptions={{ padding: 0.15 }} className="bg-[#050510]" nodesDraggable zoomOnScroll panOnDrag>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={SharedNodeTypes}
+          edgeTypes={SharedEdgeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          fitView
+          fitViewOptions={{ padding: 0.15 }}
+          className="bg-[#050510]"
+          nodesDraggable
+          zoomOnScroll
+          panOnDrag
+        >
           <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
         </ReactFlow>
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">Token Introspection</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            Token Introspection
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
             <span className="text-pink-400">Introspect Back-channel queries (Pink)</span>
@@ -227,23 +376,32 @@ export default function TokenIntrospectionLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Self-contained JWT tokens cannot be revoked instantly without complex distributed blacklists. <strong>Token Introspection (RFC 7662)</strong> solves this by using opaque reference tokens (random keys). The Resource Server cannot decode the key locally. Instead, on every request, it queries the <strong>Authorization Server</strong> back-channel, checking session states and retrieving scopes dynamically.
+          Self-contained JWT tokens cannot be revoked instantly without complex distributed
+          blacklists. <strong>Token Introspection (RFC 7662)</strong> solves this by using opaque
+          reference tokens (random keys). The Resource Server cannot decode the key locally.
+          Instead, on every request, it queries the <strong>Authorization Server</strong>{' '}
+          back-channel, checking session states and retrieving scopes dynamically.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select Token Status</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select Token Status
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'INTROSPECT_VALID', label: 'Active Token' },
-                { id: 'INTROSPECT_REVOKED', label: 'Revoked Token' }
+                { id: 'INTROSPECT_REVOKED', label: 'Revoked Token' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched reference token session state: "${tab === 'INTROSPECT_VALID' ? 'ACTIVE' : 'REVOKED/EXPIRED'}".`, 'system');
+                  addLog(
+                    `Switched reference token session state: "${tab === 'INTROSPECT_VALID' ? 'ACTIVE' : 'REVOKED/EXPIRED'}".`,
+                    'system'
+                  );
                   setVerificationResult('INIT');
                 }
               }}
@@ -251,9 +409,12 @@ export default function TokenIntrospectionLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Commit Operations</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Commit Operations
+            </h4>
             <p className="text-[11px] text-slate-400">
-              Trigger a write query. In Active Token mode, Okta confirms validity and transaction commits. In Revoked Token mode, the gatekeeper blocks the query at the API edge!
+              Trigger a write query. In Active Token mode, Okta confirms validity and transaction
+              commits. In Revoked Token mode, the gatekeeper blocks the query at the API edge!
             </p>
 
             <button
@@ -266,7 +427,9 @@ export default function TokenIntrospectionLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">Security Metrics</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              Security Metrics
+            </h4>
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-slate-500">Authorized Commits:</span>

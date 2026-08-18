@@ -3,31 +3,77 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Database, Play, RotateCcw, AlertTriangle, ShieldCheck, RefreshCw, Send, ArrowRight } from 'lucide-react';
+import {
+  Database,
+  Play,
+  RotateCcw,
+  AlertTriangle,
+  ShieldCheck,
+  RefreshCw,
+  Send,
+  ArrowRight,
+} from 'lucide-react';
 
 const initialNodes = [
-  { id: 'app', type: 'server', data: { label: 'Application Server', subLabel: 'Reading legacy schema', color: '#3b82f6' }, position: { x: 40, y: 190 } },
-  { id: 'migrator', type: 'proxy', data: { label: 'Flyway Migration Engine', subLabel: 'v1.0 Baseline', color: '#10b981', size: 95 }, position: { x: 230, y: 190 } },
-  { id: 'db', type: 'db', data: { label: 'PostgreSQL DB', subLabel: 'Columns: id, name, phone_legacy', color: '#eab308' }, position: { x: 440, y: 190 } }
+  {
+    id: 'app',
+    type: 'server',
+    data: { label: 'Application Server', subLabel: 'Reading legacy schema', color: '#3b82f6' },
+    position: { x: 40, y: 190 },
+  },
+  {
+    id: 'migrator',
+    type: 'proxy',
+    data: {
+      label: 'Flyway Migration Engine',
+      subLabel: 'v1.0 Baseline',
+      color: '#10b981',
+      size: 95,
+    },
+    position: { x: 230, y: 190 },
+  },
+  {
+    id: 'db',
+    type: 'db',
+    data: { label: 'PostgreSQL DB', subLabel: 'Columns: id, name, phone_legacy', color: '#eab308' },
+    position: { x: 440, y: 190 },
+  },
 ];
 
 const initialEdges = [
-  { id: 'e-a-m', source: 'app', target: 'migrator', type: 'packetEdge', data: { color: '#3b82f6', packets: [] } },
-  { id: 'e-m-d', source: 'migrator', target: 'db', type: 'packetEdge', data: { color: '#10b981', packets: [] } }
+  {
+    id: 'e-a-m',
+    source: 'app',
+    target: 'migrator',
+    type: 'packetEdge',
+    data: { color: '#3b82f6', packets: [] },
+  },
+  {
+    id: 'e-m-d',
+    source: 'migrator',
+    target: 'db',
+    type: 'packetEdge',
+    data: { color: '#10b981', packets: [] },
+  },
 ];
 
 export default function DbMigrationLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
+
   const [migrationPhase, setMigrationPhase] = useState('v1_INITIAL'); // 'v1_INITIAL' | 'v2_EXPAND' | 'v2_BACKFILL' | 'v2_CONTRACT'
   const [isRunning, setIsRunning] = useState(false);
-  
+
   // Table schema display helper
   const [tableColumns, setTableColumns] = useState(['id', 'name', 'phone_legacy']);
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Database Migration Schema Lab loaded. Database currently running v1.0 Baseline schema.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Database Migration Schema Lab loaded. Database currently running v1.0 Baseline schema.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -35,11 +81,14 @@ export default function DbMigrationLab() {
   const packetIdCounter = useRef(0);
 
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   const animate = useCallback(() => {
@@ -47,26 +96,26 @@ export default function DbMigrationLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += p.speed || 0.022;
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += p.speed || 0.022;
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -77,21 +126,26 @@ export default function DbMigrationLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.022) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-      setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Sync columns & labels based on phases
@@ -127,9 +181,9 @@ export default function DbMigrationLab() {
     setTableColumns(cols);
     updateNodeData('app', { subLabel: appText });
     updateNodeData('migrator', { subLabel: migratorText });
-    updateNodeData('db', { 
+    updateNodeData('db', {
       subLabel: `Columns: ${cols.join(', ')}`,
-      color: color
+      color: color,
     });
   }, [migrationPhase]);
 
@@ -142,22 +196,42 @@ export default function DbMigrationLab() {
     updateNodeData('app', { status: 'Preparing blue-green release...' });
 
     // Step 1: App -> Migrator
-    pushPacket('e-a-m', '#3b82f6', false, () => {
-      updateNodeData('migrator', { status: 'Executing ADD COLUMN...' });
-      addLog(`[Flyway Engine] Running migration v1.1_add_new_phone.sql. Adding 'phone_new' column as nullable.`, 'system');
+    pushPacket(
+      'e-a-m',
+      '#3b82f6',
+      false,
+      () => {
+        updateNodeData('migrator', { status: 'Executing ADD COLUMN...' });
+        addLog(
+          `[Flyway Engine] Running migration v1.1_add_new_phone.sql. Adding 'phone_new' column as nullable.`,
+          'system'
+        );
 
-      // Step 2: Migrator -> DB
-      pushPacket('e-m-d', '#10b981', false, () => {
-        setMigrationPhase('v2_EXPAND');
-        addLog(`[PostgreSQL DB] ALTER TABLE ADD COLUMN complete. Legacy columns preserved. Zero-locks.`, 'success');
+        // Step 2: Migrator -> DB
+        pushPacket(
+          'e-m-d',
+          '#10b981',
+          false,
+          () => {
+            setMigrationPhase('v2_EXPAND');
+            addLog(
+              `[PostgreSQL DB] ALTER TABLE ADD COLUMN complete. Legacy columns preserved. Zero-locks.`,
+              'success'
+            );
 
-        setTimeout(() => {
-          updateNodeData('migrator', { status: 'Idle' });
-          updateNodeData('app', { status: 'Idle' });
-          setIsRunning(false);
-        }, 600);
-      }, 'ALTER TABLE', 0.025);
-    }, 'MIGRATION_V1.1', 0.025);
+            setTimeout(() => {
+              updateNodeData('migrator', { status: 'Idle' });
+              updateNodeData('app', { status: 'Idle' });
+              setIsRunning(false);
+            }, 600);
+          },
+          'ALTER TABLE',
+          0.025
+        );
+      },
+      'MIGRATION_V1.1',
+      0.025
+    );
   };
 
   // Backfill step
@@ -170,15 +244,28 @@ export default function DbMigrationLab() {
     updateNodeData('migrator', { status: 'Backfilling records...' });
 
     // Background job packets crawling from migrator to DB
-    pushPacket('e-m-d', '#f59e0b', false, () => {
-      addLog(`[Background Job] copying 'phone_legacy' values into 'phone_new' in batch steps of 500 records.`, 'info');
+    pushPacket(
+      'e-m-d',
+      '#f59e0b',
+      false,
+      () => {
+        addLog(
+          `[Background Job] copying 'phone_legacy' values into 'phone_new' in batch steps of 500 records.`,
+          'info'
+        );
 
-      setTimeout(() => {
-        addLog(`[Background Job] Backfill task successful! All 10,000 legacy records copied.`, 'success');
-        updateNodeData('migrator', { status: 'Idle' });
-        setIsRunning(false);
-      }, 1200);
-    }, 'BATCH COPY', 0.025);
+        setTimeout(() => {
+          addLog(
+            `[Background Job] Backfill task successful! All 10,000 legacy records copied.`,
+            'success'
+          );
+          updateNodeData('migrator', { status: 'Idle' });
+          setIsRunning(false);
+        }, 1200);
+      },
+      'BATCH COPY',
+      0.025
+    );
   };
 
   // Contract step (Cleanup)
@@ -190,22 +277,42 @@ export default function DbMigrationLab() {
     updateNodeData('app', { status: 'Releasing v1.2 codebase...' });
 
     // App -> Migrator
-    pushPacket('e-a-m', '#3b82f6', false, () => {
-      updateNodeData('migrator', { status: 'Executing DROP COLUMN...' });
-      addLog(`[Flyway Engine] Running migration v1.2_drop_legacy_phone.sql. Dropping old column.`, 'system');
+    pushPacket(
+      'e-a-m',
+      '#3b82f6',
+      false,
+      () => {
+        updateNodeData('migrator', { status: 'Executing DROP COLUMN...' });
+        addLog(
+          `[Flyway Engine] Running migration v1.2_drop_legacy_phone.sql. Dropping old column.`,
+          'system'
+        );
 
-      // Migrator -> DB
-      pushPacket('e-m-d', '#10b981', false, () => {
-        setMigrationPhase('v2_CONTRACT');
-        addLog(`[PostgreSQL DB] ALTER TABLE DROP COLUMN 'phone_legacy' complete. Database clean.`, 'success');
+        // Migrator -> DB
+        pushPacket(
+          'e-m-d',
+          '#10b981',
+          false,
+          () => {
+            setMigrationPhase('v2_CONTRACT');
+            addLog(
+              `[PostgreSQL DB] ALTER TABLE DROP COLUMN 'phone_legacy' complete. Database clean.`,
+              'success'
+            );
 
-        setTimeout(() => {
-          updateNodeData('migrator', { status: 'Idle' });
-          updateNodeData('app', { status: 'Idle' });
-          setIsRunning(false);
-        }, 600);
-      }, 'DROP COLUMN', 0.025);
-    }, 'MIGRATION_V1.2', 0.025);
+            setTimeout(() => {
+              updateNodeData('migrator', { status: 'Idle' });
+              updateNodeData('app', { status: 'Idle' });
+              setIsRunning(false);
+            }, 600);
+          },
+          'DROP COLUMN',
+          0.025
+        );
+      },
+      'MIGRATION_V1.2',
+      0.025
+    );
   };
 
   // Rollback Action (If issue detected in Phase 1)
@@ -217,29 +324,46 @@ export default function DbMigrationLab() {
     updateNodeData('app', { status: 'Emergency Rollback...' });
 
     // App -> Migrator
-    pushPacket('e-a-m', '#ef4444', false, () => {
-      updateNodeData('migrator', { status: 'Rolling back v1.1...' });
-      addLog(`[Flyway Engine] Executing undo_v1.1_add_new_phone.sql schema rollback.`, 'system');
+    pushPacket(
+      'e-a-m',
+      '#ef4444',
+      false,
+      () => {
+        updateNodeData('migrator', { status: 'Rolling back v1.1...' });
+        addLog(`[Flyway Engine] Executing undo_v1.1_add_new_phone.sql schema rollback.`, 'system');
 
-      // Migrator -> DB
-      pushPacket('e-m-d', '#ef4444', false, () => {
-        setMigrationPhase('v1_INITIAL');
-        addLog(`[PostgreSQL DB] Rollback complete. Schema restored to v1.0 Baseline state.`, 'success');
+        // Migrator -> DB
+        pushPacket(
+          'e-m-d',
+          '#ef4444',
+          false,
+          () => {
+            setMigrationPhase('v1_INITIAL');
+            addLog(
+              `[PostgreSQL DB] Rollback complete. Schema restored to v1.0 Baseline state.`,
+              'success'
+            );
 
-        setTimeout(() => {
-          updateNodeData('migrator', { status: 'Idle' });
-          updateNodeData('app', { status: 'Idle' });
-          setIsRunning(false);
-        }, 600);
-      }, 'ROLLBACK', 0.025);
-    }, 'UNDO_MIGRATION', 0.025);
+            setTimeout(() => {
+              updateNodeData('migrator', { status: 'Idle' });
+              updateNodeData('app', { status: 'Idle' });
+              setIsRunning(false);
+            }, 600);
+          },
+          'ROLLBACK',
+          0.025
+        );
+      },
+      'UNDO_MIGRATION',
+      0.025
+    );
   };
 
   const handleReset = () => {
     packetsRef.current = [];
     setMigrationPhase('v1_INITIAL');
     setIsRunning(false);
-    addLog("Database Migration Schema Lab reset to v1.0 Baseline.", "system");
+    addLog('Database Migration Schema Lab reset to v1.0 Baseline.', 'system');
   };
 
   return (
@@ -268,11 +392,14 @@ export default function DbMigrationLab() {
           <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
             <Database size={12} /> Live DB Schema: "users" table
           </div>
-          
+
           <div className="bg-slate-950 p-2.5 rounded border border-slate-900 text-[10px] space-y-1">
             <span className="text-slate-500 block mb-1 font-mono">Active Database Columns:</span>
             {tableColumns.map((col, idx) => (
-              <div key={idx} className="flex justify-between bg-slate-900/80 p-1.5 rounded border border-slate-800 text-[10px] font-mono">
+              <div
+                key={idx}
+                className="flex justify-between bg-slate-900/80 p-1.5 rounded border border-slate-800 text-[10px] font-mono"
+              >
                 <span className="text-slate-300">Column [{idx + 1}]</span>
                 <span className="text-yellow-400 font-bold">{col}</span>
               </div>
@@ -291,22 +418,36 @@ export default function DbMigrationLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do we execute database refactoring (e.g. changing column types or splitting tables) in high-volume, zero-downtime environments? Direct ALTER queries trigger heavy write locks, causing outages.
-          <br /><br />
-          The industry-standard solution is the <strong>Expand and Contract Pattern (Parallel Run)</strong>:
-          <br /><br />
-          1. <strong>Expand (Schema v1.1):</strong> Add the new column (`phone_new`) as nullable. Deploy code v1.1 which writes to BOTH old and new columns, ensuring backward compatibility.
-          <br /><br />
-          2. <strong>Backfill:</strong> Run a background batch worker to safely copy legacy records to the new column without table locking.
-          <br /><br />
-          3. <strong>Contract (Schema v1.2):</strong> Once aligned, release code v1.2 which reads strictly from `phone_new`. Run a final database migration to DROP the old `phone_legacy` column, completing the zero-downtime lifecycle safely.
+          How do we execute database refactoring (e.g. changing column types or splitting tables) in
+          high-volume, zero-downtime environments? Direct ALTER queries trigger heavy write locks,
+          causing outages.
+          <br />
+          <br />
+          The industry-standard solution is the{' '}
+          <strong>Expand and Contract Pattern (Parallel Run)</strong>:
+          <br />
+          <br />
+          1. <strong>Expand (Schema v1.1):</strong> Add the new column (`phone_new`) as nullable.
+          Deploy code v1.1 which writes to BOTH old and new columns, ensuring backward
+          compatibility.
+          <br />
+          <br />
+          2. <strong>Backfill:</strong> Run a background batch worker to safely copy legacy records
+          to the new column without table locking.
+          <br />
+          <br />
+          3. <strong>Contract (Schema v1.2):</strong> Once aligned, release code v1.2 which reads
+          strictly from `phone_new`. Run a final database migration to DROP the old `phone_legacy`
+          column, completing the zero-downtime lifecycle safely.
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">1. Execute Rollforward Steps</h4>
-            
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              1. Execute Rollforward Steps
+            </h4>
+
             <div className="space-y-2">
               <button
                 onClick={triggerExpandStep}
@@ -335,9 +476,12 @@ export default function DbMigrationLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Emergency Rollback</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Emergency Rollback
+            </h4>
             <p className="text-[11px] text-slate-400 mb-1 leading-normal">
-              If an error is discovered immediately post-Expand phase, trigger an automated schema undo/rollback back to v1.0.
+              If an error is discovered immediately post-Expand phase, trigger an automated schema
+              undo/rollback back to v1.0.
             </p>
             <button
               onClick={triggerRollback}

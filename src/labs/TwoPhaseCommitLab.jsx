@@ -3,7 +3,16 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import { Send, Play, RefreshCw, Layers, Database, Server, HelpCircle, ShieldAlert } from 'lucide-react';
+import {
+  Send,
+  Play,
+  RefreshCw,
+  Layers,
+  Database,
+  Server,
+  HelpCircle,
+  ShieldAlert,
+} from 'lucide-react';
 
 export default function TwoPhaseCommitLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -19,7 +28,12 @@ export default function TwoPhaseCommitLab() {
   const [cohortBState, setCohortBState] = useState('INIT'); // 'INIT' | 'READY' | 'COMMITTED' | 'ABORTED'
 
   const [logs, setLogs] = useState([
-    { id: 'init', text: "Two-Phase Commit (2PC) protocol initialized. Coordinator waiting for distributed commits.", type: 'system', timestamp: new Date().toLocaleTimeString() }
+    {
+      id: 'init',
+      text: 'Two-Phase Commit (2PC) protocol initialized. Coordinator waiting for distributed commits.',
+      type: 'system',
+      timestamp: new Date().toLocaleTimeString(),
+    },
   ]);
 
   const packetsRef = useRef([]);
@@ -28,11 +42,14 @@ export default function TwoPhaseCommitLab() {
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
-    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setLogs(prev => [
-      { id: Date.now() + Math.random().toString(), text, type, timestamp },
-      ...prev
-    ].slice(0, 50));
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setLogs((prev) =>
+      [{ id: Date.now() + Math.random().toString(), text, type, timestamp }, ...prev].slice(0, 50)
+    );
   }, []);
 
   // Set packet state and update canvas
@@ -43,7 +60,7 @@ export default function TwoPhaseCommitLab() {
     for (let i = 0; i < packetsRef.current.length; i++) {
       const p = packetsRef.current[i];
       p.progress += p.speed || 0.025;
-      
+
       if (p.progress >= 1) {
         stateChanged = true;
         if (p.onComplete) {
@@ -61,9 +78,9 @@ export default function TwoPhaseCommitLab() {
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-      setEdges(eds => 
-        eds.map(edge => {
-          const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
           return { ...edge, data: { ...edge.data, packets: edgePackets } };
         })
       );
@@ -77,21 +94,26 @@ export default function TwoPhaseCommitLab() {
     return () => cancelAnimationFrame(requestRef.current);
   }, [animate]);
 
-  const pushPacket = useCallback((edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
-    packetsRef.current.push({
-      id: packetIdCounter.current++,
-      edgeId,
-      progress: 0,
-      color,
-      reverse,
-      onComplete,
-      label,
-      speed
-    });
-  }, []);
+  const pushPacket = useCallback(
+    (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
+      packetsRef.current.push({
+        id: packetIdCounter.current++,
+        edgeId,
+        progress: 0,
+        color,
+        reverse,
+        onComplete,
+        label,
+        speed,
+      });
+    },
+    []
+  );
 
   const updateNodeData = (nodeId, newData) => {
-    setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n));
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...newData } } : n))
+    );
   };
 
   // Synchronize React Flow nodes & edges
@@ -103,45 +125,73 @@ export default function TwoPhaseCommitLab() {
       {
         id: 'coordinator',
         type: 'proxy',
-        data: { 
-          label: '2PC Coordinator', 
-          subLabel: isCrashed ? 'CRASHED (Offline) ❌' : `State: [${coordinatorState}]`, 
-          color: isCrashed ? '#f43f5e' : '#10b981', 
-          size: 100, 
+        data: {
+          label: '2PC Coordinator',
+          subLabel: isCrashed ? 'CRASHED (Offline) ❌' : `State: [${coordinatorState}]`,
+          color: isCrashed ? '#f43f5e' : '#10b981',
+          size: 100,
           isCrashed: isCrashed,
-          isInteractive: true 
+          isInteractive: true,
         },
-        position: { x: 120, y: 190 }
+        position: { x: 120, y: 190 },
       },
       // Database Cohort Node A
       {
         id: 'cohort_a',
         type: 'db',
-        data: { 
-          label: 'Cohort DB Node A', 
-          subLabel: `State: [${cohortAState}] ${cohortAState === 'READY' ? '🔒 LOCKED' : ''}`, 
-          color: cohortAState === 'COMMITTED' ? '#10b981' : cohortAState === 'ABORTED' ? '#f43f5e' : cohortAState === 'READY' ? '#eab308' : '#3b82f6', 
-          isInteractive: true 
+        data: {
+          label: 'Cohort DB Node A',
+          subLabel: `State: [${cohortAState}] ${cohortAState === 'READY' ? '🔒 LOCKED' : ''}`,
+          color:
+            cohortAState === 'COMMITTED'
+              ? '#10b981'
+              : cohortAState === 'ABORTED'
+                ? '#f43f5e'
+                : cohortAState === 'READY'
+                  ? '#eab308'
+                  : '#3b82f6',
+          isInteractive: true,
         },
-        position: { x: 420, y: 80 }
+        position: { x: 420, y: 80 },
       },
       // Database Cohort Node B
       {
         id: 'cohort_b',
         type: 'db',
-        data: { 
-          label: 'Cohort DB Node B', 
-          subLabel: `State: [${cohortBState}] ${cohortBState === 'READY' ? '🔒 LOCKED' : ''}`, 
-          color: cohortBState === 'COMMITTED' ? '#10b981' : cohortBState === 'ABORTED' ? '#f43f5e' : cohortBState === 'READY' ? '#eab308' : '#3b82f6', 
-          isInteractive: true 
+        data: {
+          label: 'Cohort DB Node B',
+          subLabel: `State: [${cohortBState}] ${cohortBState === 'READY' ? '🔒 LOCKED' : ''}`,
+          color:
+            cohortBState === 'COMMITTED'
+              ? '#10b981'
+              : cohortBState === 'ABORTED'
+                ? '#f43f5e'
+                : cohortBState === 'READY'
+                  ? '#eab308'
+                  : '#3b82f6',
+          isInteractive: true,
         },
-        position: { x: 420, y: 300 }
-      }
+        position: { x: 420, y: 300 },
+      },
     ];
 
     const layoutEdges = [
-      { id: 'e-coord-cohorta', source: 'coordinator', target: 'cohort_a', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#10b981', packets: [] } },
-      { id: 'e-coord-cohortb', source: 'coordinator', target: 'cohort_b', type: 'packetEdge', style: { stroke: '#10b981' }, data: { color: '#10b981', packets: [] } }
+      {
+        id: 'e-coord-cohorta',
+        source: 'coordinator',
+        target: 'cohort_a',
+        type: 'packetEdge',
+        style: { stroke: '#10b981' },
+        data: { color: '#10b981', packets: [] },
+      },
+      {
+        id: 'e-coord-cohortb',
+        source: 'coordinator',
+        target: 'cohort_b',
+        type: 'packetEdge',
+        style: { stroke: '#10b981' },
+        data: { color: '#10b981', packets: [] },
+      },
     ];
 
     setNodes(layoutNodes);
@@ -153,92 +203,182 @@ export default function TwoPhaseCommitLab() {
     if (isRunning) return;
     setIsRunning(true);
 
-    addLog("[2PC Engine] Phase 1 initiated: Coordinator broadcasting PREPARE to Cohorts.", "system");
+    addLog(
+      '[2PC Engine] Phase 1 initiated: Coordinator broadcasting PREPARE to Cohorts.',
+      'system'
+    );
     setCoordinatorState('PREPARING');
 
     // Phase 1 Prepare: Coordinator -> Cohort A & B
-    pushPacket('e-coord-cohorta', '#10b981', false, () => {
-      setCohortAState('READY');
-      addLog("[Cohort A] Prepared: Locked ticket rows, saved transaction changes inside WAL on disk.", "success");
-    }, 'PREPARE');
+    pushPacket(
+      'e-coord-cohorta',
+      '#10b981',
+      false,
+      () => {
+        setCohortAState('READY');
+        addLog(
+          '[Cohort A] Prepared: Locked ticket rows, saved transaction changes inside WAL on disk.',
+          'success'
+        );
+      },
+      'PREPARE'
+    );
 
-    pushPacket('e-coord-cohortb', '#10b981', false, () => {
-      if (scenario === 'TWO_PC_ABORT') {
-        setCohortBState('ABORTED');
-        addLog("❌ [Cohort B] Abort: Unique index constraint violation. Cannot commit transaction.", "error");
-      } else {
-        setCohortBState('READY');
-        addLog("[Cohort B] Prepared: Locked ticket rows, saved changes inside WAL.", "success");
-      }
-    }, 'PREPARE');
+    pushPacket(
+      'e-coord-cohortb',
+      '#10b981',
+      false,
+      () => {
+        if (scenario === 'TWO_PC_ABORT') {
+          setCohortBState('ABORTED');
+          addLog(
+            '❌ [Cohort B] Abort: Unique index constraint violation. Cannot commit transaction.',
+            'error'
+          );
+        } else {
+          setCohortBState('READY');
+          addLog('[Cohort B] Prepared: Locked ticket rows, saved changes inside WAL.', 'success');
+        }
+      },
+      'PREPARE'
+    );
 
     // Await Cohorts voting responses back to coordinator
     setTimeout(() => {
       // Cohort A replies VOTE_COMMIT
-      pushPacket('e-coord-cohorta', '#10b981', true, () => {
-        addLog("[Coordinator] Received VOTE_COMMIT from Cohort A.", "system");
-      }, 'VOTE_COMMIT');
+      pushPacket(
+        'e-coord-cohorta',
+        '#10b981',
+        true,
+        () => {
+          addLog('[Coordinator] Received VOTE_COMMIT from Cohort A.', 'system');
+        },
+        'VOTE_COMMIT'
+      );
 
       // Cohort B replies VOTE_COMMIT / VOTE_ABORT
       const bColor = scenario === 'TWO_PC_ABORT' ? '#f43f5e' : '#10b981';
       const bVote = scenario === 'TWO_PC_ABORT' ? 'VOTE_ABORT' : 'VOTE_COMMIT';
 
-      pushPacket('e-coord-cohortb', bColor, true, () => {
-        addLog(`[Coordinator] Received ${bVote} from Cohort B. All votes collected.`, "system");
+      pushPacket(
+        'e-coord-cohortb',
+        bColor,
+        true,
+        () => {
+          addLog(`[Coordinator] Received ${bVote} from Cohort B. All votes collected.`, 'system');
 
-        if (scenario === 'TWO_PC_BLOCKING') {
-          // Coordinator Crash Blocking Scenario
-          setCoordinatorState('CRASHED');
-          addLog("💥 [2PC Engine] CRITICAL FAULT: Coordinator crashed immediately after collecting prepared votes, before broadcasting decision!", "error");
-          addLog("🔒 [Blocking Alert] Both Cohorts are left frozen in the READY state, holding database row locks indefinite because the coordinator is offline!", "error");
-          setIsRunning(false);
-          return;
-        }
+          if (scenario === 'TWO_PC_BLOCKING') {
+            // Coordinator Crash Blocking Scenario
+            setCoordinatorState('CRASHED');
+            addLog(
+              '💥 [2PC Engine] CRITICAL FAULT: Coordinator crashed immediately after collecting prepared votes, before broadcasting decision!',
+              'error'
+            );
+            addLog(
+              '🔒 [Blocking Alert] Both Cohorts are left frozen in the READY state, holding database row locks indefinite because the coordinator is offline!',
+              'error'
+            );
+            setIsRunning(false);
+            return;
+          }
 
-        // Phase 2: Final decision
-        if (scenario === 'TWO_PC_ABORT') {
-          addLog("[Coordinator] Phase 2 initiated: Consensus is ABORT. Broadcasting GLOBAL_ABORT.", "error");
-          setCoordinatorState('ABORTED');
+          // Phase 2: Final decision
+          if (scenario === 'TWO_PC_ABORT') {
+            addLog(
+              '[Coordinator] Phase 2 initiated: Consensus is ABORT. Broadcasting GLOBAL_ABORT.',
+              'error'
+            );
+            setCoordinatorState('ABORTED');
 
-          pushPacket('e-coord-cohorta', '#f43f5e', false, () => {
-            setCohortAState('ABORTED');
-            addLog("[Cohort A] Global Abort processed: Rolled back transaction modifications, released locked rows.", "success");
-          }, 'GLOBAL_ABORT');
+            pushPacket(
+              'e-coord-cohorta',
+              '#f43f5e',
+              false,
+              () => {
+                setCohortAState('ABORTED');
+                addLog(
+                  '[Cohort A] Global Abort processed: Rolled back transaction modifications, released locked rows.',
+                  'success'
+                );
+              },
+              'GLOBAL_ABORT'
+            );
 
-          pushPacket('e-coord-cohortb', '#f43f5e', false, () => {
-            setCohortBState('ABORTED');
-            addLog("[Cohort B] Local transaction aborted, cleaned transaction records.", "success");
-            
-            finish2PCCycle(false);
-          }, 'GLOBAL_ABORT');
-        } else {
-          // Success Happy path
-          addLog("[Coordinator] Phase 2 initiated: All cohorts prepared. Broadcasting GLOBAL_COMMIT.", "system");
-          setCoordinatorState('COMMITTED');
+            pushPacket(
+              'e-coord-cohortb',
+              '#f43f5e',
+              false,
+              () => {
+                setCohortBState('ABORTED');
+                addLog(
+                  '[Cohort B] Local transaction aborted, cleaned transaction records.',
+                  'success'
+                );
 
-          pushPacket('e-coord-cohorta', '#10b981', false, () => {
-            setCohortAState('COMMITTED');
-            addLog("[Cohort A] Global Commit processed: Written commit tag to disk, released locks.", "success");
-          }, 'GLOBAL_COMMIT');
+                finish2PCCycle(false);
+              },
+              'GLOBAL_ABORT'
+            );
+          } else {
+            // Success Happy path
+            addLog(
+              '[Coordinator] Phase 2 initiated: All cohorts prepared. Broadcasting GLOBAL_COMMIT.',
+              'system'
+            );
+            setCoordinatorState('COMMITTED');
 
-          pushPacket('e-coord-cohortb', '#10b981', false, () => {
-            setCohortBState('COMMITTED');
-            addLog("[Cohort B] Global Commit processed: Written commit tag, released locks.", "success");
-            
-            finish2PCCycle(true);
-          }, 'GLOBAL_COMMIT');
-        }
-      }, bVote);
+            pushPacket(
+              'e-coord-cohorta',
+              '#10b981',
+              false,
+              () => {
+                setCohortAState('COMMITTED');
+                addLog(
+                  '[Cohort A] Global Commit processed: Written commit tag to disk, released locks.',
+                  'success'
+                );
+              },
+              'GLOBAL_COMMIT'
+            );
+
+            pushPacket(
+              'e-coord-cohortb',
+              '#10b981',
+              false,
+              () => {
+                setCohortBState('COMMITTED');
+                addLog(
+                  '[Cohort B] Global Commit processed: Written commit tag, released locks.',
+                  'success'
+                );
+
+                finish2PCCycle(true);
+              },
+              'GLOBAL_COMMIT'
+            );
+          }
+        },
+        bVote
+      );
     }, 1800);
 
     const finish2PCCycle = (isSuccess) => {
       setTimeout(() => {
         // Return ACKs
         pushPacket('e-coord-cohorta', '#10b981', true);
-        pushPacket('e-coord-cohortb', '#10b981', true, () => {
-          addLog(`🎉 Two-Phase Commit transaction finished: ${isSuccess ? 'GLOBAL_COMMIT finalized' : 'GLOBAL_ABORT rolled back'} cleanly.`, 'success');
-          setIsRunning(false);
-        }, 'ACK');
+        pushPacket(
+          'e-coord-cohortb',
+          '#10b981',
+          true,
+          () => {
+            addLog(
+              `🎉 Two-Phase Commit transaction finished: ${isSuccess ? 'GLOBAL_COMMIT finalized' : 'GLOBAL_ABORT rolled back'} cleanly.`,
+              'success'
+            );
+            setIsRunning(false);
+          },
+          'ACK'
+        );
       }, 800);
     };
   };
@@ -249,7 +389,7 @@ export default function TwoPhaseCommitLab() {
     setCohortAState('INIT');
     setCohortBState('INIT');
     setIsRunning(false);
-    addLog("Two-Phase Commit simulation state reset.", "system");
+    addLog('Two-Phase Commit simulation state reset.', 'system');
   };
 
   return (
@@ -275,7 +415,9 @@ export default function TwoPhaseCommitLab() {
 
         {/* Dynamic visual overlay */}
         <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">2PC Diagnostics</div>
+          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+            2PC Diagnostics
+          </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#10b981] rounded-full inline-block" />
             <span className="text-slate-300">Cohort committed successfully</span>
@@ -301,24 +443,33 @@ export default function TwoPhaseCommitLab() {
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Sagas are eventually consistent, but some transactions require strict, immediate ACID consistency across multiple databases. The <strong>Two-Phase Commit (2PC) Protocol</strong> guarantees this. It operates in two phases: the <strong>Prepare Phase</strong> (cohorts vote and secure locks) and the <strong>Commit Phase</strong> (coordinator enforces global commit or rollback).
+          Sagas are eventually consistent, but some transactions require strict, immediate ACID
+          consistency across multiple databases. The{' '}
+          <strong>Two-Phase Commit (2PC) Protocol</strong> guarantees this. It operates in two
+          phases: the <strong>Prepare Phase</strong> (cohorts vote and secure locks) and the{' '}
+          <strong>Commit Phase</strong> (coordinator enforces global commit or rollback).
         </p>
 
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">1. Select 2PC Scenario</h4>
+            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              1. Select 2PC Scenario
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'TWO_PC_SUCCESS', label: 'Commit Success' },
                 { id: 'TWO_PC_ABORT', label: 'One Node Aborts' },
-                { id: 'TWO_PC_BLOCKING', label: 'Blocking Fail' }
+                { id: 'TWO_PC_BLOCKING', label: 'Blocking Fail' },
               ]}
               activeTab={scenario}
               onTabChange={(tab) => {
                 if (!isRunning) {
                   setScenario(tab);
-                  addLog(`Switched 2PC scenario to: ${tab === 'TWO_PC_SUCCESS' ? 'Atomic Success' : tab === 'TWO_PC_ABORT' ? 'One Node Aborted rollback' : 'Coordinator Crash Blocking vulnerability'}.`, 'system');
+                  addLog(
+                    `Switched 2PC scenario to: ${tab === 'TWO_PC_SUCCESS' ? 'Atomic Success' : tab === 'TWO_PC_ABORT' ? 'One Node Aborted rollback' : 'Coordinator Crash Blocking vulnerability'}.`,
+                    'system'
+                  );
                 }
               }}
             />
@@ -326,15 +477,21 @@ export default function TwoPhaseCommitLab() {
 
           {scenario === 'TWO_PC_BLOCKING' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-1">
-              <h4 className="font-bold text-xs text-rose-500 uppercase tracking-wide flex items-center gap-1.5"><ShieldAlert size={14} /> The Blocking Vulnerability</h4>
+              <h4 className="font-bold text-xs text-rose-500 uppercase tracking-wide flex items-center gap-1.5">
+                <ShieldAlert size={14} /> The Blocking Vulnerability
+              </h4>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                If the Coordinator crashes during the commit phase, cohorts cannot resolve the state autonomously because they lack information. They are stuck <strong>blocking</strong>, holding lock resources indefinitely!
+                If the Coordinator crashes during the commit phase, cohorts cannot resolve the state
+                autonomously because they lack information. They are stuck <strong>blocking</strong>
+                , holding lock resources indefinitely!
               </p>
             </div>
           )}
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">2. Commit Protocol Controls</h4>
+            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              2. Commit Protocol Controls
+            </h4>
             <button
               onClick={handleExecute2PC}
               disabled={isRunning || coordinatorState === 'CRASHED'}

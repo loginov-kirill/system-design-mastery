@@ -1,17 +1,18 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App.jsx'
-import { AppProvider } from './context/AppContext.jsx'
-import './index.css'
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App.jsx';
+import { AppProvider } from './context/AppContext.jsx';
+import './index.css';
 
 // Suppress benign ResizeObserver loop warnings in development to prevent Vite error overlay crashes
-window.addEventListener('error', e => {
+window.addEventListener('error', (e) => {
   if (
-    e.message === 'ResizeObserver loop completed with undelivered notifications.' || 
+    e.message === 'ResizeObserver loop completed with undelivered notifications.' ||
     e.message === 'ResizeObserver loop limit exceeded' ||
     e.message?.includes('ResizeObserver')
   ) {
-    const resizeObserverErr = document.getElementById('vite-error-overlay') || document.querySelector('vite-error-overlay');
+    const resizeObserverErr =
+      document.getElementById('vite-error-overlay') || document.querySelector('vite-error-overlay');
     if (resizeObserverErr) {
       resizeObserverErr.style.display = 'none';
     }
@@ -25,5 +26,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <AppProvider>
       <App />
     </AppProvider>
-  </React.StrictMode>,
-)
+  </React.StrictMode>
+);

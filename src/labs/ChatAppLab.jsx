@@ -5,37 +5,103 @@ import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import LabControlPanel from '../components/LabControlPanel';
 import { MessageSquare } from 'lucide-react';
 const initialNodes = [
-  { id: 'alice', type: 'client', data: { label: 'Alice', subLabel: 'User A', color: '#0ff' }, position: { x: 50, y: 100 } },
-  { id: 'bob', type: 'client', data: { label: 'Bob', subLabel: 'User B', color: '#a855f7' }, position: { x: 50, y: 300 } },
-  
-  { id: 'ws1', type: 'service', data: { label: 'WS Server 1', maxLoad: 100, load: 0, color: '#3b82f6' }, position: { x: 300, y: 100 } },
-  { id: 'ws2', type: 'service', data: { label: 'WS Server 2', maxLoad: 100, load: 0, color: '#3b82f6' }, position: { x: 300, y: 300 } },
-  
-  { id: 'redis', type: 'db', data: { label: 'Redis Pub/Sub', subLabel: 'Message Bus', color: '#ef4444' }, position: { x: 550, y: 200 } },
-  { id: 'db', type: 'db', data: { label: 'Database', subLabel: 'Chat History', color: '#eab308' }, position: { x: 550, y: 400 } },
+  {
+    id: 'alice',
+    type: 'client',
+    data: { label: 'Alice', subLabel: 'User A', color: '#0ff' },
+    position: { x: 50, y: 100 },
+  },
+  {
+    id: 'bob',
+    type: 'client',
+    data: { label: 'Bob', subLabel: 'User B', color: '#a855f7' },
+    position: { x: 50, y: 300 },
+  },
+
+  {
+    id: 'ws1',
+    type: 'service',
+    data: { label: 'WS Server 1', maxLoad: 100, load: 0, color: '#3b82f6' },
+    position: { x: 300, y: 100 },
+  },
+  {
+    id: 'ws2',
+    type: 'service',
+    data: { label: 'WS Server 2', maxLoad: 100, load: 0, color: '#3b82f6' },
+    position: { x: 300, y: 300 },
+  },
+
+  {
+    id: 'redis',
+    type: 'db',
+    data: { label: 'Redis Pub/Sub', subLabel: 'Message Bus', color: '#ef4444' },
+    position: { x: 550, y: 200 },
+  },
+  {
+    id: 'db',
+    type: 'db',
+    data: { label: 'Database', subLabel: 'Chat History', color: '#eab308' },
+    position: { x: 550, y: 400 },
+  },
 ];
 
 const initialEdges = [
   // Alice <-> WS1
-  { id: 'e-alice-ws1', source: 'alice', target: 'ws1', type: 'packetEdge', data: { color: '#0ff', packets: [] } },
-  
+  {
+    id: 'e-alice-ws1',
+    source: 'alice',
+    target: 'ws1',
+    type: 'packetEdge',
+    data: { color: '#0ff', packets: [] },
+  },
+
   // Bob <-> WS2
-  { id: 'e-bob-ws2', source: 'bob', target: 'ws2', type: 'packetEdge', data: { color: '#a855f7', packets: [] } },
-  
+  {
+    id: 'e-bob-ws2',
+    source: 'bob',
+    target: 'ws2',
+    type: 'packetEdge',
+    data: { color: '#a855f7', packets: [] },
+  },
+
   // WS Servers <-> Redis
-  { id: 'e-ws1-redis', source: 'ws1', target: 'redis', type: 'packetEdge', data: { color: '#ef4444', packets: [] } },
-  { id: 'e-ws2-redis', source: 'ws2', target: 'redis', type: 'packetEdge', data: { color: '#ef4444', packets: [] } },
-  
+  {
+    id: 'e-ws1-redis',
+    source: 'ws1',
+    target: 'redis',
+    type: 'packetEdge',
+    data: { color: '#ef4444', packets: [] },
+  },
+  {
+    id: 'e-ws2-redis',
+    source: 'ws2',
+    target: 'redis',
+    type: 'packetEdge',
+    data: { color: '#ef4444', packets: [] },
+  },
+
   // WS Servers -> DB
-  { id: 'e-ws1-db', source: 'ws1', target: 'db', type: 'packetEdge', data: { color: '#eab308', packets: [] } },
-  { id: 'e-ws2-db', source: 'ws2', target: 'db', type: 'packetEdge', data: { color: '#eab308', packets: [] } },
+  {
+    id: 'e-ws1-db',
+    source: 'ws1',
+    target: 'db',
+    type: 'packetEdge',
+    data: { color: '#eab308', packets: [] },
+  },
+  {
+    id: 'e-ws2-db',
+    source: 'ws2',
+    target: 'db',
+    type: 'packetEdge',
+    data: { color: '#eab308', packets: [] },
+  },
 ];
 
 export default function ChatAppLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  
-  const [activeStep, setActiveStep] = useState(0); 
+
+  const [activeStep, setActiveStep] = useState(0);
   const packetsRef = useRef([]);
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
@@ -46,26 +112,26 @@ export default function ChatAppLab() {
     const activePackets = [];
 
     for (let i = 0; i < packetsRef.current.length; i++) {
-        const p = packetsRef.current[i];
-        p.progress += 0.015; // Animation speed
-        
-        if (p.progress >= 1) {
-            stateChanged = true;
-            if (p.onComplete) p.onComplete();
-        } else {
-            activePackets.push(p);
-        }
+      const p = packetsRef.current[i];
+      p.progress += 0.015; // Animation speed
+
+      if (p.progress >= 1) {
+        stateChanged = true;
+        if (p.onComplete) p.onComplete();
+      } else {
+        activePackets.push(p);
+      }
     }
 
     packetsRef.current = activePackets;
 
     if (activePackets.length > 0 || stateChanged) {
-        setEdges(eds => 
-            eds.map(edge => {
-                const edgePackets = activePackets.filter(p => p.edgeId === edge.id);
-                return { ...edge, data: { ...edge.data, packets: edgePackets } };
-            })
-        );
+      setEdges((eds) =>
+        eds.map((edge) => {
+          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
+          return { ...edge, data: { ...edge.data, packets: edgePackets } };
+        })
+      );
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -83,26 +149,26 @@ export default function ChatAppLab() {
       progress: 0,
       color,
       reverse,
-      onComplete
+      onComplete,
     });
   };
 
   const simulateAliceToBob = () => {
     setActiveStep(1);
-    
+
     // 1. Alice -> WS1
     pushPacket('e-alice-ws1', '#0ff', false, () => {
       // 2. WS1 -> DB (Save Message)
       pushPacket('e-ws1-db', '#eab308');
-      
+
       // 3. WS1 -> Redis (Publish)
       pushPacket('e-ws1-redis', '#ef4444', false, () => {
         // 4. Redis -> WS2 (Subscribe / Route) - REVERSE
         pushPacket('e-ws2-redis', '#ef4444', true, () => {
-           // 5. WS2 -> Bob - REVERSE
-           pushPacket('e-bob-ws2', '#a855f7', true, () => {
-               setActiveStep(0);
-           });
+          // 5. WS2 -> Bob - REVERSE
+          pushPacket('e-bob-ws2', '#a855f7', true, () => {
+            setActiveStep(0);
+          });
         });
       });
     });
@@ -110,20 +176,20 @@ export default function ChatAppLab() {
 
   const simulateBobToAlice = () => {
     setActiveStep(2);
-    
+
     // 1. Bob -> WS2
     pushPacket('e-bob-ws2', '#a855f7', false, () => {
       // 2. WS2 -> DB (Save Message)
       pushPacket('e-ws2-db', '#eab308');
-      
+
       // 3. WS2 -> Redis (Publish)
       pushPacket('e-ws2-redis', '#ef4444', false, () => {
         // 4. Redis -> WS1 (Subscribe / Route) - REVERSE
         pushPacket('e-ws1-redis', '#ef4444', true, () => {
-           // 5. WS1 -> Alice - REVERSE
-           pushPacket('e-alice-ws1', '#0ff', true, () => {
-               setActiveStep(0);
-           });
+          // 5. WS1 -> Alice - REVERSE
+          pushPacket('e-alice-ws1', '#0ff', true, () => {
+            setActiveStep(0);
+          });
         });
       });
     });
@@ -131,7 +197,6 @@ export default function ChatAppLab() {
 
   return (
     <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden flex flex-col md:flex-row">
-      
       {/* Simulation Area */}
       <div className="flex-1 relative">
         <ReactFlow
@@ -151,56 +216,70 @@ export default function ChatAppLab() {
 
       {/* Control Panel */}
       <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-          <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-              <MessageSquare className="text-purple-400" size={24} /> Chat Application
-          </h2>
-          <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-black mb-4">
-              CONCEPT: REAL-TIME MESSAGING
-          </p>
+        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+          <MessageSquare className="text-purple-400" size={24} /> Chat Application
+        </h2>
+        <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-black mb-4">
+          CONCEPT: REAL-TIME MESSAGING
+        </p>
 
-          <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-            Real-time messaging architecture using WebSockets, Redis Pub/Sub for cross-server routing, and a Database for history.
-          </p>
+        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+          Real-time messaging architecture using WebSockets, Redis Pub/Sub for cross-server routing,
+          and a Database for history.
+        </p>
 
         <div className="space-y-6 flex-1">
-              {/* Alice -> Bob */}
-              <div className={`p-4 rounded-xl border transition-all ${activeStep === 1 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-[#0f172a]'}`}>
-                  <h4 className="font-bold text-white mb-2 flex items-center justify-between">
-                      <span className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 text-xs flex items-center justify-center">A</span>
-                        Alice sends msg
-                      </span>
-                  </h4>
-                  <p className="text-xs text-slate-400">Message goes to WS1. WS1 saves to DB and publishes to Redis. Redis routes it to WS2. WS2 pushes to Bob.</p>
-                  <button
-                    onClick={simulateAliceToBob}
-                    disabled={activeStep !== 0}
-                    className="mt-3 w-full bg-cyan-500/20 text-cyan-400 font-bold py-2 rounded border border-cyan-500/30 hover:bg-cyan-500/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    Send from Alice
-                  </button>
-              </div>
-
-              {/* Bob -> Alice */}
-              <div className={`p-4 rounded-xl border transition-all ${activeStep === 2 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-[#0f172a]'}`}>
-                  <h4 className="font-bold text-white mb-2 flex items-center justify-between">
-                      <span className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-xs flex items-center justify-center">B</span>
-                        Bob replies
-                      </span>
-                  </h4>
-                  <p className="text-xs text-slate-400">Message goes to WS2. WS2 saves to DB and publishes to Redis. Redis routes it to WS1. WS1 pushes to Alice.</p>
-                  <button
-                    onClick={simulateBobToAlice}
-                    disabled={activeStep !== 0}
-                    className="mt-3 w-full bg-purple-500/20 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    Reply from Bob
-                  </button>
-              </div>
+          {/* Alice -> Bob */}
+          <div
+            className={`p-4 rounded-xl border transition-all ${activeStep === 1 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-[#0f172a]'}`}
+          >
+            <h4 className="font-bold text-white mb-2 flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 text-xs flex items-center justify-center">
+                  A
+                </span>
+                Alice sends msg
+              </span>
+            </h4>
+            <p className="text-xs text-slate-400">
+              Message goes to WS1. WS1 saves to DB and publishes to Redis. Redis routes it to WS2.
+              WS2 pushes to Bob.
+            </p>
+            <button
+              onClick={simulateAliceToBob}
+              disabled={activeStep !== 0}
+              className="mt-3 w-full bg-cyan-500/20 text-cyan-400 font-bold py-2 rounded border border-cyan-500/30 hover:bg-cyan-500/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            >
+              Send from Alice
+            </button>
           </div>
-      </div>
 
+          {/* Bob -> Alice */}
+          <div
+            className={`p-4 rounded-xl border transition-all ${activeStep === 2 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-[#0f172a]'}`}
+          >
+            <h4 className="font-bold text-white mb-2 flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-xs flex items-center justify-center">
+                  B
+                </span>
+                Bob replies
+              </span>
+            </h4>
+            <p className="text-xs text-slate-400">
+              Message goes to WS2. WS2 saves to DB and publishes to Redis. Redis routes it to WS1.
+              WS1 pushes to Alice.
+            </p>
+            <button
+              onClick={simulateBobToAlice}
+              disabled={activeStep !== 0}
+              className="mt-3 w-full bg-purple-500/20 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            >
+              Reply from Bob
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
