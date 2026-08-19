@@ -24,6 +24,7 @@ export function initAnalytics() {
         fileDownloads: true,
       },
       autocapture: true,
+      minIdLength: 1,
     });
     isInitialized = true;
 
@@ -53,6 +54,28 @@ export function trackEvent(eventName, properties = {}) {
   } catch (error) {
     console.warn(`[Analytics] Failed to track event "${eventName}":`, error);
   }
+}
+
+/**
+ * Отправка события взаимодействия с интерактивной лабораторией.
+ */
+export function trackLabEvent(labName, action, metadata = {}) {
+  trackEvent('lab_interaction', {
+    lab_name: labName,
+    action,
+    ...metadata,
+  });
+}
+
+/**
+ * Отправка события поиска в палитре команд.
+ */
+export function trackSearch(query, resultCount = 0) {
+  if (!query || query.trim().length === 0) return;
+  trackEvent('search_performed', {
+    query,
+    result_count: resultCount,
+  });
 }
 
 /**
