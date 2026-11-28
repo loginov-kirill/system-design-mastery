@@ -1,51 +1,104 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { trackLabEvent } from '../lib/analytics';
 
-const AppContext = createContext();
+const AppContext = createContext(null);
+
+function safeReadArray(key) {
+  try {
+    const saved = localStorage.getItem(key);
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export function AppProvider({ children }) {
-  const [completedLabs, setCompletedLabs] = useState(() => {
-    const saved = localStorage.getItem('sysarch_completed_labs');
-    return saved ? JSON.parse(saved) : [];
+  const [completedLabs, setCompletedLabs] = useState(() => safeReadArray('sysarch_completed_labs'));
+  const [favoriteLabs, setFavoriteLabs] = useState(() => safeReadArray('sysarch_favorite_labs'));
+  const [lastVisitedLab, setLastVisitedLabState] = useState(() => {
+    try {
+      return localStorage.getItem('sysarch_last_lab') || null;
+    } catch {
+      return null;
+    }
   });
-
-  const [favoriteLabs, setFavoriteLabs] = useState(() => {
-    const saved = localStorage.getItem('sysarch_favorite_labs');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem('sysarch_completed_labs', JSON.stringify(completedLabs));
+    try {
+      localStorage.setItem('sysarch_completed_labs', JSON.stringify(completedLabs));
+    } catch {
+      // ignore storage quota errors
+    }
   }, [completedLabs]);
 
   useEffect(() => {
-    localStorage.setItem('sysarch_favorite_labs', JSON.stringify(favoriteLabs));
+    try {
+      localStorage.setItem('sysarch_favorite_labs', JSON.stringify(favoriteLabs));
+    } catch {
+      // ignore storage quota errors
+    }
   }, [favoriteLabs]);
 
-  const markLabCompleted = (path) => {
-    if (!completedLabs.includes(path)) {
-      setCompletedLabs([...completedLabs, path]);
+  const setLastVisitedLab = useCallback((path) => {
+    if (!path || !path.startsWith('/learn/')) return;
+    setLastVisitedLabState(path);
+    try {
+      localStorage.setItem('sysarch_last_lab', path);
+    } catch {
+      // ignore storage quota errors
     }
-  };
+  }, []);
 
-  const isLabCompleted = (path) => completedLabs.includes(path);
+  const markLabCompleted = useCallback((path) => {
+    setCompletedLabs((prev) => {
+      if (prev.includes(path)) return prev;
+      trackLabEvent(path, 'lab_completed');
+      return [...prev, path];
+    });
+  }, []);
 
-  const toggleFavoriteLab = (path) => {
-    setFavoriteLabs((prev) =>
-      prev.includes(path) ? prev.filter((p) => p !== path) : [...prev, path]
-    );
-  };
+  const toggleLabCompleted = useCallback((path) => {
+    setCompletedLabs((prev) => {
+      const exists = prev.includes(path);
+      trackLabEvent(path, exists ? 'lab_uncompleted' : 'lab_completed');
+      return exists ? prev.filter((p) => p !== path) : [...prev, path];
+    });
+  }, []);
 
-  const isLabFavorite = (path) => favoriteLabs.includes(path);
+  const isLabCompleted = useCallback((path) => completedLabs.includes(path), [completedLabs]);
+
+  const toggleFavoriteLab = useCallback((path) => {
+    setFavoriteLabs((prev) => {
+      const exists = prev.includes(path);
+      trackLabEvent(path, exists ? 'lab_unfavorited' : 'lab_favorited');
+      return exists ? prev.filter((p) => p !== path) : [...prev, path];
+    });
+  }, []);
+
+  const isLabFavorite = useCallback((path) => favoriteLabs.includes(path), [favoriteLabs]);
+
+  const openCommandPalette = useCallback(() => setIsCommandPaletteOpen(true), []);
+  const closeCommandPalette = useCallback(() => setIsCommandPaletteOpen(false), []);
+  const toggleCommandPalette = useCallback(() => setIsCommandPaletteOpen((prev) => !prev), []);
 
   return (
     <AppContext.Provider
       value={{
         completedLabs,
         markLabCompleted,
+        toggleLabCompleted,
         isLabCompleted,
         favoriteLabs,
         toggleFavoriteLab,
         isLabFavorite,
+        lastVisitedLab,
+        setLastVisitedLab,
+        isCommandPaletteOpen,
+        openCommandPalette,
+        closeCommandPalette,
+        toggleCommandPalette,
       }}
     >
       {children}

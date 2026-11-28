@@ -1,12 +1,49 @@
-import { useState, useMemo } from 'react';
-import { NavLink } from 'react-router-dom';
-import { X, CheckCircle2, Search, Home as HomeIcon, Edit3, Star } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import {
+  X,
+  CheckCircle2,
+  Search,
+  Home as HomeIcon,
+  Edit3,
+  Star,
+  ChevronDown,
+  ChevronRight,
+  Trophy,
+} from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { topics } from './topics';
 
-export default function Sidebar({ isOpen, closeSidebar }) {
+export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true }) {
   const { isLabCompleted, favoriteLabs } = useAppContext();
+  const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
+
+  const activeCategoryName = useMemo(() => {
+    const match = topics.find((topic) =>
+      topic.items.some((item) => item.path === location.pathname)
+    );
+    return match ? match.category : '1. Foundations';
+  }, [location.pathname]);
+
+  const [expandedCategories, setExpandedCategories] = useState(() => ({
+    '1. Foundations': true,
+    [activeCategoryName]: true,
+  }));
+
+  // Auto-expand category containing the currently active lab
+  useEffect(() => {
+    setExpandedCategories((prev) =>
+      prev[activeCategoryName] ? prev : { ...prev, [activeCategoryName]: true }
+    );
+  }, [activeCategoryName]);
+
+  const toggleCategory = (categoryName) => {
+    setExpandedCategories((prev) => ({
+      ...prev,
+      [categoryName]: !prev[categoryName],
+    }));
+  };
 
   const filteredTopics = useMemo(() => {
     if (!searchQuery.trim()) return topics;
@@ -14,9 +51,7 @@ export default function Sidebar({ isOpen, closeSidebar }) {
     const query = searchQuery.toLowerCase().trim();
     return topics
       .map((topic) => {
-        // Filter items within this topic
         const filteredItems = topic.items.filter((item) => item.name.toLowerCase().includes(query));
-        // If the category itself matches the query, keep all its items
         const isCategoryMatch = topic.category.toLowerCase().includes(query);
         const finalItems = isCategoryMatch ? topic.items : filteredItems;
 
@@ -43,7 +78,6 @@ export default function Sidebar({ isOpen, closeSidebar }) {
     });
     if (items.length === 0) return null;
 
-    // Apply search filter to favorites too
     const filteredItems = searchQuery.trim()
       ? items.filter((item) => item.name.toLowerCase().includes(searchQuery.toLowerCase().trim()))
       : items;
@@ -57,6 +91,8 @@ export default function Sidebar({ isOpen, closeSidebar }) {
     };
   }, [favoriteLabs, searchQuery]);
 
+  const isSearching = searchQuery.trim().length > 0;
+
   return (
     <>
       {/* Mobile Overlay Backdrop */}
@@ -68,58 +104,101 @@ export default function Sidebar({ isOpen, closeSidebar }) {
       )}
 
       <aside
-        className={`absolute top-0 left-0 h-full md:relative z-40 w-64 md:w-72 border-r border-cyan-500/20 bg-gradient-to-b from-[#0d1424]/80 via-[#070b15]/70 to-[#090e1c]/80 backdrop-blur-md flex flex-col overflow-y-auto custom-scrollbar transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0 shadow-[10px_0_30px_rgba(0,0,0,0.5)]' : 'max-md:-translate-x-full'} md:translate-x-0 md:shadow-none relative`}
+        aria-label="Course Curriculum"
+        className={`absolute top-0 left-0 h-full z-40 w-72 shrink-0 border-r border-cyan-500/20 bg-gradient-to-b from-[#0d1424]/95 via-[#070b15]/95 to-[#090e1c]/95 backdrop-blur-md flex flex-col overflow-y-auto custom-scrollbar transition-transform duration-300 ease-in-out ${
+          isOpen ? 'translate-x-0 shadow-[10px_0_30px_rgba(0,0,0,0.6)]' : '-translate-x-full'
+        } ${desktopVisible ? 'md:static md:translate-x-0 md:shadow-none' : 'md:hidden'}`}
       >
-        {/* Soft Ambient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 via-transparent to-indigo-500/5 pointer-events-none" />
-        <div className="p-5 md:p-6 pb-20 relative z-10">
-          <div className="flex justify-between items-center mb-6 md:hidden">
-            <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest">
+        <div className="p-5 pb-20 relative z-10">
+          {/* Mobile Header */}
+          <div className="flex justify-between items-center mb-5 md:hidden">
+            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">
               Navigation
             </h3>
             <button
+              type="button"
               onClick={closeSidebar}
+              aria-label="Close navigation"
               className="text-slate-400 hover:text-white cursor-pointer p-1 -mr-1 rounded-md hover:bg-white/5"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Mobile Main Navigation */}
-          <div className="flex flex-col gap-2 mb-8 md:hidden">
+          {/* Quick Links (Home, Whiteboard, Challenges) */}
+          <div className="flex flex-col gap-1.5 mb-6 pb-5 border-b border-slate-800/80">
             <NavLink
               to="/"
+              end
               onClick={closeSidebar}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-all font-bold ${isActive ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shadow-[0_0_15px_rgba(0,255,255,0.15)]' : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'}`
+                `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all font-semibold ${
+                  isActive
+                    ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/25'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                }`
               }
             >
-              <HomeIcon className="w-4 h-4" />
-              <span>Home</span>
+              <HomeIcon className="w-4 h-4 shrink-0" />
+              <span>All Modules (Home)</span>
+            </NavLink>
+
+            <NavLink
+              to="/whiteboard"
+              onClick={closeSidebar}
+              className={({ isActive }) =>
+                `flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs transition-all font-semibold ${
+                  isActive
+                    ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/25'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                }`
+              }
+            >
+              <span className="flex items-center gap-2.5">
+                <Edit3 className="w-4 h-4 shrink-0 text-cyan-400" />
+                <span>Whiteboard</span>
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono">
+                Sandbox
+              </span>
+            </NavLink>
+
+            <NavLink
+              to="/learn/challenge-spof"
+              onClick={closeSidebar}
+              className={({ isActive }) =>
+                `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all font-semibold md:hidden ${
+                  isActive
+                    ? 'bg-amber-500/10 text-amber-300 border border-amber-500/25'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                }`
+              }
+            >
+              <Trophy className="w-4 h-4 shrink-0 text-amber-400" />
+              <span>Challenges</span>
             </NavLink>
           </div>
 
-          <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-6 hidden md:block">
-            Course Curriculum
-          </h3>
-          <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-6 md:hidden">
+          <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
             Course Curriculum
           </h3>
 
           {/* Sidebar Search Input */}
-          <div className="relative mb-6">
+          <div className="relative mb-5">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search curriculum..."
-              className="w-full pl-9 pr-8 py-2 bg-black/40 border border-slate-800/80 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
+              aria-label="Search curriculum"
+              className="w-full pl-9 pr-12 py-2 bg-black/40 border border-slate-800/80 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-[10px] bg-slate-800/60 hover:bg-slate-700/80 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-[10px] bg-slate-800/80 hover:bg-slate-700 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider cursor-pointer"
               >
                 Clear
               </button>
@@ -127,18 +206,22 @@ export default function Sidebar({ isOpen, closeSidebar }) {
           </div>
 
           {filteredTopics.length > 0 || favoriteTopics ? (
-            <div className="space-y-8">
+            <div className="space-y-4">
               {favoriteTopics && (
-                <div>
-                  <div className="flex items-center gap-2 text-amber-400 font-bold text-[13px] tracking-wide mb-3 uppercase">
+                <div className="pb-2 border-b border-amber-500/15">
+                  <div className="flex items-center gap-2 text-amber-400 font-bold text-xs tracking-wide mb-2 uppercase">
                     {favoriteTopics.icon}
                     <span>{favoriteTopics.category}</span>
+                    <span className="ml-auto text-[11px] font-mono text-amber-400/70">
+                      {favoriteTopics.items.length}
+                    </span>
                   </div>
-                  <ul className="space-y-1 border-l border-amber-500/20 ml-2 pl-4">
+                  <ul className="space-y-1 border-l border-amber-500/20 ml-2 pl-3">
                     {favoriteTopics.items.map((item, i) => (
                       <li key={`fav-${i}`}>
                         <NavLink
                           to={item.path}
+                          onClick={closeSidebar}
                           className={({ isActive }) =>
                             `flex items-center justify-between py-1.5 text-[13px] transition-all ${
                               isActive
@@ -158,49 +241,80 @@ export default function Sidebar({ isOpen, closeSidebar }) {
                 </div>
               )}
 
-              {filteredTopics.map((module, idx) => (
-                <div key={idx}>
-                  <div className="flex items-center gap-2 text-white font-bold text-[13px] tracking-wide mb-3 uppercase">
-                    {module.icon}
-                    <span>{module.category}</span>
-                  </div>
-                  <ul className="space-y-1 border-l border-slate-800 ml-2 pl-4">
-                    {module.items.map((item, i) => (
-                      <li key={i}>
-                        {item.disabled ? (
-                          <span className="flex items-center py-1.5 text-[13px] text-slate-600 cursor-not-allowed">
-                            <span className="truncate">{item.name}</span>
-                            <span className="ml-2 text-[9px] bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">
-                              Soon
-                            </span>
-                          </span>
-                        ) : (
-                          <NavLink
-                            to={item.path}
-                            className={({ isActive }) =>
-                              `flex items-center justify-between py-1.5 text-[13px] transition-all ${
-                                isActive
-                                  ? 'text-cyan-400 font-bold'
-                                  : 'text-slate-400 hover:text-white'
-                              }`
-                            }
-                          >
-                            <span className="truncate pr-2">{item.name}</span>
-                            {isLabCompleted(item.path) && (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              {filteredTopics.map((module) => {
+                const isExpanded = isSearching || Boolean(expandedCategories[module.category]);
+                const completedInModule = module.items.filter((it) =>
+                  isLabCompleted(it.path)
+                ).length;
+
+                return (
+                  <div key={module.category}>
+                    <button
+                      type="button"
+                      onClick={() => toggleCategory(module.category)}
+                      aria-expanded={isExpanded}
+                      className="w-full flex items-center gap-2 text-left text-slate-200 hover:text-white font-bold text-[12px] tracking-wide py-1.5 uppercase cursor-pointer group"
+                    >
+                      {isExpanded ? (
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 shrink-0" />
+                      ) : (
+                        <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 shrink-0" />
+                      )}
+                      <span className="shrink-0">{module.icon}</span>
+                      <span className="truncate flex-1">{module.category}</span>
+                      <span
+                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
+                          completedInModule === module.items.length && module.items.length > 0
+                            ? 'bg-emerald-500/15 text-emerald-400'
+                            : 'bg-slate-800/80 text-slate-400'
+                        }`}
+                      >
+                        {completedInModule}/{module.items.length}
+                      </span>
+                    </button>
+
+                    {isExpanded && (
+                      <ul className="space-y-0.5 border-l border-slate-800 ml-3 pl-3 mt-1 mb-2">
+                        {module.items.map((item) => (
+                          <li key={item.path}>
+                            {item.disabled ? (
+                              <span className="flex items-center py-1.5 text-[13px] text-slate-600 cursor-not-allowed">
+                                <span className="truncate">{item.name}</span>
+                                <span className="ml-2 text-[10px] bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">
+                                  Soon
+                                </span>
+                              </span>
+                            ) : (
+                              <NavLink
+                                to={item.path}
+                                onClick={closeSidebar}
+                                className={({ isActive }) =>
+                                  `flex items-center justify-between py-1.5 px-2 -ml-2 rounded-md text-[13px] transition-all ${
+                                    isActive
+                                      ? 'bg-cyan-500/10 text-cyan-400 font-bold'
+                                      : 'text-slate-400 hover:text-white hover:bg-white/5'
+                                  }`
+                                }
+                              >
+                                <span className="truncate pr-2">{item.name}</span>
+                                {isLabCompleted(item.path) && (
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                                )}
+                              </NavLink>
                             )}
-                          </NavLink>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="py-8 text-center bg-[#0a0f1e]/20 border border-dashed border-slate-800/60 rounded-xl">
               <p className="text-slate-500 text-xs font-mono">No matching labs found</p>
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
                 className="mt-2 text-cyan-400 hover:text-cyan-300 font-bold text-xs underline cursor-pointer"
               >

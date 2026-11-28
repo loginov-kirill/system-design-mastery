@@ -1,11 +1,12 @@
 {
   "type": "module",
-  "name": "react_flow_demo",
-  "version": "1.0.0",
+  "name": "systemblocks",
+  "version": "1.1.0",
   "main": "index.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/generate-sitemap.mjs && vite build",
+    "sitemap": "node scripts/generate-sitemap.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "lint": "eslint src/components/ src/hooks/ src/pages/",

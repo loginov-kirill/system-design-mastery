@@ -47,23 +47,24 @@ export const TerminalLog = ({ logs, onClear, maxH = 'h-40' }) => {
 
   return (
     <div className="bg-[#050510]/95 border border-slate-800 rounded-lg p-3 space-y-1.5">
-      <div className="text-slate-500 font-bold text-[10px] uppercase tracking-wider flex justify-between items-center border-b border-slate-900 pb-1.5 mb-1.5 font-mono">
-        <span className="flex items-center gap-1">
-          <TerminalSquare size={12} className="text-slate-400" /> Event Logger Terminal
+      <div className="text-slate-400 font-bold text-[11px] uppercase tracking-wider flex justify-between items-center border-b border-slate-900 pb-1.5 mb-1.5 font-mono">
+        <span className="flex items-center gap-1.5">
+          <TerminalSquare size={13} className="text-cyan-400" /> Event Logger Terminal
         </span>
         {onClear && (
           <button
+            type="button"
             onClick={onClear}
-            className="text-slate-600 hover:text-slate-400 cursor-pointer text-[9px] uppercase hover:underline flex items-center gap-1"
+            className="text-slate-400 hover:text-white cursor-pointer text-[11px] uppercase hover:underline flex items-center gap-1"
           >
-            <XCircle size={10} /> Clear
+            <XCircle size={12} /> Clear
           </button>
         )}
       </div>
 
       <div
         ref={containerRef}
-        className={`overflow-y-auto font-mono text-[10px] leading-relaxed flex flex-col gap-1.5 custom-scrollbar ${maxH}`}
+        className={`overflow-y-auto font-mono text-xs leading-relaxed flex flex-col gap-1.5 custom-scrollbar ${maxH}`}
       >
         {logs.length === 0 ? (
           <div className="text-slate-600 italic">

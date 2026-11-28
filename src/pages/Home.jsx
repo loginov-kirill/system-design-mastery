@@ -1,18 +1,85 @@
-/* eslint-disable no-unused-vars */
-import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-
-import { Search, SlidersHorizontal, Star } from 'lucide-react';
-import { categories, labsData } from '../data/labsData';
+import { useState, useMemo, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  Search,
+  SlidersHorizontal,
+  Star,
+  CheckCircle2,
+  Edit3,
+  ArrowRight,
+  Sparkles,
+  Server,
+  Database,
+  Brain,
+  Trophy,
+  Play,
+} from 'lucide-react';
+import { categories, labsData, getLabMetaByPath } from '../data/labsData';
 import { useAppContext } from '../context/AppContext';
+import { trackSearch } from '../lib/analytics';
+
+const LEARNING_TRACKS = [
+  {
+    title: 'Backend Foundations',
+    desc: 'DNS, Client-Server, Load Balancers, Caching & CDN.',
+    category: 'Foundations',
+    startPath: '/learn/dns',
+    icon: <Server className="w-5 h-5 text-cyan-400" />,
+    accent: 'border-cyan-500/25 hover:border-cyan-400/50 from-cyan-500/10 to-transparent',
+  },
+  {
+    title: 'Distributed Data & Resilience',
+    desc: 'CAP Theorem, Replication, Sharding, Raft & Circuit Breakers.',
+    category: 'Data & Storage',
+    startPath: '/learn/cap-theorem',
+    icon: <Database className="w-5 h-5 text-purple-400" />,
+    accent: 'border-purple-500/25 hover:border-purple-400/50 from-purple-500/10 to-transparent',
+  },
+  {
+    title: 'AI Systems Engineering',
+    desc: 'RAG Pipelines, Hybrid Search, MoE, Guardrails & Multi-Agent Debate.',
+    category: 'AI Engineering',
+    startPath: '/learn/rag-pipeline',
+    icon: <Brain className="w-5 h-5 text-emerald-400" />,
+    accent: 'border-emerald-500/25 hover:border-emerald-400/50 from-emerald-500/10 to-transparent',
+  },
+  {
+    title: 'Sandbox & Challenges',
+    desc: 'Build architectures from scratch and fix production SPOFs.',
+    category: 'Challenges',
+    startPath: '/whiteboard',
+    icon: <Trophy className="w-5 h-5 text-amber-400" />,
+    accent: 'border-amber-500/25 hover:border-amber-400/50 from-amber-500/10 to-transparent',
+  },
+];
 
 export default function Home() {
-  const { isLabFavorite, toggleFavoriteLab } = useAppContext();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [visibleCount, setVisibleCount] = useState(8);
+  const { isLabFavorite, toggleFavoriteLab, isLabCompleted, completedLabs, lastVisitedLab } =
+    useAppContext();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  // Filter and search logic
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
+  const [selectedCategory, setSelectedCategory] = useState(
+    () => searchParams.get('category') || 'All'
+  );
+  const [visibleCount, setVisibleCount] = useState(12);
+
+  // Sync filters to URL params so Back navigation restores filter state
+  useEffect(() => {
+    const next = new URLSearchParams();
+    if (selectedCategory && selectedCategory !== 'All') next.set('category', selectedCategory);
+    if (searchQuery.trim()) next.set('q', searchQuery.trim());
+    setSearchParams(next, { replace: true });
+  }, [selectedCategory, searchQuery, setSearchParams]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { All: labsData.length };
+    labsData.forEach((lab) => {
+      counts[lab.category] = (counts[lab.category] || 0) + 1;
+    });
+    return counts;
+  }, []);
+
   const filteredLabs = useMemo(() => {
     return labsData.filter((lab) => {
       const matchesCategory = selectedCategory === 'All' || lab.category === selectedCategory;
@@ -29,54 +96,126 @@ export default function Home() {
     });
   }, [searchQuery, selectedCategory]);
 
+  // Debounced search telemetry
+  useEffect(() => {
+    if (!searchQuery.trim()) return;
+    const timer = setTimeout(() => {
+      trackSearch(searchQuery.trim(), filteredLabs.length);
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [searchQuery, filteredLabs.length]);
+
+  const lastLabMeta = lastVisitedLab ? getLabMetaByPath(lastVisitedLab) : null;
+  const progressPercent = Math.round((completedLabs.length / Math.max(labsData.length, 1)) * 100);
+
   return (
     <div className="h-full overflow-y-auto w-full bg-transparent relative custom-scrollbar">
       {/* Background Grid Pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20 pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto px-6 pt-24 pb-20 relative z-10">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-14 md:pt-20 pb-24 relative z-10">
         {/* Hero Section */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold tracking-widest uppercase mb-6">
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 text-xs font-semibold tracking-widest uppercase mb-6">
             <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-            Interactive Learning Platform
+            {labsData.length} Live Interactive Simulations + Sandbox
           </div>
 
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white tracking-tighter mb-6 leading-tight">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white tracking-tighter mb-6 leading-[1.08]">
             Master System Design <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
               Visually.
             </span>
           </h1>
 
-          <p className="text-lg md:text-xl text-slate-400 mb-10 leading-relaxed">
-            Stop reading boring text walls. Understand complex backend architectures by playing with
-            live, interactive simulations right in your browser.
+          <p className="text-base sm:text-lg md:text-xl text-slate-400 mb-9 leading-relaxed">
+            Stop reading boring text walls. Understand distributed systems, databases, consensus,
+            and AI architectures by playing with live simulations right in your browser.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Link
-              to="/learn/dns"
-              className="bg-cyan-500 hover:bg-cyan-400 text-black px-8 py-4 rounded-lg font-bold text-lg transition-all shadow-[0_0_20px_rgba(0,255,255,0.3)] hover:shadow-[0_0_30px_rgba(0,255,255,0.5)] w-full sm:w-auto text-center"
+              to={lastLabMeta ? lastLabMeta.link : '/learn/dns'}
+              className="bg-cyan-500 hover:bg-cyan-400 text-black px-7 py-3.5 rounded-xl font-bold text-base transition-all shadow-[0_0_24px_rgba(0,255,255,0.3)] hover:shadow-[0_0_32px_rgba(0,255,255,0.5)] w-full sm:w-auto text-center flex items-center justify-center gap-2"
             >
-              Start First Lab
+              <Play className="w-4 h-4 fill-current" />
+              <span>{lastLabMeta ? `Continue: ${lastLabMeta.title}` : 'Start First Lab'}</span>
             </Link>
+
+            <Link
+              to="/whiteboard"
+              className="bg-[#0f172a]/90 hover:bg-[#1e293b] text-cyan-300 border border-cyan-500/35 hover:border-cyan-400/60 px-7 py-3.5 rounded-xl font-bold text-base transition-all w-full sm:w-auto text-center flex items-center justify-center gap-2"
+            >
+              <Edit3 className="w-4 h-4" />
+              <span>Open Whiteboard</span>
+            </Link>
+
             <a
               href="#curriculum"
-              className="bg-[#0f172a] hover:bg-[#1e293b] text-white border border-slate-700 px-8 py-4 rounded-lg font-bold text-lg transition-all w-full sm:w-auto text-center"
+              className="bg-white/5 hover:bg-white/10 text-slate-200 border border-slate-700/80 px-7 py-3.5 rounded-xl font-semibold text-base transition-all w-full sm:w-auto text-center"
             >
-              Explore curriculum
+              Browse All {labsData.length}
             </a>
           </div>
         </div>
 
+        {/* Progress Bar (when user has started learning) */}
+        {completedLabs.length > 0 && (
+          <div className="max-w-3xl mx-auto mb-12 p-4 rounded-2xl bg-[#0a0f1e]/80 border border-emerald-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-sm font-bold text-white">
+                  Your Progress: {completedLabs.length} / {labsData.length} Labs Mastered
+                </div>
+                <div className="text-xs text-slate-400">{progressPercent}% of full curriculum</div>
+              </div>
+            </div>
+            <div className="w-full sm:w-48 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500"
+                style={{ width: `${Math.max(progressPercent, 3)}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Curated Learning Tracks */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
+          {LEARNING_TRACKS.map((track) => (
+            <Link
+              key={track.title}
+              to={track.startPath}
+              className={`group p-5 rounded-2xl bg-gradient-to-br ${track.accent} bg-[#0a0f1e]/70 border transition-all hover:-translate-y-0.5 flex flex-col justify-between`}
+            >
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-9 h-9 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center">
+                    {track.icon}
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all" />
+                </div>
+                <h3 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors mb-1">
+                  {track.title}
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed">{track.desc}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+
         {/* Labs Grid */}
-        <div id="curriculum" className="mt-20 scroll-mt-24">
-          <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-slate-800 pb-6">
+        <div id="curriculum" className="scroll-mt-20">
+          <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between border-b border-slate-800 pb-6">
             <div>
-              <h2 className="text-3xl font-black text-white tracking-tight">Interactive Modules</h2>
-              <p className="text-slate-500 mt-2">
-                Pick a topic to start simulating. ({filteredLabs.length} modules found)
+              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                Interactive Modules
+              </h2>
+              <p className="text-slate-400 text-sm mt-1.5">
+                Pick a topic to start simulating. ({filteredLabs.length} of {labsData.length}{' '}
+                modules)
               </p>
             </div>
 
@@ -88,18 +227,20 @@ export default function Home() {
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
-                  setVisibleCount(8);
+                  setVisibleCount(12);
                 }}
                 placeholder="Search labs, technologies..."
-                className="w-full pl-10 pr-4 py-2.5 bg-black/40 border border-slate-800 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all shadow-inner"
+                aria-label="Search interactive modules"
+                className="w-full pl-10 pr-16 py-2.5 bg-black/40 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all shadow-inner"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => {
                     setSearchQuery('');
-                    setVisibleCount(8);
+                    setVisibleCount(12);
                   }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs bg-slate-800/80 hover:bg-slate-700 px-1.5 py-0.5 rounded font-bold"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-[11px] bg-slate-800/80 hover:bg-slate-700 px-2 py-0.5 rounded font-bold cursor-pointer"
                 >
                   CLEAR
                 </button>
@@ -107,88 +248,113 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Categories Pill Filters */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 max-w-full no-scrollbar select-none">
-            <SlidersHorizontal className="w-4 h-4 text-slate-500 shrink-0 hidden md:block mr-2" />
-            <div className="flex gap-2 shrink-0">
-              {categories.map((category) => (
+          {/* Wrapped Category Pill Filters (all categories visible without hidden horizontal scroll) */}
+          <div className="flex flex-wrap items-center gap-2 mb-8 select-none">
+            <SlidersHorizontal className="w-4 h-4 text-slate-500 shrink-0 hidden md:block mr-1" />
+            {categories.map((category) => {
+              const count = categoryCounts[category] || 0;
+              if (category !== 'All' && count === 0) return null;
+              const active = selectedCategory === category;
+              return (
                 <button
+                  type="button"
                   key={category}
                   onClick={() => {
                     setSelectedCategory(category);
-                    setVisibleCount(8);
+                    setVisibleCount(12);
                   }}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide border cursor-pointer transition-all ${
-                    selectedCategory === category
-                      ? 'bg-cyan-500/10 border-cyan-500 text-cyan-400 shadow-[0_0_10px_rgba(0,255,255,0.2)]'
-                      : 'bg-[#0a0f1e]/40 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-white'
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide border cursor-pointer transition-all flex items-center gap-1.5 ${
+                    active
+                      ? 'bg-cyan-500/15 border-cyan-500 text-cyan-300 shadow-[0_0_12px_rgba(0,255,255,0.2)]'
+                      : 'bg-[#0a0f1e]/60 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
                   }`}
                 >
-                  {category}
+                  <span>{category}</span>
+                  <span
+                    className={`text-[10px] font-mono ${active ? 'text-cyan-400' : 'text-slate-500'}`}
+                  >
+                    {count}
+                  </span>
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
 
-          {/* Labs Cards List with Layout Animations */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Labs Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredLabs.length > 0 ? (
-              filteredLabs.slice(0, visibleCount).map((lab) => (
-                <div
-                  key={lab.link}
-                  className="transition-all duration-300 transform hover:-translate-y-1"
-                >
-                  <Link
-                    to={lab.link}
-                    className={`block h-full bg-gradient-to-br ${lab.color} border border-slate-800 rounded-2xl p-8 hover:border-slate-600 transition-all group relative overflow-hidden`}
+              filteredLabs.slice(0, visibleCount).map((lab) => {
+                const completed = isLabCompleted(lab.link);
+                const favorite = isLabFavorite(lab.link);
+
+                return (
+                  <div
+                    key={lab.link}
+                    className="transition-all duration-300 transform hover:-translate-y-1"
                   >
-                    {/* Active glow hover effect */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                    <Link
+                      to={lab.link}
+                      className={`flex flex-col h-full bg-gradient-to-br ${lab.color} border border-slate-800 ${lab.borderColor || 'hover:border-slate-600'} rounded-2xl p-6 sm:p-7 transition-all group relative overflow-hidden`}
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
-                    <div className="w-12 h-12 bg-black/40 rounded-xl flex items-center justify-center border border-white/5 mb-6 group-hover:scale-110 transition-transform">
-                      {lab.icon}
-                    </div>
+                      <div className="flex items-start justify-between mb-5">
+                        <div className="w-11 h-11 bg-black/45 rounded-xl flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform">
+                          {lab.icon}
+                        </div>
 
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] text-cyan-500/70 uppercase tracking-widest font-bold">
+                        <div className="flex items-center gap-1.5">
+                          {completed && (
+                            <span
+                              title="Completed"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-wider"
+                            >
+                              <CheckCircle2 className="w-3 h-3" />
+                              Done
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              toggleFavoriteLab(lab.link);
+                            }}
+                            aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}
+                            className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                              favorite
+                                ? 'text-amber-400 bg-amber-400/15 hover:bg-amber-400/25'
+                                : 'text-slate-500 hover:text-amber-400 hover:bg-white/5'
+                            }`}
+                          >
+                            <Star className="w-4 h-4" fill={favorite ? 'currentColor' : 'none'} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <span className="text-[11px] text-cyan-400/80 uppercase tracking-widest font-bold mb-2">
                         {lab.category}
                       </span>
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          toggleFavoriteLab(lab.link);
-                        }}
-                        className={`p-1.5 rounded-md transition-all cursor-pointer ${
-                          isLabFavorite(lab.link)
-                            ? 'text-amber-400 bg-amber-400/10 hover:bg-amber-400/20'
-                            : 'text-slate-500 hover:text-amber-400 hover:bg-white/5'
-                        }`}
-                      >
-                        <Star
-                          className="w-4 h-4"
-                          fill={isLabFavorite(lab.link) ? 'currentColor' : 'none'}
-                        />
-                      </button>
-                    </div>
 
-                    <h3 className="text-xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors">
-                      {lab.title}
-                    </h3>
+                      <h3 className="text-lg font-bold text-white mb-2.5 group-hover:text-cyan-400 transition-colors">
+                        {lab.title}
+                      </h3>
 
-                    <p className="text-slate-400 leading-relaxed text-sm">{lab.desc}</p>
-                  </Link>
-                </div>
-              ))
+                      <p className="text-slate-400 leading-relaxed text-sm flex-1">{lab.desc}</p>
+                    </Link>
+                  </div>
+                );
+              })
             ) : (
-              <div className="col-span-full py-16 text-center bg-[#0a0f1e]/20 border border-dashed border-slate-800 rounded-2xl">
-                <p className="text-slate-500 font-mono">
-                  No matching labs found for "{searchQuery}"
+              <div className="col-span-full py-16 text-center bg-[#0a0f1e]/30 border border-dashed border-slate-800 rounded-2xl">
+                <p className="text-slate-400 font-mono text-sm">
+                  No matching labs found for &quot;{searchQuery}&quot;
                 </p>
                 <button
+                  type="button"
                   onClick={() => {
                     setSearchQuery('');
                     setSelectedCategory('All');
-                    setVisibleCount(8);
+                    setVisibleCount(12);
                   }}
                   className="mt-4 text-cyan-400 hover:text-cyan-300 font-bold text-sm underline cursor-pointer"
                 >
@@ -199,12 +365,20 @@ export default function Home() {
           </div>
 
           {filteredLabs.length > visibleCount && (
-            <div className="flex justify-center mt-12">
+            <div className="flex flex-wrap justify-center gap-3 mt-12">
               <button
-                onClick={() => setVisibleCount((prev) => prev + 12)}
-                className="bg-[#0f172a] hover:bg-[#1e293b] text-cyan-400 border border-cyan-500/30 hover:border-cyan-500/50 hover:bg-cyan-500/10 px-8 py-3.5 rounded-lg font-bold text-sm transition-all cursor-pointer shadow-[0_0_15px_rgba(0,255,255,0.05)] hover:shadow-[0_0_25px_rgba(0,255,255,0.15)]"
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 24)}
+                className="bg-[#0f172a] hover:bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 hover:border-cyan-500/50 px-8 py-3.5 rounded-xl font-bold text-sm transition-all cursor-pointer shadow-[0_0_15px_rgba(0,255,255,0.05)]"
               >
-                Load More Labs ({filteredLabs.length - visibleCount} remaining)
+                Load More ({filteredLabs.length - visibleCount} remaining)
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleCount(filteredLabs.length)}
+                className="bg-white/5 hover:bg-white/10 text-slate-300 border border-slate-700 px-6 py-3.5 rounded-xl font-semibold text-sm transition-all cursor-pointer"
+              >
+                Show All {filteredLabs.length}
               </button>
             </div>
           )}

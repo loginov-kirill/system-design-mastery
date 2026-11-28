@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import ReactFlow, {
   Background,
   Controls,
@@ -6,7 +7,6 @@ import ReactFlow, {
   useNodesState,
   useEdgesState,
   addEdge,
-  useOnSelectionChange,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes } from './flow/SharedNodes';
@@ -16,12 +16,14 @@ import {
   Network,
   Database,
   Server,
-  Shield,
   ArrowRightLeft,
   Blocks,
   MousePointerClick,
+  Plus,
 } from 'lucide-react';
-import * as SiIcons from 'react-icons/si';
+import { SiGooglecloud, SiMongodb, SiRedis, SiPostgresql } from 'react-icons/si';
+import { useAppContext } from '../context/AppContext';
+import { trackLabEvent } from '../lib/analytics';
 
 const TOOL_CONFIG = {
   // Generic
@@ -116,18 +118,18 @@ const TOOL_CONFIG = {
   // Vendors / Companies (GCP)
   gcp_compute: {
     label: 'Compute Engine',
-    icon: <SiIcons.SiGooglecloud size={16} color="#4285F4" />,
+    icon: <SiGooglecloud size={16} color="#4285F4" />,
     nodeType: 'companyNode',
     nodeData: {
       companyName: 'GCP',
       serviceType: 'Compute Engine',
-      iconName: 'SiGooglecomputeengine',
+      iconName: 'SiGooglecloud',
       color: '#4285F4',
     },
   },
   gcp_sql: {
     label: 'Cloud SQL',
-    icon: <SiIcons.SiGooglecloud size={16} color="#4285F4" />,
+    icon: <SiGooglecloud size={16} color="#4285F4" />,
     nodeType: 'companyNode',
     nodeData: {
       companyName: 'GCP',
@@ -140,7 +142,7 @@ const TOOL_CONFIG = {
   // Generic Tech Brands
   mongodb: {
     label: 'MongoDB',
-    icon: <SiIcons.SiMongodb size={16} color="#47A248" />,
+    icon: <SiMongodb size={16} color="#47A248" />,
     nodeType: 'companyNode',
     nodeData: {
       companyName: 'MongoDB',
@@ -151,13 +153,13 @@ const TOOL_CONFIG = {
   },
   redis: {
     label: 'Redis',
-    icon: <SiIcons.SiRedis size={16} color="#DC382D" />,
+    icon: <SiRedis size={16} color="#DC382D" />,
     nodeType: 'companyNode',
     nodeData: { companyName: 'Redis', serviceType: 'Cache', iconName: 'SiRedis', color: '#DC382D' },
   },
   postgresql: {
     label: 'PostgreSQL',
-    icon: <SiIcons.SiPostgresql size={16} color="#4169E1" />,
+    icon: <SiPostgresql size={16} color="#4169E1" />,
     nodeType: 'companyNode',
     nodeData: {
       companyName: 'PostgreSQL',
@@ -179,8 +181,11 @@ export default function ChallengeLayout({
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [validationResult, setValidationResult] = useState(null);
+  const [reactFlowInstance, setReactFlowInstance] = useState(null);
   const reactFlowWrapper = useRef(null);
   const isFirstRender = useRef(true);
+  const location = useLocation();
+  const { markLabCompleted } = useAppContext();
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -245,6 +250,35 @@ export default function ChallengeLayout({
     event.dataTransfer.dropEffect = 'move';
   }, []);
 
+  const createToolNode = useCallback((type, position) => {
+    const toolConfig = TOOL_CONFIG[type];
+    const actualType = toolConfig?.nodeType || type;
+    const extraData = toolConfig?.nodeData || {};
+
+    return {
+      id: `dndnode_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      type: actualType,
+      position,
+      data: {
+        label: toolConfig?.label || `${type} node`,
+        isInteractive: true,
+        ...extraData,
+      },
+    };
+  }, []);
+
+  const handleAddToolClick = useCallback(
+    (type) => {
+      const position = {
+        x: 280 + Math.round((Math.random() - 0.5) * 100),
+        y: 180 + Math.round((Math.random() - 0.5) * 100),
+      };
+      const newNode = createToolNode(type, position);
+      setNodes((nds) => nds.concat(newNode));
+    },
+    [createToolNode, setNodes]
+  );
+
   const onDrop = useCallback(
     (event) => {
       event.preventDefault();
@@ -254,37 +288,35 @@ export default function ChallengeLayout({
         return;
       }
 
-      const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
-      const position = {
-        x: event.clientX - reactFlowBounds.left - 50,
-        y: event.clientY - reactFlowBounds.top - 50,
-      };
+      let position;
+      if (reactFlowInstance?.screenToFlowPosition) {
+        position = reactFlowInstance.screenToFlowPosition({
+          x: event.clientX,
+          y: event.clientY,
+        });
+      } else {
+        const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+        position = {
+          x: event.clientX - reactFlowBounds.left - 50,
+          y: event.clientY - reactFlowBounds.top - 50,
+        };
+      }
 
-      const toolConfig = TOOL_CONFIG[type];
-      const actualType = toolConfig?.nodeType || type;
-      const extraData = toolConfig?.nodeData || {};
-
-      const newNode = {
-        id: `dndnode_${Date.now()}`,
-        type: actualType,
-        position,
-        data: {
-          label: toolConfig?.label || `${type} node`,
-          isInteractive: true,
-          ...extraData,
-        },
-      };
-
+      const newNode = createToolNode(type, position);
       setNodes((nds) => nds.concat(newNode));
     },
-    [setNodes]
+    [createToolNode, reactFlowInstance, setNodes]
   );
 
   const handleValidate = () => {
     const result = onValidate(nodes, edges);
     setValidationResult(result);
-    if (result.success && result.edgesStyle) {
-      setEdges((eds) => eds.map((e) => ({ ...e, style: { ...e.style, ...result.edgesStyle } })));
+    trackLabEvent(location.pathname, result.success ? 'challenge_passed' : 'challenge_failed');
+    if (result.success) {
+      markLabCompleted(location.pathname);
+      if (result.edgesStyle) {
+        setEdges((eds) => eds.map((e) => ({ ...e, style: { ...e.style, ...result.edgesStyle } })));
+      }
     }
   };
 
@@ -295,7 +327,7 @@ export default function ChallengeLayout({
         <div>
           <h2 className="text-xl font-bold text-cyan-400">Toolbox</h2>
           <p className="text-xs text-slate-400 mt-1">
-            Drag and drop nodes to build your architecture.
+            Drag & drop or click a component to add it to the canvas.
           </p>
         </div>
 
@@ -305,17 +337,23 @@ export default function ChallengeLayout({
             if (!config) return null;
 
             return (
-              <div
+              <button
+                type="button"
                 key={toolType}
-                className="p-3 border border-slate-700 bg-slate-800/50 rounded cursor-grab active:cursor-grabbing hover:border-cyan-500/50 transition-colors flex items-center gap-3 shrink-0"
+                onClick={() => handleAddToolClick(toolType)}
+                className="p-3 border border-slate-700 bg-slate-800/50 rounded-lg cursor-grab active:cursor-grabbing hover:border-cyan-500/50 hover:bg-slate-800 transition-colors flex items-center justify-between gap-3 shrink-0 text-left"
                 onDragStart={(event) => onDragStart(event, toolType)}
                 draggable
+                aria-label={`Add ${config.label}`}
               >
-                <div className="w-8 h-8 rounded bg-slate-900 border border-slate-600 flex items-center justify-center text-cyan-400">
-                  {config.icon}
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded bg-slate-900 border border-slate-600 flex items-center justify-center text-cyan-400">
+                    {config.icon}
+                  </div>
+                  <span className="text-sm font-bold text-slate-200">{config.label}</span>
                 </div>
-                <span className="text-sm font-bold text-slate-300">{config.label}</span>
-              </div>
+                <Plus size={14} className="text-slate-500 shrink-0" />
+              </button>
             );
           })}
         </div>
@@ -351,7 +389,7 @@ export default function ChallengeLayout({
           onNodesDelete={onNodesDelete}
           onEdgeDoubleClick={onEdgeDoubleClick}
           onNodeDoubleClick={onNodeDoubleClick}
-          onInit={() => {}}
+          onInit={setReactFlowInstance}
           onDrop={onDrop}
           onDragOver={onDragOver}
           nodeTypes={SharedNodeTypes}
@@ -360,7 +398,7 @@ export default function ChallengeLayout({
           className="bg-[#050510]"
         >
           <Background color="#1e293b" gap={16} />
-          <Controls className="bg-slate-800 border-slate-700 fill-white" />
+          <Controls />
 
           <Panel
             position="top-center"

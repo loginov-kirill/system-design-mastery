@@ -78,43 +78,40 @@ html, body, #root {
   }
 }
 
-/* Responsive Mobile Split Screen Layout for all Labs */
-@media (max-width: 767px) {
-  /* On mobile viewports under a learn page lab, force a vertical split screen */
-  main .flex-col.md\:flex-row {
-    display: flex !important;
-    flex-direction: column !important;
-    height: 100% !important;
-    width: 100% !important;
-    overflow: hidden !important;
-  }
+/* Dark-theme React Flow Controls & Attribution */
+.react-flow__controls {
+  background: rgba(10, 15, 30, 0.9) !important;
+  border: 1px solid rgba(34, 211, 238, 0.2) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
 
-  /* Interactive Canvas Area (Top half - 38% height) */
-  main .flex-col.md\:flex-row > div:first-child {
-    height: 38vh !important;
-    flex: none !important;
-    width: 100% !important;
-    border-bottom: 2px solid rgba(6, 182, 212, 0.15) !important;
-  }
+.react-flow__controls-button {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.6) !important;
+  color: #cbd5e1 !important;
+  fill: #cbd5e1 !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
 
-  /* Educational Info & Controls (Bottom half - remaining height, fully scrollable) */
-  main .flex-col.md\:flex-row > div:nth-child(2),
-  main .flex-col.md\:flex-row > aside {
-    flex: 1 1 0% !important;
-    min-height: 0 !important;
-    width: 100% !important;
-    height: auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    border-top: none !important;
-    border-left: none !important;
-    overflow-y: hidden !important; /* Let inner content handle scroll */
-  }
+.react-flow__controls-button:hover {
+  background: rgba(34, 211, 238, 0.12) !important;
+  color: #22d3ee !important;
+  fill: #22d3ee !important;
+}
 
-  /* Ensure the main panel's body is fully scrollable inside */
-  main .flex-col.md\:flex-row > div:nth-child(2) > div:nth-child(2),
-  main .flex-col.md\:flex-row > aside > div:nth-child(2) {
-    overflow-y: auto !important;
-    flex: 1 1 0% !important;
-  }
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+}
+
+.react-flow__attribution {
+  background: rgba(5, 5, 16, 0.65) !important;
+  color: rgba(148, 163, 184, 0.55) !important;
+  font-size: 10px !important;
+  border-top-left-radius: 6px;
+}
+
+.react-flow__attribution a {
+  color: rgba(148, 163, 184, 0.65) !important;
 }

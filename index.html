@@ -1,46 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <script>
-      window.addEventListener('error', function(e) {
-        var div = document.createElement('div');
-        div.style.color = 'red';
-        div.style.background = 'white';
-        div.style.padding = '20px';
-        div.style.fontSize = '16px';
-        div.style.fontFamily = 'monospace';
-        div.style.zIndex = 999999;
-        div.style.position = 'fixed';
-        div.style.top = 0;
-        div.style.left = 0;
-        div.style.width = '100vw';
-        div.style.height = '100vh';
-        div.style.overflow = 'auto';
-        div.innerHTML = '<h1>RUNTIME ERROR</h1><pre>' + e.message + '\n' + (e.error ? e.error.stack : '') + '</pre>';
-        document.body.appendChild(div);
-      });
-      window.addEventListener('unhandledrejection', function(e) {
-        var div = document.createElement('div');
-        div.style.color = 'red';
-        div.style.background = 'white';
-        div.style.padding = '20px';
-        div.style.fontSize = '16px';
-        div.style.fontFamily = 'monospace';
-        div.style.zIndex = 999999;
-        div.style.position = 'fixed';
-        div.style.top = 0;
-        div.style.left = 0;
-        div.style.width = '100vw';
-        div.style.height = '100vh';
-        div.style.overflow = 'auto';
-        div.innerHTML = '<h1>UNHANDLED REJECTION</h1><pre>' + e.reason + '</pre>';
-        document.body.appendChild(div);
-      });
-    </script>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SystemBlocks.dev - Interactive System Design Simulator</title>
+    <meta name="theme-color" content="#050510" />
+    <title>SystemBlocks.dev — Interactive System Design & AI Architecture Simulator</title>
+    <meta
+      name="description"
+      content="Master System Design and AI Engineering visually with 137+ live interactive simulations, architecture challenges, and an interactive system design whiteboard."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://systemblocks.dev/" />
+    <meta
+      property="og:title"
+      content="SystemBlocks.dev — Interactive System Design & AI Architecture Simulator"
+    />
+    <meta
+      property="og:description"
+      content="Stop reading boring text walls. Understand distributed systems, databases, caching, consensus, and AI architectures through live interactive browser simulations."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="SystemBlocks.dev — Interactive System Design Simulator"
+    />
+    <meta
+      name="twitter:description"
+      content="137+ live interactive System Design & AI Engineering simulations right in your browser."
+    />
+    <link rel="canonical" href="https://systemblocks.dev/" />
   </head>
   <body>
     <div id="root"></div>

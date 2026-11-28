@@ -11,7 +11,7 @@ export default function Layout() {
   const isLearnPage = location.pathname.startsWith('/learn');
   const prevPathRef = useRef(location.pathname);
 
-  // Automatically close sidebar when route changes on mobile
+  // Automatically close mobile sidebar when route changes
   useEffect(() => {
     if (prevPathRef.current !== location.pathname) {
       prevPathRef.current = location.pathname;
@@ -28,13 +28,18 @@ export default function Layout() {
       <div className="absolute bottom-[20%] left-[10%] w-[30%] h-[30%] bg-blue-500/10 rounded-full blur-[130px] pointer-events-none" />
 
       <div className="flex flex-col h-full w-full relative z-10">
-        <Navbar toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
+        <Navbar toggleSidebar={() => setIsSidebarOpen((prev) => !prev)} />
 
-        <div className="flex flex-1 overflow-hidden relative w-full">
-          <Sidebar isOpen={isSidebarOpen} closeSidebar={() => setIsSidebarOpen(false)} />
+        <div className="flex flex-1 overflow-hidden relative w-full min-h-0">
+          {/* Show persistent desktop sidebar only on /learn/*; on / and /whiteboard it acts as an on-demand drawer */}
+          <Sidebar
+            isOpen={isSidebarOpen}
+            closeSidebar={() => setIsSidebarOpen(false)}
+            desktopVisible={isLearnPage}
+          />
 
           {/* Main Content Area */}
-          <main className="flex-1 relative overflow-hidden flex flex-col w-full h-full bg-black/20 backdrop-blur-[2px]">
+          <main className="flex-1 min-w-0 relative overflow-hidden flex flex-col w-full h-full bg-black/20 backdrop-blur-[2px]">
             <Outlet />
             {isLearnPage && <LabNavigation />}
           </main>

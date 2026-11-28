@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#070b19" />
+  <g transform="translate(64, 64)">
+    <g transform="translate(0, -30)">
+      <path d="M 0 -18 L 30 -4 L 0 10 L -30 -4 Z" fill="#00ffff" opacity="0.85" />
+      <path d="M -30 -4 L 0 10 L 0 28 L -30 14 Z" fill="#00b3b3" />
+      <path d="M 0 10 L 30 -4 L 30 14 L 0 28 Z" fill="#008080" />
+    </g>
+    <g transform="translate(-24, 12)">
+      <path d="M 0 -18 L 30 -4 L 0 10 L -30 -4 Z" fill="#10b981" opacity="0.85" />
+      <path d="M -30 -4 L 0 10 L 0 28 L -30 14 Z" fill="#0c8a58" />
+      <path d="M 0 10 L 30 -4 L 30 14 L 0 28 Z" fill="#086340" />
+    </g>
+    <g transform="translate(24, 12)">
+      <path d="M 0 -18 L 30 -4 L 0 10 L -30 -4 Z" fill="#ec4899" opacity="0.85" />
+      <path d="M -30 -4 L 0 10 L 0 28 L -30 14 Z" fill="#b82a6f" />
+      <path d="M 0 10 L 30 -4 L 30 14 L 0 28 Z" fill="#8f1a52" />
+    </g>
+  </g>
+</svg>

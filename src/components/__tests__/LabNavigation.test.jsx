@@ -32,10 +32,12 @@ describe('LabNavigation Component', () => {
       </MemoryRouter>
     );
 
-    // Should have complete button (CheckCircle) and next button (ChevronRight)
-    // For DNS (first lab), there is no previous lab
+    // Should have favorite, complete, and next buttons on the first lab (no previous)
     const buttons = screen.getAllByRole('button');
-    expect(buttons.length).toBe(2); // Complete and Next buttons
+    expect(buttons.length).toBe(3);
+    expect(screen.getByTitle('Save to Favorites')).toBeInTheDocument();
+    expect(screen.getByTitle('Mark System as Complete')).toBeInTheDocument();
+    expect(screen.getByTitle('Next System: Client-Server Model')).toBeInTheDocument();
   });
 
   it('marks lab as complete when complete button is clicked', () => {

@@ -294,11 +294,11 @@ export const PacketEdge = ({
         d={edgePath}
         markerEnd={markerEnd}
         style={{
-          ...style,
           strokeWidth: 2,
           stroke: data?.color || '#475569',
           opacity: 0.5,
           filter: `drop-shadow(0 0 6px ${data?.color ? data.color + '66' : 'rgba(71,85,105,0.4)'})`,
+          ...style,
         }}
       />
 

@@ -2,18 +2,59 @@ import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import AppRoutes from './routes';
 import { trackEvent } from './lib/analytics';
+import { getLabMetaByPath } from './data/labsData';
+import { useAppContext } from './context/AppContext';
 import * as Sentry from '@sentry/react';
 
-function AnalyticsTracker() {
+const DEFAULT_TITLE = 'SystemBlocks.dev — Interactive System Design & AI Architecture Simulator';
+const DEFAULT_DESC =
+  'Master System Design and AI Engineering visually with 137+ live interactive simulations, architecture challenges, and an interactive system design whiteboard.';
+
+function RouteEffects() {
   const location = useLocation();
+  const appCtx = useAppContext();
 
   useEffect(() => {
+    const path = location.pathname;
+
     trackEvent('page_viewed', {
-      path: location.pathname,
+      path,
       search: location.search,
     });
-    Sentry.setTag('current_page', location.pathname);
-  }, [location.pathname, location.search]);
+    Sentry.setTag('current_page', path);
+
+    if (path.startsWith('/learn/') && appCtx?.setLastVisitedLab) {
+      appCtx.setLastVisitedLab(path);
+    }
+
+    // Dynamic SEO title, meta description & canonical URL
+    let pageTitle = DEFAULT_TITLE;
+    let pageDesc = DEFAULT_DESC;
+
+    if (path === '/whiteboard') {
+      pageTitle = 'System Design Whiteboard Sandbox | SystemBlocks.dev';
+      pageDesc =
+        'Design, simulate, and animate custom distributed system architectures with live packet flows in the SystemBlocks interactive whiteboard.';
+    } else if (path.startsWith('/learn/')) {
+      const lab = getLabMetaByPath(path);
+      if (lab) {
+        pageTitle = `${lab.title} — Interactive Simulator | SystemBlocks.dev`;
+        pageDesc = lab.desc;
+      }
+    }
+
+    document.title = pageTitle;
+
+    const descTag = document.querySelector('meta[name="description"]');
+    if (descTag) {
+      descTag.setAttribute('content', pageDesc);
+    }
+
+    const canonicalTag = document.querySelector('link[rel="canonical"]');
+    if (canonicalTag) {
+      canonicalTag.setAttribute('href', `https://systemblocks.dev${path === '/' ? '/' : path}`);
+    }
+  }, [location.pathname, location.search, appCtx]);
 
   return null;
 }
@@ -21,11 +62,12 @@ function AnalyticsTracker() {
 function App() {
   return (
     <BrowserRouter>
-      <AnalyticsTracker />
+      <RouteEffects />
       <Suspense
         fallback={
-          <div className="flex items-center justify-center w-full h-full min-h-[50vh] text-cyan-500 font-mono">
-            Loading lab...
+          <div className="flex items-center justify-center w-full h-full min-h-[50vh] text-cyan-400 font-mono text-sm gap-2">
+            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+            Loading simulator...
           </div>
         }
       >

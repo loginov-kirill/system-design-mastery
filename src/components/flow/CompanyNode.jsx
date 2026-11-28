@@ -1,9 +1,27 @@
 import React from 'react';
 import { Handle, Position } from 'reactflow';
-import * as SiIcons from 'react-icons/si';
-import { Server, Database, Network } from 'lucide-react';
+import {
+  SiGooglecloud,
+  SiGooglecloudspanner,
+  SiMongodb,
+  SiRedis,
+  SiPostgresql,
+} from 'react-icons/si';
+import { Server, Database, Network, Cloud } from 'lucide-react';
 
-const LucideIcons = { Server, Database, Network };
+const ICON_MAP = {
+  SiGooglecloud,
+  SiGooglecloudspanner,
+  SiGooglecomputeengine: SiGooglecloud,
+  SiAmazonec2: Server,
+  SiMongodb,
+  SiRedis,
+  SiPostgresql,
+  Server,
+  Database,
+  Network,
+  Cloud,
+};
 
 export const CompanyNode = ({ data }) => {
   const loadPercentage = Math.min(((data.load || 0) / (data.maxLoad || 100)) * 100, 100);
@@ -11,12 +29,7 @@ export const CompanyNode = ({ data }) => {
 
   // Default values
   const themeColor = data.color || '#3b82f6';
-  const IconComponent =
-    data.iconName && SiIcons[data.iconName]
-      ? SiIcons[data.iconName]
-      : data.iconName && LucideIcons[data.iconName]
-        ? LucideIcons[data.iconName]
-        : Server;
+  const IconComponent = (data.iconName && ICON_MAP[data.iconName]) || Server;
 
   return (
     <div
