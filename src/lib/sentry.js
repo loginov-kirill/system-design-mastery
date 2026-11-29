@@ -28,7 +28,7 @@ export function initSentry() {
   try {
     Sentry.init({
       dsn,
-      release: 'systemblocks@1.1.0',
+      release: 'systemblocks@1.1.1',
       environment: import.meta.env.MODE || 'development',
       enabled: Boolean(dsn),
       integrations: [
