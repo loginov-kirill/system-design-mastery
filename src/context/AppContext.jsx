@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { trackLabEvent } from '../lib/analytics';
 
 const AppContext = createContext(null);
@@ -83,27 +83,40 @@ export function AppProvider({ children }) {
   const closeCommandPalette = useCallback(() => setIsCommandPaletteOpen(false), []);
   const toggleCommandPalette = useCallback(() => setIsCommandPaletteOpen((prev) => !prev), []);
 
-  return (
-    <AppContext.Provider
-      value={{
-        completedLabs,
-        markLabCompleted,
-        toggleLabCompleted,
-        isLabCompleted,
-        favoriteLabs,
-        toggleFavoriteLab,
-        isLabFavorite,
-        lastVisitedLab,
-        setLastVisitedLab,
-        isCommandPaletteOpen,
-        openCommandPalette,
-        closeCommandPalette,
-        toggleCommandPalette,
-      }}
-    >
-      {children}
-    </AppContext.Provider>
+  const contextValue = useMemo(
+    () => ({
+      completedLabs,
+      markLabCompleted,
+      toggleLabCompleted,
+      isLabCompleted,
+      favoriteLabs,
+      toggleFavoriteLab,
+      isLabFavorite,
+      lastVisitedLab,
+      setLastVisitedLab,
+      isCommandPaletteOpen,
+      openCommandPalette,
+      closeCommandPalette,
+      toggleCommandPalette,
+    }),
+    [
+      completedLabs,
+      markLabCompleted,
+      toggleLabCompleted,
+      isLabCompleted,
+      favoriteLabs,
+      toggleFavoriteLab,
+      isLabFavorite,
+      lastVisitedLab,
+      setLastVisitedLab,
+      isCommandPaletteOpen,
+      openCommandPalette,
+      closeCommandPalette,
+      toggleCommandPalette,
+    ]
   );
+
+  return <AppContext.Provider value={contextValue}>{children}</AppContext.Provider>;
 }
 
 export function useAppContext() {

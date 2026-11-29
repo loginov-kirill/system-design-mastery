@@ -466,8 +466,8 @@ export default function MtlsHandshakeLab() {
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
           Standard TLS only validates the server identity. In high-security microservice
           environments (Zero-Trust), the server must also cryptographically authenticate clients.{' '}
-          <strong>Mutual TLS (mTLS)</strong> solves this. During handshakes, **both** client and
-          server present X.509 certificates and verify them against a shared{' '}
+          <strong>Mutual TLS (mTLS)</strong> solves this. During handshakes, <strong>both</strong>{' '}
+          client and server present X.509 certificates and verify them against a shared{' '}
           <strong>Root Certificate Authority (CA)</strong> trust store before opening encrypted TCP
           sockets.
         </p>

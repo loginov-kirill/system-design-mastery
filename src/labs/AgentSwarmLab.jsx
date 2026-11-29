@@ -405,9 +405,9 @@ export default function AgentSwarmLab() {
           Standard single-agent loops quickly degrade in accuracy when tasked with complex,
           multi-layered operations. <strong>Agent Swarm Orchestration</strong> solves this by
           dividing massive objectives into small, discrete tasks delegated to highly specialized,
-          cooperative AI agents. Coordinated by a master **Supervisor Agent**, workers (e.g.,
-          Researchers, Writers, and Editors) collaborate sequentially or in parallel, performing
-          hierarchical handoffs to deliver grounded, audited production-grade results.
+          cooperative AI agents. Coordinated by a master <strong>Supervisor Agent</strong>, workers
+          (e.g., Researchers, Writers, and Editors) collaborate sequentially or in parallel,
+          performing hierarchical handoffs to deliver grounded, audited production-grade results.
         </p>
 
         {/* Dynamic Swarm Progress tracker */}

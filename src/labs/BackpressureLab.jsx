@@ -118,7 +118,11 @@ export default function BackpressureLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      clearInterval(producerIntervalRef.current);
+      clearInterval(consumerIntervalRef.current);
+    };
   }, [animate]);
 
   const pushPacket = useCallback(
@@ -240,10 +244,23 @@ export default function BackpressureLab() {
     setEdges(layoutEdges);
   }, [scenario, queue, isThrottled, isCrashed, dbCommits, setNodes, setEdges]);
 
+  const handleReset = useCallback(() => {
+    packetsRef.current = [];
+    clearInterval(producerIntervalRef.current);
+    clearInterval(consumerIntervalRef.current);
+    queueRef.current = [];
+    setQueueState([]);
+    setIsThrottled(false);
+    setIsCrashed(false);
+    setDbCommits(0);
+    setIsRunning(false);
+    addLog('Reactive Backpressure stream handler reset.', 'system');
+  }, [addLog]);
+
   // Synchronize scenario configuration
   useEffect(() => {
     handleReset();
-  }, [scenario]);
+  }, [scenario, handleReset]);
 
   // Start fast streaming producer and slow consumer
   const handleStartStream = () => {
@@ -274,34 +291,36 @@ export default function BackpressureLab() {
         '#22d3ee',
         false,
         () => {
-          setQueue((prev) => {
-            const updatedQueue = [...prev, { id: nextId }];
+          const updatedQueue = [...queueRef.current, { id: nextId }];
+          queueRef.current = updatedQueue;
+          setQueueState(updatedQueue);
 
-            // Check High Watermark in Backpressure Mode
-            if (scenario === 'BACKPRESSURE_ON' && updatedQueue.length >= 8) {
-              setIsThrottled(true);
-              addLog(
-                '⚠️ [Backpressure] High Watermark (8/12) reached! Consumer sending PAUSE signal back to Producer...',
-                'error'
-              );
+          // Check High Watermark in Backpressure Mode
+          if (
+            scenario === 'BACKPRESSURE_ON' &&
+            updatedQueue.length >= 8 &&
+            !isThrottledRef.current
+          ) {
+            setIsThrottled(true);
+            addLog(
+              '⚠️ [Backpressure] High Watermark (8/12) reached! Consumer sending PAUSE signal back to Producer...',
+              'error'
+            );
 
-              // Send feedback reverse packet to producer
-              pushPacket(
-                'e-feedback-throttle',
-                '#f43f5e',
-                false,
-                () => {
-                  addLog(
-                    '[Fast Producer] Received PAUSE feedback throttle. Emitting suspended immediately.',
-                    'error'
-                  );
-                },
-                'PAUSE_THROTTLE'
-              );
-            }
-
-            return updatedQueue;
-          });
+            // Send feedback reverse packet to producer
+            pushPacket(
+              'e-feedback-throttle',
+              '#f43f5e',
+              false,
+              () => {
+                addLog(
+                  '[Fast Producer] Received PAUSE feedback throttle. Emitting suspended immediately.',
+                  'error'
+                );
+              },
+              'PAUSE_THROTTLE'
+            );
+          }
 
           addLog(
             `[Stream Buffer] Received packet. Current queue: ${queueRef.current.length} items.`,
@@ -329,9 +348,10 @@ export default function BackpressureLab() {
             setDbCommits((c) => c + 1);
             addLog('[PostgreSQL DB] Log transaction committed safely.', 'success');
 
-            setQueue((prev) => {
-              if (prev.length === 0) return prev;
-              const remaining = prev.slice(1);
+            if (queueRef.current.length > 0) {
+              const remaining = queueRef.current.slice(1);
+              queueRef.current = remaining;
+              setQueueState(remaining);
 
               // Check Low Watermark in Backpressure Mode to RESUME
               if (scenario === 'BACKPRESSURE_ON' && remaining.length <= 2) {
@@ -356,26 +376,12 @@ export default function BackpressureLab() {
                   );
                 }
               }
-
-              return remaining;
-            });
+            }
           },
           'SQL_COMMIT'
         );
       });
     }, 2200);
-  };
-
-  const handleReset = () => {
-    packetsRef.current = [];
-    clearInterval(producerIntervalRef.current);
-    clearInterval(consumerIntervalRef.current);
-    setQueue([]);
-    setIsThrottled(false);
-    setIsCrashed(false);
-    setDbCommits(0);
-    setIsRunning(false);
-    addLog('Reactive Backpressure stream handler reset.', 'system');
   };
 
   return (

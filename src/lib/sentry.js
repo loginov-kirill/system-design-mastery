@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/react';
 
 /**
- * Инициализация Sentry для мониторинга ошибок и производительности.
+ * Initialize Sentry for error monitoring and performance tracing.
  */
 export function initSentry() {
   const dsn = import.meta.env.VITE_SENTRY_DSN;
@@ -16,7 +16,7 @@ export function initSentry() {
   try {
     Sentry.init({
       dsn,
-      release: 'system-design-mastery@1.0.0',
+      release: 'systemblocks@1.1.0',
       environment: import.meta.env.MODE || 'development',
       enabled: Boolean(dsn),
       integrations: [
@@ -40,12 +40,12 @@ export function initSentry() {
         /extensions\//i,
         /^chrome-extension:\/\//i,
       ],
-      // Настройки сэмплирования для экономии квот бесплатного тарифа
-      tracesSampleRate: 0.05, // 5% транзакций производительности
-      replaysSessionSampleRate: 0.0, // Обычные сессии не записываем (экономия квоты)
-      replaysOnErrorSampleRate: 0.1, // 10% сессий с ошибками
-      beforeSend(event, hint) {
-        // Очищаем чувствительные данные, если они попадут в URL или заголовки
+      // Sampling settings tuned for free-tier quotas
+      tracesSampleRate: 0.05,
+      replaysSessionSampleRate: 0.0,
+      replaysOnErrorSampleRate: 0.1,
+      beforeSend(event) {
+        // Redact sensitive query parameters if present in URLs
         if (event.request?.url) {
           event.request.url = event.request.url.replace(
             /([?&](token|key|secret)=)[^&]+/gi,
@@ -65,7 +65,7 @@ export function initSentry() {
 }
 
 /**
- * Ручной захват ошибки с дополнительным контекстом.
+ * Manually capture an exception with additional context.
  */
 export function captureError(error, context = {}) {
   if (import.meta.env.DEV) {
@@ -75,7 +75,7 @@ export function captureError(error, context = {}) {
 }
 
 /**
- * Добавление breadcrumb в цепочку событий Sentry.
+ * Add a breadcrumb to the Sentry event trail.
  */
 export function addBreadcrumb(category, message, data = {}) {
   Sentry.addBreadcrumb({

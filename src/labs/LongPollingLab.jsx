@@ -44,6 +44,7 @@ export default function LongPollingLab() {
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
   const pollTimerRef = useRef(null);
+  const holdRemainingRef = useRef(20);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -215,26 +216,27 @@ export default function LongPollingLab() {
 
       // Long Polling countdown timer
       pollTimerRef.current = setInterval(() => {
-        setHoldRemaining((prev) => {
-          if (prev <= 1) {
-            // Timeout reached: close connection, return empty and immediately reopen!
-            addLog(
-              '⏳ [Long Poll Timeout] 20s elapsed with no new database updates. Returning HTTP 304 (Not Modified). Connection closed.',
-              'system'
-            );
+        if (holdRemainingRef.current <= 1) {
+          // Timeout reached: close connection, return empty and immediately reopen!
+          holdRemainingRef.current = 20;
+          setHoldRemaining(20);
+          addLog(
+            '⏳ [Long Poll Timeout] 20s elapsed with no new database updates. Returning HTTP 304 (Not Modified). Connection closed.',
+            'system'
+          );
 
-            pushPacket('e-client-server', '#22d3ee', true, () => {
-              // Re-open instantly
-              addLog(
-                '[Client] Browser automatically re-opened fresh Long Poll HTTP request socket...',
-                'replicate'
-              );
-              setHoldRemaining(20);
-            });
-            return 20;
-          }
-          return prev - 1;
-        });
+          pushPacket('e-client-server', '#22d3ee', true, () => {
+            addLog(
+              '[Client] Browser automatically re-opened fresh Long Poll HTTP request socket...',
+              'replicate'
+            );
+            holdRemainingRef.current = 20;
+            setHoldRemaining(20);
+          });
+        } else {
+          holdRemainingRef.current -= 1;
+          setHoldRemaining(holdRemainingRef.current);
+        }
       }, 1000);
     } else {
       clearInterval(pollTimerRef.current);
@@ -247,6 +249,7 @@ export default function LongPollingLab() {
   const handleStartLongPoll = () => {
     if (isRunning) return;
     setIsRunning(true);
+    holdRemainingRef.current = 20;
     setHoldRemaining(20);
     setPollCount(1);
 
@@ -312,6 +315,7 @@ export default function LongPollingLab() {
                 'replicate'
               );
               setPollCount((p) => p + 1);
+              holdRemainingRef.current = 20;
               setHoldRemaining(20);
 
               pushPacket('e-client-server', '#22d3ee', false, () => {
@@ -335,6 +339,7 @@ export default function LongPollingLab() {
     setDbDataCount(0);
     setPollCount(0);
     setCpuLoad(5);
+    holdRemainingRef.current = 20;
     setHoldRemaining(20);
     setIsRunning(false);
     addLog('Long Polling lifecycle simulator reset.', 'system');

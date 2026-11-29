@@ -42,6 +42,8 @@ export default function TokenBucketLab() {
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
   const refillIntervalRef = useRef(null);
+  const tokensRef = useRef(3);
+  const burstTimersRef = useRef([]);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -94,7 +96,10 @@ export default function TokenBucketLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      burstTimersRef.current.forEach((t) => clearTimeout(t));
+    };
   }, [animate]);
 
   const pushPacket = useCallback(
@@ -178,25 +183,23 @@ export default function TokenBucketLab() {
     setEdges(layoutEdges);
   }, [scenario, tokens, setNodes, setEdges]);
 
-  // Background Refill loop (1 token per second)
+  // Background Refill loop
   useEffect(() => {
     clearInterval(refillIntervalRef.current);
     refillIntervalRef.current = setInterval(() => {
-      setTokens((prev) => {
-        if (prev < 3) {
-          addLog('🔋 [Token Bucket] Refill thread: Added 1 token to the bucket.', 'success');
-          return prev + 1;
-        }
-        return 3; // cap at 3
-      });
+      if (tokensRef.current < 3) {
+        tokensRef.current += 1;
+        setTokens(tokensRef.current);
+        addLog('🔋 [Token Bucket] Refill thread: Added 1 token to the bucket.', 'success');
+      }
     }, 3000); // refill speed
 
     return () => clearInterval(refillIntervalRef.current);
-  }, []);
+  }, [addLog]);
 
   // Execute request validation
-  const handleTriggerRequest = () => {
-    if (isRunning && scenario === 'TOKEN_BURST_FLOW') return;
+  const handleTriggerRequest = (isFlood = false) => {
+    if (isRunning && !isFlood && scenario === 'TOKEN_BURST_FLOW') return;
     setIsRunning(true);
 
     addLog('[Client] Ingress: Request sent to gateway...', 'read');
@@ -204,71 +207,67 @@ export default function TokenBucketLab() {
 
     // Client -> Limiter
     pushPacket('e-client-limiter', '#22d3ee', false, () => {
-      setTokens((currentTokens) => {
-        if (currentTokens > 0) {
-          // Token Available: Consume and proceed!
-          const remaining = currentTokens - 1;
-          addLog(
-            `🔓 [Token Bucket] ALLOWED! Consumed 1 token. Tokens remaining: ${remaining}.`,
-            'success'
-          );
-          updateNodeData('rate_limiter', { subLabel: `Consuming... (${remaining} left)` });
+      if (tokensRef.current > 0) {
+        // Token Available: Consume and proceed!
+        tokensRef.current -= 1;
+        const remaining = tokensRef.current;
+        setTokens(remaining);
+        addLog(
+          `🔓 [Token Bucket] ALLOWED! Consumed 1 token. Tokens remaining: ${remaining}.`,
+          'success'
+        );
+        updateNodeData('rate_limiter', { subLabel: `Consuming... (${remaining} left)` });
 
-          // Forward to DB
-          pushPacket(
-            'e-limiter-db',
-            '#eab308',
-            false,
-            () => {
-              addLog('[PostgreSQL DB] Transaction committed successfully.', 'success');
+        // Forward to DB
+        pushPacket(
+          'e-limiter-db',
+          '#eab308',
+          false,
+          () => {
+            addLog('[PostgreSQL DB] Transaction committed successfully.', 'success');
 
-              pushPacket('e-limiter-db', '#eab308', true, () => {
-                pushPacket(
-                  'e-client-limiter',
-                  '#10b981',
-                  true,
-                  () => {
-                    setSuccessCount((prev) => prev + 1);
-                    addLog('🎉 Success! Client transaction complete. HTTP 200 OK.', 'success');
-                    updateNodeData('client_app', { subLabel: 'Query Dispatcher' });
-                    setIsRunning(false);
-                  },
-                  '200 OK'
-                );
-              });
-            },
-            'SQL_COMMIT'
-          );
-
-          return remaining;
-        } else {
-          // NO TOKENS! REJECT 429
-          setLimitCount((prev) => prev + 1);
-          addLog(
-            '❌ [Token Bucket] RATE LIMITED! No tokens available. Request dropped instantly.',
-            'error'
-          );
-          updateNodeData('rate_limiter', { subLabel: '429 Rate Limited! 🔴' });
-
-          // Return red packet to client
-          pushPacket(
-            'e-client-limiter',
-            '#f43f5e',
-            true,
-            () => {
-              addLog(
-                '❌ [Client] Received HTTP 429 Too Many Requests (Rate Limited). Core database spared.',
-                'error'
+            pushPacket('e-limiter-db', '#eab308', true, () => {
+              pushPacket(
+                'e-client-limiter',
+                '#10b981',
+                true,
+                () => {
+                  setSuccessCount((prev) => prev + 1);
+                  addLog('🎉 Success! Client transaction complete. HTTP 200 OK.', 'success');
+                  updateNodeData('client_app', { subLabel: 'Query Dispatcher' });
+                  if (!isFlood) setIsRunning(false);
+                },
+                '200 OK'
               );
-              updateNodeData('client_app', { subLabel: 'Rate Limited ❌' });
-              setIsRunning(false);
-            },
-            '429 TOO_MANY'
-          );
+            });
+          },
+          'SQL_COMMIT'
+        );
+      } else {
+        // NO TOKENS! REJECT 429
+        setLimitCount((prev) => prev + 1);
+        addLog(
+          '❌ [Token Bucket] RATE LIMITED! No tokens available. Request dropped instantly.',
+          'error'
+        );
+        updateNodeData('rate_limiter', { subLabel: '429 Rate Limited! 🔴' });
 
-          return 0;
-        }
-      });
+        // Return red packet to client
+        pushPacket(
+          'e-client-limiter',
+          '#f43f5e',
+          true,
+          () => {
+            addLog(
+              '❌ [Client] Received HTTP 429 Too Many Requests (Rate Limited). Core database spared.',
+              'error'
+            );
+            updateNodeData('client_app', { subLabel: 'Rate Limited ❌' });
+            if (!isFlood) setIsRunning(false);
+          },
+          '429 TOO_MANY'
+        );
+      }
     });
   };
 
@@ -277,22 +276,30 @@ export default function TokenBucketLab() {
     if (isRunning) return;
     setIsRunning(true);
 
-    addLog('🚨 [Attacker] Directing flood: firing 5 concurrent queries concurrently...', 'write');
+    addLog('🚨 [Attacker] Directing flood: firing 5 concurrent queries...', 'write');
+
+    burstTimersRef.current.forEach((t) => clearTimeout(t));
+    burstTimersRef.current = [];
 
     // Fire 5 requests in rapid succession
-    handleTriggerRequest();
-    setTimeout(() => handleTriggerRequest(), 100);
-    setTimeout(() => handleTriggerRequest(), 200);
-    setTimeout(() => handleTriggerRequest(), 300);
-    setTimeout(() => handleTriggerRequest(), 400);
+    handleTriggerRequest(true);
+    burstTimersRef.current.push(setTimeout(() => handleTriggerRequest(true), 100));
+    burstTimersRef.current.push(setTimeout(() => handleTriggerRequest(true), 200));
+    burstTimersRef.current.push(setTimeout(() => handleTriggerRequest(true), 300));
+    burstTimersRef.current.push(setTimeout(() => handleTriggerRequest(true), 400));
 
-    setTimeout(() => {
-      setIsRunning(false);
-    }, 2000);
+    burstTimersRef.current.push(
+      setTimeout(() => {
+        setIsRunning(false);
+      }, 2200)
+    );
   };
 
   const handleReset = () => {
+    burstTimersRef.current.forEach((t) => clearTimeout(t));
+    burstTimersRef.current = [];
     packetsRef.current = [];
+    tokensRef.current = 3;
     setTokens(3);
     setLimitCount(0);
     setSuccessCount(0);
@@ -390,7 +397,7 @@ export default function TokenBucketLab() {
               </p>
 
               <button
-                onClick={handleTriggerRequest}
+                onClick={() => handleTriggerRequest(false)}
                 disabled={isRunning}
                 className="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >

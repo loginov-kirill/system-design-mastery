@@ -42,6 +42,24 @@ export default function CacheStampedeLab() {
   const packetsRef = useRef([]);
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
+  const isLockedRef = useRef(false);
+  const cacheTTLRef = useRef(0);
+  const dbCpuLoadRef = useRef(5);
+  const timersRef = useRef(new Set());
+
+  const scheduleTimer = useCallback((fn, ms) => {
+    const id = setTimeout(() => {
+      timersRef.current.delete(id);
+      fn();
+    }, ms);
+    timersRef.current.add(id);
+    return id;
+  }, []);
+
+  const clearAllTimers = useCallback(() => {
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current.clear();
+  }, []);
 
   const addLog = useCallback((text, type = 'info') => {
     const timestamp = new Date().toLocaleTimeString([], {
@@ -92,8 +110,11 @@ export default function CacheStampedeLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
-  }, [animate]);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      clearAllTimers();
+    };
+  }, [animate, clearAllTimers]);
 
   const pushPacket = useCallback(
     (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
@@ -196,7 +217,7 @@ export default function CacheStampedeLab() {
   const handleQuery = (threadId = 'Thread #1', delay = 1500) => {
     pushPacket('e-client-app', '#22d3ee', false, () => {
       pushPacket('e-app-cache', '#ec4899', false, () => {
-        const isHit = cacheTTL > 0;
+        const isHit = cacheTTLRef.current > 0;
 
         if (isHit) {
           addLog(`🟢 [Redis Cache] ${threadId} CACHE HIT! Bypassing database (1ms).`, 'success');
@@ -210,88 +231,82 @@ export default function CacheStampedeLab() {
         addLog(`❌ [Redis Cache] ${threadId} CACHE MISS! Cache expired.`, 'error');
 
         if (scenario === 'MUTEX_LOCK') {
-          // Mutex/Single-Flight Protection active
           addLog(
             `[App Server] ${threadId} attempting to acquire Mutex lock 'lock:hot_trending' in Redis...`,
             'system'
           );
 
-          // Check if lock already held by another thread
-          setIsLocked((locked) => {
-            if (locked) {
-              addLog(
-                `🔒 [Mutex Blocked] ${threadId} lock acquisition failed (Lock already held). Polling-sleeping for cache warm-up...`,
-                'error'
-              );
-
-              // Polling sleep loop
-              setTimeout(() => {
-                addLog(`[App Server] ${threadId} waking up. Re-checking cache...`, 'system');
-                setCacheTTL((ttl) => {
-                  if (ttl > 0) {
-                    addLog(
-                      `🟢 [Redis Cache] ${threadId} secondary query: CACHE HIT! Bypassed database successfully.`,
-                      'success'
-                    );
-                  }
-                  return ttl;
-                });
-              }, 2000);
-              return true;
-            }
-
-            // Fresh Lock Acquired!
+          if (isLockedRef.current) {
             addLog(
-              `🔓 [Mutex Success] ${threadId} acquired lock! Permitted to query Database.`,
-              'success'
+              `🔒 [Mutex Blocked] ${threadId} lock acquisition failed (Lock already held). Polling-sleeping for cache warm-up...`,
+              'error'
             );
 
-            // Execute slow query
-            setDbCpuLoad(30);
-            setDbQueriesCount((q) => q + 1);
-
-            pushPacket(
-              'e-app-db',
-              '#eab308',
-              false,
-              () => {
+            scheduleTimer(() => {
+              addLog(`[App Server] ${threadId} waking up. Re-checking cache...`, 'system');
+              if (cacheTTLRef.current > 0) {
                 addLog(
-                  `[PostgreSQL DB] ${threadId} processed SQL aggregate calculation.`,
-                  'system'
+                  `🟢 [Redis Cache] ${threadId} secondary query: CACHE HIT! Bypassed database successfully.`,
+                  'success'
+                );
+                pushPacket('e-app-cache', '#10b981', true, () => {
+                  pushPacket('e-client-app', '#10b981', true);
+                });
+              }
+            }, 2000);
+            return;
+          }
+
+          // Fresh Lock Acquired!
+          isLockedRef.current = true;
+          setIsLocked(true);
+          addLog(
+            `🔓 [Mutex Success] ${threadId} acquired lock! Permitted to query Database.`,
+            'success'
+          );
+
+          dbCpuLoadRef.current = 30;
+          setDbCpuLoad(30);
+          setDbQueriesCount((q) => q + 1);
+
+          pushPacket(
+            'e-app-db',
+            '#eab308',
+            false,
+            () => {
+              addLog(`[PostgreSQL DB] ${threadId} processed SQL aggregate calculation.`, 'system');
+
+              pushPacket('e-app-db', '#eab308', true, () => {
+                cacheTTLRef.current = 15;
+                setCacheTTL(15); // Warm Cache
+                isLockedRef.current = false;
+                setIsLocked(false); // release lock
+                dbCpuLoadRef.current = 5;
+                setDbCpuLoad(5);
+                addLog(
+                  `[Redis Cache] ${threadId} warmed cache key 'hot_trending_news' (TTL = 15s) and released lock.`,
+                  'success'
                 );
 
-                pushPacket('e-app-db', '#eab308', true, () => {
-                  setCacheTTL(15); // Warm Cache
-                  setIsLocked(false); // release lock
-                  setDbCpuLoad(5);
-                  addLog(
-                    `[Redis Cache] ${threadId} warmed cache key 'hot_trending_news' (TTL = 15s) and released lock.`,
-                    'success'
-                  );
-
-                  pushPacket('e-app-cache', '#ec4899', true, () => {
-                    pushPacket('e-client-app', '#10b981', true);
-                  });
+                pushPacket('e-app-cache', '#ec4899', true, () => {
+                  pushPacket('e-client-app', '#10b981', true);
                 });
-              },
-              'SELECT_ROW'
-            );
-
-            return true;
-          });
+              });
+            },
+            'SELECT_ROW'
+          );
         } else {
           // Stampede Hazard: No Locks (all threads query database concurrently!)
           setDbQueriesCount((q) => q + 1);
-          setDbCpuLoad((load) => {
-            const nextLoad = Math.min(100, load + 25);
-            if (nextLoad >= 85) {
-              addLog(
-                '💥 [Database Thrashing] CRITICAL OUTAGE: Concurrent Cache Misses saturated Database Thread Pool! Sockets exhausted.',
-                'error'
-              );
-            }
-            return nextLoad;
-          });
+          const nextLoad = Math.min(100, dbCpuLoadRef.current + 25);
+          dbCpuLoadRef.current = nextLoad;
+          setDbCpuLoad(nextLoad);
+          if (nextLoad >= 85) {
+            addLog(
+              '💥 [Database Thrashing] CRITICAL OUTAGE: Concurrent Cache Misses saturated Database Thread Pool! Sockets exhausted.',
+              'error'
+            );
+          }
 
           pushPacket(
             'e-app-db',
@@ -303,8 +318,10 @@ export default function CacheStampedeLab() {
                 'system'
               );
 
-              setTimeout(() => {
+              scheduleTimer(() => {
+                cacheTTLRef.current = 15;
                 setCacheTTL(15); // Warm cache eventually
+                dbCpuLoadRef.current = 5;
                 setDbCpuLoad(5);
                 pushPacket('e-app-db', '#eab308', true, () => {
                   pushPacket('e-app-cache', '#ec4899', true, () => {
@@ -323,25 +340,34 @@ export default function CacheStampedeLab() {
   const handleTriggerStampedeSpike = () => {
     if (isRunning) return;
     setIsRunning(true);
+    cacheTTLRef.current = 0;
     setCacheTTL(0); // enforce expiration
+    isLockedRef.current = false;
+    setIsLocked(false);
+    dbCpuLoadRef.current = 5;
+    setDbCpuLoad(5);
 
     addLog(
-      '🚨 [Load Generator] Directing thundering herd: firing 4 concurrent user requests concurrently...',
+      '🚨 [Load Generator] Directing thundering herd: firing 4 concurrent user requests...',
       'write'
     );
 
-    handleQuery('Thread #1', 3000);
-    setTimeout(() => handleQuery('Thread #2', 3000), 100);
-    setTimeout(() => handleQuery('Thread #3', 3000), 200);
-    setTimeout(() => handleQuery('Thread #4', 3000), 300);
+    handleQuery('Thread #1', 2000);
+    scheduleTimer(() => handleQuery('Thread #2', 2000), 100);
+    scheduleTimer(() => handleQuery('Thread #3', 2000), 200);
+    scheduleTimer(() => handleQuery('Thread #4', 2000), 300);
 
-    setTimeout(() => {
+    scheduleTimer(() => {
       setIsRunning(false);
-    }, 4500);
+    }, 3800);
   };
 
   const handleReset = () => {
+    clearAllTimers();
     packetsRef.current = [];
+    cacheTTLRef.current = 0;
+    isLockedRef.current = false;
+    dbCpuLoadRef.current = 5;
     setCacheTTL(0);
     setIsLocked(false);
     setDbQueriesCount(0);

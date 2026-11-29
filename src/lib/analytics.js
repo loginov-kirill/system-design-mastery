@@ -3,7 +3,7 @@ import * as amplitude from '@amplitude/analytics-browser';
 let isInitialized = false;
 
 /**
- * Инициализация Amplitude Analytics для веб-приложения.
+ * Initialize Amplitude Analytics for the web application.
  */
 export function initAnalytics() {
   const apiKey = import.meta.env.VITE_AMPLITUDE_API_KEY;
@@ -18,7 +18,7 @@ export function initAnalytics() {
   try {
     amplitude.init(apiKey, undefined, {
       defaultTracking: {
-        pageViews: true,
+        pageViews: false,
         sessions: true,
         formInteractions: true,
         fileDownloads: true,
@@ -40,7 +40,7 @@ export function initAnalytics() {
 }
 
 /**
- * Отправка кастомного события в Amplitude.
+ * Send a custom analytics event to Amplitude.
  */
 export function trackEvent(eventName, properties = {}) {
   if (import.meta.env.DEV) {
@@ -57,7 +57,7 @@ export function trackEvent(eventName, properties = {}) {
 }
 
 /**
- * Отправка события взаимодействия с интерактивной лабораторией.
+ * Track user interaction inside an interactive lab.
  */
 export function trackLabEvent(labName, action, metadata = {}) {
   trackEvent('lab_interaction', {
@@ -68,7 +68,7 @@ export function trackLabEvent(labName, action, metadata = {}) {
 }
 
 /**
- * Отправка события поиска в палитре команд.
+ * Track search queries performed in the command palette or home filter.
  */
 export function trackSearch(query, resultCount = 0) {
   if (!query || query.trim().length === 0) return;
@@ -79,7 +79,7 @@ export function trackSearch(query, resultCount = 0) {
 }
 
 /**
- * Привязка пользователя и его свойств к сессии аналитики.
+ * Bind user identity and traits to the analytics session.
  */
 export function setAnalyticsUser(userId, traits = {}) {
   if (!isInitialized) return;
@@ -101,7 +101,7 @@ export function setAnalyticsUser(userId, traits = {}) {
 }
 
 /**
- * Сброс сессии пользователя при выходе.
+ * Reset analytics user session on sign-out.
  */
 export function resetAnalyticsUser() {
   if (!isInitialized) return;

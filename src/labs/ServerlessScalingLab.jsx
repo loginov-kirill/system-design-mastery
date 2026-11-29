@@ -61,6 +61,34 @@ export default function ServerlessScalingLab() {
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
   const idleTimerRef = useRef(null);
+  const burstIntervalRef = useRef(null);
+  const idleRemainingRef = useRef(10);
+  const containerStatusRef = useRef({
+    instance_1: 'OFFLINE',
+    instance_2: 'OFFLINE',
+    instance_3: 'OFFLINE',
+  });
+  const activeRequestsRef = useRef({
+    instance_1: 0,
+    instance_2: 0,
+    instance_3: 0,
+  });
+
+  const updateContainerStatus = useCallback((updater) => {
+    setContainerStatus((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      containerStatusRef.current = next;
+      return next;
+    });
+  }, []);
+
+  const updateActiveRequests = useCallback((updater) => {
+    setActiveRequests((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      activeRequestsRef.current = next;
+      return next;
+    });
+  }, []);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -113,7 +141,11 @@ export default function ServerlessScalingLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      clearInterval(idleTimerRef.current);
+      clearInterval(burstIntervalRef.current);
+    };
   }, [animate]);
 
   const pushPacket = useCallback(
@@ -257,7 +289,7 @@ export default function ServerlessScalingLab() {
     const layoutEdges = [
       {
         id: 'e-client-gw',
-        source: 'client_app',
+        source: 'client_loader',
         target: 'faas_gateway',
         type: 'packetEdge',
         style: { stroke: '#22d3ee' },
@@ -323,45 +355,48 @@ export default function ServerlessScalingLab() {
   useEffect(() => {
     if (scenario === 'SCALE_TO_ZERO') {
       if (provisionedConcur) {
-        setContainerStatus((prev) => ({ ...prev, instance_1: 'WARM' }));
+        updateContainerStatus((prev) => ({ ...prev, instance_1: 'WARM' }));
         addLog(
           '[Provisioned Concurrency] Keep-Alive active! 1x VM pre-warmed & secured in memory.',
           'success'
         );
       } else {
-        setContainerStatus((prev) => ({ ...prev, instance_1: 'OFFLINE' }));
+        updateContainerStatus((prev) => ({ ...prev, instance_1: 'OFFLINE' }));
         addLog('[Provisioned Concurrency] Keep-Alive disabled. Container reaped.', 'system');
       }
     }
-  }, [provisionedConcur, scenario]);
+  }, [provisionedConcur, scenario, updateContainerStatus, addLog]);
 
   // Scale to zero idle timer
   useEffect(() => {
     if (scenario === 'SCALE_TO_ZERO' && !provisionedConcur) {
+      idleRemainingRef.current = 10;
+      setIdleTimeRemaining(10);
       idleTimerRef.current = setInterval(() => {
-        setIdleTimeRemaining((prev) => {
-          if (prev <= 1) {
-            // Reap warm VM
-            setContainerStatus((prevStatus) => {
-              if (prevStatus.instance_1 === 'WARM') {
-                addLog(
-                  '[Scale-To-Zero] Idle VM 1 has been reaped and deallocated to save costs ($0 flat billing).',
-                  'error'
-                );
-                return { ...prevStatus, instance_1: 'OFFLINE' };
-              }
-              return prevStatus;
-            });
-            return 10;
+        if (idleRemainingRef.current <= 1) {
+          if (containerStatusRef.current.instance_1 === 'WARM') {
+            containerStatusRef.current = {
+              ...containerStatusRef.current,
+              instance_1: 'OFFLINE',
+            };
+            setContainerStatus(containerStatusRef.current);
+            addLog(
+              '[Scale-To-Zero] Idle VM 1 has been reaped and deallocated to save costs ($0 flat billing).',
+              'error'
+            );
           }
-          return prev - 1;
-        });
+          idleRemainingRef.current = 10;
+          setIdleTimeRemaining(10);
+        } else {
+          idleRemainingRef.current -= 1;
+          setIdleTimeRemaining(idleRemainingRef.current);
+        }
       }, 1000);
     } else {
       clearInterval(idleTimerRef.current);
     }
     return () => clearInterval(idleTimerRef.current);
-  }, [scenario, provisionedConcur]);
+  }, [scenario, provisionedConcur, addLog]);
 
   // Execute Serverless function invocation
   const handleInvokeFunction = (isBurst = false) => {
@@ -374,47 +409,51 @@ export default function ServerlessScalingLab() {
     pushPacket('e-client-gw', '#22d3ee', false, () => {
       addLog('[FaaS Router] Analyzing active instance pool capacity.', 'system');
 
-      // Select target VM
+      const curStatus = containerStatusRef.current;
+      const curReqs = activeRequestsRef.current;
+
+      // Select target VM based on live ref capacity
       let targetInstance = null;
-      if (
-        containerStatus.instance_1 !== 'OFFLINE' &&
-        activeRequests.instance_1 < concurrencyThreshold
-      ) {
+      if (curStatus.instance_1 !== 'OFFLINE' && curReqs.instance_1 < concurrencyThreshold) {
         targetInstance = 'instance_1';
-      } else if (
-        containerStatus.instance_2 !== 'OFFLINE' &&
-        activeRequests.instance_2 < concurrencyThreshold
-      ) {
+      } else if (curStatus.instance_2 !== 'OFFLINE' && curReqs.instance_2 < concurrencyThreshold) {
         targetInstance = 'instance_2';
-      } else if (
-        containerStatus.instance_3 !== 'OFFLINE' &&
-        activeRequests.instance_3 < concurrencyThreshold
-      ) {
+      } else if (curStatus.instance_3 !== 'OFFLINE' && curReqs.instance_3 < concurrencyThreshold) {
         targetInstance = 'instance_3';
       } else {
         // Must spin up a new container (Auto-scale or Cold Start!)
-        if (containerStatus.instance_1 === 'OFFLINE') targetInstance = 'instance_1';
-        else if (containerStatus.instance_2 === 'OFFLINE') targetInstance = 'instance_2';
+        if (curStatus.instance_1 === 'OFFLINE') targetInstance = 'instance_1';
+        else if (curStatus.instance_2 === 'OFFLINE') targetInstance = 'instance_2';
         else targetInstance = 'instance_3';
       }
 
       const instanceEdge = `e-gw-${targetInstance === 'instance_1' ? 'inst1' : targetInstance === 'instance_2' ? 'inst2' : 'inst3'}`;
       const dbEdge = `e-inst${targetInstance === 'instance_1' ? '1' : targetInstance === 'instance_2' ? '2' : '3'}-db`;
 
-      // Check Cold vs Warm Start
-      const isCold = containerStatus[targetInstance] === 'OFFLINE';
+      const isCold = curStatus[targetInstance] === 'OFFLINE';
+
+      // Reserve concurrency slot immediately so concurrent burst arrivals scale out cleanly
+      activeRequestsRef.current = {
+        ...activeRequestsRef.current,
+        [targetInstance]: activeRequestsRef.current[targetInstance] + 1,
+      };
+      setActiveRequests(activeRequestsRef.current);
+      idleRemainingRef.current = 10;
+      setIdleTimeRemaining(10);
 
       if (isCold) {
         addLog(
           `❄️ [FaaS Router] COLD START detected on ${targetInstance}! No warm container available. Initiating MicroVM cold-boot sequence.`,
           'error'
         );
-        setContainerStatus((prev) => ({ ...prev, [targetInstance]: 'BOOTING' }));
+        containerStatusRef.current = { ...containerStatusRef.current, [targetInstance]: 'BOOTING' };
+        setContainerStatus(containerStatusRef.current);
         setLatencyResult(2500); // 2.5 seconds cold start
 
         // Provisioning delay simulation
         setTimeout(() => {
-          setContainerStatus((prev) => ({ ...prev, [targetInstance]: 'WARM' }));
+          containerStatusRef.current = { ...containerStatusRef.current, [targetInstance]: 'WARM' };
+          setContainerStatus(containerStatusRef.current);
           addLog(
             `[FaaS Router] VM ${targetInstance} provisioned: Pulled handler image, instantiated environment, initialized node runtime.`,
             'success'
@@ -434,9 +473,6 @@ export default function ServerlessScalingLab() {
     });
 
     const proceedInvocation = (targetInstance, instanceEdge, dbEdge, latencyBase) => {
-      setActiveRequests((prev) => ({ ...prev, [targetInstance]: prev[targetInstance] + 1 }));
-      setIdleTimeRemaining(10); // reset scale-to-zero countdown
-
       // Gateway -> Instance
       pushPacket(
         instanceEdge,
@@ -466,7 +502,7 @@ export default function ServerlessScalingLab() {
                     '#a855f7',
                     true,
                     () => {
-                      setActiveRequests((prev) => ({
+                      updateActiveRequests((prev) => ({
                         ...prev,
                         [targetInstance]: Math.max(0, prev[targetInstance] - 1),
                       }));
@@ -503,16 +539,17 @@ export default function ServerlessScalingLab() {
     if (isTrafficBursting || isRunning) return;
     setIsTrafficBursting(true);
     addLog(
-      `🚨 [Load Generator] Directing traffic spike: sending 15 rapid concurrent invocation triggers...`,
+      `🚨 [Load Generator] Directing traffic spike: sending 8 rapid concurrent invocation triggers...`,
       'write'
     );
 
     let requestsTriggered = 0;
-    const interval = setInterval(() => {
+    clearInterval(burstIntervalRef.current);
+    burstIntervalRef.current = setInterval(() => {
       handleInvokeFunction(true);
       requestsTriggered++;
       if (requestsTriggered >= 8) {
-        clearInterval(interval);
+        clearInterval(burstIntervalRef.current);
         setIsTrafficBursting(false);
       }
     }, 200);
@@ -520,17 +557,20 @@ export default function ServerlessScalingLab() {
 
   const handleReset = () => {
     packetsRef.current = [];
-    setContainerStatus({
+    clearInterval(burstIntervalRef.current);
+    clearInterval(idleTimerRef.current);
+    updateContainerStatus({
       instance_1: 'OFFLINE',
       instance_2: 'OFFLINE',
       instance_3: 'OFFLINE',
     });
-    setActiveRequests({
+    updateActiveRequests({
       instance_1: 0,
       instance_2: 0,
       instance_3: 0,
     });
     setProvisionedConcur(false);
+    idleRemainingRef.current = 10;
     setIdleTimeRemaining(10);
     setLatencyResult(0);
     setIsRunning(false);

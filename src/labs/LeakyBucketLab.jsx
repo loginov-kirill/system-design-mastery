@@ -42,6 +42,8 @@ export default function LeakyBucketLab() {
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
   const leakIntervalRef = useRef(null);
+  const bufferRef = useRef([]);
+  const burstTimersRef = useRef([]);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -94,7 +96,10 @@ export default function LeakyBucketLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      burstTimersRef.current.forEach((t) => clearTimeout(t));
+    };
   }, [animate]);
 
   const pushPacket = useCallback(
@@ -182,48 +187,46 @@ export default function LeakyBucketLab() {
     setEdges(layoutEdges);
   }, [scenario, buffer, dbCommits, setNodes, setEdges]);
 
-  // Background Leak thread loop (drains queue 1 by 1 slowly every 3 seconds)
+  // Background Leak thread loop (drains queue 1 by 1 slowly every 4 seconds)
   useEffect(() => {
     clearInterval(leakIntervalRef.current);
 
     leakIntervalRef.current = setInterval(() => {
-      // Safely access current state via callback
-      setBuffer((currentBuffer) => {
-        if (currentBuffer.length === 0) return [];
+      if (bufferRef.current.length === 0) return;
 
-        const nextId = currentBuffer[0].id;
-        addLog(
-          `💧 [Leaky Bucket] Constant Leak: Draining packet ${nextId} from queue bottom...`,
-          'system'
-        );
-        updateNodeData('rate_limiter', { subLabel: 'Leaking/Forwarding...' });
+      const nextId = bufferRef.current[0].id;
+      bufferRef.current = bufferRef.current.slice(1);
+      setBuffer(bufferRef.current);
 
-        // Leak out to DB
-        pushPacket(
-          'e-limiter-db',
-          '#eab308',
-          false,
-          () => {
-            setDbCommits((c) => c + 1);
-            addLog(`[PostgreSQL DB] Commited transaction: ${nextId}.`, 'success');
+      addLog(
+        `💧 [Leaky Bucket] Constant Leak: Draining packet ${nextId} from queue bottom...`,
+        'system'
+      );
+      updateNodeData('rate_limiter', { subLabel: 'Leaking/Forwarding...' });
 
-            pushPacket('e-limiter-db', '#eab308', true, () => {
-              updateNodeData('rate_limiter', { subLabel: 'Status: Standby 💤' });
-            });
-          },
-          'LEAK'
-        );
+      // Leak out to DB
+      pushPacket(
+        'e-limiter-db',
+        '#eab308',
+        false,
+        () => {
+          setDbCommits((c) => c + 1);
+          addLog(`[PostgreSQL DB] Committed transaction: ${nextId}.`, 'success');
 
-        return currentBuffer.slice(1); // remove first item
-      });
+          pushPacket('e-limiter-db', '#eab308', true, () => {
+            updateNodeData('rate_limiter', { subLabel: 'Status: Standby 💤' });
+          });
+        },
+        'LEAK'
+      );
     }, 4000); // leak speed
 
     return () => clearInterval(leakIntervalRef.current);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Execute request validation
-  const handleTriggerRequest = (threadId = 'Thread #1') => {
-    if (isRunning && scenario === 'LEAKY_SMOOTHING') return;
+  const handleTriggerRequest = (threadId = 'Thread #1', isBurst = false) => {
+    if (isRunning && !isBurst && scenario === 'LEAKY_SMOOTHING') return;
     setIsRunning(true);
 
     addLog(`[Client] Ingress: Request ${threadId} arrived at gateway...`, 'read');
@@ -231,74 +234,81 @@ export default function LeakyBucketLab() {
 
     // Client -> Limiter
     pushPacket('e-client-limiter', '#22d3ee', false, () => {
-      setBuffer((currentBuffer) => {
-        if (currentBuffer.length < 3) {
-          // Buffer has space: Queue it!
-          const nextId = 'req_' + (Date.now() % 1000);
-          addLog(
-            `🔓 [Leaky Bucket] ACCEPTED! Added ${threadId} to queue buffer position #${currentBuffer.length + 1}.`,
-            'success'
-          );
+      if (bufferRef.current.length < 3) {
+        // Buffer has space: Queue it!
+        const nextId = 'req_' + ((Date.now() + packetIdCounter.current) % 1000);
+        const pos = bufferRef.current.length + 1;
+        bufferRef.current = [...bufferRef.current, { id: nextId }];
+        setBuffer(bufferRef.current);
 
-          pushPacket(
-            'e-client-limiter',
-            '#10b981',
-            true,
-            () => {
-              addLog(
-                `✅ Client received fast 202 Accepted. (Buffered in queue, awaiting steady leak).`,
-                'success'
-              );
-              updateNodeData('client_app', { subLabel: 'Query Dispatcher' });
-              setIsRunning(false);
-            },
-            '202_ACCEPTED'
-          );
+        addLog(
+          `🔓 [Leaky Bucket] ACCEPTED! Added ${threadId} to queue buffer position #${pos}.`,
+          'success'
+        );
 
-          return [...currentBuffer, { id: nextId }];
-        } else {
-          // BUFFER OVERFLOW! Reject 429
-          setLimitCount((prev) => prev + 1);
-          addLog(
-            `❌ [Leaky Bucket] OVERFLOW DROP! Buffer is 100% full (3/3). Request from ${threadId} rejected.`,
-            'error'
-          );
+        pushPacket(
+          'e-client-limiter',
+          '#10b981',
+          true,
+          () => {
+            addLog(
+              `✅ Client received fast 202 Accepted. (Buffered in queue, awaiting steady leak).`,
+              'success'
+            );
+            updateNodeData('client_app', { subLabel: 'Query Dispatcher' });
+            setIsRunning(false);
+          },
+          '202_ACCEPTED'
+        );
+      } else {
+        // BUFFER OVERFLOW! Reject 429
+        setLimitCount((prev) => prev + 1);
+        addLog(
+          `❌ [Leaky Bucket] OVERFLOW DROP! Buffer is 100% full (3/3). Request from ${threadId} rejected.`,
+          'error'
+        );
 
-          pushPacket(
-            'e-client-limiter',
-            '#f43f5e',
-            true,
-            () => {
-              addLog(`❌ Client received HTTP 429 Too Many Requests (Buffer Overflow).`, 'error');
-              updateNodeData('client_app', { subLabel: 'Rate Limited ❌' });
-              setIsRunning(false);
-            },
-            '429 TOO_MANY'
-          );
-
-          return currentBuffer;
-        }
-      });
+        pushPacket(
+          'e-client-limiter',
+          '#f43f5e',
+          true,
+          () => {
+            addLog(`❌ Client received HTTP 429 Too Many Requests (Buffer Overflow).`, 'error');
+            updateNodeData('client_app', { subLabel: 'Rate Limited ❌' });
+            setIsRunning(false);
+          },
+          '429 TOO_MANY'
+        );
+      }
     });
   };
 
-  // Simulate traffic burst
+  // Simulate traffic burst (3x in Traffic Smoothing, 4x in Buffer Overflow)
   const handleTriggerBurst = () => {
     if (isRunning) return;
+    const count = scenario === 'LEAKY_SMOOTHING' ? 3 : 4;
 
     addLog(
-      '🚨 [Load Generator] Directing burst: firing 4 concurrent user requests concurrently...',
+      `🚨 [Load Generator] Directing burst: firing ${count} concurrent user requests...`,
       'write'
     );
 
-    handleTriggerRequest('Thread #1');
-    setTimeout(() => handleTriggerRequest('Thread #2'), 100);
-    setTimeout(() => handleTriggerRequest('Thread #3'), 200);
-    setTimeout(() => handleTriggerRequest('Thread #4'), 300);
+    burstTimersRef.current.forEach((t) => clearTimeout(t));
+    burstTimersRef.current = [];
+
+    handleTriggerRequest('Thread #1', true);
+    for (let i = 2; i <= count; i++) {
+      burstTimersRef.current.push(
+        setTimeout(() => handleTriggerRequest(`Thread #${i}`, true), (i - 1) * 100)
+      );
+    }
   };
 
   const handleReset = () => {
+    burstTimersRef.current.forEach((t) => clearTimeout(t));
+    burstTimersRef.current = [];
     packetsRef.current = [];
+    bufferRef.current = [];
     setBuffer([]);
     setDbCommits(0);
     setLimitCount(0);

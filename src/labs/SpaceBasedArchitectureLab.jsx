@@ -51,6 +51,10 @@ export default function SpaceBasedArchitectureLab() {
   const logIdCounter = useRef(0);
   const itemCounterRef = useRef(1);
   const requestRef = useRef();
+  const mirrorQueueRef = useRef(0);
+  const isMirrorProcessingRef = useRef(false);
+  const surgeIntervalRef = useRef(null);
+  const mirrorTimeoutRef = useRef(null);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -103,7 +107,11 @@ export default function SpaceBasedArchitectureLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      clearInterval(surgeIntervalRef.current);
+      clearTimeout(mirrorTimeoutRef.current);
+    };
   }, [animate]);
 
   const pushPacket = useCallback(
@@ -267,8 +275,8 @@ export default function SpaceBasedArchitectureLab() {
   ]);
 
   // Execute Space Based Transaction write
-  const handleSpaceTransaction = (amountVal) => {
-    if (isRunning) return;
+  const handleSpaceTransaction = (amountVal, isSurge = false) => {
+    if (isRunning && !isSurge) return;
     setIsRunning(true);
 
     const isPu1Available = !isPu1Crashed;
@@ -352,7 +360,8 @@ export default function SpaceBasedArchitectureLab() {
         '#10b981',
         false,
         () => {
-          setMirrorQueueSize((prev) => prev + 1);
+          mirrorQueueRef.current += 1;
+          setMirrorQueueSize(mirrorQueueRef.current);
           addLog('[Mirror Service] Transaction queued. Batch buffer updated.', 'system');
 
           // Process Mirror persistence asynchronously if not already running
@@ -364,44 +373,45 @@ export default function SpaceBasedArchitectureLab() {
   };
 
   const triggerMirrorPersistence = () => {
-    if (isMirrorProcessing) return;
+    if (isMirrorProcessingRef.current) return;
+    isMirrorProcessingRef.current = true;
     setIsMirrorProcessing(true);
 
     const processNextQueueItem = () => {
-      setMirrorQueueSize((prev) => {
-        if (prev <= 0) {
-          setIsMirrorProcessing(false);
-          return 0;
-        }
+      if (mirrorQueueRef.current <= 0) {
+        isMirrorProcessingRef.current = false;
+        setIsMirrorProcessing(false);
+        return;
+      }
 
-        addLog(
-          '[Mirror Service] Polling batch queue. Flashing records asynchronously to relational Database...',
-          'system'
-        );
+      mirrorQueueRef.current -= 1;
+      setMirrorQueueSize(mirrorQueueRef.current);
 
-        pushPacket(
-          'e-mirror-db',
-          '#eab308',
-          false,
-          () => {
-            setDbData((prev) => [...prev, { id: Date.now() }]);
-            addLog(
-              '[Central DB] Disk insert committed successfully. Write-Behind loop completed.',
-              'success'
-            );
+      addLog(
+        '[Mirror Service] Polling batch queue. Flushing records asynchronously to relational Database...',
+        'system'
+      );
 
-            setTimeout(() => {
-              processNextQueueItem();
-            }, 1200); // 1.2s delay between DB writes representing slower write paths
-          },
-          'INSERT_BATCH'
-        );
+      pushPacket(
+        'e-mirror-db',
+        '#eab308',
+        false,
+        () => {
+          setDbData((prev) => [...prev, { id: Date.now() + Math.random() }]);
+          addLog(
+            '[Central DB] Disk insert committed successfully. Write-Behind loop completed.',
+            'success'
+          );
 
-        return prev - 1;
-      });
+          mirrorTimeoutRef.current = setTimeout(() => {
+            processNextQueueItem();
+          }, 1200); // 1.2s delay between DB writes representing slower write paths
+        },
+        'INSERT_BATCH'
+      );
     };
 
-    setTimeout(processNextQueueItem, 1000);
+    mirrorTimeoutRef.current = setTimeout(processNextQueueItem, 1000);
   };
 
   // Simulate High Concurrency Surge
@@ -413,11 +423,12 @@ export default function SpaceBasedArchitectureLab() {
     );
 
     let triggered = 0;
-    const interval = setInterval(() => {
-      handleSpaceTransaction(1);
+    clearInterval(surgeIntervalRef.current);
+    surgeIntervalRef.current = setInterval(() => {
+      handleSpaceTransaction(1, true);
       triggered++;
       if (triggered >= 8) {
-        clearInterval(interval);
+        clearInterval(surgeIntervalRef.current);
       }
     }, 200);
   };
@@ -451,7 +462,11 @@ export default function SpaceBasedArchitectureLab() {
   };
 
   const handleReset = () => {
+    clearInterval(surgeIntervalRef.current);
+    clearTimeout(mirrorTimeoutRef.current);
     packetsRef.current = [];
+    mirrorQueueRef.current = 0;
+    isMirrorProcessingRef.current = false;
     setPu1MemoryData([]);
     setPu2MemoryData([]);
     setDbData([]);
@@ -493,7 +508,7 @@ export default function SpaceBasedArchitectureLab() {
             <span className="text-slate-300">Processing Unit (XAP Local IMDG RAM)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-0.5 bg-[#10b981] inline-block style={{ strokeDasharray: '2 2' }}" />
+            <span className="w-2.5 border-t-2 border-dashed border-[#10b981] inline-block" />
             <span className="text-emerald-400">Asynchronous Write-Behind Channel</span>
           </div>
           <div className="flex items-center gap-2">

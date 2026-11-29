@@ -690,9 +690,9 @@ export default function ReadReplicaSyncLab() {
                 Semi-Synchronous Hybrid
               </h4>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                Semi-Sync blocks writes until **at least one** replica acknowledges. If Replica 2
-                crashes, writes are unaffected. If both replicas crash, writes fail. This balances
-                write availability and data durability!
+                Semi-Sync blocks writes until <strong>at least one</strong> replica acknowledges. If
+                Replica 2 crashes, writes are unaffected. If both replicas crash, writes fail. This
+                balances write availability and data durability!
               </p>
               <button
                 onClick={() => setReplica2Offline((prev) => !prev)}

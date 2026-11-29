@@ -501,47 +501,41 @@ const templates = {
   },
 };
 
-export default function Whiteboard() {
-  const [nodes, setNodes, onNodesChange] = useNodesState(() => {
-    try {
-      const saved = localStorage.getItem('sys_whiteboard');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.nodes?.length) return parsed.nodes;
+function loadInitialWhiteboard() {
+  try {
+    const saved = localStorage.getItem('sys_whiteboard');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed?.nodes) && Array.isArray(parsed?.edges)) {
+        const cleanEdges = parsed.edges.map((e) => ({
+          ...e,
+          data: { ...(e.data || {}), packets: [] },
+        }));
+        const inferredTemplate =
+          parsed.template ||
+          (parsed.nodes.length === 0 && cleanEdges.length === 0 ? 'blank' : 'custom');
+        return { nodes: parsed.nodes, edges: cleanEdges, template: inferredTemplate };
       }
-    } catch (e) {
-      console.error('Error loading saved whiteboard', e);
     }
-    return templates.basic.nodes;
-  });
+  } catch (e) {
+    console.error('Error loading saved whiteboard', e);
+  }
+  return {
+    nodes: templates.basic.nodes.map((n) => JSON.parse(JSON.stringify(n))),
+    edges: templates.basic.edges.map((e) => JSON.parse(JSON.stringify(e))),
+    template: 'basic',
+  };
+}
 
-  const [edges, setEdges, onEdgesChange] = useEdgesState(() => {
-    try {
-      const saved = localStorage.getItem('sys_whiteboard');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.edges?.length) return parsed.edges;
-      }
-    } catch (e) {
-      console.error('Error loading saved whiteboard', e);
-    }
-    return templates.basic.edges;
-  });
+export default function Whiteboard() {
+  const [initialBoard] = useState(loadInitialWhiteboard);
+
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialBoard.nodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialBoard.edges);
 
   const [selectedNode, setSelectedNode] = useState(null);
   const [selectedEdge, setSelectedEdge] = useState(null);
-  const [activeTemplate, setActiveTemplate] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sys_whiteboard');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.nodes && parsed?.edges) return 'custom';
-      }
-    } catch (e) {
-      console.error('Error reading template state', e);
-    }
-    return 'basic';
-  });
+  const [activeTemplate, setActiveTemplate] = useState(initialBoard.template);
   const [isSimulating, setIsSimulating] = useState(false);
   const [mobileTab, setMobileTab] = useState('canvas'); // 'toolbox' | 'canvas' | 'inspector'
 
@@ -570,13 +564,28 @@ export default function Whiteboard() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Save changes to local storage when state changes
-  const saveToLocalStorage = useCallback((currentNodes, currentEdges) => {
-    localStorage.setItem(
-      'sys_whiteboard',
-      JSON.stringify({ nodes: currentNodes, edges: currentEdges })
-    );
-  }, []);
+  // Save changes to local storage when state changes (stripping transient flying packets)
+  const saveToLocalStorage = useCallback(
+    (currentNodes, currentEdges, templateOverride) => {
+      try {
+        const cleanEdges = currentEdges.map((e) => ({
+          ...e,
+          data: { ...(e.data || {}), packets: [] },
+        }));
+        localStorage.setItem(
+          'sys_whiteboard',
+          JSON.stringify({
+            nodes: currentNodes,
+            edges: cleanEdges,
+            template: templateOverride ?? activeTemplate,
+          })
+        );
+      } catch {
+        // ignore storage quota errors
+      }
+    },
+    [activeTemplate]
+  );
 
   // Undo/Redo tracking functions
   const pushStateToHistory = useCallback((currentNodes, currentEdges) => {
@@ -812,10 +821,15 @@ export default function Whiteboard() {
 
       const parsedData = rawData ? JSON.parse(rawData) : {};
 
-      const position = reactFlowInstance.project({
-        x: event.clientX - reactFlowBounds.left,
-        y: event.clientY - reactFlowBounds.top,
-      });
+      const position = reactFlowInstance.screenToFlowPosition
+        ? reactFlowInstance.screenToFlowPosition({
+            x: event.clientX,
+            y: event.clientY,
+          })
+        : reactFlowInstance.project({
+            x: event.clientX - reactFlowBounds.left,
+            y: event.clientY - reactFlowBounds.top,
+          });
 
       pushStateToHistory(nodes, edges);
 
@@ -853,8 +867,7 @@ export default function Whiteboard() {
         return;
       }
 
-      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-      const cmdOrCtrl = isMac ? e.metaKey : e.ctrlKey;
+      const cmdOrCtrl = e.metaKey || e.ctrlKey;
 
       // 1. DELETE Component (Delete or Backspace)
       if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -881,11 +894,9 @@ export default function Whiteboard() {
           setActiveTemplate('custom');
           e.preventDefault();
         } else if (selectedNode) {
-          pushStateToHistory(nodes, edges);
           deleteNode(selectedNode.id);
           e.preventDefault();
         } else if (selectedEdge) {
-          pushStateToHistory(nodes, edges);
           deleteEdge(selectedEdge.id);
           e.preventDefault();
         }
@@ -966,6 +977,10 @@ export default function Whiteboard() {
     selectedEdge,
     nodes,
     edges,
+    deleteNode,
+    deleteEdge,
+    setNodes,
+    setEdges,
     handleUndo,
     handleRedo,
     pushStateToHistory,
@@ -973,14 +988,14 @@ export default function Whiteboard() {
     showToast,
   ]);
 
-  // Sync manual settings edits to local storage
+  // Persist structural node/edge/template changes to localStorage (skipping transient packet frames)
   useEffect(() => {
-    if (nodes.length > 0) {
-      saveToLocalStorage(nodes, edges);
+    if (packetsRef.current.length === 0) {
+      saveToLocalStorage(nodes, edges, activeTemplate);
     }
-  }, [nodes, edges, saveToLocalStorage]);
+  }, [nodes, edges, activeTemplate, saveToLocalStorage]);
 
-  // Request Simulation Loop
+  // On-demand Request Simulation Loop (runs ONLY when packets are active)
   const animate = useCallback(() => {
     let stateChanged = false;
     const activePackets = [];
@@ -1006,17 +1021,21 @@ export default function Whiteboard() {
         })
       );
     }
+
+    if (packetsRef.current.length > 0) {
+      animationFrameRef.current = requestAnimationFrame(animate);
+    } else {
+      animationFrameRef.current = null;
+    }
   }, [setEdges]);
 
   useEffect(() => {
-    let frameId;
-    const loop = () => {
-      animate();
-      frameId = requestAnimationFrame(loop);
+    return () => {
+      if (animationFrameRef.current != null) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
     };
-    frameId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frameId);
-  }, [animate]);
+  }, []);
 
   // Trigger custom packet flow
   const triggerSimulationFlow = () => {
@@ -1033,6 +1052,10 @@ export default function Whiteboard() {
         label: edge.data?.label || '',
       });
     });
+
+    if (animationFrameRef.current == null) {
+      animationFrameRef.current = requestAnimationFrame(animate);
+    }
 
     setTimeout(() => {
       setIsSimulating(false);
@@ -1702,6 +1725,7 @@ export default function Whiteboard() {
             onPaneClick={onPaneClick}
             onNodeDragStart={onNodeDragStart}
             onInit={setReactFlowInstance}
+            deleteKeyCode={null}
             connectionRadius={150}
             fitView
             fitViewOptions={{ padding: 0.15 }}
@@ -1721,8 +1745,9 @@ export default function Whiteboard() {
                   Empty Canvas
                 </h4>
                 <p className="text-slate-400 text-[11px] leading-relaxed">
-                  Use the left **Toolbox** to instantiate components, or select a predefined
-                  template to jumpstart. Connect them by dragging handles!
+                  Use the left <strong className="text-slate-200">Toolbox</strong> to instantiate
+                  components, or select a predefined template to jumpstart. Connect them by dragging
+                  handles!
                 </p>
               </Panel>
             )}
@@ -1758,6 +1783,7 @@ export default function Whiteboard() {
                 <div className="border-t border-slate-800/60 pt-4">
                   <button
                     onClick={() => {
+                      pushStateToHistory(nodes, edges);
                       const selectedNodes = nodes.filter((n) => n.selected);
                       const deletedNodeIds = new Set(selectedNodes.map((n) => n.id));
                       setNodes((nds) => nds.filter((n) => !deletedNodeIds.has(n.id)));
@@ -1767,6 +1793,7 @@ export default function Whiteboard() {
                         )
                       );
                       setSelectedNode(null);
+                      setActiveTemplate('custom');
                     }}
                     className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-bold bg-red-600/10 hover:bg-red-600 border border-red-500/20 text-red-500 hover:text-black rounded transition-all cursor-pointer shadow-[0_0_10px_rgba(239,68,68,0.05)] hover:shadow-[0_0_15px_rgba(239,68,68,0.3)]"
                   >

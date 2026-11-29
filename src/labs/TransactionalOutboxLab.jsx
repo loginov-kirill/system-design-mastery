@@ -298,7 +298,7 @@ export default function TransactionalOutboxLab() {
                     'error'
                   );
                   addLog(
-                    '⚠️ [Inconsistency Alert] Order #110 successfully saved in DB, but Kafka event publication FAILED! Other services are out of sync.',
+                    `⚠️ [Inconsistency Alert] Order #${nextId} successfully saved in DB, but Kafka event publication FAILED! Other services are out of sync.`,
                     'error'
                   );
 
@@ -353,7 +353,7 @@ export default function TransactionalOutboxLab() {
 
           // Instant successful reply to client (guarantees local transactional safety)
           pushPacket('e-order-db', '#eab308', true, () => {
-            pushPacket('e-client-app', '#22d3ee', true, () => {
+            pushPacket('e-client-order', '#22d3ee', true, () => {
               addLog(
                 '✅ Local transaction successfully saved in <4ms. Client checkout confirmed! Background outbox publisher scheduled.',
                 'success'

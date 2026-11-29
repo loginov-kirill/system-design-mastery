@@ -249,7 +249,7 @@ export default function SerializationLab() {
                       isProto ? '#10b981' : '#f43f5e',
                       true,
                       () => {
-                        pushPacket('e-client-app', '#10b981', true, () => {
+                        pushPacket('e-client-serializer', '#10b981', true, () => {
                           addLog(
                             `🎉 [Client] Response received. Total payload weight: ${finalSize} bytes. Parse Duration: ${finalLatency}ms.`,
                             'success'

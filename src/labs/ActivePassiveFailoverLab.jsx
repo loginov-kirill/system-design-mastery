@@ -49,6 +49,8 @@ export default function ActivePassiveFailoverLab() {
   const packetsRef = useRef([]);
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
+  const failoverTimerRef = useRef(null);
+  const failoverSecsRef = useRef(0);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -101,7 +103,10 @@ export default function ActivePassiveFailoverLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      clearInterval(failoverTimerRef.current);
+    };
   }, [animate]);
 
   const pushPacket = useCallback(
@@ -348,7 +353,9 @@ export default function ActivePassiveFailoverLab() {
                   () => {
                     addLog('🎉 Success! Transaction completed successfully in 12ms.', 'success');
                     updateNodeData('client_app', { subLabel: 'Web Clients' });
-                    updateNodeData('dns_router', { subLabel: 'Routed: Region A' });
+                    updateNodeData('dns_router', {
+                      subLabel: `Routed: Region ${isRoutePassive ? 'B' : 'A'}`,
+                    });
                     setIsRunning(false);
 
                     // Trigger asynchronous background warm replication (only if Active is running!)
@@ -403,33 +410,34 @@ export default function ActivePassiveFailoverLab() {
     setIsRunning(true);
 
     addLog('[Failover Orchestrator] Starting Active-Passive failover sequence...', 'write');
+    failoverSecsRef.current = 3;
     setFailoverSeconds(3);
 
     // Countdown simulating promotion latency
-    const interval = setInterval(() => {
-      setFailoverSeconds((prev) => {
-        if (prev <= 1) {
-          // Complete promotion
-          setIsPassivePromoted(true);
-          addLog(
-            '🗳️ [Standby Promotion] Promoting Postgres B Replica to PRIMARY LEADER. Initializing write sockets...',
-            'replicate'
-          );
-          addLog(
-            '[DNS Router] Pointers updated! Re-routing 100% of production traffic to Region B Standby. Recovery Complete!',
-            'success'
-          );
-
-          clearInterval(interval);
-          setIsRunning(false);
-          return 0;
-        }
+    clearInterval(failoverTimerRef.current);
+    failoverTimerRef.current = setInterval(() => {
+      if (failoverSecsRef.current <= 1) {
+        clearInterval(failoverTimerRef.current);
+        failoverSecsRef.current = 0;
+        setFailoverSeconds(0);
+        setIsPassivePromoted(true);
+        setIsRunning(false);
         addLog(
-          `[Failover Orchestrator] Promoting Standby... (Downtime: ${prev - 1}s remaining)`,
+          '🗳️ [Standby Promotion] Promoting Postgres B Replica to PRIMARY LEADER. Initializing write sockets...',
+          'replicate'
+        );
+        addLog(
+          '[DNS Router] Pointers updated! Re-routing 100% of production traffic to Region B Standby. Recovery Complete!',
+          'success'
+        );
+      } else {
+        failoverSecsRef.current -= 1;
+        setFailoverSeconds(failoverSecsRef.current);
+        addLog(
+          `[Failover Orchestrator] Promoting Standby... (Downtime: ${failoverSecsRef.current}s remaining)`,
           'system'
         );
-        return prev - 1;
-      });
+      }
     }, 1000);
   };
 
@@ -443,6 +451,8 @@ export default function ActivePassiveFailoverLab() {
   };
 
   const handleReset = () => {
+    clearInterval(failoverTimerRef.current);
+    failoverSecsRef.current = 0;
     packetsRef.current = [];
     setActiveDbVal(100);
     setPassiveDbVal(100);

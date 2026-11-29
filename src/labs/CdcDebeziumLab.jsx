@@ -14,6 +14,7 @@ import {
   Layers,
   ShieldCheck,
   Activity,
+  Trash2 as Trash,
 } from 'lucide-react';
 
 export default function CdcDebeziumLab() {

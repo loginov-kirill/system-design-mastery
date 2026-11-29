@@ -31,6 +31,8 @@ export default function WriteBehindLab() {
   const packetsRef = useRef([]);
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
+  const isCrashedRef = useRef(false);
+  const flushTimeoutRef = useRef(null);
 
   const addLog = useCallback((text, type = 'info') => {
     const timestamp = new Date().toLocaleTimeString([], {
@@ -81,7 +83,10 @@ export default function WriteBehindLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      clearTimeout(flushTimeoutRef.current);
+    };
   }, [animate]);
 
   const pushPacket = useCallback(
@@ -215,42 +220,34 @@ export default function WriteBehindLab() {
                 'system'
               );
 
-              setTimeout(() => {
-                // Safe checking: if crashed, background flush fails
-                setLogs((prev) => {
-                  const currentLogs = [...prev];
-                  // Fetch isCrashed at execution time
-                  setIsCrashed((crashed) => {
-                    if (crashed) {
-                      addLog(
-                        '💥 [Write-Behind Failure] Cache crashed before background flush completed! Volatile dirty updates lost forever.',
-                        'error'
-                      );
-                      return true;
-                    }
+              clearTimeout(flushTimeoutRef.current);
+              flushTimeoutRef.current = setTimeout(() => {
+                if (isCrashedRef.current) {
+                  addLog(
+                    '💥 [Write-Behind Failure] Cache crashed before background flush completed! Volatile dirty updates lost forever.',
+                    'error'
+                  );
+                  return;
+                }
 
+                addLog(
+                  '[Scheduler] Background flusher active. Flushing dirty cache page to disk...',
+                  'system'
+                );
+                pushPacket(
+                  'e-cache-db',
+                  '#10b981',
+                  false,
+                  () => {
+                    setDbVal(newVal);
+                    setIsDirty(false);
                     addLog(
-                      '[Scheduler] Background flusher active. Flushing dirty cache page to disk...',
-                      'system'
+                      `[Primary DB] Asynchronous Flush complete: committed $${newVal} to tablespace. Page marked CLEAN.`,
+                      'success'
                     );
-                    pushPacket(
-                      'e-cache-db',
-                      '#10b981',
-                      false,
-                      () => {
-                        setDbVal(newVal);
-                        setIsDirty(false);
-                        addLog(
-                          `[Primary DB] Asynchronous Flush complete: committed $${newVal} to tablespace. Page marked CLEAN.`,
-                          'success'
-                        );
-                      },
-                      'BATCH_FLUSH'
-                    );
-                    return false;
-                  });
-                  return currentLogs;
-                });
+                  },
+                  'BATCH_FLUSH'
+                );
               }, 4000);
             },
             '201 Created'
@@ -263,6 +260,7 @@ export default function WriteBehindLab() {
 
   const handleCrashCache = () => {
     if (isRunning) return;
+    isCrashedRef.current = true;
     setIsCrashed(true);
     setIsDirty(false);
     setCacheVal(0);
@@ -273,7 +271,9 @@ export default function WriteBehindLab() {
   };
 
   const handleReset = () => {
+    clearTimeout(flushTimeoutRef.current);
     packetsRef.current = [];
+    isCrashedRef.current = false;
     setDbVal(100);
     setCacheVal(100);
     setIsDirty(false);

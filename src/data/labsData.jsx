@@ -34,14 +34,21 @@ import {
 } from 'lucide-react';
 import { topics } from '../components/topics';
 
+const disabledPaths = new Set();
 const pathToCategoryMap = new Map();
 topics.forEach((group) => {
   group.items.forEach((item) => {
     pathToCategoryMap.set(item.path, group.shortCategory);
+    if (item.disabled) {
+      disabledPaths.add(item.path);
+    }
   });
 });
 
-export const categories = ['All', ...topics.map((t) => t.shortCategory)];
+export const categories = [
+  'All',
+  ...topics.filter((t) => t.items.some((i) => !i.disabled)).map((t) => t.shortCategory),
+];
 
 const rawLabsData = [
   // 1. Foundations
@@ -1517,10 +1524,12 @@ const rawLabsData = [
   },
 ];
 
-export const labsData = rawLabsData.map((lab) => ({
-  ...lab,
-  category: pathToCategoryMap.get(lab.link) || lab.category,
-}));
+export const labsData = rawLabsData
+  .filter((lab) => !disabledPaths.has(lab.link))
+  .map((lab) => ({
+    ...lab,
+    category: pathToCategoryMap.get(lab.link) || lab.category,
+  }));
 
 export const labsByPath = new Map(labsData.map((lab) => [lab.link, lab]));
 

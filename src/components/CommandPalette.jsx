@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Command, ArrowRight, Edit3, Home as HomeIcon, CheckCircle2 } from 'lucide-react';
+import { Search, Command, ArrowRight, Home as HomeIcon, CheckCircle2 } from 'lucide-react';
 import { topics } from './topics';
 import { useAppContext } from '../context/AppContext';
 import { trackSearch } from '../lib/analytics';
@@ -33,12 +33,6 @@ export default function CommandPalette() {
   // Flatten topics + top-level pages for searching
   const allItems = useMemo(() => {
     const list = [
-      {
-        name: 'System Design Whiteboard',
-        path: '/whiteboard',
-        category: 'Sandbox',
-        icon: <Edit3 className="w-4 h-4 text-cyan-400" />,
-      },
       {
         name: 'Home & All Modules',
         path: '/',
@@ -152,7 +146,7 @@ export default function CommandPalette() {
             ref={inputRef}
             type="text"
             className="w-full bg-transparent text-white placeholder-slate-500 text-base sm:text-lg focus:outline-none"
-            placeholder="Search for a lab... (e.g. Load Balancing, RAG, Whiteboard)"
+            placeholder="Search for a lab... (e.g. Load Balancing, RAG, Raft)"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);

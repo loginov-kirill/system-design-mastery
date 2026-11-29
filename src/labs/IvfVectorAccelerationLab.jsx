@@ -398,13 +398,14 @@ export default function IvfVectorAccelerationLab() {
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
           Searching through millions of high-dimensional vector embeddings exhaustively (called{' '}
-          <strong>Flat/Exhaustive Search</strong>) represents an $O(N)$ bottle-neck, causing
-          substantial query lag during high-throughput RAG retrieval.
+          <strong>Flat/Exhaustive Search</strong>) represents an{' '}
+          <code className="text-cyan-300">O(N)</code> bottleneck, causing substantial query lag
+          during high-throughput RAG retrieval.
           <br />
           <br />
           An <strong>Inverted File Index (IVF)</strong> accelerates vector retrieval. It uses
-          K-Means clustering to partition the vector space into $K$ distinct clusters (Voronoi
-          cells).
+          K-Means clustering to partition the vector space into{' '}
+          <code className="text-cyan-300">K</code> distinct clusters (Voronoi cells).
           <br />
           <br />
           When a query vector arrives, the router computes the closest cluster centroid. The

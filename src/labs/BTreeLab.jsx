@@ -288,9 +288,18 @@ const BTreeNode = ({ data }) => {
     >
       {!data.isRoot && (
         <Handle
+          id="parent-in"
           type="target"
           position={Position.Top}
           style={{ background: '#38bdf8', width: 6, height: 6 }}
+        />
+      )}
+      {data.isLeaf && (
+        <Handle
+          id="sibling-in"
+          type="target"
+          position={Position.Left}
+          style={{ background: '#db2777', width: 5, height: 5 }}
         />
       )}
 
@@ -315,9 +324,18 @@ const BTreeNode = ({ data }) => {
 
       {!data.isLeaf && (
         <Handle
+          id="child-out"
           type="source"
           position={Position.Bottom}
           style={{ background: '#38bdf8', width: 6, height: 6 }}
+        />
+      )}
+      {data.isLeaf && (
+        <Handle
+          id="sibling-out"
+          type="source"
+          position={Position.Right}
+          style={{ background: '#db2777', width: 5, height: 5 }}
         />
       )}
     </div>
@@ -453,6 +471,8 @@ export default function BTreeLab() {
       id: edge.id,
       source: edge.source,
       target: edge.target,
+      sourceHandle: edge.isSibling ? 'sibling-out' : 'child-out',
+      targetHandle: edge.isSibling ? 'sibling-in' : 'parent-in',
       animated,
       style: {
         stroke,
@@ -496,12 +516,12 @@ export default function BTreeLab() {
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
           Relational databases store records on physical disk blocks. Without an index, finding a
-          row forces a full table scan ($O(N)$ pages loaded).
+          row forces a full table scan (<code className="text-cyan-300">O(N)</code> pages loaded).
           <strong> B-Trees and B+ Trees</strong> construct a balanced search tree of contiguous
           blocks (pages). Traversal starts at the root, compares keys, and jumps down child pointers
-          to retrieve targets in logarithmic ($O(\log N)$) search time. In a B+ Tree, leaf nodes
-          also link horizontally as a sibling chain, allowing contiguous range queries to scan pages
-          sequentially without backtracking!
+          to retrieve targets in logarithmic (<code className="text-cyan-300">O(log N)</code>)
+          search time. In a B+ Tree, leaf nodes also link horizontally as a sibling chain, allowing
+          contiguous range queries to scan pages sequentially without backtracking!
         </p>
 
         {/* Live Benchmarks Dashboard */}

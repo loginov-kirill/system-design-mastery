@@ -44,6 +44,27 @@ export default function CompetingConsumersLab() {
   const packetsRef = useRef([]);
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
+  const timersRef = useRef(new Set());
+  const roundRobinRef = useRef(0);
+  const consumerStatusRef = useRef({
+    consumer_1: 'IDLE',
+    consumer_2: 'IDLE',
+    consumer_3: 'IDLE',
+  });
+
+  const scheduleTimer = useCallback((fn, ms) => {
+    const id = setTimeout(() => {
+      timersRef.current.delete(id);
+      fn();
+    }, ms);
+    timersRef.current.add(id);
+    return id;
+  }, []);
+
+  const clearAllTimers = useCallback(() => {
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current.clear();
+  }, []);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -96,8 +117,11 @@ export default function CompetingConsumersLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
-  }, [animate]);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      clearAllTimers();
+    };
+  }, [animate, clearAllTimers]);
 
   const pushPacket = useCallback(
     (edgeId, color, reverse = false, onComplete = null, label = '', speed = 0.025) => {
@@ -237,12 +261,19 @@ export default function CompetingConsumersLab() {
     setEdges(layoutEdges);
   }, [scenario, queue, consumer1Status, consumer2Status, consumer3Status, setNodes, setEdges]);
 
+  const setWorkerStatus = (workerId, status) => {
+    consumerStatusRef.current[workerId] = status;
+    if (workerId === 'consumer_1') setConsumer1Status(status);
+    else if (workerId === 'consumer_2') setConsumer2Status(status);
+    else setConsumer3Status(status);
+  };
+
   // Execute Competing Consumers stream flow
-  const handlePublishTask = () => {
-    if (isRunning) return;
+  const handlePublishTask = (isBurst = false) => {
+    if (isRunning && !isBurst) return;
     setIsRunning(true);
 
-    const nextId = 'task_' + (Date.now() % 1000);
+    const nextId = 'task_' + ((Date.now() + packetIdCounter.current) % 1000);
     const isScaled = scenario === 'COMPETING_SCALED';
 
     addLog(
@@ -260,40 +291,40 @@ export default function CompetingConsumersLab() {
         setQueue((prev) => [...prev, { id: nextId }]);
         addLog(`[Task Queue] Buffered task ${nextId}.`, 'system');
 
-        setTimeout(() => {
+        scheduleTimer(() => {
           // Dequeue and dispatch to consumers
           setQueue((prev) => prev.filter((t) => t.id !== nextId));
 
           if (isScaled) {
-            // Distributed Competing Consumers load-balancing (round-robin)
-            // Find first idle consumer
-            setConsumer1Status((c1) => {
-              if (c1 === 'IDLE') {
-                dispatchToConsumer('consumer_1', 'e-queue-consumer1', setConsumer1Status, nextId);
-                return 'ACTIVE';
-              }
-              return setConsumer2Status((c2) => {
-                if (c2 === 'IDLE') {
-                  dispatchToConsumer('consumer_2', 'e-queue-consumer2', setConsumer2Status, nextId);
-                  return 'ACTIVE';
-                }
-                return setConsumer3Status((c3) => {
-                  dispatchToConsumer('consumer_3', 'e-queue-consumer3', setConsumer3Status, nextId);
-                  return 'ACTIVE';
-                });
-              });
-            });
+            // Distributed Competing Consumers load-balancing: pick first IDLE worker, or round-robin
+            let picked = null;
+            if (consumerStatusRef.current.consumer_1 === 'IDLE') picked = 'consumer_1';
+            else if (consumerStatusRef.current.consumer_2 === 'IDLE') picked = 'consumer_2';
+            else if (consumerStatusRef.current.consumer_3 === 'IDLE') picked = 'consumer_3';
+            else {
+              const order = ['consumer_1', 'consumer_2', 'consumer_3'];
+              picked = order[roundRobinRef.current % 3];
+              roundRobinRef.current += 1;
+            }
+
+            const edgeMap = {
+              consumer_1: 'e-queue-consumer1',
+              consumer_2: 'e-queue-consumer2',
+              consumer_3: 'e-queue-consumer3',
+            };
+            setWorkerStatus(picked, 'ACTIVE');
+            dispatchToConsumer(picked, edgeMap[picked], nextId);
           } else {
             // Single consumer bottleneck: always routes to Consumer 1
-            setConsumer1Status('ACTIVE');
-            dispatchToConsumer('consumer_1', 'e-queue-consumer1', setConsumer1Status, nextId);
+            setWorkerStatus('consumer_1', 'ACTIVE');
+            dispatchToConsumer('consumer_1', 'e-queue-consumer1', nextId);
           }
         }, 800);
       },
       'TASK'
     );
 
-    const dispatchToConsumer = (targetConsumerId, edgeId, setStatus, tId) => {
+    const dispatchToConsumer = (targetConsumerId, edgeId, tId) => {
       const consumerLabel =
         targetConsumerId === 'consumer_1'
           ? 'Consumer A'
@@ -308,8 +339,8 @@ export default function CompetingConsumersLab() {
           'system'
         );
 
-        setTimeout(() => {
-          setStatus('IDLE');
+        scheduleTimer(() => {
+          setWorkerStatus(targetConsumerId, 'IDLE');
           setTotalProcessed((p) => p + 1);
           addLog(
             `[${consumerLabel}] Completed processing task ${tId}. Acknowledgment sent back.`,
@@ -339,15 +370,21 @@ export default function CompetingConsumersLab() {
       'write'
     );
 
-    handlePublishTask();
-    setTimeout(() => handlePublishTask(), 150);
-    setTimeout(() => handlePublishTask(), 300);
-    setTimeout(() => handlePublishTask(), 450);
+    handlePublishTask(true);
+    scheduleTimer(() => handlePublishTask(true), 150);
+    scheduleTimer(() => handlePublishTask(true), 300);
+    scheduleTimer(() => handlePublishTask(true), 450);
   };
 
   const handleReset = () => {
+    clearAllTimers();
     packetsRef.current = [];
     setQueue([]);
+    consumerStatusRef.current = {
+      consumer_1: 'IDLE',
+      consumer_2: 'IDLE',
+      consumer_3: 'IDLE',
+    };
     setConsumer1Status('IDLE');
     setConsumer2Status('IDLE');
     setConsumer3Status('IDLE');
@@ -420,7 +457,7 @@ export default function CompetingConsumersLab() {
 
             <div className="flex gap-2">
               <button
-                onClick={handlePublishTask}
+                onClick={() => handlePublishTask(false)}
                 disabled={isRunning}
                 className="flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 font-mono"
               >
@@ -434,6 +471,12 @@ export default function CompetingConsumersLab() {
                 Trigger Task Surge (4x)
               </button>
             </div>
+            <button
+              onClick={handleReset}
+              className="w-full border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset Consumer Pool
+            </button>
           </div>
         </div>
 

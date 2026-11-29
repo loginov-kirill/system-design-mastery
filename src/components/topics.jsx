@@ -271,11 +271,12 @@ export const topics = [
     category: '16. Challenges',
     shortCategory: 'Challenges',
     icon: <TerminalSquare className="w-4 h-4 text-red-500" />,
-    items: [{ name: 'Fix the SPOF', path: '/learn/challenge-spof', disabled: false }],
+    items: [{ name: 'Fix the SPOF', path: '/learn/challenge-spof', disabled: true }],
   },
 ];
 
-export const totalLabsCount = topics.reduce(
-  (sum, group) => sum + group.items.filter((i) => !i.disabled).length,
-  0
+export const enabledLabPaths = new Set(
+  topics.flatMap((group) => group.items.filter((i) => !i.disabled).map((i) => i.path))
 );
+
+export const totalLabsCount = enabledLabPaths.size;

@@ -472,11 +472,11 @@ export default function HnswIndexLab() {
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
           Vector databases search dense embeddings using similarity metrics (like cosine distance).
           However, computing exact distances across millions of high-dimensional vectors (Flat
-          Index) is computationally expensive and slow ($O(N)$ linear complexity).{' '}
-          <strong>HNSW (Hierarchical Navigable Small World)</strong> optimizes search by
-          partitioning vectors into a multi-layered skip-graph. Search coarse-zooms on top sparse
-          layers, and drop-hops down to lower dense layers, resolving searches in logarithmic
-          ($O(\log N)$) time!
+          Index) is computationally expensive and slow (<code className="text-pink-400">O(N)</code>{' '}
+          linear complexity). <strong>HNSW (Hierarchical Navigable Small World)</strong> optimizes
+          search by partitioning vectors into a multi-layered skip-graph. Search coarse-zooms on top
+          sparse layers, and drop-hops down to lower dense layers, resolving searches in logarithmic
+          (<code className="text-pink-400">O(log N)</code>) time!
         </p>
 
         {/* Live Search Solver Dashboard */}

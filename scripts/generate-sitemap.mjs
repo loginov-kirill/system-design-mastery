@@ -3,15 +3,22 @@ import path from 'path';
 
 const rootDir = process.cwd();
 const routesFile = path.join(rootDir, 'src', 'routes.jsx');
+const topicsFile = path.join(rootDir, 'src', 'components', 'topics.jsx');
 const outFile = path.join(rootDir, 'public', 'sitemap.xml');
+
+const topicsContent = fs.readFileSync(topicsFile, 'utf8');
+const disabledPaths = new Set(
+  [...topicsContent.matchAll(/path:\s*'([^']+)',\s*disabled:\s*true/g)].map((m) => m[1])
+);
 
 const content = fs.readFileSync(routesFile, 'utf8');
 const labPaths = [...content.matchAll(/path="([^"]+)"/g)]
   .map((m) => m[1])
   .filter((p) => p !== '*' && p !== '/' && p !== 'learn' && p !== 'whiteboard')
-  .map((p) => `/learn/${p}`);
+  .map((p) => `/learn/${p}`)
+  .filter((p) => !disabledPaths.has(p));
 
-const uniqueUrls = ['/', '/whiteboard', ...new Set(labPaths)];
+const uniqueUrls = ['/', ...new Set(labPaths)];
 const today = new Date().toISOString().split('T')[0];
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>

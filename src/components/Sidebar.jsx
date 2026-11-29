@@ -71,7 +71,7 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
     const items = [];
     topics.forEach((topic) => {
       topic.items.forEach((item) => {
-        if (favoriteLabs.includes(item.path)) {
+        if (!item.disabled && favoriteLabs.includes(item.path)) {
           items.push(item);
         }
       });
@@ -143,40 +143,33 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
               <span>All Modules (Home)</span>
             </NavLink>
 
-            <NavLink
-              to="/whiteboard"
-              onClick={closeSidebar}
-              className={({ isActive }) =>
-                `flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs transition-all font-semibold ${
-                  isActive
-                    ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/25'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
-                }`
-              }
+            <div
+              aria-disabled="true"
+              title="Whiteboard Sandbox (Coming soon)"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 border border-transparent cursor-not-allowed select-none"
             >
               <span className="flex items-center gap-2.5">
-                <Edit3 className="w-4 h-4 shrink-0 text-cyan-400" />
+                <Edit3 className="w-4 h-4 shrink-0 text-slate-600" />
                 <span>Whiteboard</span>
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono">
-                Sandbox
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-500 border border-slate-700/50 font-mono uppercase tracking-wider">
+                Soon
               </span>
-            </NavLink>
+            </div>
 
-            <NavLink
-              to="/learn/challenge-spof"
-              onClick={closeSidebar}
-              className={({ isActive }) =>
-                `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all font-semibold md:hidden ${
-                  isActive
-                    ? 'bg-amber-500/10 text-amber-300 border border-amber-500/25'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
-                }`
-              }
+            <div
+              aria-disabled="true"
+              title="Architecture Challenges (Coming soon)"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 border border-transparent cursor-not-allowed select-none md:hidden"
             >
-              <Trophy className="w-4 h-4 shrink-0 text-amber-400" />
-              <span>Challenges</span>
-            </NavLink>
+              <span className="flex items-center gap-2.5">
+                <Trophy className="w-4 h-4 shrink-0 text-slate-600" />
+                <span>Challenges</span>
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-500 border border-slate-700/50 font-mono uppercase tracking-wider">
+                Soon
+              </span>
+            </div>
           </div>
 
           <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
@@ -243,7 +236,9 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
 
               {filteredTopics.map((module) => {
                 const isExpanded = isSearching || Boolean(expandedCategories[module.category]);
-                const completedInModule = module.items.filter((it) =>
+                const activeItems = module.items.filter((it) => !it.disabled);
+                const isModuleDisabled = activeItems.length === 0;
+                const completedInModule = activeItems.filter((it) =>
                   isLabCompleted(it.path)
                 ).length;
 
@@ -253,24 +248,36 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
                       type="button"
                       onClick={() => toggleCategory(module.category)}
                       aria-expanded={isExpanded}
-                      className="w-full flex items-center gap-2 text-left text-slate-200 hover:text-white font-bold text-[12px] tracking-wide py-1.5 uppercase cursor-pointer group"
+                      className={`w-full flex items-center gap-2 text-left font-bold text-[12px] tracking-wide py-1.5 uppercase cursor-pointer group ${
+                        isModuleDisabled
+                          ? 'text-slate-500 hover:text-slate-400'
+                          : 'text-slate-200 hover:text-white'
+                      }`}
                     >
                       {isExpanded ? (
                         <ChevronDown className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 shrink-0" />
                       ) : (
                         <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 shrink-0" />
                       )}
-                      <span className="shrink-0">{module.icon}</span>
-                      <span className="truncate flex-1">{module.category}</span>
-                      <span
-                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
-                          completedInModule === module.items.length && module.items.length > 0
-                            ? 'bg-emerald-500/15 text-emerald-400'
-                            : 'bg-slate-800/80 text-slate-400'
-                        }`}
-                      >
-                        {completedInModule}/{module.items.length}
+                      <span className={`shrink-0 ${isModuleDisabled ? 'opacity-45' : ''}`}>
+                        {module.icon}
                       </span>
+                      <span className="truncate flex-1">{module.category}</span>
+                      {isModuleDisabled ? (
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 bg-slate-800/80 text-slate-500 uppercase tracking-wider">
+                          Soon
+                        </span>
+                      ) : (
+                        <span
+                          className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
+                            completedInModule === activeItems.length && activeItems.length > 0
+                              ? 'bg-emerald-500/15 text-emerald-400'
+                              : 'bg-slate-800/80 text-slate-400'
+                          }`}
+                        >
+                          {completedInModule}/{activeItems.length}
+                        </span>
+                      )}
                     </button>
 
                     {isExpanded && (

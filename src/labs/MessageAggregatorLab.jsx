@@ -44,6 +44,8 @@ export default function MessageAggregatorLab() {
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
   const timeoutRef = useRef(null);
+  const bufferRef = useRef([]);
+  const timeRemainingRef = useRef(6);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -189,40 +191,34 @@ export default function MessageAggregatorLab() {
     if (scenario === 'TIMEOUT_FLUSH') {
       clearInterval(timeoutRef.current);
       timeoutRef.current = setInterval(() => {
-        setLogs((prevLogs) => {
-          const currentLogs = [...prevLogs];
-
-          setTimeRemaining((prev) => {
-            if (prev <= 1) {
-              // Timeout reached: force flush if buffer has items
-              setBuffer((currentBuffer) => {
-                if (currentBuffer.length > 0) {
-                  addLog(
-                    `⏳ [Timeout Exceeded] Cooldown elapsed. Forcing flush of ${currentBuffer.length} buffered items...`,
-                    'error'
-                  );
-                  executeBatchFlush(currentBuffer);
-                }
-                return [];
-              });
-              return 6;
-            }
-            return prev - 1;
-          });
-
-          return currentLogs;
-        });
+        if (timeRemainingRef.current <= 1) {
+          if (bufferRef.current.length > 0) {
+            const toFlush = [...bufferRef.current];
+            bufferRef.current = [];
+            setBuffer([]);
+            addLog(
+              `⏳ [Timeout Exceeded] Cooldown elapsed. Forcing flush of ${toFlush.length} buffered items...`,
+              'error'
+            );
+            executeBatchFlush(toFlush);
+          }
+          timeRemainingRef.current = 6;
+          setTimeRemaining(6);
+        } else {
+          timeRemainingRef.current -= 1;
+          setTimeRemaining(timeRemainingRef.current);
+        }
       }, 1000);
     } else {
       clearInterval(timeoutRef.current);
     }
 
     return () => clearInterval(timeoutRef.current);
-  }, [scenario, buffer]);
+  }, [scenario]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ingest transaction write
   const handleIngestTransaction = (amountVal) => {
-    if (isRunning || buffer.length >= 3) return;
+    if (isRunning || bufferRef.current.length >= 3) return;
     setIsRunning(true);
 
     const nextId = 'tx_' + (Date.now() % 1000);
@@ -242,8 +238,10 @@ export default function MessageAggregatorLab() {
           'success'
         );
 
-        const nextBuffer = [...buffer, newTx];
+        const nextBuffer = [...bufferRef.current, newTx];
+        bufferRef.current = nextBuffer;
         setBuffer(nextBuffer);
+        timeRemainingRef.current = 6;
         setTimeRemaining(6); // reset timeout on new activity
 
         // Return fast 202 Accepted to client instantly!
@@ -265,6 +263,7 @@ export default function MessageAggregatorLab() {
                 '🚀 [Aggregation Reached] Buffer limit met (3/3). Compiling and flushing bulk transaction SQL to database...',
                 'replicate'
               );
+              bufferRef.current = [];
               setBuffer([]); // clear buffer
               executeBatchFlush(nextBuffer);
             }
@@ -301,6 +300,8 @@ export default function MessageAggregatorLab() {
 
   const handleReset = () => {
     packetsRef.current = [];
+    bufferRef.current = [];
+    timeRemainingRef.current = 6;
     setBuffer([]);
     setDbDataCount(0);
     setTimeRemaining(6);

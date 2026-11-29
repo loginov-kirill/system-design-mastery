@@ -8,11 +8,12 @@ import * as Sentry from '@sentry/react';
 
 const DEFAULT_TITLE = 'SystemBlocks.dev — Interactive System Design & AI Architecture Simulator';
 const DEFAULT_DESC =
-  'Master System Design and AI Engineering visually with 137+ live interactive simulations, architecture challenges, and an interactive system design whiteboard.';
+  'Master System Design and AI Engineering visually with 136+ live interactive simulations for distributed systems, databases, caching, consensus, and LLM architectures.';
 
 function RouteEffects() {
   const location = useLocation();
   const appCtx = useAppContext();
+  const setLastVisitedLab = appCtx?.setLastVisitedLab;
 
   useEffect(() => {
     const path = location.pathname;
@@ -23,8 +24,8 @@ function RouteEffects() {
     });
     Sentry.setTag('current_page', path);
 
-    if (path.startsWith('/learn/') && appCtx?.setLastVisitedLab) {
-      appCtx.setLastVisitedLab(path);
+    if (path.startsWith('/learn/') && setLastVisitedLab) {
+      setLastVisitedLab(path);
     }
 
     // Dynamic SEO title, meta description & canonical URL
@@ -54,7 +55,7 @@ function RouteEffects() {
     if (canonicalTag) {
       canonicalTag.setAttribute('href', `https://systemblocks.dev${path === '/' ? '/' : path}`);
     }
-  }, [location.pathname, location.search, appCtx]);
+  }, [location.pathname, location.search, setLastVisitedLab]);
 
   return null;
 }

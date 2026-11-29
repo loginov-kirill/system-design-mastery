@@ -543,7 +543,7 @@ export default function CqrsLab() {
             <span className="text-pink-400 font-bold">Read Path (Query Model)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-0.5 bg-[#a855f7] inline-block style={{ strokeDasharray: '2 2' }}" />
+            <span className="w-2.5 border-t-2 border-dashed border-[#a855f7] inline-block" />
             <span className="text-purple-400">Projection Worker Sync Channel</span>
           </div>
         </div>

@@ -50,6 +50,7 @@ export default function KappaArchitectureLab() {
   const packetsRef = useRef([]);
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
+  const replayTimeoutRef = useRef(null);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -102,7 +103,10 @@ export default function KappaArchitectureLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      clearTimeout(replayTimeoutRef.current);
+    };
   }, [animate]);
 
   const pushPacket = useCallback(
@@ -286,7 +290,7 @@ export default function KappaArchitectureLab() {
 
     // Client -> Kafka Log
     pushPacket(
-      'e-client-web',
+      'e-client-kafka',
       '#22d3ee',
       false,
       () => {
@@ -399,7 +403,7 @@ export default function KappaArchitectureLab() {
               setView2Total(targetTotal);
               setView2Rewards(targetRewards);
               idx++;
-              setTimeout(processNextReplayEvent, 600); // replay step speed
+              replayTimeoutRef.current = setTimeout(processNextReplayEvent, 600); // replay step speed
             },
             `REPLAY_SYNC`
           );
@@ -408,11 +412,12 @@ export default function KappaArchitectureLab() {
       );
     };
 
-    setTimeout(processNextReplayEvent, 800);
+    replayTimeoutRef.current = setTimeout(processNextReplayEvent, 800);
   };
 
   const handleReset = () => {
     packetsRef.current = [];
+    clearTimeout(replayTimeoutRef.current);
     setKafkaLog([
       { id: 1, amount: 100, label: 'PAYMENT' },
       { id: 2, amount: 200, label: 'PAYMENT' },

@@ -1,0 +1,42 @@
+# Lessons Learned — SystemBlocks (`systemblocks.dev`)
+
+## 1. Never Rely Solely on Mocked `reactflow` in Vitest
+- **Issue:** Unit/performance tests in `src/components/__tests__/Performance.test.jsx` mock `reactflow` as a shallow `<div>{children}</div>` container. While fast for import/mount timing, this completely skips rendering custom `nodeTypes`, `edgeTypes`, `<Handle>` bindings, and scenario tabs.
+- **Impact:** Bugs such as undefined JSX icons inside non-default tabs (`<Trash />` in `CdcDebeziumLab`), missing source/target handles (`error#008` in `BTreeLab` sibling leaf edges), and mismatched edge/node IDs (`ServerlessScalingLab`, `KappaArchitectureLab`, `SerializationLab`, `TransactionalOutboxLab`) passed unit tests undetected.
+- **Rule:** Always run `npm run test:e2e` (Playwright Chromium against real ReactFlow DOM) and `npm run lint` (which enforces `jsx-scope/jsx-uses-and-no-undef` across all `src/` files) when adding or modifying labs.
+
+## 2. Never Trigger Side Effects (`pushPacket`, `addLog`, Other `setState`s) Inside React State Updaters
+- **Issue:** Several labs placed `pushPacket()`, `addLog()`, or nested `setOtherState()` calls inside state updater callbacks (e.g., `setTokens(prev => { pushPacket(...); return prev - 1; })`, `setLogs(prev => { setIsCrashed(c => { ... }); return prev; })`, or `return setConsumer2Status(...)` inside `setConsumer1Status(...)`).
+- **Impact:**
+  1. `<React.StrictMode>` intentionally invokes state updater functions **twice** in development, causing duplicate flying packets, doubled counters, and race conditions.
+  2. Returning `setConsumer2Status(...)` (`undefined`) from `setConsumer1Status(...)` overwrote `consumer1Status` with `undefined`.
+  3. Calling `addLog()` inside `setLogs(prev => { ...; return prev; })` lost log entries or triggered nested state update issues.
+- **Rule:** Keep `setState(prev => next)` updaters 100% pure. When asynchronous intervals, timeouts, or packet `onComplete` callbacks need synchronous access to mutable simulation state (tokens, queue items, crash flags, concurrency counts), mirror that state in a `useRef` and perform `pushPacket()` / `addLog()` outside state updaters.
+
+## 3. Clean Up All `setInterval` & `setTimeout` Handles on Lab Reset and Unmount
+- **Issue:** Labs with streaming loops, countdowns, or traffic bursts (`BackpressureLab`, `ServerlessScalingLab`, `SseStreamLab`, `WriteBehindLab`, `SpaceBasedArchitectureLab`, `ActivePassiveFailoverLab`, `CompetingConsumersLab`, `CacheStampedeLab`, `KappaArchitectureLab`) left intervals/timeouts running if the user clicked Reset or navigated to another lab mid-simulation.
+- **Rule:** Track all simulation intervals/timeouts in refs (or use `usePacketSimulation`'s `schedule` / `resetPackets`) and clear them in both `handleReset` and a `useEffect` unmount cleanup.
+
+## 4. JSX Copy Must Not Use Raw Markdown (`**bold**`) or Raw LaTeX (`$O(N)$`)
+- **Issue:** Lab descriptions are rendered directly as React JSX, not through Markdown/KaTeX. Writing `**Supervisor Agent**` or `$O(\log N)$` renders literal asterisks and dollar/backslash characters in the UI.
+- **Rule:** Always use semantic JSX tags (`<strong>`, `<em>`, `<code>O(log N)</code>`) in lab panels and overlays.
+
+## 5. Whiteboard `localStorage` Persistence Edge Cases
+- **Issue:** Checking `if (parsed?.nodes?.length)` on load and `if (nodes.length > 0)` on save broke persistence when choosing the `Blank Slate` template or deleting the last node on the canvas, and saving on every `edges` state tick serialized transient flying `packets` 60 times/sec during simulation.
+- **Rule:** Check `Array.isArray(parsed?.nodes)` on load, persist empty arrays (`[]`) when clearing or deleting the last node, and strip `packets: []` before serializing edges to `localStorage`.
+
+## 6. Disable Default `deleteKeyCode` in `<ReactFlow>` When Using Custom Undo/Redo History
+- **Issue:** By default, `<ReactFlow>` listens for `deleteKeyCode="Backspace"` and dispatches `onNodesChange([{ type: 'remove', id }])` directly, bypassing any custom `window` `keydown` handler that records Undo/Redo snapshots (`pushStateToHistory`) and cleans up connected edges.
+- **Rule:** Pass `deleteKeyCode={null}` to `<ReactFlow>` whenever node/edge deletion is managed by a custom Undo/Redo history stack.
+
+## 7. Filter `completedLabs` Against Enabled Curriculum Paths
+- **Issue:** When labs or challenges are marked `disabled: true` ("Coming soon") in `topics.jsx`, `totalLabsCount` excludes them, so reading raw `completedLabs.length` in `Navbar` could drift from `Home`'s `activeCompletedCount` or exceed `totalLabsCount`.
+- **Rule:** Always filter `completedLabs` against `enabledLabPaths` (`!item.disabled`) when computing user progress badges and percentages.
+
+## 8. Cross-Platform Keyboard Shortcuts & ARIA Landmarks Inside `<main>`
+- **Issue 1 (`cmdOrCtrl`):** Gating shortcuts with `isMac ? e.metaKey : e.ctrlKey` via deprecated `navigator.platform` broke `Ctrl+Z` / `Ctrl+C` / `Ctrl+V` on macOS even though UI tooltips advertise `Ctrl+Z` / `Ctrl+Y`. Always use `e.metaKey || e.ctrlKey` (consistent with `CommandPalette.jsx`).
+- **Issue 2 (`<footer>` inside `<main>`):** Because `<Outlet />` renders inside `<main>` in `Layout.jsx`, real browsers strip the implicit `contentinfo` ARIA role from a nested `<footer>` (even though `jsdom` in Vitest still reports it). Add explicit `role="contentinfo"` to the page-level footer rendered inside `<Outlet />`.
+
+## 9. Custom React Flow Edges Must Include a `.react-flow__edge-interaction` Hit Path
+- **Issue:** `PacketEdge` in `SharedEdges.jsx` rendered only a `2px` `<path className="react-flow__edge-path">`, making connections nearly impossible to click/select in the Whiteboard Inspector, and omitted rendering static `edge.data.label` when idle.
+- **Rule:** Every custom interactive edge that does not use `<BaseEdge>` must render a transparent `<path className="react-flow__edge-interaction" strokeWidth={20} strokeOpacity={0} fill="none" />` alongside the visible stroke path.

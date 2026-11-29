@@ -1,12 +1,14 @@
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, Search, Edit3, BookOpen, Trophy, CheckCircle2 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
-import { totalLabsCount } from './topics';
+import { enabledLabPaths, totalLabsCount } from './topics';
 
 export default function Navbar({ toggleSidebar }) {
   const location = useLocation();
   const appCtx = useAppContext();
-  const completedCount = appCtx?.completedLabs?.length || 0;
+  const completedCount = appCtx?.completedLabs
+    ? appCtx.completedLabs.filter((p) => enabledLabPaths.has(p)).length
+    : 0;
   const openSearch = appCtx?.openCommandPalette;
   const isLearn =
     location.pathname.startsWith('/learn') && !location.pathname.includes('challenge');
@@ -69,36 +71,29 @@ export default function Navbar({ toggleSidebar }) {
             <span>Labs</span>
           </Link>
 
-          <NavLink
-            to="/whiteboard"
-            className={({ isActive }) =>
-              `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                isActive
-                  ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/25'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
-              }`
-            }
+          <span
+            aria-disabled="true"
+            title="Whiteboard Sandbox (Coming soon)"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 border border-transparent cursor-not-allowed select-none"
           >
-            <Edit3 className="w-3.5 h-3.5" />
+            <Edit3 className="w-3.5 h-3.5 opacity-60" />
             <span>Whiteboard</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono">
-              Sandbox
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-500 border border-slate-700/50 font-mono uppercase tracking-wider">
+              Soon
             </span>
-          </NavLink>
+          </span>
 
-          <NavLink
-            to="/learn/challenge-spof"
-            className={({ isActive }) =>
-              `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                isActive
-                  ? 'bg-amber-500/10 text-amber-300 border border-amber-500/25'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
-              }`
-            }
+          <span
+            aria-disabled="true"
+            title="Architecture Challenges (Coming soon)"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 border border-transparent cursor-not-allowed select-none"
           >
-            <Trophy className="w-3.5 h-3.5" />
+            <Trophy className="w-3.5 h-3.5 opacity-60" />
             <span>Challenges</span>
-          </NavLink>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-500 border border-slate-700/50 font-mono uppercase tracking-wider">
+              Soon
+            </span>
+          </span>
         </div>
       </div>
 

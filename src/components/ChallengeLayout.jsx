@@ -223,11 +223,11 @@ export default function ChallengeLayout({
 
   const onNodesDelete = useCallback(
     (nodesToDelete) => {
-      setNodes((nds) =>
-        nds.filter((n) => !nodesToDelete.some((deletedNode) => deletedNode.id === n.id))
-      );
+      const deletedIds = new Set(nodesToDelete.map((n) => n.id));
+      setNodes((nds) => nds.filter((n) => !deletedIds.has(n.id)));
+      setEdges((eds) => eds.filter((e) => !deletedIds.has(e.source) && !deletedIds.has(e.target)));
     },
-    [setNodes]
+    [setNodes, setEdges]
   );
 
   const onNodeDoubleClick = useCallback(
@@ -269,12 +269,15 @@ export default function ChallengeLayout({
 
   const handleAddToolClick = useCallback(
     (type) => {
-      const position = {
-        x: 280 + Math.round((Math.random() - 0.5) * 100),
-        y: 180 + Math.round((Math.random() - 0.5) * 100),
-      };
-      const newNode = createToolNode(type, position);
-      setNodes((nds) => nds.concat(newNode));
+      setNodes((nds) => {
+        const existingAdded = nds.filter((n) => n.id.startsWith('dndnode_')).length;
+        const position = {
+          x: 260 + (existingAdded % 2) * 30,
+          y: 110 + (existingAdded % 4) * 105,
+        };
+        const newNode = createToolNode(type, position);
+        return nds.concat(newNode);
+      });
     },
     [createToolNode, setNodes]
   );
@@ -295,7 +298,10 @@ export default function ChallengeLayout({
           y: event.clientY,
         });
       } else {
-        const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+        const reactFlowBounds = reactFlowWrapper.current?.getBoundingClientRect() || {
+          left: 0,
+          top: 0,
+        };
         position = {
           x: event.clientX - reactFlowBounds.left - 50,
           y: event.clientY - reactFlowBounds.top - 50,
@@ -402,7 +408,7 @@ export default function ChallengeLayout({
 
           <Panel
             position="top-center"
-            className="bg-slate-900/80 p-4 border border-slate-700 rounded-lg backdrop-blur-sm shadow-xl min-w-[300px] max-w-[500px] text-center"
+            className="bg-slate-900/80 p-4 border border-slate-700 rounded-lg backdrop-blur-sm shadow-xl w-[90vw] sm:w-auto sm:min-w-[300px] max-w-[500px] text-center"
           >
             <h3 className="font-bold text-lg mb-1">{title}</h3>
             <p className="text-sm text-slate-400 mb-4">{description}</p>

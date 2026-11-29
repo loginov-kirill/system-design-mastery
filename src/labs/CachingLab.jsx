@@ -43,6 +43,9 @@ export default function CachingLab() {
   const packetsRef = useRef([]);
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
+  const isCacheCrashedRef = useRef(false);
+  const writeBackQueueRef = useRef(null);
+  const flushTimeoutRef = useRef(null);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -112,7 +115,10 @@ export default function CachingLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      clearTimeout(flushTimeoutRef.current);
+    };
   }, [animate]);
 
   // Synchronize React Flow nodes with state
@@ -414,6 +420,7 @@ export default function CachingLab() {
           setCacheData(val);
 
           // Stage in background write queue!
+          writeBackQueueRef.current = { value: val };
           setWriteBackQueue({ value: val });
           addLog(
             `[Write-Back] Cache updated. Immediately returning SUCCESS response to client!`,
@@ -449,46 +456,44 @@ export default function CachingLab() {
       'system'
     );
 
-    setTimeout(() => {
-      // Check if cache has crashed in the meantime!
-      // This is the classic data-loss vulnerability of write-back caching!
-      setWriteBackQueue((prev) => {
-        if (!prev) return null; // already handled or cancelled
+    clearTimeout(flushTimeoutRef.current);
+    flushTimeoutRef.current = setTimeout(() => {
+      if (!writeBackQueueRef.current) return; // already handled or cancelled
+      writeBackQueueRef.current = null;
+      setWriteBackQueue(null);
 
-        if (isCacheCrashed) {
-          // Oh no! Data Loss!
-          addLog(
-            `🟥 CRITICAL DATA LOSS! Cache crashed before background flush completed! The write "${val}" is lost forever.`,
-            'error'
-          );
-          return null;
-        }
-
-        // Cache is active, flush successfully to Database!
-        addLog(`[Background] Flushing "${val}" from Cache buffer to Database...`, 'replicate');
-
-        pushPacket(
-          'e-cache-db',
-          '#3b82f6',
-          false,
-          () => {
-            setDbValue(val);
-            addLog(
-              `[Background] Asynchronous Database commit successful! Cache and DB are now synchronized.`,
-              'success'
-            );
-          },
-          `ASYNC FLUSH "${val}"`
+      // Check live ref if cache has crashed in the meantime!
+      if (isCacheCrashedRef.current) {
+        addLog(
+          `🟥 CRITICAL DATA LOSS! Cache crashed before background flush completed! The write "${val}" is lost forever.`,
+          'error'
         );
+        return;
+      }
 
-        return null;
-      });
+      // Cache is active, flush successfully to Database!
+      addLog(`[Background] Flushing "${val}" from Cache buffer to Database...`, 'replicate');
+
+      pushPacket(
+        'e-cache-db',
+        '#3b82f6',
+        false,
+        () => {
+          setDbValue(val);
+          addLog(
+            `[Background] Asynchronous Database commit successful! Cache and DB are now synchronized.`,
+            'success'
+          );
+        },
+        `ASYNC FLUSH "${val}"`
+      );
     }, 4500); // 4.5 seconds background lag
   };
 
   // Toggle Cache Online / Offline (Crash Node)
   const toggleCacheStatus = () => {
     const nextState = !isCacheCrashed;
+    isCacheCrashedRef.current = nextState;
     setIsCacheCrashed(nextState);
 
     if (nextState) {
@@ -502,6 +507,10 @@ export default function CachingLab() {
   // Reset Lab
   const handleReset = () => {
     if (isSending) return;
+    clearTimeout(flushTimeoutRef.current);
+    packetsRef.current = [];
+    isCacheCrashedRef.current = false;
+    writeBackQueueRef.current = null;
     setDbValue('Active');
     setCacheData(null);
     setIsCacheCrashed(false);

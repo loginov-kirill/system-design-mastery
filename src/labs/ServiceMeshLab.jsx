@@ -590,7 +590,7 @@ export default function ServiceMeshLab() {
             <span className="text-slate-300 font-bold">Secure Data Plane (mTLS)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-0.5 bg-[#eab308] inline-block style={{ strokeDasharray: '2 2' }}" />
+            <span className="w-2.5 border-t-2 border-dashed border-[#eab308] inline-block" />
             <span className="text-yellow-400 font-bold">Control Plane (xDS Configs)</span>
           </div>
           <div className="flex items-center gap-2 text-slate-400">

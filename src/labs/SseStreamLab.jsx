@@ -42,6 +42,8 @@ export default function SseStreamLab() {
   const packetIdCounter = useRef(0);
   const requestRef = useRef();
   const streamIntervalRef = useRef(null);
+  const reconnectTimeoutRef = useRef(null);
+  const isServerCrashedRef = useRef(false);
 
   // Helper to append logs
   const addLog = useCallback((text, type = 'info') => {
@@ -94,7 +96,11 @@ export default function SseStreamLab() {
 
   useEffect(() => {
     requestRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      cancelAnimationFrame(requestRef.current);
+      clearInterval(streamIntervalRef.current);
+      clearTimeout(reconnectTimeoutRef.current);
+    };
   }, [animate]);
 
   const pushPacket = useCallback(
@@ -200,7 +206,7 @@ export default function SseStreamLab() {
       '#22d3ee',
       false,
       () => {
-        if (isServerCrashed) {
+        if (isServerCrashedRef.current) {
           addLog('❌ [SSE Server] Connection failed: Server is offline.', 'error');
           setConnectionState('RECONNECTING');
 
@@ -218,49 +224,40 @@ export default function SseStreamLab() {
 
         // Start asynchronous streaming loop
         let count = 0;
+        clearInterval(streamIntervalRef.current);
         streamIntervalRef.current = setInterval(() => {
-          // Safe check: if crashed, stream terminates
-          setLogs((prevLogs) => {
-            const currentLogs = [...prevLogs];
+          if (isServerCrashedRef.current) {
+            clearInterval(streamIntervalRef.current);
+            return;
+          }
 
-            setIsServerCrashed((crashed) => {
-              if (crashed) {
-                clearInterval(streamIntervalRef.current);
-                return true;
-              }
+          count++;
+          const price = (100 + Math.sin(count) * 10).toFixed(2);
+          const rawFrame = `data: {"price": ${price}}\n\n`;
 
-              count++;
-              const price = (100 + Math.sin(count) * 10).toFixed(2);
-              const rawFrame = `data: {"price": ${price}}\n\n`;
+          addLog(`[SSE Server] Pushing logical frame to socket: ${rawFrame.trim()}`, 'success');
 
-              addLog(`[SSE Server] Pushing logical frame to socket: ${rawFrame.trim()}`, 'success');
-
-              // DB -> Server (Pull update)
+          // DB -> Server (Pull update)
+          pushPacket(
+            'e-db-server',
+            '#eab308',
+            false,
+            () => {
+              if (isServerCrashedRef.current) return;
+              // Server -> Client (Unidirectional streaming)
               pushPacket(
-                'e-db-server',
-                '#eab308',
-                false,
+                'e-client-server',
+                '#10b981',
+                true,
                 () => {
-                  // Server -> Client (Unidirectional streaming)
-                  pushPacket(
-                    'e-client-server',
-                    '#10b981',
-                    true,
-                    () => {
-                      addLog(`🟢 [Client] Received stream event: {"price": ${price}}`, 'replicate');
-                      setStreamCount((prev) => prev + 1);
-                    },
-                    `data: ${price}`
-                  );
+                  addLog(`🟢 [Client] Received stream event: {"price": ${price}}`, 'replicate');
+                  setStreamCount((prev) => prev + 1);
                 },
-                'FETCH_TICKER'
+                `data: ${price}`
               );
-
-              return false;
-            });
-
-            return currentLogs;
-          });
+            },
+            'FETCH_TICKER'
+          );
 
           if (count >= 5) {
             clearInterval(streamIntervalRef.current);
@@ -277,10 +274,11 @@ export default function SseStreamLab() {
   };
 
   const handleCrashServer = () => {
-    if (isRunning) {
-      clearInterval(streamIntervalRef.current);
-    }
+    clearInterval(streamIntervalRef.current);
+    clearTimeout(reconnectTimeoutRef.current);
+    isServerCrashedRef.current = true;
     setIsServerCrashed(true);
+    setIsRunning(false);
     setConnectionState('RECONNECTING');
     addLog(
       '💥 [Server Crash] Outage: SSE Server crashed abruptly! Persistent connection terminated.',
@@ -291,8 +289,9 @@ export default function SseStreamLab() {
       'error'
     );
 
-    // Timeout loop to auto-heal server after 5s
-    setTimeout(() => {
+    // Timeout loop to auto-heal server after 6s
+    reconnectTimeoutRef.current = setTimeout(() => {
+      isServerCrashedRef.current = false;
       setIsServerCrashed(false);
       addLog('[Orchestrator] Server healed and restarted. Downstream active.', 'system');
       addLog(
@@ -306,6 +305,8 @@ export default function SseStreamLab() {
   const handleReset = () => {
     packetsRef.current = [];
     clearInterval(streamIntervalRef.current);
+    clearTimeout(reconnectTimeoutRef.current);
+    isServerCrashedRef.current = false;
     setConnectionState('DISCONNECTED');
     setIsServerCrashed(false);
     setStreamCount(0);

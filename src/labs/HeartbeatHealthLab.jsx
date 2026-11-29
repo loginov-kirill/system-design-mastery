@@ -243,7 +243,7 @@ export default function HeartbeatHealthLab() {
       pollTimerRef.current = setInterval(() => {
         // Countdown remaining TTL
         setServer1HeartbeatRemaining((prev) => {
-          if (prev <= 1 && !isServer1Offline) {
+          if (prev === 1 && isServer1Offline) {
             addLog(
               '[Discovery Registry] App Server #1 missing heartbeats for 10 seconds! Reaping from pool.',
               'error'
@@ -254,7 +254,7 @@ export default function HeartbeatHealthLab() {
         });
 
         setServer2HeartbeatRemaining((prev) => {
-          if (prev <= 1 && !isServer2Offline) {
+          if (prev === 1 && isServer2Offline) {
             addLog(
               '[Discovery Registry] App Server #2 missing heartbeats for 10 seconds! Reaping from pool.',
               'error'

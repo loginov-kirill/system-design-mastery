@@ -9,7 +9,8 @@
     "sitemap": "node scripts/generate-sitemap.mjs",
     "preview": "vite preview",
     "test": "vitest",
-    "lint": "eslint src/components/ src/hooks/ src/pages/",
+    "test:e2e": "playwright test",
+    "lint": "eslint src/ scripts/ e2e/",
     "format:check": "prettier --check \"src/**/*.{js,jsx}\""
   },
   "keywords": [],
@@ -36,6 +37,7 @@
     "vite": "^8.0.14"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "eslint": "^9.39.4",

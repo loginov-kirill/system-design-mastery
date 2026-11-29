@@ -38,62 +38,67 @@ const initialNodes = [
 
 export default function ChallengeSpofLab() {
   const handleValidate = (nodes, edges) => {
-    let hasLoadBalancer = false;
-    let lbConnectedToServers = 0;
-    let clientConnectedToLb = false;
+    const isLbNode = (node) =>
+      node?.type === 'loadBalancer' ||
+      (node?.type === 'companyNode' && node?.data?.serviceType === 'Load Balancer');
 
-    // We expect the Load Balancer to either be the generic one or an AWS ELB (which maps to companyNode)
-    nodes.forEach((node) => {
-      if (
-        node.type === 'loadBalancer' ||
-        (node.type === 'companyNode' && node.data.serviceType === 'Load Balancer')
-      ) {
-        hasLoadBalancer = true;
-      }
-    });
+    const isServerNode = (node) =>
+      node?.type === 'server' ||
+      (node?.type === 'companyNode' && node?.data?.serviceType === 'EC2 Instance');
+
+    const lbNodes = nodes.filter(isLbNode);
+
+    if (lbNodes.length === 0) {
+      return {
+        success: false,
+        message: 'You need an Elastic Load Balancer (ELB) to prevent a single point of failure!',
+      };
+    }
+
+    const clientConnectedLbIds = new Set();
+    const lbToServerMap = new Map();
 
     edges.forEach((edge) => {
       const sourceNode = nodes.find((n) => n.id === edge.source);
       const targetNode = nodes.find((n) => n.id === edge.target);
 
-      const isTargetLb =
-        targetNode?.type === 'loadBalancer' ||
-        (targetNode?.type === 'companyNode' && targetNode?.data.serviceType === 'Load Balancer');
-      const isSourceLb =
-        sourceNode?.type === 'loadBalancer' ||
-        (sourceNode?.type === 'companyNode' && sourceNode?.data.serviceType === 'Load Balancer');
-      const isTargetServer =
-        targetNode?.type === 'server' ||
-        (targetNode?.type === 'companyNode' && targetNode?.data.serviceType === 'EC2 Instance');
-
-      if (sourceNode?.type === 'client' && isTargetLb) {
-        clientConnectedToLb = true;
+      if (sourceNode?.type === 'client' && isLbNode(targetNode)) {
+        clientConnectedLbIds.add(targetNode.id);
       }
-      if (isSourceLb && isTargetServer) {
-        lbConnectedToServers++;
+      if (isLbNode(sourceNode) && isServerNode(targetNode)) {
+        if (!lbToServerMap.has(sourceNode.id)) {
+          lbToServerMap.set(sourceNode.id, new Set());
+        }
+        lbToServerMap.get(sourceNode.id).add(targetNode.id);
       }
     });
 
-    if (!hasLoadBalancer) {
-      return {
-        success: false,
-        message: 'You need an Elastic Load Balancer (ELB) to prevent a single point of failure!',
-      };
-    } else if (!clientConnectedToLb) {
+    if (clientConnectedLbIds.size === 0) {
       return { success: false, message: 'The client must connect to the Load Balancer.' };
-    } else if (lbConnectedToServers < 2) {
+    }
+
+    let maxDistinctServers = 0;
+    clientConnectedLbIds.forEach((lbId) => {
+      const servers = lbToServerMap.get(lbId);
+      if (servers && servers.size > maxDistinctServers) {
+        maxDistinctServers = servers.size;
+      }
+    });
+
+    if (maxDistinctServers < 2) {
       return {
         success: false,
-        message: 'The Load Balancer must connect to at least 2 EC2 instances for redundancy.',
-      };
-    } else {
-      return {
-        success: true,
         message:
-          'Architecture Validated! You successfully removed the Single Point of Failure using AWS infrastructure.',
-        edgesStyle: { stroke: '#10b981', strokeWidth: 2 },
+          'The Load Balancer must connect to at least 2 distinct EC2 instances for redundancy.',
       };
     }
+
+    return {
+      success: true,
+      message:
+        'Architecture Validated! You successfully removed the Single Point of Failure using AWS infrastructure.',
+      edgesStyle: { stroke: '#10b981', strokeWidth: 2 },
+    };
   };
 
   return (

@@ -286,6 +286,19 @@ export const PacketEdge = ({
     edgePath = path;
   }
 
+  const labelPoint = data?.label
+    ? getEdgePoint(
+        sourceX,
+        sourceY,
+        targetX,
+        targetY,
+        sourcePosition,
+        targetPosition,
+        0.5,
+        data?.pathType
+      )
+    : null;
+
   return (
     <>
       <path
@@ -301,6 +314,26 @@ export const PacketEdge = ({
           ...style,
         }}
       />
+      <path
+        d={edgePath}
+        fill="none"
+        strokeOpacity={0}
+        strokeWidth={20}
+        className="react-flow__edge-interaction"
+      />
+      {labelPoint && (!data?.packets || data.packets.length === 0) && (
+        <text
+          x={labelPoint.x}
+          y={labelPoint.y - 8}
+          fill="#cbd5e1"
+          fontSize="10px"
+          fontFamily="monospace"
+          textAnchor="middle"
+          style={{ pointerEvents: 'none', filter: 'drop-shadow(0px 2px 2px rgba(0,0,0,0.9))' }}
+        >
+          {data.label}
+        </text>
+      )}
 
       {data?.packets?.map((packet) => {
         const prog = packet.reverse ? 1 - packet.progress : packet.progress;
