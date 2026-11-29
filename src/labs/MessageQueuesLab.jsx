@@ -610,15 +610,8 @@ export default function MessageQueuesLab() {
                     : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25'
                 }`}
               >
-                {isAutoPublishing ? (
-                  <>
-                    <Pause size={12} /> Stop Auto-Feed
-                  </>
-                ) : (
-                  <>
-                    <Play size={12} /> Auto-Feed Task Stream
-                  </>
-                )}
+                {isAutoPublishing ? <Pause size={12} /> : <Play size={12} />}
+                <span>{isAutoPublishing ? 'Stop Auto-Feed' : 'Auto-Feed Task Stream'}</span>
               </button>
 
               {isAutoPublishing && (

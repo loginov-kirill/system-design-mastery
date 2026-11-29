@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import AppRoutes from './routes';
 import { trackEvent } from './lib/analytics';
@@ -14,14 +14,19 @@ function RouteEffects() {
   const location = useLocation();
   const appCtx = useAppContext();
   const setLastVisitedLab = appCtx?.setLastVisitedLab;
+  const lastTrackedUrlRef = useRef(null);
 
   useEffect(() => {
     const path = location.pathname;
+    const fullUrl = `${path}${location.search}`;
 
-    trackEvent('page_viewed', {
-      path,
-      search: location.search,
-    });
+    if (lastTrackedUrlRef.current !== fullUrl) {
+      lastTrackedUrlRef.current = fullUrl;
+      trackEvent('page_viewed', {
+        path,
+        search: location.search,
+      });
+    }
     Sentry.setTag('current_page', path);
 
     if (path.startsWith('/learn/') && setLastVisitedLab) {

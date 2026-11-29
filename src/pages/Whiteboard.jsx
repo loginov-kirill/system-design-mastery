@@ -1969,7 +1969,9 @@ export default function Whiteboard() {
                     }`}
                   >
                     <Power className="w-3.5 h-3.5" />
-                    {selectedNode.data.isCrashed ? 'POWER ON SERVER' : 'POWER DOWN / CRASH'}
+                    <span>
+                      {selectedNode.data.isCrashed ? 'POWER ON SERVER' : 'POWER DOWN / CRASH'}
+                    </span>
                   </button>
                 </div>
               )}

@@ -2,11 +2,26 @@ import * as amplitude from '@amplitude/analytics-browser';
 
 let isInitialized = false;
 
+function isAutomatedBrowser() {
+  return (
+    typeof navigator !== 'undefined' &&
+    (navigator.webdriver === true || /HeadlessChrome/i.test(navigator.userAgent || ''))
+  );
+}
+
 /**
  * Initialize Amplitude Analytics for the web application.
  */
 export function initAnalytics() {
   const apiKey = import.meta.env.VITE_AMPLITUDE_API_KEY;
+
+  if (isAutomatedBrowser() && import.meta.env.VITE_AMPLITUDE_ENABLE_E2E !== 'true') {
+    return;
+  }
+
+  if (import.meta.env.DEV && import.meta.env.VITE_AMPLITUDE_ENABLE_DEV !== 'true') {
+    return;
+  }
 
   if (!apiKey || apiKey.trim() === '') {
     if (import.meta.env.DEV) {

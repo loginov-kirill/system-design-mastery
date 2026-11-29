@@ -6,6 +6,18 @@ import * as Sentry from '@sentry/react';
 export function initSentry() {
   const dsn = import.meta.env.VITE_SENTRY_DSN;
 
+  const isAutomatedBrowser =
+    typeof navigator !== 'undefined' &&
+    (navigator.webdriver === true || /HeadlessChrome/i.test(navigator.userAgent || ''));
+
+  if (isAutomatedBrowser && import.meta.env.VITE_SENTRY_ENABLE_E2E !== 'true') {
+    return;
+  }
+
+  if (import.meta.env.DEV && import.meta.env.VITE_SENTRY_ENABLE_DEV !== 'true') {
+    return;
+  }
+
   if (!dsn || dsn.trim() === '') {
     if (import.meta.env.DEV) {
       console.warn('[Sentry] Sentry DSN is not configured. Monitoring disabled.');

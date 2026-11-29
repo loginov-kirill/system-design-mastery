@@ -40,3 +40,14 @@
 ## 9. Custom React Flow Edges Must Include a `.react-flow__edge-interaction` Hit Path
 - **Issue:** `PacketEdge` in `SharedEdges.jsx` rendered only a `2px` `<path className="react-flow__edge-path">`, making connections nearly impossible to click/select in the Whiteboard Inspector, and omitted rendering static `edge.data.label` when idle.
 - **Rule:** Every custom interactive edge that does not use `<BaseEdge>` must render a transparent `<path className="react-flow__edge-interaction" strokeWidth={20} strokeOpacity={0} fill="none" />` alongside the visible stroke path.
+
+## 10. Browser Auto-Translate (`<font>` Wrapping) & Conditional JSX Icons (`NotFoundError: insertBefore`)
+- **Issue:** In production Sentry (`SYSTEM-DESIGN-MASTERY-3`), international users with Chrome Google Translate enabled crashed on `/learn/b-tree` and `/learn/cap-theorem` with `NotFoundError: Failed to execute 'insertBefore' on 'Node': The node before which the new node is to be inserted is not a child of this node`.
+- **Root Cause:** Buttons rendered a conditionally swapped Lucide `<svg>` icon (`{isPlaying ? <Pause /> : <Play />}` or `{isPartitioned ? <><CheckCircle2 /> Fix</> : <><Unplug /> Break</>}`) directly before a bare `HostText` node. Chrome Translate wrapped the bare `Text` node inside `<font><font>...</font></font>`, detaching it as a direct child of `<button>`, so React's `button.insertBefore(newSvg, textNode)` threw `NotFoundError` (and dynamic bare text next to static icons also failed to update visually).
+- **Rule:**
+  1. Always wrap text siblings next to icons or conditional elements inside `<span>...</span>` so `<button>` has only Element children and React updates text via `span.textContent` instead of bare `HostText` nodes.
+  2. Keep `installDomTranslateGuard()` (`src/lib/domTranslateGuard.js`) active in `src/main.jsx` before mounting React as a defense-in-depth safeguard against browser translators and DOM-mutating extensions.
+
+## 11. Gate Sentry & Amplitude Telemetry Against Local Dev & Automated Headless Browsers
+- **Issue:** Running Playwright (`HeadlessChrome` on `127.0.0.1`) or local `vite dev` with `.env` populated sent local development exceptions (`SYSTEM-DESIGN-MASTERY-4`) and synthetic E2E pageviews to production Sentry and Amplitude, triggering false-positive email alerts.
+- **Rule:** Disable Sentry and Amplitude network initialization when `navigator.webdriver === true` / `HeadlessChrome` or `import.meta.env.DEV === true`, unless explicitly opted in via `VITE_SENTRY_ENABLE_DEV=true` / `VITE_AMPLITUDE_ENABLE_DEV=true`.

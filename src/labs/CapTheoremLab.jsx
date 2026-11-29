@@ -481,15 +481,8 @@ export default function CapTheoremLab() {
                   : 'bg-red-500/20 text-red-400 border border-red-500/50 hover:bg-red-500/30'
               } disabled:opacity-50`}
             >
-              {isPartitioned ? (
-                <>
-                  <CheckCircle2 size={18} /> Fix Network Cable
-                </>
-              ) : (
-                <>
-                  <Unplug size={18} /> Break Network Cable (P)
-                </>
-              )}
+              {isPartitioned ? <CheckCircle2 size={18} /> : <Unplug size={18} />}
+              <span>{isPartitioned ? 'Fix Network Cable' : 'Break Network Cable (P)'}</span>
             </button>
           </div>
 

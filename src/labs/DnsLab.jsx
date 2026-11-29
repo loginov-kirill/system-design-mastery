@@ -239,11 +239,13 @@ export default function DnsLab() {
               className="flex-1 bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 text-cyan-300 py-2.5 px-4 rounded-lg text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Play fill="currentColor" size={13} />
-              {simulationState === 'idle'
-                ? 'Visit example.com'
-                : simulationState === 'done'
-                  ? 'Replay Animation'
-                  : 'Simulating...'}
+              <span>
+                {simulationState === 'idle'
+                  ? 'Visit example.com'
+                  : simulationState === 'done'
+                    ? 'Replay Animation'
+                    : 'Simulating...'}
+              </span>
             </button>
 
             {isRunning && (

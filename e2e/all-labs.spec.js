@@ -227,4 +227,64 @@ test.describe('Deep Simulation Scenarios for Key & Previously Buggy Labs', () =>
       timeout: 10000,
     });
   });
+
+  test('CapTheoremLab & BTreeLab survive Chrome Google Translate <font> DOM mutation without NotFoundError', async ({
+    page,
+  }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    const simulateGoogleTranslateDomMutation = async () => {
+      await page.evaluate(() => {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue && node.nodeValue.trim().length > 0 && node.parentNode) {
+            const tag = node.parentNode.nodeName;
+            if (tag !== 'SCRIPT' && tag !== 'STYLE') {
+              textNodes.push(node);
+            }
+          }
+        }
+        for (const textNode of textNodes) {
+          const parent = textNode.parentNode;
+          if (!parent) continue;
+          const outerFont = document.createElement('font');
+          const innerFont = document.createElement('font');
+          parent.replaceChild(outerFont, textNode);
+          outerFont.appendChild(innerFont);
+          innerFont.appendChild(textNode);
+        }
+      });
+    };
+
+    // 1. CAP Theorem Lab (SYSTEM-DESIGN-MASTERY-3 reproduction)
+    await page.goto('/learn/cap-theorem');
+    await expect(page.getByRole('button', { name: /Break Network Cable/i })).toBeVisible();
+    await simulateGoogleTranslateDomMutation();
+
+    await page.getByRole('button', { name: /Break Network Cable/i }).click();
+    await expect(page.getByText('Something went wrong')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Fix Network Cable/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /Fix Network Cable/i }).click();
+    await expect(page.getByText('Something went wrong')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Break Network Cable/i })).toBeVisible();
+
+    // 2. B-Tree Lab (SYSTEM-DESIGN-MASTERY-3 reproduction)
+    await page.goto('/learn/b-tree');
+    await expect(page.getByRole('button', { name: /Auto Play/i })).toBeVisible();
+    await simulateGoogleTranslateDomMutation();
+
+    await page.getByRole('button', { name: /Auto Play/i }).click();
+    await expect(page.getByText('Something went wrong')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Pause/i })).toBeVisible();
+
+    await page.getByRole('button', { name: /Pause/i }).click();
+    await expect(page.getByText('Something went wrong')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Auto Play/i })).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+  });
 });

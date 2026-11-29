@@ -587,7 +587,7 @@ export default function AcidLab() {
               ) : (
                 <Play size={14} fill="currentColor" />
               )}
-              {isPlaying ? 'Pause' : 'Auto Play'}
+              <span>{isPlaying ? 'Pause' : 'Auto Play'}</span>
             </button>
             <button
               onClick={nextStep}
