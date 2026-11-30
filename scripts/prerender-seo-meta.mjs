@@ -101,9 +101,10 @@ for (const r of routes) {
       `<link rel="canonical" href="${fullUrl}" />`
     );
 
-  const outDir = path.join(distDir, r.routePath.replace(/^\//, ''));
-  fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
+  const relClean = r.routePath.replace(/^\//, '');
+  const outFile = path.join(distDir, `${relClean}.html`);
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, html, 'utf8');
   generatedCount += 1;
 }
 
