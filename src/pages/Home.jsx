@@ -27,20 +27,21 @@ const LEARNING_TRACKS = [
     accent: 'border-cyan-500/25 hover:border-cyan-400/50 from-cyan-500/10 to-transparent',
   },
   {
+    title: 'AI Systems Engineering',
+    desc: 'RAG Pipelines, Agent Swarms, ReAct Loops, MoE & Semantic Cache.',
+    category: 'AI Engineering',
+    startPath: '/learn/rag-pipeline',
+    icon: <Brain className="w-5 h-5 text-emerald-400" />,
+    accent: 'border-emerald-500/30 hover:border-emerald-400/60 from-emerald-500/12 to-transparent',
+    highlightBadge: '2026 Focus',
+  },
+  {
     title: 'Distributed Data & Resilience',
     desc: 'CAP Theorem, Replication, Sharding, Raft & Circuit Breakers.',
     category: 'Data & Storage',
     startPath: '/learn/cap-theorem',
     icon: <Database className="w-5 h-5 text-purple-400" />,
     accent: 'border-purple-500/25 hover:border-purple-400/50 from-purple-500/10 to-transparent',
-  },
-  {
-    title: 'AI Systems Engineering',
-    desc: 'RAG Pipelines, Hybrid Search, MoE, Guardrails & Multi-Agent Debate.',
-    category: 'AI Engineering',
-    startPath: '/learn/rag-pipeline',
-    icon: <Brain className="w-5 h-5 text-emerald-400" />,
-    accent: 'border-emerald-500/25 hover:border-emerald-400/50 from-emerald-500/10 to-transparent',
   },
   {
     title: 'Sandbox & Challenges',
@@ -50,6 +51,45 @@ const LEARNING_TRACKS = [
     icon: <Trophy className="w-5 h-5 text-slate-500" />,
     accent: 'border-slate-800/80 from-slate-900/40 to-transparent',
     disabled: true,
+  },
+];
+
+const FEATURED_SIMULATIONS = [
+  {
+    path: '/learn/rag-pipeline',
+    tag: 'AI Architecture',
+    badge: 'Vector + LLM',
+    accent: 'hover:border-emerald-500/45 from-emerald-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
+  },
+  {
+    path: '/learn/agent-swarm',
+    tag: 'Multi-Agent',
+    badge: 'Handoff Graph',
+    accent: 'hover:border-cyan-500/45 from-cyan-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
+  },
+  {
+    path: '/learn/agent-react',
+    tag: 'Agentic Loop',
+    badge: 'Reason + Tool',
+    accent: 'hover:border-emerald-500/45 from-emerald-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
+  },
+  {
+    path: '/learn/semantic-cache',
+    tag: 'LLM Infra',
+    badge: 'Sub-10ms Hit',
+    accent: 'hover:border-sky-500/45 from-sky-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
+  },
+  {
+    path: '/learn/raft-consensus',
+    tag: 'Consensus',
+    badge: 'Leader Election',
+    accent: 'hover:border-amber-500/45 from-amber-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
+  },
+  {
+    path: '/learn/cdc-debezium',
+    tag: 'Event Streaming',
+    badge: 'WAL Capture',
+    accent: 'hover:border-purple-500/45 from-purple-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
   },
 ];
 
@@ -182,7 +222,7 @@ export default function Home() {
           )}
 
           {/* Curated Learning Tracks */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
             {LEARNING_TRACKS.map((track) =>
               track.disabled ? (
                 <div
@@ -215,7 +255,20 @@ export default function Home() {
                       <div className="w-9 h-9 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center">
                         {track.icon}
                       </div>
-                      <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all" />
+                      <div className="flex items-center gap-2">
+                        {categoryCounts[track.category] > 0 && (
+                          <span
+                            className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md border ${
+                              track.highlightBadge
+                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                                : 'bg-white/[0.04] text-slate-400 border-white/[0.08]'
+                            }`}
+                          >
+                            {categoryCounts[track.category]} labs
+                          </span>
+                        )}
+                        <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all" />
+                      </div>
                     </div>
                     <h3 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors mb-1">
                       {track.title}
@@ -226,6 +279,72 @@ export default function Home() {
               )
             )}
           </div>
+
+          {/* Featured AI & Distributed Systems Showcase */}
+          <section aria-label="Featured Simulations" className="mb-16">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+              <div>
+                <div className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-widest text-emerald-400 mb-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" />
+                  <span>Featured Architecture &amp; AI Stack</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                  High-Impact Production Simulations
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory('AI Engineering');
+                  setSearchQuery('');
+                  setVisibleCount(29);
+                  document.getElementById('curriculum')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/25 hover:border-emerald-400/40 px-3.5 py-2 rounded-lg transition-all cursor-pointer self-start sm:self-auto"
+              >
+                <span>
+                  Explore all {categoryCounts['AI Engineering'] || 29} AI Engineering labs
+                </span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {FEATURED_SIMULATIONS.map((item) => {
+                const meta = getLabMetaByPath(item.path);
+                if (!meta) return null;
+                const completed = isLabCompleted(meta.link);
+                return (
+                  <Link
+                    key={item.path}
+                    to={meta.link}
+                    className={`group p-4 rounded-xl bg-gradient-to-br ${item.accent} border border-slate-800/90 transition-all duration-200 hover:-translate-y-0.5 flex items-start gap-3.5 relative overflow-hidden`}
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:border-white/20 transition-all mt-0.5">
+                      {meta.icon}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-cyan-400/90 truncate">
+                          {item.tag}
+                        </span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-slate-400 group-hover:text-slate-200 shrink-0">
+                          {completed ? 'Completed' : item.badge}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors truncate">
+                        {meta.title}
+                      </h3>
+                      <p className="text-xs text-slate-400 leading-relaxed line-clamp-2 mt-1">
+                        {meta.desc}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
 
           {/* Labs Grid */}
           <div id="curriculum" className="scroll-mt-20">

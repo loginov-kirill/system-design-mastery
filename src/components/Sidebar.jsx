@@ -10,9 +10,17 @@ import {
   ChevronDown,
   ChevronRight,
   Trophy,
+  Sparkles,
 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { topics } from './topics';
+
+const SIDEBAR_FEATURED = [
+  { name: 'RAG Pipeline', path: '/learn/rag-pipeline', tag: 'AI' },
+  { name: 'Agentic ReAct', path: '/learn/agent-react', tag: 'AI' },
+  { name: 'Agent Swarm', path: '/learn/agent-swarm', tag: 'AI' },
+  { name: 'Raft Consensus', path: '/learn/raft-consensus', tag: 'Core' },
+];
 
 export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true }) {
   const { isLabCompleted, favoriteLabs } = useAppContext();
@@ -234,6 +242,65 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
                 </div>
               )}
 
+              {!isSearching && (
+                <div className="pb-3 border-b border-emerald-500/15">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2 text-emerald-400 font-bold text-[11px] tracking-wider uppercase">
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>Featured &amp; AI</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExpandedCategories((prev) => ({ ...prev, '13. AI Engineering': true }));
+                        setTimeout(() => {
+                          document
+                            .getElementById('sidebar-cat-ai-engineering')
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 40);
+                      }}
+                      className="text-[10px] font-mono font-semibold text-emerald-400/85 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/20 px-1.5 py-0.5 rounded transition-colors cursor-pointer"
+                    >
+                      <span>All 29 AI →</span>
+                    </button>
+                  </div>
+                  <ul className="space-y-0.5 border-l border-emerald-500/20 ml-2 pl-3">
+                    {SIDEBAR_FEATURED.map((item) => (
+                      <li key={`feat-${item.path}`}>
+                        <NavLink
+                          to={item.path}
+                          onClick={closeSidebar}
+                          className={({ isActive }) =>
+                            `flex items-center justify-between py-1 px-2 -ml-2 rounded-md text-[13px] transition-all ${
+                              isActive
+                                ? 'bg-cyan-500/10 text-cyan-400 font-bold'
+                                : 'text-slate-300 hover:text-white hover:bg-white/5'
+                            }`
+                          }
+                        >
+                          <span className="truncate pr-2">{item.name}</span>
+                          <span className="flex items-center gap-1.5 shrink-0">
+                            {isLabCompleted(item.path) ? (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            ) : (
+                              <span
+                                className={`text-[9px] font-mono uppercase px-1 py-0.2 rounded border ${
+                                  item.tag === 'AI'
+                                    ? 'text-emerald-400/90 bg-emerald-500/10 border-emerald-500/20'
+                                    : 'text-cyan-400/80 bg-cyan-500/10 border-cyan-500/20'
+                                }`}
+                              >
+                                {item.tag}
+                              </span>
+                            )}
+                          </span>
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {filteredTopics.map((module) => {
                 const isExpanded = isSearching || Boolean(expandedCategories[module.category]);
                 const activeItems = module.items.filter((it) => !it.disabled);
@@ -241,9 +308,13 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
                 const completedInModule = activeItems.filter((it) =>
                   isLabCompleted(it.path)
                 ).length;
+                const isAiModule = module.category === '13. AI Engineering';
 
                 return (
-                  <div key={module.category}>
+                  <div
+                    key={module.category}
+                    id={isAiModule ? 'sidebar-cat-ai-engineering' : undefined}
+                  >
                     <button
                       type="button"
                       onClick={() => toggleCategory(module.category)}

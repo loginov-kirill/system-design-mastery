@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import LabNavigation from './LabNavigation';
 import CommandPalette from './CommandPalette';
+import { trackLabEvent } from '../lib/analytics';
 
 export default function Layout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -18,6 +19,21 @@ export default function Layout() {
       setIsSidebarOpen(false);
     }
   }, [location.pathname]);
+
+  const handleLabInteractionCapture = useCallback(
+    (e) => {
+      if (!isLearnPage) return;
+      const btn = e.target?.closest?.('button');
+      if (!btn || btn.disabled) return;
+      if (btn.classList.contains('react-flow__controls-button')) return;
+      const rawLabel =
+        btn.getAttribute('aria-label') || btn.textContent?.replace(/\s+/g, ' ').trim() || 'button';
+      trackLabEvent(location.pathname, 'simulation_control', {
+        control: rawLabel.slice(0, 60),
+      });
+    },
+    [isLearnPage, location.pathname]
+  );
 
   return (
     <div className="h-screen w-screen bg-gradient-to-br from-[#0c1220] via-[#080c18] to-[#05070f] text-slate-200 font-sans flex flex-col overflow-hidden relative">
@@ -40,7 +56,12 @@ export default function Layout() {
 
           {/* Main Content Area */}
           <main className="flex-1 min-w-0 relative overflow-hidden flex flex-col w-full h-full bg-black/20 backdrop-blur-[2px]">
-            <Outlet />
+            <div
+              className="flex-1 min-h-0 flex flex-col w-full overflow-hidden"
+              onClickCapture={handleLabInteractionCapture}
+            >
+              <Outlet />
+            </div>
             {isLearnPage && <LabNavigation />}
           </main>
         </div>

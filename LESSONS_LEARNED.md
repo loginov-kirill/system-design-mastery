@@ -56,3 +56,8 @@
 - **Issue 1:** Production `systemblocks.dev` is served via Cloudflare Worker static assets (`system-design-mastery`). Deploying a bundle built without `VITE_AMPLITUDE_API_KEY` in `.env` silently disabled Amplitude in production (`0` events ingested).
 - **Issue 2:** Passing legacy `defaultTracking: { pageViews: false }` alongside `autocapture: true` in `@amplitude/analytics-browser` v2 suppressed native `[Amplitude] Page Viewed` and UTM attribution charts in Amplitude Web Analytics.
 - **Rule:** Always build with `.env` populated (`npm run deploy` via `wrangler.jsonc`), verify `VITE_AMPLITUDE_API_KEY` is baked into `dist/assets/*.js`, and configure `autocapture: { attribution: true, pageViews: true, sessions: true, ... }` without overriding `defaultTracking.pageViews` to `false`.
+
+## 13. Build-Time Per-Lab SEO HTML Prerendering (`prerender-seo-meta.mjs`) & Curriculum Discovery
+- **Issue 1 (SEO Canonical Trap):** Serving a single raw `dist/index.html` with `<link rel="canonical" href="https://systemblocks.dev/" />` across all `/learn/*` SPA routes caused Wave-1 search crawlers and social link unfurlers (X, Threads, Telegram, Slack, AI search bots) to treat all 136 lab URLs as duplicates of `/`.
+- **Issue 2 (Linear Sidebar Drop-Off):** Amplitude telemetry showed a steep linear top-down funnel (`DNS: 182` -> `Client-Server: 132` -> `Microservices: 82`), starving `13. AI Engineering` (`29` labs buried at position #13) of discovery.
+- **Rule:** Keep `node scripts/prerender-seo-meta.mjs` in `npm run build` so every `/learn/<slug>/index.html` ships unique static `<title>`, `<meta name="description">`, OpenGraph, and `<link rel="canonical" />` at the Edge, and surface curated high-impact AI & core labs in both `Home.jsx` and the top of `Sidebar.jsx`.

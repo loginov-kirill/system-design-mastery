@@ -18,7 +18,7 @@ const labPaths = [...content.matchAll(/path="([^"]+)"/g)]
   .map((p) => `/learn/${p}`)
   .filter((p) => !disabledPaths.has(p));
 
-const uniqueUrls = ['/', '/whiteboard', ...new Set(labPaths)];
+const uniqueUrls = ['/', ...new Set(labPaths)];
 const today = new Date().toISOString().split('T')[0];
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
