@@ -32,13 +32,14 @@ export function initAnalytics() {
 
   try {
     amplitude.init(apiKey, undefined, {
-      defaultTracking: {
-        pageViews: false,
+      autocapture: {
+        attribution: true,
+        pageViews: true,
         sessions: true,
         formInteractions: true,
         fileDownloads: true,
+        elementInteractions: true,
       },
-      autocapture: true,
       minIdLength: 1,
     });
     isInitialized = true;

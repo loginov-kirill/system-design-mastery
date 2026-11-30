@@ -51,3 +51,8 @@
 ## 11. Gate Sentry & Amplitude Telemetry Against Local Dev & Automated Headless Browsers
 - **Issue:** Running Playwright (`HeadlessChrome` on `127.0.0.1`) or local `vite dev` with `.env` populated sent local development exceptions (`SYSTEM-DESIGN-MASTERY-4`) and synthetic E2E pageviews to production Sentry and Amplitude, triggering false-positive email alerts.
 - **Rule:** Disable Sentry and Amplitude network initialization when `navigator.webdriver === true` / `HeadlessChrome` or `import.meta.env.DEV === true`, unless explicitly opted in via `VITE_SENTRY_ENABLE_DEV=true` / `VITE_AMPLITUDE_ENABLE_DEV=true`.
+
+## 12. Production Deployment (`wrangler.jsonc`) & Amplitude Browser SDK v2 `autocapture`
+- **Issue 1:** Production `systemblocks.dev` is served via Cloudflare Worker static assets (`system-design-mastery`). Deploying a bundle built without `VITE_AMPLITUDE_API_KEY` in `.env` silently disabled Amplitude in production (`0` events ingested).
+- **Issue 2:** Passing legacy `defaultTracking: { pageViews: false }` alongside `autocapture: true` in `@amplitude/analytics-browser` v2 suppressed native `[Amplitude] Page Viewed` and UTM attribution charts in Amplitude Web Analytics.
+- **Rule:** Always build with `.env` populated (`npm run deploy` via `wrangler.jsonc`), verify `VITE_AMPLITUDE_API_KEY` is baked into `dist/assets/*.js`, and configure `autocapture: { attribution: true, pageViews: true, sessions: true, ... }` without overriding `defaultTracking.pageViews` to `false`.

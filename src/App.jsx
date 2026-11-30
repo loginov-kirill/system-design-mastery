@@ -22,9 +22,17 @@ function RouteEffects() {
 
     if (lastTrackedUrlRef.current !== fullUrl) {
       lastTrackedUrlRef.current = fullUrl;
+      const labMeta = path.startsWith('/learn/') ? getLabMetaByPath(path) : null;
+      const params = new URLSearchParams(location.search);
       trackEvent('page_viewed', {
         path,
         search: location.search,
+        lab_title: labMeta?.title || undefined,
+        utm_source: params.get('utm_source') || undefined,
+        utm_medium: params.get('utm_medium') || undefined,
+        utm_campaign: params.get('utm_campaign') || undefined,
+        referrer:
+          typeof document !== 'undefined' && document.referrer ? document.referrer : undefined,
       });
     }
     Sentry.setTag('current_page', path);
