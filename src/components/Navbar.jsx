@@ -100,7 +100,7 @@ export default function Navbar({ toggleSidebar }) {
           <span
             aria-disabled="true"
             title="Architecture Challenges (Coming soon)"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-[var(--sb-ink-muted)] opacity-75 border border-transparent cursor-not-allowed select-none"
+            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-[var(--sb-ink-muted)] opacity-75 border border-transparent cursor-not-allowed select-none"
           >
             <Trophy className="w-3.5 h-3.5 opacity-70" />
             <span>Challenges</span>
@@ -121,7 +121,7 @@ export default function Navbar({ toggleSidebar }) {
             className="flex items-center gap-2.5 px-2.5 md:px-3 py-1.5 rounded-lg bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] hover:bg-[var(--sb-surface-elevated)] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] text-xs transition-colors cursor-pointer"
           >
             <Search className="w-3.5 h-3.5 text-[var(--sb-ink-muted)]" />
-            <span className="hidden lg:inline">Search {totalLabsCount} labs...</span>
+            <span className="hidden xl:inline">Search {totalLabsCount} labs...</span>
             <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-[var(--sb-surface)] border border-[var(--sb-border)] text-[10px] font-mono text-[var(--sb-ink-muted)]">
               ⌘K
             </kbd>

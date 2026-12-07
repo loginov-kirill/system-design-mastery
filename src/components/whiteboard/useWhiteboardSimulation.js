@@ -50,6 +50,8 @@ export function useWhiteboardSimulation({ nodes, edges, setNodes, setEdges }) {
     errorRatePct: 0,
     delivered: 0,
     errors: 0,
+    failoverActive: false,
+    lastIncident: null,
   });
 
   const nodesRef = useRef(nodes);
@@ -79,6 +81,8 @@ export function useWhiteboardSimulation({ nodes, edges, setNodes, setEdges }) {
     errors: 0,
     recentTimestamps: [],
     recentLatencies: [],
+    failoverUntil: 0,
+    lastIncident: null,
   });
 
   const ensureLoop = useCallback(() => {
@@ -126,6 +130,9 @@ export function useWhiteboardSimulation({ nodes, edges, setNodes, setEdges }) {
       // Load Balancer / Gateway with Round-Robin & Automatic Healthy Failover
       if (sourceNode.type === 'loadBalancer' || (meta.isCircular && outEdges.length > 1)) {
         const healthyEdges = outEdges.filter((e) => !nodeMap.get(e.target)?.data?.isCrashed);
+        if (healthyEdges.length > 0 && healthyEdges.length < outEdges.length) {
+          statsRef.current.failoverUntil = performance.now() + 3500;
+        }
         const pool = healthyEdges.length > 0 ? healthyEdges : outEdges;
         const rr = rrCounterRef.current.get(sourceNodeId) || 0;
         rrCounterRef.current.set(sourceNodeId, rr + 1);
@@ -178,6 +185,12 @@ export function useWhiteboardSimulation({ nodes, edges, setNodes, setEdges }) {
       if (targetNode.data?.isCrashed) {
         statsRef.current.errors += 1;
         statsRef.current.recentTimestamps.push(now);
+        statsRef.current.lastIncident = {
+          nodeId: targetNode.id,
+          label: targetNode.data?.label || targetNode.type,
+          code: '503 Offline',
+          ts: now,
+        };
         if (edge) {
           spawnOnEdge(edge, {
             reverse: true,
@@ -203,6 +216,12 @@ export function useWhiteboardSimulation({ nodes, edges, setNodes, setEdges }) {
         if (pkt.id % 3 === 0) {
           statsRef.current.errors += 1;
           statsRef.current.recentTimestamps.push(now);
+          statsRef.current.lastIncident = {
+            nodeId: targetNode.id,
+            label: targetNode.data?.label || targetNode.type,
+            code: '429 Saturated',
+            ts: now,
+          };
           if (edge) {
             spawnOnEdge(edge, {
               reverse: true,
@@ -377,6 +396,8 @@ export function useWhiteboardSimulation({ nodes, edges, setNodes, setEdges }) {
           errorRatePct: errPct,
           delivered: statsRef.current.delivered,
           errors: statsRef.current.errors,
+          failoverActive: now < statsRef.current.failoverUntil,
+          lastIncident: statsRef.current.lastIncident,
         });
       }
 
@@ -494,6 +515,8 @@ export function useWhiteboardSimulation({ nodes, edges, setNodes, setEdges }) {
       errors: 0,
       recentTimestamps: [],
       recentLatencies: [],
+      failoverUntil: 0,
+      lastIncident: null,
     };
     setMetrics({
       inFlight: 0,
@@ -502,6 +525,8 @@ export function useWhiteboardSimulation({ nodes, edges, setNodes, setEdges }) {
       errorRatePct: 0,
       delivered: 0,
       errors: 0,
+      failoverActive: false,
+      lastIncident: null,
     });
   }, []);
 

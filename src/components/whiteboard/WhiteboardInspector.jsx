@@ -15,6 +15,9 @@ import {
   AlignCenterHorizontal,
   ChevronsLeftRight,
   Check,
+  Plus,
+  Scan,
+  RotateCcw,
 } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import { resolveSemanticPalette } from '../../lib/themePalette';
@@ -40,6 +43,9 @@ export default React.memo(function WhiteboardInspector({
   onAlignSelected,
   onDistributeSelected,
   onWrapInBoundary,
+  onFitBoundary,
+  onOpenQuickConnectFromNode,
+  onRestoreAllNodes,
 }) {
   const appCtx = useAppContext();
   const theme = appCtx?.theme || 'dark';
@@ -62,9 +68,13 @@ export default React.memo(function WhiteboardInspector({
   return (
     <aside
       aria-label="Property Inspector"
-      className={`${mobileTab === 'inspector' ? 'flex flex-1 h-full' : 'hidden'} ${
-        showRightSidebar ? 'md:flex md:w-80' : 'md:hidden'
-      } border-t md:border-t-0 md:border-l border-[var(--sb-border)] bg-[var(--sb-panel)] flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20`}
+      className={`${
+        mobileTab === 'inspector' ? 'absolute inset-0 bottom-14 z-30 flex' : 'hidden'
+      } ${
+        showRightSidebar
+          ? 'md:static md:inset-auto md:flex md:w-[260px] xl:w-[288px] 2xl:w-[308px]'
+          : 'md:hidden'
+      } border-t md:border-t-0 md:border-l border-[var(--sb-border)] bg-[var(--sb-panel)] flex-col shrink-0 overflow-y-auto custom-scrollbar`}
     >
       {/* Header */}
       <div className="px-4 py-3 border-b border-[var(--sb-border)] flex items-center justify-between shrink-0">
@@ -216,6 +226,35 @@ export default React.memo(function WhiteboardInspector({
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
+                {!activeNodeMeta?.isBoundary &&
+                  !activeNodeMeta?.isNote &&
+                  onOpenQuickConnectFromNode && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        onOpenQuickConnectFromNode(
+                          selectedNode.id,
+                          rect.left - 308,
+                          rect.bottom + 6
+                        );
+                      }}
+                      title="Add and connect next block"
+                      className="p-1.5 rounded-md bg-[var(--sb-accent-soft)] border border-[var(--sb-accent-border)] text-[var(--sb-accent-ink)] hover:text-[var(--sb-ink)] cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                {activeNodeMeta?.isBoundary && onFitBoundary && (
+                  <button
+                    type="button"
+                    onClick={() => onFitBoundary(selectedNode.id)}
+                    title="Fit VPC boundary to enclosed nodes"
+                    className="p-1.5 rounded-md bg-[var(--sb-surface)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] cursor-pointer"
+                  >
+                    <Scan className="w-3.5 h-3.5 text-[var(--sb-accent-ink)]" />
+                  </button>
+                )}
                 {!activeNodeMeta?.isBoundary && !activeNodeMeta?.isNote && (
                   <button
                     type="button"
@@ -670,8 +709,20 @@ export default React.memo(function WhiteboardInspector({
           <div className="space-y-4">
             {/* Live Topology Health Summary */}
             <div className="p-3.5 rounded-xl bg-[var(--sb-surface)] border border-[var(--sb-border)]">
-              <div className="text-[10.5px] font-semibold text-[var(--sb-ink-muted)] uppercase tracking-wide mb-2.5">
-                Topology Summary
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <div className="text-[10.5px] font-semibold text-[var(--sb-ink-muted)] uppercase tracking-wide">
+                  Topology Summary
+                </div>
+                {offlineCount > 0 && onRestoreAllNodes && (
+                  <button
+                    type="button"
+                    onClick={onRestoreAllNodes}
+                    className="inline-flex items-center gap-1 text-[10.5px] font-medium text-emerald-500 hover:underline cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Restore All</span>
+                  </button>
+                )}
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="p-2 rounded-lg bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)]">
@@ -704,20 +755,23 @@ export default React.memo(function WhiteboardInspector({
               <div className="text-xs font-semibold text-[var(--sb-ink)]">Quick Workflow</div>
               <ul className="space-y-2 text-[11.5px] text-[var(--sb-ink-secondary)] leading-snug">
                 <li>
-                  <strong className="text-[var(--sb-ink)]">Double-click</strong> any node or note on
-                  the canvas to rename inline.
+                  <strong className="text-[var(--sb-ink)]">Click + Connect</strong> on any selected
+                  node, or drag a side port onto empty space to add and wire the next block.
                 </li>
                 <li>
-                  <strong className="text-[var(--sb-ink)]">Drag from any side</strong> (top, right,
-                  bottom, left) or drop directly onto a target component to connect.
+                  <strong className="text-[var(--sb-ink)]">Drag the background</strong> to pan
+                  freely; <strong className="text-[var(--sb-ink)]">Shift-drag</strong> (or Box tool)
+                  to select multiple components.
                 </li>
                 <li>
-                  <strong className="text-[var(--sb-ink)]">Crash servers</strong> during live
-                  traffic to test Load Balancer failover and 503 propagation.
+                  <strong className="text-[var(--sb-ink)]">Double-click</strong> any node, note, or
+                  connection arrow to rename inline;{' '}
+                  <strong className="text-[var(--sb-ink)]">right-click</strong> anywhere for quick
+                  actions.
                 </li>
                 <li>
-                  <strong className="text-[var(--sb-ink)]">Shift-drag</strong> (or Select mode) to
-                  align multiple components or wrap them in a VPC zone.
+                  <strong className="text-[var(--sb-ink)]">Drag VPC headers</strong> to move an
+                  entire cluster together (hold Alt to adjust only the boundary frame).
                 </li>
               </ul>
             </div>
@@ -729,10 +783,13 @@ export default React.memo(function WhiteboardInspector({
               </div>
               <div className="space-y-1.5 text-[11px]">
                 {[
-                  ['V / H', 'Select / Pan Tool'],
+                  ['/', 'Quick-Add Block'],
+                  ['V / B / H', 'Move / Box / Hand'],
+                  ['Ctrl + A', 'Select All'],
                   ['Ctrl + D', 'Duplicate Selection'],
-                  ['Ctrl + C / V', 'Copy & Paste Subgraph'],
+                  ['Ctrl + C / V', 'Copy & Paste'],
                   ['Ctrl + Z / Y', 'Undo / Redo'],
+                  ['[ / ]', 'Toggle Sidebars'],
                   ['Del / ⌫', 'Delete Selection'],
                 ].map(([keys, desc]) => (
                   <div key={keys} className="flex items-center justify-between gap-2">

@@ -11,7 +11,7 @@ export function snapPoint({ x, y }, grid = GRID_SIZE) {
 }
 
 export function getNodeDimensions(node) {
-  if (!node) return { width: 148, height: 92 };
+  if (!node) return { width: 156, height: 96 };
   if (node.type === 'boundary') {
     return {
       width: Number(node.data?.width) || 480,
@@ -29,9 +29,278 @@ export function getNodeDimensions(node) {
     return { width: dim, height: dim };
   }
   return {
-    width: Number(node.width) || 152,
-    height: Number(node.height) || 94,
+    width: Number(node.width) || 156,
+    height: Number(node.height) || 96,
   };
+}
+
+export function findCollisionFreePosition(
+  nodes = [],
+  preferredPos = { x: 240, y: 180 },
+  newNodeType = 'server',
+  newNodeData = {},
+  snap = true
+) {
+  const basePos = snap ? snapPoint(preferredPos) : preferredPos;
+  if (newNodeType === 'boundary') {
+    return basePos;
+  }
+
+  const probeNode = { type: newNodeType, data: newNodeData, position: basePos };
+  const targetDim = getNodeDimensions(probeNode);
+  const foreground = nodes.filter((n) => n.type !== 'boundary');
+  if (foreground.length === 0) return basePos;
+
+  const pad = 20;
+  const collidesAt = (cand) => {
+    const ax1 = cand.x - pad;
+    const ay1 = cand.y - pad;
+    const ax2 = cand.x + targetDim.width + pad;
+    const ay2 = cand.y + targetDim.height + pad;
+    return foreground.some((other) => {
+      const oDim = getNodeDimensions(other);
+      const bx1 = other.position.x;
+      const by1 = other.position.y;
+      const bx2 = bx1 + oDim.width;
+      const by2 = by1 + oDim.height;
+      return ax1 < bx2 && ax2 > bx1 && ay1 < by2 && ay2 > by1;
+    });
+  };
+
+  if (!collidesAt(basePos)) return basePos;
+
+  const stepX = 208;
+  const stepY = 144;
+  const offsets = [
+    [1, 0],
+    [0, 1],
+    [0, -1],
+    [-1, 0],
+    [1, 1],
+    [1, -1],
+    [2, 0],
+    [0, 2],
+    [-1, 1],
+    [2, 1],
+    [2, -1],
+    [0, -2],
+    [3, 0],
+    [1, 2],
+  ];
+
+  for (const [ox, oy] of offsets) {
+    const cand = snap
+      ? snapPoint({ x: basePos.x + ox * stepX, y: basePos.y + oy * stepY })
+      : { x: basePos.x + ox * stepX, y: basePos.y + oy * stepY };
+    if (!collidesAt(cand)) return cand;
+  }
+
+  return snap
+    ? snapPoint({ x: basePos.x + 48, y: basePos.y + 48 })
+    : { x: basePos.x + 48, y: basePos.y + 48 };
+}
+
+export function findNextChainPosition(
+  sourceNode,
+  nodes = [],
+  newNodeType = 'server',
+  newNodeData = {},
+  snap = true
+) {
+  if (!sourceNode) {
+    return findCollisionFreePosition(nodes, { x: 240, y: 180 }, newNodeType, newNodeData, snap);
+  }
+  const sDim = getNodeDimensions(sourceNode);
+  const basePos = {
+    x: sourceNode.position.x + sDim.width + 116,
+    y: sourceNode.position.y,
+  };
+  const snappedBase = snap ? snapPoint(basePos) : basePos;
+  const probeNode = { type: newNodeType, data: newNodeData, position: snappedBase };
+  const targetDim = getNodeDimensions(probeNode);
+  const foreground = nodes.filter((n) => n.type !== 'boundary');
+  const pad = 20;
+
+  const collidesAt = (cand) => {
+    const ax1 = cand.x - pad;
+    const ay1 = cand.y - pad;
+    const ax2 = cand.x + targetDim.width + pad;
+    const ay2 = cand.y + targetDim.height + pad;
+    return foreground.some((other) => {
+      const oDim = getNodeDimensions(other);
+      const bx1 = other.position.x;
+      const by1 = other.position.y;
+      const bx2 = bx1 + oDim.width;
+      const by2 = by1 + oDim.height;
+      return ax1 < bx2 && ax2 > bx1 && ay1 < by2 && ay2 > by1;
+    });
+  };
+
+  // Prioritize stacking cleanly in the same downstream tier column (fan-out) before pushing further right
+  const tierCandidates = [
+    [0, 0],
+    [0, 144],
+    [0, -144],
+    [0, 288],
+    [0, -288],
+    [224, 0],
+    [224, 144],
+    [224, -144],
+  ];
+
+  for (const [dx, dy] of tierCandidates) {
+    const cand = snap
+      ? snapPoint({ x: snappedBase.x + dx, y: snappedBase.y + dy })
+      : { x: snappedBase.x + dx, y: snappedBase.y + dy };
+    if (!collidesAt(cand)) return cand;
+  }
+
+  return findCollisionFreePosition(nodes, snappedBase, newNodeType, newNodeData, snap);
+}
+
+export function findBoundaryEnclosedNodeIds(boundaryNode, nodes = []) {
+  if (!boundaryNode || boundaryNode.type !== 'boundary') return [];
+  const bDim = getNodeDimensions(boundaryNode);
+  const bx1 = boundaryNode.position.x;
+  const by1 = boundaryNode.position.y;
+  const bx2 = bx1 + bDim.width;
+  const by2 = by1 + bDim.height;
+
+  return nodes
+    .filter((n) => {
+      if (n.id === boundaryNode.id || n.type === 'boundary') return false;
+      const nDim = getNodeDimensions(n);
+      const cx = n.position.x + nDim.width / 2;
+      const cy = n.position.y + nDim.height / 2;
+      return cx >= bx1 && cx <= bx2 && cy >= by1 && cy <= by2;
+    })
+    .map((n) => n.id);
+}
+
+export function fitBoundaryToEnclosedNodes(boundaryId, nodes = []) {
+  const boundary = nodes.find((n) => n.id === boundaryId && n.type === 'boundary');
+  if (!boundary) return { nodes, fittedCount: 0 };
+
+  const bDim = getNodeDimensions(boundary);
+  const expandMargin = 48;
+  const bx1 = boundary.position.x - expandMargin;
+  const by1 = boundary.position.y - expandMargin;
+  const bx2 = boundary.position.x + bDim.width + expandMargin;
+  const by2 = boundary.position.y + bDim.height + expandMargin;
+
+  const members = nodes.filter((n) => {
+    if (n.id === boundary.id || n.type === 'boundary') return false;
+    const nDim = getNodeDimensions(n);
+    const cx = n.position.x + nDim.width / 2;
+    const cy = n.position.y + nDim.height / 2;
+    return cx >= bx1 && cx <= bx2 && cy >= by1 && cy <= by2;
+  });
+
+  if (members.length === 0) return { nodes, fittedCount: 0 };
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  members.forEach((m) => {
+    const dim = getNodeDimensions(m);
+    minX = Math.min(minX, m.position.x);
+    minY = Math.min(minY, m.position.y);
+    maxX = Math.max(maxX, m.position.x + dim.width);
+    maxY = Math.max(maxY, m.position.y + dim.height);
+  });
+
+  const padX = 36;
+  const padTop = 56;
+  const padBottom = 32;
+  const nextPos = snapPoint({ x: minX - padX, y: minY - padTop });
+  const nextWidth = Math.max(240, Math.round((maxX - minX + padX * 2) / GRID_SIZE) * GRID_SIZE);
+  const nextHeight = Math.max(
+    180,
+    Math.round((maxY - minY + padTop + padBottom) / GRID_SIZE) * GRID_SIZE
+  );
+
+  const nextNodes = nodes.map((n) =>
+    n.id === boundaryId
+      ? {
+          ...n,
+          position: nextPos,
+          data: {
+            ...n.data,
+            width: nextWidth,
+            height: nextHeight,
+          },
+        }
+      : n
+  );
+
+  return { nodes: nextNodes, fittedCount: members.length };
+}
+
+export function computeAlignmentGuides(draggedNode, allNodes = [], threshold = 6) {
+  if (!draggedNode || draggedNode.type === 'boundary') {
+    return { x: null, y: null, snapX: null, snapY: null };
+  }
+
+  const dDim = getNodeDimensions(draggedNode);
+  const dLeft = draggedNode.position.x;
+  const dCx = dLeft + dDim.width / 2;
+  const dRight = dLeft + dDim.width;
+
+  const dTop = draggedNode.position.y;
+  const dCy = dTop + dDim.height / 2;
+  const dBottom = dTop + dDim.height;
+
+  let bestDx = threshold + 1;
+  let guideX = null;
+  let snapX = null;
+
+  let bestDy = threshold + 1;
+  let guideY = null;
+  let snapY = null;
+
+  for (const other of allNodes) {
+    if (other.id === draggedNode.id || other.type === 'boundary' || other.selected) continue;
+    const oDim = getNodeDimensions(other);
+    const oLeft = other.position.x;
+    const oCx = oLeft + oDim.width / 2;
+    const oRight = oLeft + oDim.width;
+
+    const oTop = other.position.y;
+    const oCy = oTop + oDim.height / 2;
+    const oBottom = oTop + oDim.height;
+
+    const xPairs = [
+      [dCx, oCx, oCx - dDim.width / 2],
+      [dLeft, oLeft, oLeft],
+      [dRight, oRight, oRight - dDim.width],
+    ];
+    for (const [a, b, targetLeft] of xPairs) {
+      const diff = Math.abs(a - b);
+      if (diff <= threshold && diff < bestDx) {
+        bestDx = diff;
+        guideX = b;
+        snapX = targetLeft;
+      }
+    }
+
+    const yPairs = [
+      [dCy, oCy, oCy - dDim.height / 2],
+      [dTop, oTop, oTop],
+      [dBottom, oBottom, oBottom - dDim.height],
+    ];
+    for (const [a, b, targetTop] of yPairs) {
+      const diff = Math.abs(a - b);
+      if (diff <= threshold && diff < bestDy) {
+        bestDy = diff;
+        guideY = b;
+        snapY = targetTop;
+      }
+    }
+  }
+
+  return { x: guideX, y: guideY, snapX, snapY };
 }
 
 export function pickClosestHandles(sourceNode, targetNode) {
@@ -56,6 +325,32 @@ export function pickClosestHandles(sourceNode, targetNode) {
   return dy >= 0
     ? { sourceHandle: 'bottom', targetHandle: 'top' }
     : { sourceHandle: 'top', targetHandle: 'bottom' };
+}
+
+export function reorientEdgesForNodes(nodes = [], edges = [], movedNodeIds = null) {
+  const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+  const movedSet = movedNodeIds ? new Set(movedNodeIds) : null;
+  let changed = false;
+
+  const nextEdges = edges.map((e) => {
+    if (e.data?.pinHandles) return e;
+    if (movedSet && !movedSet.has(e.source) && !movedSet.has(e.target)) return e;
+    const sNode = nodeMap.get(e.source);
+    const tNode = nodeMap.get(e.target);
+    if (!sNode || !tNode) return e;
+    const best = pickClosestHandles(sNode, tNode);
+    if (e.sourceHandle === best.sourceHandle && e.targetHandle === best.targetHandle) {
+      return e;
+    }
+    changed = true;
+    return {
+      ...e,
+      sourceHandle: best.sourceHandle,
+      targetHandle: best.targetHandle,
+    };
+  });
+
+  return changed ? nextEdges : edges;
 }
 
 const LEGACY_HANDLE_MAP = {
@@ -709,4 +1004,72 @@ export function downloadTextFile(filename, content, mimeType = 'text/plain;chars
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+
+export function exportBoardPng(
+  nodes = [],
+  edges = [],
+  theme = 'dark',
+  boardTitle = 'SystemBlocks',
+  filename = 'systemblocks.png'
+) {
+  return new Promise((resolve, reject) => {
+    try {
+      const svgString = generateBoardSvg(nodes, edges, theme, boardTitle);
+      const widthMatch = svgString.match(/width="(\d+)"/);
+      const heightMatch = svgString.match(/height="(\d+)"/);
+      const baseW = widthMatch ? Number(widthMatch[1]) : 960;
+      const baseH = heightMatch ? Number(heightMatch[1]) : 640;
+      const scale = 2;
+
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = baseW * scale;
+          canvas.height = baseH * scale;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            URL.revokeObjectURL(url);
+            reject(new Error('Canvas context unavailable'));
+            return;
+          }
+          ctx.scale(scale, scale);
+          ctx.drawImage(img, 0, 0, baseW, baseH);
+          URL.revokeObjectURL(url);
+
+          canvas.toBlob((pngBlob) => {
+            if (!pngBlob) {
+              reject(new Error('PNG encoding failed'));
+              return;
+            }
+            const pngUrl = URL.createObjectURL(pngBlob);
+            const a = document.createElement('a');
+            a.href = pngUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(pngUrl), 500);
+            resolve(true);
+          }, 'image/png');
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+
+      img.onerror = (err) => {
+        URL.revokeObjectURL(url);
+        reject(err);
+      };
+
+      img.src = url;
+    } catch (err) {
+      reject(err);
+    }
+  });
 }

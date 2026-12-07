@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Handle, Position, NodeResizer, NodeToolbar } from 'reactflow';
-import { Cpu, MemoryStick, Zap, Power, Copy, Trash2 } from 'lucide-react';
+import { Cpu, MemoryStick, Zap, Power, Copy, Trash2, Plus, Scan } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
 import { resolveSemanticPalette } from '../../lib/themePalette';
 import { getComponentVisualMeta } from './whiteboardCatalog';
@@ -48,6 +48,37 @@ const NodeQuickToolbar = ({ id, type, data, selected }) => {
   return (
     <SafeNodeToolbar isVisible={selected}>
       <div className="sb-hud-overlay rounded-lg px-1.5 py-1 flex items-center gap-1 shadow-md select-none">
+        {!meta.isBoundary && !meta.isNote && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const rect = e.currentTarget.getBoundingClientRect();
+              actions.onOpenQuickConnectFromNode?.(id, rect.right + 8, rect.top);
+            }}
+            title="Add and connect next component"
+            className="px-2 py-1 rounded-md bg-[var(--sb-accent-soft)] hover:bg-[var(--sb-surface-elevated)] border border-[var(--sb-accent-border)] text-[var(--sb-accent-ink)] hover:text-[var(--sb-ink)] transition-colors cursor-pointer flex items-center gap-1 text-[10.5px] font-semibold"
+          >
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span>Connect</span>
+          </button>
+        )}
+
+        {meta.isBoundary && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              actions.onFitBoundary?.(id);
+            }}
+            title="Resize VPC boundary around enclosed components"
+            className="px-2 py-1 rounded-md hover:bg-[var(--sb-surface-elevated)] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] transition-colors cursor-pointer flex items-center gap-1 text-[10.5px] font-medium"
+          >
+            <Scan className="w-3.5 h-3.5 text-[var(--sb-accent-ink)] shrink-0" />
+            <span>Fit Zone</span>
+          </button>
+        )}
+
         {!meta.isBoundary && !meta.isNote && (
           <button
             type="button"
@@ -116,6 +147,7 @@ const OmniHandles = ({ selected, accentColor }) => {
   const style = {
     '--wb-port-accent': accentColor || 'var(--sb-accent)',
   };
+  const portTitle = 'Drag to connect, or drop on empty canvas to add next block';
 
   return (
     <>
@@ -123,6 +155,7 @@ const OmniHandles = ({ selected, accentColor }) => {
         type="source"
         position={Position.Left}
         id="left"
+        title={portTitle}
         className={baseClass}
         style={style}
       />
@@ -130,14 +163,23 @@ const OmniHandles = ({ selected, accentColor }) => {
         type="source"
         position={Position.Right}
         id="right"
+        title={portTitle}
         className={baseClass}
         style={style}
       />
-      <Handle type="source" position={Position.Top} id="top" className={baseClass} style={style} />
+      <Handle
+        type="source"
+        position={Position.Top}
+        id="top"
+        title={portTitle}
+        className={baseClass}
+        style={style}
+      />
       <Handle
         type="source"
         position={Position.Bottom}
         id="bottom"
+        title={portTitle}
         className={baseClass}
         style={style}
       />
@@ -516,6 +558,7 @@ export function WhiteboardBoundaryNode({ id, data, selected }) {
 
       {/* Draggable Header Bar (pointer-events: auto so ONLY the header bar grabs/selects the boundary, never blocking child nodes inside!) */}
       <div
+        title="Drag header to move VPC and enclosed components together (hold Alt to move frame only)"
         className="px-3.5 py-2 rounded-t-[13px] border-b border-dashed flex items-center justify-between gap-3 cursor-grab active:cursor-grabbing"
         style={{
           pointerEvents: 'auto',

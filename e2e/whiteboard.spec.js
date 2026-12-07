@@ -141,7 +141,110 @@ test.describe('Whiteboard Architecture Studio Full E2E Lifecycle', () => {
     expect(warnings).toEqual([]);
   });
 
-  test('supports Mobile bottom tab switching on 390x844', async ({ page }) => {
+  test('supports left-drag panning, 1-click + Connect flow chaining, inline on-wire edge labeling, right-click context menu, VPC group drag, and collision-free responsive headers', async ({
+    page,
+  }) => {
+    await page.goto('/whiteboard');
+    await expect(page.locator('.react-flow__node')).toHaveCount(3);
+
+    // 1. Default left-click drag on empty canvas MUST pan the viewport smoothly
+    const vpBefore = await page.locator('.react-flow__viewport').getAttribute('style');
+    const paneBox = await page.locator('.react-flow__pane').boundingBox();
+    await page.mouse.move(paneBox.x + 80, paneBox.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(paneBox.x + 190, paneBox.y + 150, { steps: 6 });
+    await page.mouse.up();
+    const vpAfter = await page.locator('.react-flow__viewport').getAttribute('style');
+    expect(vpAfter).not.toBe(vpBefore);
+
+    // 2. One-click "+ Connect" on Node Server spawns & auto-wires Redis Cache with smart GET key protocol
+    await page.locator('.react-flow__node', { hasText: 'Node Server' }).click();
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
+    const quickDialog = page.getByRole('dialog', { name: /Connect next component/i });
+    await expect(quickDialog).toBeVisible();
+    await quickDialog.getByRole('button', { name: /Redis Cache/i }).click();
+
+    await expect(page.locator('.react-flow__node')).toHaveCount(4);
+    await expect(page.locator('.react-flow__edge')).toHaveCount(3);
+    await expect(page.getByText('GET key')).toBeVisible();
+
+    // 3. Click wire to open Floating Edge Quick Toolbar and edit label inline on canvas
+    await page.locator('.react-flow__edge-interaction').last().click({ force: true });
+    await page.getByTitle(/Edit protocol label inline/i).click();
+    const inlineWireInput = page.getByLabel('Inline connection protocol label');
+    await expect(inlineWireInput).toBeVisible();
+    await inlineWireInput.fill('GET session');
+    await inlineWireInput.press('Enter');
+    await expect(page.getByText('GET session')).toBeVisible();
+
+    // 4. Right-click empty canvas opens architectural Context Menu -> Add Design Note
+    await page.mouse.click(paneBox.x + 70, paneBox.y + 70, { button: 'right' });
+    const ctxMenu = page.getByRole('menu', { name: 'Canvas context menu' });
+    await expect(ctxMenu).toBeVisible();
+    await ctxMenu.getByRole('button', { name: /Add Design Note/i }).click();
+    await expect(page.locator('.react-flow__node', { hasText: 'Design Note' })).toBeVisible();
+
+    // 5. Dragging VPC boundary header moves enclosed child servers together in lockstep
+    await page.getByLabel('Architecture template').selectOption('highAvailability');
+    await expect(page.locator('.react-flow__node')).toHaveCount(7);
+    const srvBefore = await page
+      .locator('.react-flow__node', { hasText: 'Web Srv 01' })
+      .boundingBox();
+    const vpcHeader = page
+      .locator('.react-flow__node-boundary')
+      .locator('div')
+      .filter({ hasText: 'Production VPC' })
+      .first();
+    const vpcBox = await vpcHeader.boundingBox();
+    await page.mouse.move(vpcBox.x + 65, vpcBox.y + 14);
+    await page.mouse.down();
+    await page.mouse.move(vpcBox.x + 155, vpcBox.y + 64, { steps: 8 });
+    await page.mouse.up();
+    const srvAfter = await page
+      .locator('.react-flow__node', { hasText: 'Web Srv 01' })
+      .boundingBox();
+    expect(Math.round(srvAfter.x - srvBefore.x)).toBeGreaterThan(50);
+
+    // 6. Responsive header zero-overlap check on 1280x800 and 1024x768 laptops/tablets
+    for (const [w, h] of [
+      [1280, 800],
+      [1024, 768],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      const overlaps = await page.evaluate(() => {
+        const header = document.querySelector('header');
+        const items = [...header.querySelectorAll('button, select, input')].filter((el) => {
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+        });
+        const found = [];
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i].getBoundingClientRect();
+            const b = items[j].getBoundingClientRect();
+            if (
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5 &&
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1.5
+            ) {
+              found.push(`${items[i].tagName}:${items[j].tagName}`);
+            }
+          }
+        }
+        return found;
+      });
+      expect(overlaps, `Expected zero header control overlaps at ${w}x${h}`).toEqual([]);
+    }
+  });
+
+  test('supports Mobile bottom tab switching without error#004 and 1-finger canvas panning on 390x844', async ({
+    page,
+  }) => {
+    const rfErrors = [];
+    page.on('console', (msg) => {
+      if (msg.text().includes('error#004')) rfErrors.push(msg.text());
+    });
+
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/whiteboard');
 
@@ -153,9 +256,12 @@ test.describe('Whiteboard Architecture Studio Full E2E Lifecycle', () => {
 
     await page.getByRole('button', { name: 'Inspector' }).click();
     await expect(page.getByText('NODE: NOTE')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Whiteboard' }).click();
+    expect(rfErrors).toEqual([]);
   });
 
-  test('routes around crashed backend via Load Balancer HA failover, restores from shared #board URL, and downloads SVG', async ({
+  test('routes around crashed backend via Load Balancer HA failover, restores from shared #board URL, and downloads SVG & 2x PNG', async ({
     page,
     browser,
   }) => {
@@ -193,9 +299,16 @@ test.describe('Whiteboard Architecture Studio Full E2E Lifecycle', () => {
     await freshContext.close();
 
     // Verify SVG vector diagram export download
-    const downloadPromise = page.waitForEvent('download');
+    const svgDownloadPromise = page.waitForEvent('download');
     await page.getByTitle(/Export clean vector SVG/i).click();
-    const download = await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(/\.svg$/);
+    const svgDownload = await svgDownloadPromise;
+    expect(svgDownload.suggestedFilename()).toMatch(/\.svg$/);
+
+    // Verify 2x High-DPI PNG export download from Export menu
+    await page.getByRole('button', { name: 'Export and import options' }).click();
+    const pngDownloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Export PNG/i }).click();
+    const pngDownload = await pngDownloadPromise;
+    expect(pngDownload.suggestedFilename()).toMatch(/\.png$/);
   });
 });

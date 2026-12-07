@@ -37,9 +37,13 @@ vi.mock('reactflow', () => {
     MarkerType: { Arrow: 'arrow', ArrowClosed: 'arrowclosed' },
     ConnectionMode: { Strict: 'strict', Loose: 'loose' },
     SelectionMode: { Full: 'full', Partial: 'partial' },
+    PanOnScrollMode: { Free: 'free', Vertical: 'vertical', Horizontal: 'horizontal' },
     NodeResizer: () => null,
     NodeToolbar: ({ children }) => <div>{children}</div>,
+    EdgeLabelRenderer: ({ children }) => <div>{children}</div>,
     addEdge: (edge, eds) => [...eds, edge],
+    updateEdge: (oldEdge, newConn, eds) =>
+      eds.map((e) => (e.id === oldEdge.id ? { ...e, ...newConn } : e)),
     useNodesState: (initial) => {
       const [nodes, setNodes] = React.useState(initial);
       return [nodes, setNodes, () => {}];

@@ -6,9 +6,16 @@ import {
   alignSelectedNodes,
   wrapSelectionInBoundary,
   generateBoardSvg,
+  findCollisionFreePosition,
+  findNextChainPosition,
+  findBoundaryEnclosedNodeIds,
+  fitBoundaryToEnclosedNodes,
+  reorientEdgesForNodes,
+  getNodeDimensions,
 } from '../whiteboardLayoutAndExport';
 import { findEntryNodes } from '../useWhiteboardSimulation';
 import { cloneTemplate } from '../whiteboardTemplates';
+import { getSuggestedCatalogItems, inferSmartEdgeDefaults } from '../whiteboardCatalog';
 
 describe('Whiteboard Architecture Utilities', () => {
   it('round-trips board topology through shareable URL hash (#board=...) and strips transient packets', () => {
@@ -63,6 +70,91 @@ describe('Whiteboard Architecture Utilities', () => {
     expect(boundaryNode.zIndex).toBe(-10);
     expect(wrapped[0].id).toBe(boundaryNode.id);
     expect(boundaryNode.position.x).toBeLessThan(aligned[0].position.x);
+  });
+
+  it('places chained downstream blocks into clean non-overlapping tier columns', () => {
+    const srv = { id: 'srv-1', type: 'server', position: { x: 336, y: 208 }, data: {} };
+    const pos1 = findNextChainPosition(srv, [srv], 'leaderDb', {}, true);
+    const db1 = { id: 'db-1', type: 'leaderDb', position: pos1, data: {} };
+
+    const pos2 = findNextChainPosition(srv, [srv, db1], 'cache', {}, true);
+    expect(pos1.x).toBeGreaterThan(srv.position.x + 150);
+    // Second child fans out vertically in the same downstream tier column without overlapping db1
+    expect(pos2.x).toBe(pos1.x);
+    expect(Math.abs(pos2.y - pos1.y)).toBeGreaterThanOrEqual(120);
+
+    // Collision-free spawn at an already-occupied coordinate steps to a clear grid slot
+    const freePos = findCollisionFreePosition([srv, db1], srv.position, 'service', {}, true);
+    const dim = getNodeDimensions(srv);
+    const overlapsSrv =
+      Math.abs(freePos.x - srv.position.x) < dim.width &&
+      Math.abs(freePos.y - srv.position.y) < dim.height;
+    expect(overlapsSrv).toBe(false);
+  });
+
+  it('detects nodes enclosed inside a VPC boundary and fits boundary bounds snugly', () => {
+    const tpl = cloneTemplate('highAvailability');
+    const vpc = tpl.nodes.find((n) => n.type === 'boundary');
+    const enclosedIds = findBoundaryEnclosedNodeIds(vpc, tpl.nodes);
+
+    expect(enclosedIds).toContain('srv-1');
+    expect(enclosedIds).toContain('srv-2');
+    expect(enclosedIds).toContain('db-1');
+    expect(enclosedIds).toContain('db-2');
+    expect(enclosedIds).not.toContain('client-1');
+
+    const { nodes: fittedNodes, fittedCount } = fitBoundaryToEnclosedNodes(vpc.id, tpl.nodes);
+    expect(fittedCount).toBe(4);
+    const fittedVpc = fittedNodes.find((n) => n.id === vpc.id);
+    expect(fittedVpc.data.width).toBeGreaterThanOrEqual(240);
+  });
+
+  it('re-orients edge ports cleanly when connected nodes swap sides unless handles are pinned', () => {
+    const movedNodes = [
+      { id: 'a', type: 'client', position: { x: 520, y: 200 }, data: {} },
+      { id: 'b', type: 'server', position: { x: 120, y: 200 }, data: {} },
+    ];
+    const edges = [
+      {
+        id: 'e-auto',
+        source: 'a',
+        target: 'b',
+        sourceHandle: 'right',
+        targetHandle: 'left',
+        data: {},
+      },
+      {
+        id: 'e-pinned',
+        source: 'a',
+        target: 'b',
+        sourceHandle: 'bottom',
+        targetHandle: 'bottom',
+        data: { pinHandles: true },
+      },
+    ];
+
+    const updated = reorientEdgesForNodes(movedNodes, edges, ['a']);
+    expect(updated[0].sourceHandle).toBe('left');
+    expect(updated[0].targetHandle).toBe('right');
+    expect(updated[1].sourceHandle).toBe('bottom');
+    expect(updated[1].targetHandle).toBe('bottom');
+  });
+
+  it('infers context-aware next component suggestions and smart protocol edge labels', () => {
+    const fromClient = getSuggestedCatalogItems('client').map((i) => i.id);
+    expect(fromClient[0]).toBe('loadBalancer');
+
+    const fromAgent = getSuggestedCatalogItems('aiAgent').map((i) => i.id);
+    expect(fromAgent).toContain('llm');
+    expect(fromAgent).toContain('vectorDb');
+
+    const sqlEdge = inferSmartEdgeDefaults({ type: 'server', data: {} }, 'leaderDb');
+    expect(sqlEdge.label).toBe('SQL Query');
+    expect(sqlEdge.lineStyle).toBe('solid');
+
+    const walEdge = inferSmartEdgeDefaults({ type: 'leaderDb', data: {} }, 'replicaDb');
+    expect(walEdge.label).toBe('WAL Sync');
+    expect(walEdge.lineStyle).toBe('dashed');
   });
 
   it('discovers active entry nodes and skips crashed clients', () => {

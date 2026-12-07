@@ -630,3 +630,101 @@ export function getComponentVisualMeta(type, data = {}) {
     }
   );
 }
+
+export const FLAT_CATALOG_ITEMS = WHITEBOARD_CATALOG.flatMap((group) =>
+  group.items.map((item) => ({
+    ...item,
+    category: group.category,
+  }))
+);
+
+const NEXT_SUGGESTIONS_BY_TYPE = {
+  client: ['loadBalancer', 'apiGateway', 'cdn', 'server', 'aiAgent'],
+  cdn: ['loadBalancer', 'apiGateway', 'storage', 'server'],
+  security: ['loadBalancer', 'apiGateway', 'server', 'service'],
+  loadBalancer: ['server', 'service', 'serverless', 'aiAgent'],
+  apiGateway: ['service', 'server', 'aiAgent', 'cache', 'security'],
+  proxy: ['service', 'server', 'cache', 'leaderDb'],
+  server: ['leaderDb', 'cache', 'queue', 'service', 'storage'],
+  service: ['leaderDb', 'cache', 'queue', 'service', 'externalApi'],
+  serverless: ['db', 'cache', 'queue', 'storage', 'externalApi'],
+  worker: ['leaderDb', 'db', 'storage', 'externalApi', 'cache'],
+  aiAgent: ['llm', 'vectorDb', 'cache', 'service', 'aiAgent'],
+  llm: ['cache', 'vectorDb', 'db'],
+  vectorDb: ['storage', 'llm'],
+  leaderDb: ['replicaDb', 'queue', 'storage'],
+  replicaDb: ['cache'],
+  db: ['queue', 'cache', 'storage'],
+  database: ['queue', 'cache', 'storage'],
+  cache: ['leaderDb', 'db'],
+  queue: ['worker', 'service', 'serverless', 'storage'],
+  storage: ['worker', 'cdn'],
+  externalApi: ['queue', 'worker'],
+};
+
+const DEFAULT_STARTER_SUGGESTIONS = [
+  'client',
+  'loadBalancer',
+  'server',
+  'service',
+  'leaderDb',
+  'cache',
+  'queue',
+  'aiAgent',
+];
+
+export function getSuggestedCatalogItems(sourceType = null) {
+  const ids = (sourceType && NEXT_SUGGESTIONS_BY_TYPE[sourceType]) || DEFAULT_STARTER_SUGGESTIONS;
+  const byId = new Map(FLAT_CATALOG_ITEMS.map((it) => [it.id, it]));
+  return ids.map((id) => byId.get(id)).filter(Boolean);
+}
+
+export function inferSmartEdgeDefaults(sourceNode, targetType, targetData = {}) {
+  const sType = sourceNode?.type || '';
+  const fallbackColor = sourceNode?.data?.color || '#3b82f6';
+
+  if (sType === 'client') {
+    return { label: 'HTTPS', color: '#0ea5e9', lineStyle: 'solid' };
+  }
+  if (sType === 'leaderDb' && targetType === 'replicaDb') {
+    return { label: 'WAL Sync', color: '#8b5cf6', lineStyle: 'dashed' };
+  }
+  if ((sType === 'leaderDb' || sType === 'db') && targetType === 'queue') {
+    return { label: 'CDC Stream', color: '#10b981', lineStyle: 'dashed' };
+  }
+  if (targetType === 'cache' || targetType === 'cdn') {
+    return { label: 'GET key', color: '#6366f1', lineStyle: 'solid' };
+  }
+  if (targetType === 'leaderDb' || targetType === 'db' || targetType === 'database') {
+    return { label: 'SQL Query', color: '#d97706', lineStyle: 'solid' };
+  }
+  if (targetType === 'replicaDb') {
+    return { label: 'SQL Read', color: '#8b5cf6', lineStyle: 'solid' };
+  }
+  if (targetType === 'vectorDb') {
+    return { label: 'Top-K Search', color: '#6366f1', lineStyle: 'solid' };
+  }
+  if (targetType === 'llm') {
+    return { label: 'Prompt', color: '#8b5cf6', lineStyle: 'solid' };
+  }
+  if (targetType === 'queue') {
+    return { label: 'Emit Event', color: '#10b981', lineStyle: 'dashed' };
+  }
+  if (sType === 'queue') {
+    return { label: 'Consume', color: targetData?.color || '#8b5cf6', lineStyle: 'dashed' };
+  }
+  if (targetType === 'storage') {
+    return { label: 'PUT Object', color: '#d97706', lineStyle: 'solid' };
+  }
+  if (targetType === 'service' && (sType === 'service' || sType === 'apiGateway')) {
+    return { label: 'gRPC', color: '#10b981', lineStyle: 'solid' };
+  }
+  if (sType === 'loadBalancer' || sType === 'apiGateway' || sType === 'proxy') {
+    return { label: 'Forward', color: '#10b981', lineStyle: 'solid' };
+  }
+  return {
+    label: '',
+    color: fallbackColor,
+    lineStyle: 'solid',
+  };
+}
