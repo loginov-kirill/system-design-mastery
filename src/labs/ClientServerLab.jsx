@@ -8,7 +8,7 @@ const initialNodes = [
   {
     id: 'client',
     type: 'client',
-    data: { status: 'Idle', color: '#0ff' },
+    data: { status: 'Idle', color: '#0ea5e9' },
     position: { x: 50, y: 150 },
   },
   {
@@ -30,7 +30,7 @@ const initialEdges = [
     source: 'client',
     target: 'backend',
     type: 'packetEdge',
-    data: { color: '#0ff', packets: [] },
+    data: { color: '#0ea5e9', packets: [] },
   },
 ];
 
@@ -105,7 +105,7 @@ export default function ClientServerLab() {
         label: 'JSON: {user, pass}',
         onComplete: () => {
           setActiveStep(2);
-          updateNodeData('client', { status: 'Waiting for response...', color: '#0ff' });
+          updateNodeData('client', { status: 'Waiting for response...', color: '#0ea5e9' });
           updateNodeData('backend', { subLabel: 'Validating hash in DB...', color: '#a855f7' });
 
           // Step 2: Processing & Response
@@ -143,7 +143,7 @@ export default function ClientServerLab() {
     setIsRunning(true);
     setActiveStep(4);
 
-    updateNodeData('client', { status: 'Sending GET /dashboard', color: '#0ff' });
+    updateNodeData('client', { status: 'Sending GET /dashboard', color: '#0ea5e9' });
     updateNodeData('backend', { subLabel: 'Idle', color: '#3b82f6' });
 
     // Step 4: Authenticated Request
@@ -188,14 +188,14 @@ export default function ClientServerLab() {
 
   const resetSimulation = () => {
     setActiveStep(0);
-    updateNodeData('client', { status: 'Idle', color: '#0ff' });
+    updateNodeData('client', { status: 'Idle', color: '#0ea5e9' });
     updateNodeData('backend', { subLabel: 'Listening on port 80...', color: '#3b82f6' });
     packetsRef.current = [];
     setEdges((eds) => eds.map((e) => ({ ...e, data: { ...e.data, packets: [] } })));
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* Interactive Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -207,21 +207,21 @@ export default function ClientServerLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.2 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={false}
           panOnDrag={false}
           zoomOnScroll={false}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Server className="text-blue-400" size={24} /> Client-Server Model
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-semibold mb-4">
           CONCEPT: REQUEST AND RESPONSE
         </p>
 
@@ -232,9 +232,9 @@ export default function ClientServerLab() {
 
         <div className="space-y-4 mb-6 flex-1">
           <div
-            className={`p-4 rounded-xl border ${activeStep === 1 || activeStep === 2 || activeStep === 3 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}
+            className={`p-4 rounded-xl border ${activeStep === 1 || activeStep === 2 || activeStep === 3 ? 'border-[var(--sb-accent)] bg-[var(--sb-accent-soft)]' : 'border-slate-800 bg-slate-900/50'} transition-colors`}
           >
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center justify-between">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <span className="w-4 h-4 rounded-full bg-slate-800 text-[10px] flex items-center justify-center font-bold">
                   A
@@ -252,7 +252,7 @@ export default function ClientServerLab() {
             <button
               onClick={simulateLogin}
               disabled={isRunning || activeStep >= 3}
-              className="w-full border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-400 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full border border-[var(--sb-border-strong)] hover:bg-[var(--sb-accent-soft)] text-[var(--sb-accent-ink)] py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Play fill="currentColor" size={12} /> Simulate POST /login
             </button>
@@ -261,7 +261,7 @@ export default function ClientServerLab() {
           <div
             className={`p-4 rounded-xl border ${activeStep === 4 || activeStep === 5 || activeStep === 6 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors ${activeStep < 3 ? 'opacity-50' : ''}`}
           >
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center justify-between">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <span className="w-4 h-4 rounded-full bg-slate-800 text-[10px] flex items-center justify-center font-bold">
                   B

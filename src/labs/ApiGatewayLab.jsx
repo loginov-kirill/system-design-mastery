@@ -8,7 +8,7 @@ const initialNodes = [
   {
     id: 'client',
     type: 'client',
-    data: { label: 'Mobile App', status: 'Idle', color: '#0ff' },
+    data: { label: 'Mobile App', status: 'Idle', color: '#0ea5e9' },
     position: { x: 50, y: 250 },
   },
   {
@@ -171,7 +171,7 @@ export default function ApiGatewayLab() {
         edgeId: 'e-c-gw',
         progress: 0,
         reverse: false,
-        color: '#0ff',
+        color: '#0ea5e9',
         target: 'gateway',
         speed: 0.02,
         onComplete: () => {
@@ -247,14 +247,14 @@ export default function ApiGatewayLab() {
         edgeId: 'e-c-gw',
         progress: 0,
         reverse: false,
-        color: '#0ff',
+        color: '#0ea5e9',
         target: 'gateway',
         speed: 0.02,
         onComplete: () => {
           updateNodeData('gateway', { subLabel: 'Validating Token...', color: '#f59e0b' });
 
           setTimeout(() => {
-            updateNodeData('gateway', { subLabel: 'BLOCKED: 401 Unauthorized', color: '#ff0055' });
+            updateNodeData('gateway', { subLabel: 'BLOCKED: 401 Unauthorized', color: '#ef4444' });
 
             // Immediate return, NO backend hit
             packetsRef.current.push({
@@ -262,7 +262,7 @@ export default function ApiGatewayLab() {
               edgeId: 'e-c-gw',
               progress: 0,
               reverse: true,
-              color: '#ff0055',
+              color: '#ef4444',
               target: 'client',
               speed: 0.02,
               isError: true,
@@ -293,7 +293,7 @@ export default function ApiGatewayLab() {
         edgeId: 'e-c-gw',
         progress: 0,
         reverse: false,
-        color: '#0ff',
+        color: '#0ea5e9',
         target: 'gateway',
         speed: 0.02,
         onComplete: () => {
@@ -388,7 +388,7 @@ export default function ApiGatewayLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* Interactive Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -400,21 +400,21 @@ export default function ApiGatewayLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.2 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={false}
           panOnDrag={true}
           zoomOnScroll={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Server className="text-purple-400" size={24} /> API Gateway
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-semibold mb-4">
           CONCEPT: SINGLE ENTRY POINT & ROUTING
         </p>
 
@@ -426,9 +426,9 @@ export default function ApiGatewayLab() {
 
         <div className="space-y-4 mb-6 flex-1">
           <div
-            className={`p-4 rounded-xl border ${activeStep === 1 ? 'border-cyan-500 bg-cyan-500/10' : 'border-slate-800 bg-slate-900/50'} transition-all`}
+            className={`p-4 rounded-xl border ${activeStep === 1 ? 'border-[var(--sb-accent)] bg-[var(--sb-accent-soft)]' : 'border-slate-800 bg-slate-900/50'} transition-all`}
           >
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide">
               1. Dynamic Routing
             </h4>
             <p className="text-[11px] text-slate-400 mb-3">
@@ -438,7 +438,7 @@ export default function ApiGatewayLab() {
             <button
               onClick={simulateRouting}
               disabled={isRunning}
-              className="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all cursor-pointer"
+              className="w-full sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all cursor-pointer"
             >
               <Play fill="currentColor" size={12} /> Simulate Route to Product
             </button>
@@ -447,7 +447,7 @@ export default function ApiGatewayLab() {
           <div
             className={`p-4 rounded-xl border ${activeStep === 2 ? 'border-rose-500 bg-rose-500/10' : 'border-slate-800 bg-slate-900/50'} transition-all`}
           >
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide">
               2. Security & Auth
             </h4>
             <p className="text-[11px] text-slate-400 mb-3">
@@ -466,7 +466,7 @@ export default function ApiGatewayLab() {
           <div
             className={`p-4 rounded-xl border ${activeStep === 3 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-all`}
           >
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide">
               3. Data Aggregation (BFF)
             </h4>
             <p className="text-[11px] text-slate-400 mb-3">

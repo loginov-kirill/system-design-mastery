@@ -39,16 +39,17 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Sentry.ErrorBoundary
       fallback={({ error }) => (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-slate-950 text-slate-100 p-6">
-          <h1 className="text-2xl font-bold text-red-400 mb-2">Something went wrong</h1>
-          <p className="text-sm text-slate-400 mb-4">
+        <div className="flex flex-col items-center justify-center min-h-screen bg-[var(--sb-bg)] text-[var(--sb-ink)] p-6">
+          <h1 className="text-xl font-semibold text-red-500 mb-2">Something went wrong</h1>
+          <p className="text-sm text-[var(--sb-ink-secondary)] mb-4">
             {error?.message || 'An unexpected error occurred.'}
           </p>
           <button
+            type="button"
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded text-white font-medium text-sm transition"
+            className="px-4 py-2 sb-btn-primary rounded-lg text-sm cursor-pointer"
           >
-            Reload page
+            <span>Reload page</span>
           </button>
         </div>
       )}

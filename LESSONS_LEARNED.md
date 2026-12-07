@@ -61,3 +61,14 @@
 - **Issue 1 (SEO Canonical Trap):** Serving a single raw `dist/index.html` with `<link rel="canonical" href="https://systemblocks.dev/" />` across all `/learn/*` SPA routes caused Wave-1 search crawlers and social link unfurlers (X, Threads, Telegram, Slack, AI search bots) to treat all 136 lab URLs as duplicates of `/`.
 - **Issue 2 (Linear Sidebar Drop-Off):** Amplitude telemetry showed a steep linear top-down funnel (`DNS: 182` -> `Client-Server: 132` -> `Microservices: 82`), starving `13. AI Engineering` (`29` labs buried at position #13) of discovery.
 - **Rule:** Keep `node scripts/prerender-seo-meta.mjs` in `npm run build` so every `/learn/<slug>/index.html` ships unique static `<title>`, `<meta name="description">`, OpenGraph, and `<link rel="canonical" />` at the Edge, and surface curated high-impact AI & core labs in both `Home.jsx` and the top of `Sidebar.jsx`.
+
+
+## 14. Architectural UI Design Standard (Zero Cyberpunk / Neon / AI-Slop Tells — Kirill Directive 2026-12-07)
+- **Before:** Early styling used `#050510` / `#0a0f1e` navy-purple backgrounds, 4 ambient `blur-[140px]` glow orbs, `#00ffff` / `#ff0055` neon accents, `shadow-[0_0_...]` glowing buttons/nodes, rainbow card gradients, `<Sparkles />` icons, and monospace-everywhere node boxes — looking visibly AI-generated (neon / AI-generated).
+- **After / Rule:** Always maintain the **SystemBlocks Architectural Design System** (`src/index.css` + `src/lib/themePalette.js`) supporting both **Graphite Dark** (`#0d0e11` / `#14161b` / `#181b21`) and **Architectural Daylight** (`#f7f7f5` / `#ffffff`):
+  1. Zero neon hexes (`#00ffff`, `#0ff`, `#ff0055`), zero glowing outer shadows/drop-shadows, zero ambient blur orbs, zero gradient clip-text headlines, and zero rainbow card gradients.
+  2. Use `Inter` (`500`/`600`, tight `-0.03em` tracking) for headings and node titles, `JetBrains Mono` strictly for technical telemetry/IPs/logs, crisp `1px` hairline borders (`var(--sb-border)`), high-contrast monochrome primary CTAs (`.sb-btn-primary`), and top-accented precision node cards (`SharedNodes.jsx`).
+
+## 15. Allow Tunnel Host Headers (`server.allowedHosts: true`) for Mobile Remote Previews
+- **Issue:** Previewing local Vite `:5173` from iPhone over a Cloudflare Quick Tunnel (`*.trycloudflare.com` via `antigravity-remote`) returned `Blocked request. This host ("...trycloudflare.com") is not allowed`.
+- **Rule:** Keep `server.allowedHosts: true` and `preview.allowedHosts: true` in `vite.config.js` (while binding dev server to `127.0.0.1` locally) so mobile tunnel previews always load cleanly without host-header rejection.

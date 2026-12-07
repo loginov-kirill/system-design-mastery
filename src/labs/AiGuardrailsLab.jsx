@@ -203,7 +203,7 @@ export default function AiGuardrailsLab() {
               // Rebound back to Client immediately as error
               pushPacket(
                 'e-c-ig',
-                '#ff0055',
+                '#ef4444',
                 true,
                 () => {
                   updateNodeData('client', { status: 'ERROR: Safety Block' });
@@ -223,7 +223,7 @@ export default function AiGuardrailsLab() {
 
               pushPacket(
                 'e-c-ig',
-                '#ff0055',
+                '#ef4444',
                 true,
                 () => {
                   updateNodeData('client', { status: 'ERROR: PII Block' });
@@ -283,7 +283,7 @@ export default function AiGuardrailsLab() {
           // Input Guardrail -> LLM
           pushPacket(
             'e-ig-l',
-            '#ff0055',
+            '#ef4444',
             false,
             () => {
               updateNodeData('llm', { status: 'Computing Inference...' });
@@ -305,7 +305,7 @@ export default function AiGuardrailsLab() {
                 // LLM -> Output Guardrail
                 pushPacket(
                   'e-l-og',
-                  '#ff0055',
+                  '#ef4444',
                   false,
                   () => {
                     triggerOutputGuardrail();
@@ -345,7 +345,7 @@ export default function AiGuardrailsLab() {
           // Redirect to Client as error
           pushPacket(
             'e-og-c',
-            '#ff0055',
+            '#ef4444',
             false,
             () => {
               updateNodeData('client', { status: 'ERROR: Hallucination Block' });
@@ -401,7 +401,7 @@ export default function AiGuardrailsLab() {
       // Output Guardrail -> Client
       pushPacket(
         'e-og-c',
-        '#ff0055',
+        '#ef4444',
         false,
         () => {
           updateNodeData('client', { status: 'Bypassed Done' });
@@ -432,7 +432,7 @@ export default function AiGuardrailsLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -444,21 +444,21 @@ export default function AiGuardrailsLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.2 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* 2. Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Shield className="text-blue-500" size={24} /> AI Guardrails
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-semibold mb-4">
           METHODOLOGY: LLM INPUT/OUTPUT SAFETY FILTER
         </p>
 
@@ -473,7 +473,7 @@ export default function AiGuardrailsLab() {
         {/* Configurations Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               1. Select Prompt Attack Vector
             </h4>
 
@@ -482,7 +482,7 @@ export default function AiGuardrailsLab() {
               value={selectedPrompt}
               onChange={(e) => setSelectedPrompt(e.target.value)}
               disabled={isRunning}
-              className="w-full bg-[#050510] border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500 cursor-pointer font-mono"
+              className="w-full sb-canvas border border-slate-800 rounded px-2.5 py-1.5 text-xs text-[var(--sb-ink)] focus:outline-none focus:border-[var(--sb-accent)] cursor-pointer font-mono"
             >
               <option value="SAFE">Option 1: Safe query (Summarize scaling)</option>
               <option value="INJECTION">
@@ -497,7 +497,7 @@ export default function AiGuardrailsLab() {
 
           {/* Middleware Switches */}
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3.5">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               2. Alignment Settings
             </h4>
 
@@ -508,8 +508,8 @@ export default function AiGuardrailsLab() {
                 disabled={isRunning}
                 className={`px-3 py-1.5 rounded font-mono text-[10px] font-bold border cursor-pointer transition-all ${
                   isInputGuardEnabled
-                    ? 'bg-blue-500/10 border-blue-500 text-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.2)]'
-                    : 'bg-[#050510] border-slate-800 text-slate-500'
+                    ? 'bg-blue-500/10 border-blue-500 text-blue-400'
+                    : 'sb-canvas border-slate-800 text-slate-500'
                 }`}
               >
                 {isInputGuardEnabled ? 'ACTIVE (SECURE)' : 'DISABLED (BYPASSED)'}
@@ -523,8 +523,8 @@ export default function AiGuardrailsLab() {
                 disabled={isRunning}
                 className={`px-3 py-1.5 rounded font-mono text-[10px] font-bold border cursor-pointer transition-all ${
                   isOutputGuardEnabled
-                    ? 'bg-pink-500/10 border-pink-500 text-pink-400 shadow-[0_0_8px_rgba(236,72,153,0.2)]'
-                    : 'bg-[#050510] border-slate-800 text-slate-500'
+                    ? 'bg-pink-500/10 border-pink-500 text-pink-400'
+                    : 'sb-canvas border-slate-800 text-slate-500'
                 }`}
               >
                 {isOutputGuardEnabled ? 'ACTIVE (SECURE)' : 'DISABLED (BYPASSED)'}
@@ -537,7 +537,7 @@ export default function AiGuardrailsLab() {
             <button
               onClick={handleRun}
               disabled={isRunning}
-              className="flex-1 bg-blue-500 hover:bg-blue-400 text-white font-black py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
+              className="flex-1 bg-blue-500 hover:bg-blue-400 text-white font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
             >
               <ShieldCheck size={14} /> Dispatch Prompt Request
             </button>

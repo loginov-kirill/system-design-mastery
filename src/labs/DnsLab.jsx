@@ -133,9 +133,9 @@ export default function DnsLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* Interactive Canvas Area */}
-      <div className="relative order-1 h-[42vh] shrink-0 md:flex-1 md:h-full border-b md:border-b-0 border-cyan-500/20">
+      <div className="relative order-1 h-[42vh] shrink-0 md:flex-1 md:h-full border-b md:border-b-0 border-[var(--sb-border)]">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -145,20 +145,20 @@ export default function DnsLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.25 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={false}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
           <Controls showInteractive={false} position="top-left" />
         </ReactFlow>
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[420px] lg:w-[450px] bg-[#0a0f1e] md:border-l border-cyan-500/20 p-5 md:p-6 flex flex-col order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar">
-        <h1 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[420px] lg:w-[450px] bg-[var(--sb-panel)] md:border-l border-[var(--sb-border)] p-5 md:p-6 flex flex-col order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar">
+        <h1 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Globe className="text-purple-400 shrink-0" size={24} /> DNS &amp; Networking
         </h1>
-        <p className="text-[11px] font-mono tracking-widest text-purple-400/80 uppercase font-bold mb-4">
+        <p className="text-[11px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-bold mb-4">
           CONCEPT: DOMAIN NAME SYSTEM
         </p>
 
@@ -171,11 +171,11 @@ export default function DnsLab() {
           <div
             className={`p-4 rounded-xl border ${
               simulationState === 'dns-req' || simulationState === 'dns-res'
-                ? 'border-purple-500 bg-purple-500/15 shadow-[0_0_20px_rgba(168,85,247,0.15)]'
+                ? 'border-purple-500 bg-purple-500/15'
                 : 'border-slate-800 bg-slate-900/50'
             } transition-all`}
           >
-            <h2 className="font-bold text-xs text-white mb-1.5 uppercase tracking-wide flex items-center gap-2">
+            <h2 className="font-bold text-xs text-[var(--sb-ink)] mb-1.5 uppercase tracking-wide flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-slate-800 text-[11px] flex items-center justify-center font-bold text-purple-300">
                 1
               </span>
@@ -190,11 +190,11 @@ export default function DnsLab() {
           <div
             className={`p-4 rounded-xl border ${
               simulationState === 'http-req' || simulationState === 'http-res'
-                ? 'border-blue-500 bg-blue-500/15 shadow-[0_0_20px_rgba(59,130,246,0.15)]'
+                ? 'border-blue-500 bg-blue-500/15'
                 : 'border-slate-800 bg-slate-900/50'
             } transition-all`}
           >
-            <h2 className="font-bold text-xs text-white mb-1.5 uppercase tracking-wide flex items-center gap-2">
+            <h2 className="font-bold text-xs text-[var(--sb-ink)] mb-1.5 uppercase tracking-wide flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-slate-800 text-[11px] flex items-center justify-center font-bold text-blue-300">
                 2
               </span>
@@ -211,7 +211,7 @@ export default function DnsLab() {
         <div className="mt-auto pt-4 border-t border-slate-800 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-400 flex items-center gap-1.5 font-mono">
-              <Gauge size={13} className="text-cyan-400" /> Speed
+              <Gauge size={13} className="text-[var(--sb-accent-ink)]" /> Speed
             </span>
             <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
               {[0.5, 1, 2].map((s) => (
@@ -221,7 +221,7 @@ export default function DnsLab() {
                   onClick={() => setSpeedMultiplier(s)}
                   className={`px-2.5 py-1 rounded text-[11px] font-mono font-bold transition-colors cursor-pointer ${
                     speedMultiplier === s
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                      ? 'bg-[var(--sb-surface)] text-[var(--sb-ink)] border border-[var(--sb-border-strong)]'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -236,7 +236,7 @@ export default function DnsLab() {
               type="button"
               onClick={startSimulation}
               disabled={isRunning}
-              className="flex-1 bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 text-cyan-300 py-2.5 px-4 rounded-lg text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 sb-btn-primary py-2.5 px-4 rounded-lg text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Play fill="currentColor" size={13} />
               <span>

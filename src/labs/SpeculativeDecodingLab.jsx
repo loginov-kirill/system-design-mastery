@@ -424,7 +424,7 @@ export default function SpeculativeDecodingLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -436,21 +436,21 @@ export default function SpeculativeDecodingLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.2 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* 2. Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Cpu className="text-yellow-400" size={24} /> Speculative Decoding
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-yellow-400/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-yellow-400/70 uppercase font-semibold mb-4">
           PRACTICE: DRAFT & PARALLEL VERIFY
         </p>
 
@@ -465,7 +465,7 @@ export default function SpeculativeDecodingLab() {
         </p>
 
         {/* Live Token Generation Batch Board */}
-        <div className="bg-black/40 border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
+        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
           <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center justify-between">
             <span>Live Generation Tokens Stream</span>
             <span className="text-slate-600">Batch K=5</span>
@@ -481,8 +481,8 @@ export default function SpeculativeDecodingLab() {
 
                 if (tok.accepted === true) {
                   color = tok.targetCorrected
-                    ? 'bg-yellow-500/10 border-yellow-500 text-yellow-400 shadow-[0_0_8px_rgba(234,179,8,0.2)]'
-                    : 'bg-emerald-500/10 border-emerald-500 text-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.2)]';
+                    ? 'bg-yellow-500/10 border-yellow-500 text-yellow-400'
+                    : 'bg-emerald-500/10 border-emerald-500 text-emerald-400';
                   icon = tok.targetCorrected ? ' (Corrected)' : '';
                 } else if (tok.accepted === false) {
                   color = 'bg-rose-500/10 border-rose-500 text-rose-500 line-through opacity-50';
@@ -506,10 +506,10 @@ export default function SpeculativeDecodingLab() {
         </div>
 
         {/* Performance Metrics Dashboard */}
-        <div className="grid grid-cols-2 gap-2 mb-6 font-mono text-[10px] bg-black/40 p-3 rounded-lg border border-slate-800">
+        <div className="grid grid-cols-2 gap-2 mb-6 font-mono text-[10px] bg-[var(--sb-surface-subtle)] p-3 rounded-lg border border-slate-800">
           <div className="text-center">
             <div className="text-slate-500">THROUGHPUT</div>
-            <div className="text-cyan-400 text-lg font-bold">
+            <div className="text-[var(--sb-accent-ink)] text-lg font-bold">
               {speedMetrics.throughput > 0 ? `${speedMetrics.throughput} tok/sec` : '0 t/s'}
             </div>
           </div>
@@ -524,7 +524,7 @@ export default function SpeculativeDecodingLab() {
         {/* Configurations Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               1. Configuration
             </h4>
 
@@ -549,7 +549,7 @@ export default function SpeculativeDecodingLab() {
             <button
               onClick={handleRun}
               disabled={isRunning}
-              className="flex-1 bg-yellow-500 hover:bg-yellow-400 text-black font-black py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
+              className="flex-1 bg-yellow-500 hover:bg-yellow-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
             >
               <Zap size={14} /> Run Token Generation
             </button>

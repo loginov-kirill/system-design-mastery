@@ -26,7 +26,6 @@ import { useAppContext } from '../context/AppContext';
 import { trackLabEvent } from '../lib/analytics';
 
 const TOOL_CONFIG = {
-  // Generic
   loadBalancer: { label: 'Load Balancer', icon: <Network size={16} />, nodeType: 'loadBalancer' },
   cache: { label: 'Cache', icon: <Database size={16} />, nodeType: 'cache' },
   database: { label: 'Database', icon: <Database size={16} />, nodeType: 'database' },
@@ -34,7 +33,6 @@ const TOOL_CONFIG = {
   proxy: { label: 'Proxy', icon: <ArrowRightLeft size={16} />, nodeType: 'proxy' },
   service: { label: 'Service', icon: <Blocks size={16} />, nodeType: 'service' },
 
-  // Vendors / Companies (AWS)
   aws_ec2: {
     label: 'EC2',
     icon: <Server size={16} color="#FF9900" />,
@@ -91,7 +89,6 @@ const TOOL_CONFIG = {
     },
   },
 
-  // Vendors / Companies (Azure)
   azure_vm: {
     label: 'Virtual Machine',
     icon: <Server size={16} color="#0089D6" />,
@@ -115,7 +112,6 @@ const TOOL_CONFIG = {
     },
   },
 
-  // Vendors / Companies (GCP)
   gcp_compute: {
     label: 'Compute Engine',
     icon: <SiGooglecloud size={16} color="#4285F4" />,
@@ -139,7 +135,6 @@ const TOOL_CONFIG = {
     },
   },
 
-  // Generic Tech Brands
   mongodb: {
     label: 'MongoDB',
     icon: <SiMongodb size={16} color="#47A248" />,
@@ -199,7 +194,9 @@ export default function ChallengeLayout({
 
   const onConnect = useCallback(
     (params) => {
-      setEdges((eds) => addEdge({ ...params, animated: true, style: { stroke: '#94a3b8' } }, eds));
+      setEdges((eds) =>
+        addEdge({ ...params, animated: true, style: { stroke: 'var(--sb-edge-idle)' } }, eds)
+      );
     },
     [setEdges]
   );
@@ -327,17 +324,17 @@ export default function ChallengeLayout({
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-full w-full bg-[#050510] text-white overflow-hidden">
+    <div className="flex flex-col md:flex-row h-full w-full sb-canvas overflow-hidden">
       {/* Toolbox Sidebar */}
-      <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-800 bg-[#0a0a16] p-4 flex flex-col gap-4 z-10 overflow-y-auto">
+      <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-[var(--sb-border)] bg-[var(--sb-panel)] p-4 flex flex-col gap-4 z-10 overflow-y-auto">
         <div>
-          <h2 className="text-xl font-bold text-cyan-400">Toolbox</h2>
-          <p className="text-xs text-slate-400 mt-1">
-            Drag & drop or click a component to add it to the canvas.
+          <h2 className="text-base font-semibold text-[var(--sb-ink)] tracking-tight">Toolbox</h2>
+          <p className="text-xs text-[var(--sb-ink-secondary)] mt-1 leading-relaxed">
+            Drag &amp; drop or click a component to place it on the canvas.
           </p>
         </div>
 
-        <div className="flex md:flex-col gap-3 overflow-x-auto md:overflow-x-visible pb-2 md:pb-0">
+        <div className="flex md:flex-col gap-2.5 overflow-x-auto md:overflow-x-visible pb-2 md:pb-0">
           {availableTools.map((toolType) => {
             const config = TOOL_CONFIG[toolType];
             if (!config) return null;
@@ -347,34 +344,34 @@ export default function ChallengeLayout({
                 type="button"
                 key={toolType}
                 onClick={() => handleAddToolClick(toolType)}
-                className="p-3 border border-slate-700 bg-slate-800/50 rounded-lg cursor-grab active:cursor-grabbing hover:border-cyan-500/50 hover:bg-slate-800 transition-colors flex items-center justify-between gap-3 shrink-0 text-left"
+                className="p-2.5 border border-[var(--sb-border)] bg-[var(--sb-surface)] rounded-lg cursor-grab active:cursor-grabbing hover:border-[var(--sb-border-strong)] hover:bg-[var(--sb-surface-elevated)] transition-colors flex items-center justify-between gap-3 shrink-0 text-left"
                 onDragStart={(event) => onDragStart(event, toolType)}
                 draggable
                 aria-label={`Add ${config.label}`}
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded bg-slate-900 border border-slate-600 flex items-center justify-center text-cyan-400">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-md bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] flex items-center justify-center text-[var(--sb-ink-secondary)]">
                     {config.icon}
                   </div>
-                  <span className="text-sm font-bold text-slate-200">{config.label}</span>
+                  <span className="text-xs font-semibold text-[var(--sb-ink)]">{config.label}</span>
                 </div>
-                <Plus size={14} className="text-slate-500 shrink-0" />
+                <Plus size={14} className="text-[var(--sb-ink-muted)] shrink-0" />
               </button>
             );
           })}
         </div>
 
         {/* Instructions */}
-        <div className="mt-auto hidden md:block bg-slate-900/50 p-4 border border-slate-800 rounded-lg">
-          <h4 className="text-xs font-bold text-slate-300 mb-2 flex items-center gap-2">
-            <MousePointerClick size={14} className="text-cyan-500" />
-            Controls
+        <div className="mt-auto hidden md:block bg-[var(--sb-surface-subtle)] p-3.5 border border-[var(--sb-border)] rounded-lg">
+          <h4 className="text-xs font-semibold text-[var(--sb-ink)] mb-2 flex items-center gap-1.5">
+            <MousePointerClick size={13} className="text-[var(--sb-ink-muted)]" />
+            <span>Controls</span>
           </h4>
-          <ul className="text-[11px] text-slate-400 space-y-2 list-disc pl-4">
+          <ul className="text-[11px] text-[var(--sb-ink-secondary)] space-y-1.5 list-disc pl-4">
             <li>Drag from handles to connect nodes.</li>
             <li>
-              Select an edge/node and press <strong>Backspace</strong> or <strong>Delete</strong> to
-              remove it.
+              Select an edge or node and press <strong>Backspace</strong> or{' '}
+              <strong>Delete</strong> to remove it.
             </li>
             <li>
               Alternatively, <strong>double-click</strong> an edge or node to delete it.
@@ -401,22 +398,27 @@ export default function ChallengeLayout({
           nodeTypes={SharedNodeTypes}
           edgeTypes={SharedEdgeTypes}
           fitView
-          className="bg-[#050510]"
+          className="sb-canvas"
         >
-          <Background color="#1e293b" gap={16} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
           <Controls />
 
           <Panel
             position="top-center"
-            className="bg-slate-900/80 p-4 border border-slate-700 rounded-lg backdrop-blur-sm shadow-xl w-[90vw] sm:w-auto sm:min-w-[300px] max-w-[500px] text-center"
+            className="sb-hud-overlay p-4 rounded-xl w-[90vw] sm:w-auto sm:min-w-[300px] max-w-[480px] text-center"
           >
-            <h3 className="font-bold text-lg mb-1">{title}</h3>
-            <p className="text-sm text-slate-400 mb-4">{description}</p>
+            <h3 className="font-semibold text-base text-[var(--sb-ink)] tracking-tight mb-1">
+              {title}
+            </h3>
+            <p className="text-xs text-[var(--sb-ink-secondary)] mb-3.5 leading-relaxed">
+              {description}
+            </p>
             <button
+              type="button"
               onClick={handleValidate}
-              className="w-full bg-cyan-600 hover:bg-cyan-500 text-white py-2 rounded font-bold transition-colors shadow-[0_0_15px_rgba(6,182,212,0.3)]"
+              className="w-full sb-btn-primary py-2 px-4 rounded-lg text-xs cursor-pointer"
             >
-              Test Architecture
+              <span>Test Architecture</span>
             </button>
           </Panel>
         </ReactFlow>
@@ -425,25 +427,30 @@ export default function ChallengeLayout({
         <AnimatePresence>
           {validationResult && (
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
+              exit={{ opacity: 0, y: 16 }}
               className="absolute bottom-8 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90%] md:w-auto"
             >
               <div
-                className={`px-6 py-4 rounded-lg shadow-2xl border flex items-center gap-4 ${validationResult.success ? 'bg-emerald-900/80 border-emerald-500 text-emerald-100' : 'bg-rose-900/80 border-rose-500 text-rose-100'}`}
+                className={`px-5 py-3.5 rounded-xl shadow-xl border flex items-center gap-4 ${
+                  validationResult.success
+                    ? 'bg-emerald-950/92 border-emerald-500/50 text-emerald-100'
+                    : 'bg-red-950/92 border-red-500/50 text-red-100'
+                }`}
               >
                 <div className="flex-1">
-                  <h4 className="font-bold mb-1">
+                  <h4 className="font-semibold text-sm mb-0.5">
                     {validationResult.success ? 'Success!' : 'Architecture Failed'}
                   </h4>
-                  <p className="text-sm opacity-90 leading-relaxed">{validationResult.message}</p>
+                  <p className="text-xs opacity-90 leading-relaxed">{validationResult.message}</p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setValidationResult(null)}
-                  className="pointer-events-auto p-2 hover:bg-black/20 rounded-full transition-colors flex shrink-0 items-center justify-center w-8 h-8"
+                  className="pointer-events-auto p-1.5 hover:bg-black/20 rounded-md transition-colors flex shrink-0 items-center justify-center w-7 h-7"
                 >
-                  &#x2715;
+                  <span>&#x2715;</span>
                 </button>
               </div>
             </motion.div>

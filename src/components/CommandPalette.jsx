@@ -30,14 +30,13 @@ export default function CommandPalette() {
   const inputRef = useRef(null);
   const navigate = useNavigate();
 
-  // Flatten topics + top-level pages for searching
   const allItems = useMemo(() => {
     const list = [
       {
         name: 'Home & All Modules',
         path: '/',
         category: 'Navigation',
-        icon: <HomeIcon className="w-4 h-4 text-slate-300" />,
+        icon: <HomeIcon className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
       },
     ];
     topics.forEach((topic) => {
@@ -91,7 +90,6 @@ export default function CommandPalette() {
     }
   }, [isOpen]);
 
-  // Debounced analytics for command palette searches
   useEffect(() => {
     if (!query.trim()) return;
     const timer = setTimeout(() => {
@@ -124,10 +122,10 @@ export default function CommandPalette() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] sm:pt-[18vh] px-4">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] sm:pt-[16vh] px-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#050510]/80 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
         onClick={() => setOpen(false)}
         data-testid="command-palette-backdrop"
       />
@@ -137,15 +135,16 @@ export default function CommandPalette() {
         role="dialog"
         aria-modal="true"
         aria-label="Search labs and pages"
-        className="relative w-full max-w-2xl bg-[#0a0f1e] border border-cyan-500/25 rounded-xl shadow-[0_0_40px_rgba(0,255,255,0.12)] overflow-hidden flex flex-col"
+        style={{ boxShadow: 'var(--sb-dialog-shadow)' }}
+        className="relative w-full max-w-xl bg-[var(--sb-surface)] border border-[var(--sb-border-strong)] rounded-xl overflow-hidden flex flex-col"
       >
         {/* Header / Input */}
-        <div className="flex items-center px-4 py-3 border-b border-cyan-500/20">
-          <Search className="w-5 h-5 text-cyan-400 mr-3 shrink-0" />
+        <div className="flex items-center px-4 py-3 border-b border-[var(--sb-border)]">
+          <Search className="w-4 h-4 text-[var(--sb-ink-muted)] mr-3 shrink-0" />
           <input
             ref={inputRef}
             type="text"
-            className="w-full bg-transparent text-white placeholder-slate-500 text-base sm:text-lg focus:outline-none"
+            className="w-full bg-transparent text-[var(--sb-ink)] placeholder-[var(--sb-ink-muted)] text-sm sm:text-base focus:outline-none"
             placeholder="Search for a lab... (e.g. Load Balancing, RAG, Raft)"
             value={query}
             onChange={(e) => {
@@ -157,16 +156,16 @@ export default function CommandPalette() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="flex items-center gap-1.5 ml-3 shrink-0 bg-slate-800/70 hover:bg-slate-700 px-2 py-1 rounded text-xs text-slate-400 hover:text-white font-mono cursor-pointer"
+            className="flex items-center gap-1.5 ml-3 shrink-0 bg-[var(--sb-surface-subtle)] hover:bg-[var(--sb-surface-elevated)] border border-[var(--sb-border)] px-2 py-0.5 rounded text-[11px] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] font-mono cursor-pointer"
           >
             <span>ESC</span>
           </button>
         </div>
 
         {/* Results */}
-        <div className="max-h-[60vh] overflow-y-auto custom-scrollbar p-2">
+        <div className="max-h-[55vh] overflow-y-auto custom-scrollbar p-1.5">
           {filteredLabs.length > 0 ? (
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {filteredLabs.map((lab, index) => {
                 const selected = index === selectedIndex;
                 const completed = appCtx?.isLabCompleted?.(lab.path);
@@ -176,41 +175,47 @@ export default function CommandPalette() {
                     key={lab.path}
                     onClick={() => handleSelect(lab.path)}
                     onMouseEnter={() => setSelectedIndex(index)}
-                    className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all text-left cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors text-left cursor-pointer border ${
                       selected
-                        ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-400'
-                        : 'text-slate-300 hover:bg-white/5 border-transparent'
-                    } border`}
+                        ? 'bg-[var(--sb-surface-elevated)] border-[var(--sb-border-strong)] text-[var(--sb-ink)]'
+                        : 'text-[var(--sb-ink-secondary)] hover:bg-[var(--sb-surface-elevated)] border-transparent'
+                    }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`p-1.5 rounded-md shrink-0 ${selected ? 'bg-cyan-500/20' : 'bg-slate-800'}`}
-                      >
+                      <div className="p-1.5 rounded-md shrink-0 bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)]">
                         {lab.icon}
                       </div>
                       <div className="min-w-0">
-                        <div className="font-bold text-[14px] flex items-center gap-2 truncate">
+                        <div className="font-semibold text-[13.5px] text-[var(--sb-ink)] flex items-center gap-2 truncate">
                           <span className="truncate">{lab.name}</span>
                           {completed && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">
+                        <div className="text-[11px] text-[var(--sb-ink-muted)] font-mono mt-0.5">
                           {lab.category}
                         </div>
                       </div>
                     </div>
-                    {selected && <ArrowRight className="w-4 h-4 text-cyan-400 shrink-0" />}
+                    {selected && (
+                      <ArrowRight className="w-4 h-4 text-[var(--sb-ink-secondary)] shrink-0" />
+                    )}
                   </button>
                 );
               })}
             </div>
           ) : (
-            <div className="py-12 text-center text-slate-500">
-              <Command className="w-8 h-8 mx-auto mb-3 opacity-20" />
+            <div className="py-10 text-center text-[var(--sb-ink-muted)] text-sm">
+              <Command className="w-7 h-7 mx-auto mb-2.5 opacity-25" />
               <p>No labs found matching &quot;{query}&quot;</p>
             </div>
           )}
+        </div>
+
+        {/* Shortcut Footer */}
+        <div className="px-4 py-2 border-t border-[var(--sb-border)] bg-[var(--sb-surface-subtle)] flex items-center justify-between text-[11px] text-[var(--sb-ink-muted)] font-mono">
+          <span>↑↓ to navigate · ↵ to open</span>
+          <span>{filteredLabs.length} shown</span>
         </div>
       </div>
     </div>

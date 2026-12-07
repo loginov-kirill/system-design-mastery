@@ -377,7 +377,7 @@ export default function CacheStampedeLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
           nodes={nodes}
@@ -388,20 +388,20 @@ export default function CacheStampedeLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable
           zoomOnScroll
           panOnDrag
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-          <Layers className="text-cyan-400" size={24} /> Stampede Mitigation
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+          <Layers className="text-[var(--sb-accent-ink)]" size={24} /> Stampede Mitigation
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: THUNDERING HERD MUTEX LOCKS
         </p>
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
@@ -414,7 +414,7 @@ export default function CacheStampedeLab() {
 
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide">
               1. Select Mitigation Strategy
             </h4>
             <ClientTabs
@@ -442,7 +442,7 @@ export default function CacheStampedeLab() {
 
           {scenario === 'MUTEX_LOCK' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide flex items-center gap-1.5">
+              <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide flex items-center gap-1.5">
                 Single-Flight Execution
               </h4>
               <p className="text-[11px] text-slate-400 leading-normal">
@@ -454,18 +454,18 @@ export default function CacheStampedeLab() {
           )}
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               2. Simulation Controls
             </h4>
             <div className="grid grid-cols-2 gap-2 text-[10px] font-mono bg-slate-950 p-2 rounded border border-slate-800 mb-2">
               <div className="flex justify-between col-span-2">
                 <span className="text-slate-500">Database Queries:</span>
-                <span className="text-cyan-400 font-bold">{dbQueriesCount} SQL Statements</span>
+                <span className="text-[var(--sb-accent-ink)] font-bold">{dbQueriesCount} SQL Statements</span>
               </div>
               <div className="flex justify-between col-span-2 border-t border-slate-900 pt-1">
                 <span className="text-rose-500 font-bold">Database CPU Load:</span>
                 <span
-                  className={`font-black ${dbCpuLoad > 50 ? 'text-red-500 animate-pulse' : 'text-slate-400'}`}
+                  className={`font-semibold ${dbCpuLoad > 50 ? 'text-red-500 animate-pulse' : 'text-slate-400'}`}
                 >
                   {dbCpuLoad}% CPU
                 </span>
@@ -476,7 +476,7 @@ export default function CacheStampedeLab() {
               <button
                 onClick={handleTriggerStampedeSpike}
                 disabled={isRunning}
-                className="flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 font-mono"
+                className="flex-1 sb-btn-primary py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 font-mono"
               >
                 <Cpu size={12} /> Trigger Thundering Herd (4x Calls)
               </button>

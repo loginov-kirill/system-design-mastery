@@ -54,7 +54,7 @@ const rawLabsData = [
   // 1. Foundations
   {
     category: 'Foundations',
-    icon: <Globe className="w-6 h-6 text-blue-400" />,
+    icon: <Globe className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'DNS & Networking',
     desc: 'Visualize how domains translate to IPs and how browsers connect to servers.',
     link: '/learn/dns',
@@ -64,7 +64,7 @@ const rawLabsData = [
   },
   {
     category: 'Foundations',
-    icon: <Monitor className="w-6 h-6 text-blue-400" />,
+    icon: <Monitor className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Client-Server Model',
     desc: 'Understand the basic request-response cycle between clients and servers.',
     link: '/learn/client-server',
@@ -74,7 +74,7 @@ const rawLabsData = [
   },
   {
     category: 'Foundations',
-    icon: <Layers className="w-6 h-6 text-blue-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Monolith to Microservices',
     desc: 'Explore the trade-offs between monolithic architectures and microservices.',
     link: '/learn/microservices',
@@ -86,17 +86,17 @@ const rawLabsData = [
   // 2. Compute & Scaling
   {
     category: 'Compute & Scaling',
-    icon: <Activity className="w-6 h-6 text-cyan-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Vertical vs Horizontal Scaling',
     desc: 'Compare vertical and horizontal scaling and see their impact on performance.',
     link: '/learn/scaling',
     color: 'from-cyan-500/20 to-blue-500/5',
-    borderColor: 'group-hover:border-cyan-500/40',
+    borderColor: 'group-hover:border-[var(--sb-border-strong)]',
     tags: ['scaling', 'horizontal', 'vertical', 'cpu', 'ram'],
   },
   {
     category: 'Compute & Scaling',
-    icon: <Server className="w-6 h-6 text-cyan-400" />,
+    icon: <Server className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Load Balancing',
     desc: 'See how horizontal scaling distributes traffic to prevent single points of failure.',
     link: '/learn/load-balancing',
@@ -106,7 +106,7 @@ const rawLabsData = [
   },
   {
     category: 'Compute & Scaling',
-    icon: <ArrowRightLeft className="w-6 h-6 text-cyan-400" />,
+    icon: <ArrowRightLeft className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Reverse Proxy',
     desc: 'Learn how reverse proxies handle routing, caching, and load distribution.',
     link: '/learn/reverse-proxies',
@@ -116,7 +116,7 @@ const rawLabsData = [
   },
   {
     category: 'Compute & Scaling',
-    icon: <GitBranch className="w-6 h-6 text-cyan-400" />,
+    icon: <GitBranch className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'API Gateway',
     desc: 'See how an API Gateway manages authentication, rate limiting, and routing.',
     link: '/learn/api-gateway',
@@ -128,7 +128,7 @@ const rawLabsData = [
   // 3. Data & Storage
   {
     category: 'Data & Storage',
-    icon: <Database className="w-6 h-6 text-purple-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'SQL vs NoSQL',
     desc: 'Understand the differences between relational and document databases.',
     link: '/learn/databases',
@@ -138,7 +138,7 @@ const rawLabsData = [
   },
   {
     category: 'Data & Storage',
-    icon: <Network className="w-6 h-6 text-purple-400" />,
+    icon: <Network className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'B-Tree Indexing',
     desc: 'Visualize index traversals and see how B-Trees accelerate query lookup speeds.',
     link: '/learn/b-tree',
@@ -148,7 +148,7 @@ const rawLabsData = [
   },
   {
     category: 'Data & Storage',
-    icon: <Shield className="w-6 h-6 text-purple-400" />,
+    icon: <Shield className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'ACID Transactions',
     desc: 'Simulate isolation levels and learn how Atomicity, Consistency, Isolation, and Durability protect data.',
     link: '/learn/acid',
@@ -158,7 +158,7 @@ const rawLabsData = [
   },
   {
     category: 'Data & Storage',
-    icon: <Triangle className="w-6 h-6 text-purple-400" />,
+    icon: <Triangle className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'CAP Theorem',
     desc: 'Visualize the trade-offs between Consistency, Availability, and Partition Tolerance.',
     link: '/learn/cap-theorem',
@@ -168,7 +168,7 @@ const rawLabsData = [
   },
   {
     category: 'Data & Storage',
-    icon: <Layers className="w-6 h-6 text-purple-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Database Replication',
     desc: 'Learn Leader-Follower replication, sync vs async lag, write availability, and failovers.',
     link: '/learn/replication',
@@ -178,7 +178,7 @@ const rawLabsData = [
   },
   {
     category: 'Data & Storage',
-    icon: <Database className="w-6 h-6 text-purple-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Sharding & Partitioning',
     desc: 'Explore Range-based, Hash-based, and Directory-based sharding along with Scatter-Gather queries.',
     link: '/learn/sharding',
@@ -190,7 +190,7 @@ const rawLabsData = [
   // 4. Performance
   {
     category: 'Performance',
-    icon: <Zap className="w-6 h-6 text-yellow-400" />,
+    icon: <Zap className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Caching Strategies',
     desc: 'Learn how Cache-Aside (lazy loading), Write-Through, and asynchronous Write-Back caching work.',
     link: '/learn/caching',
@@ -200,7 +200,7 @@ const rawLabsData = [
   },
   {
     category: 'Performance',
-    icon: <Globe className="w-6 h-6 text-yellow-400" />,
+    icon: <Globe className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Content Delivery (CDN)',
     desc: 'See how anycast routing directs global users to Edge PoPs, and watch Cache hits/misses in action.',
     link: '/learn/cdn',
@@ -212,7 +212,7 @@ const rawLabsData = [
   // 5. Messaging & Events
   {
     category: 'Messaging & Events',
-    icon: <Mail className="w-6 h-6 text-emerald-400" />,
+    icon: <Mail className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Message Queues',
     desc: 'Buffer spike traffic, scale with competing consumers, and isolate failures with Dead Letter Queues (DLQ).',
     link: '/learn/message-queues',
@@ -222,7 +222,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Radio className="w-6 h-6 text-emerald-400" />,
+    icon: <Radio className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Pub/Sub Systems',
     desc: 'Learn about fan-out broadcasting where events are distributed simultaneously to all subscribed consumers.',
     link: '/learn/pub-sub',
@@ -232,7 +232,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Zap className="w-6 h-6 text-emerald-400" />,
+    icon: <Zap className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Event-Driven Design',
     desc: 'Explore CQRS command-query path segregation, immutable event store logs, and full state replays.',
     link: '/learn/event-driven',
@@ -242,7 +242,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'DDD Bounded Contexts',
     desc: 'Visualize decomposing legacy monoliths into DDD Bounded Contexts, logical boundaries, and Anti-Corruption Layers.',
     link: '/learn/ddd-bounded-contexts',
@@ -252,7 +252,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <ArrowRightLeft className="w-6 h-6 text-emerald-400" />,
+    icon: <ArrowRightLeft className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'CQRS Engine',
     desc: 'Isolate Command and Query models. Explore projection engines, eventual consistency lag, stale reads, and read scaling.',
     link: '/learn/cqrs',
@@ -262,7 +262,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Event Sourcing Engine',
     desc: 'Learn append-only event store journals, snapshot checkpoint optimization, and Optimistic Concurrency Control (OCC).',
     link: '/learn/event-sourcing',
@@ -272,7 +272,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Code className="w-6 h-6 text-emerald-400" />,
+    icon: <Code className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Hexagonal Architecture',
     desc: 'Isolate business domain code from external infrastructure via defined Port interfaces and pluggable Adapters.',
     link: '/learn/hexagonal-architecture',
@@ -282,7 +282,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Clean Architecture Layers',
     desc: 'Structure codebases in concentric rings. Validate inward dependency flows, DIP, and boundary DTO insulation.',
     link: '/learn/clean-architecture',
@@ -292,7 +292,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Network className="w-6 h-6 text-emerald-400" />,
+    icon: <Network className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Service Mesh Sidecars',
     desc: 'Offload cross-cutting network features (mutual TLS, canary routing weight, and circuit breaking) to sidecar proxies.',
     link: '/learn/service-mesh',
@@ -302,7 +302,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Zap className="w-6 h-6 text-emerald-400" />,
+    icon: <Zap className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Serverless Scaling Mechanics',
     desc: 'Simulate on-demand MicroVM provisioning. Analyze cold starts vs warm starts, concurrency limits, and automatic scale-to-zero.',
     link: '/learn/serverless-scaling',
@@ -312,7 +312,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <LayoutGrid className="w-6 h-6 text-emerald-400" />,
+    icon: <LayoutGrid className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Micro-Frontends Composition',
     desc: 'Decompose frontends into sub-apps. Contrast Module Federation (runtime), Build-Time npm, and Server-Side Includes (SSI).',
     link: '/learn/micro-frontends',
@@ -322,7 +322,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Share2 className="w-6 h-6 text-emerald-400" />,
+    icon: <Share2 className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'P2P Gossip Protocols',
     desc: 'Visualize decentralized cluster consensus. Explore epidemic data propagation, anti-entropy healing, and SWIM membership checks.',
     link: '/learn/p2p-gossip',
@@ -332,7 +332,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Space-Based Architecture',
     desc: 'Bypass databases via In-Memory Data Grids (IMDG). Explore near-cache writes, active replication grids, and write-behind mirror services.',
     link: '/learn/space-based',
@@ -342,7 +342,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Lambda Architecture',
     desc: 'Solve big data velocity and correctness. Isolate low-latency Speed (stream) paths and high-fidelity Batch paths.',
     link: '/learn/lambda-architecture',
@@ -352,7 +352,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Kappa Architecture',
     desc: 'Unify real-time and historical big data processing. Process everything inside a single stream-recomputation engine.',
     link: '/learn/kappa-architecture',
@@ -362,7 +362,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'WAL Storage Durability',
     desc: 'Understand transactional ACID durability. Observe WAL-first sequential disk writes, RAM dirty pages, and lazy checkpoints.',
     link: '/learn/wal-system',
@@ -372,7 +372,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    icon: <Server className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'LSM-Tree MemTable Sync',
     desc: 'Demystify write-optimized storage engines. Observe volatile SkipList MemTable RAM inserts, immutable SSTable flushes, and background compactions.',
     link: '/learn/lsm-tree',
@@ -382,7 +382,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    icon: <Server className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Saga Orchestration',
     desc: 'Coordinate distributed transactions via a central coordinator. Experience happy path success and cascading compensating rollbacks.',
     link: '/learn/saga-orchestration',
@@ -392,7 +392,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Saga Choreography',
     desc: 'Integrate distributed microservices reactively without a central coordinator. Observe decentralized events, pub/sub triggers, and fanouts.',
     link: '/learn/saga-choreography',
@@ -402,7 +402,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Two-Phase Commit (2PC)',
     desc: 'Guarantee immediate strong ACID consistency across multiple nodes. Analyze Phase 1 Prepare, Phase 2 Commit, and coordinator crash blocking.',
     link: '/learn/two-phase-commit',
@@ -412,7 +412,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Three-Phase Commit (3PC)',
     desc: 'Explore non-blocking atomic distributed commits. Learn Can-Commit, Pre-Commit, Do-Commit, and autonomous cohort recovery via timeout states.',
     link: '/learn/three-phase-commit',
@@ -422,7 +422,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Transactional Outbox',
     desc: 'Guarantee atomic message publishing inside local database transactions. Prevent dual-write inconsistencies via background pollers.',
     link: '/learn/transactional-outbox',
@@ -438,7 +438,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'CDC Debezium Log Tailing',
     desc: 'Stream database updates dynamically. Observe Debezium reading logical WAL offset changes and pushing JSON events to Kafka.',
     link: '/learn/cdc-debezium',
@@ -448,7 +448,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Database Read Replica Sync',
     desc: 'Scale queries horizontally. Analyze Synchronous vs Asynchronous database replication lag, availability, and eventual stale reads.',
     link: '/learn/read-replica-sync',
@@ -458,7 +458,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Materialized View Pattern',
     desc: 'Optimize heavy aggregate dashboard query speeds. Observe pre-computed disk caches, manual batch view refreshes, and incremental triggers.',
     link: '/learn/materialized-view',
@@ -474,7 +474,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    icon: <Server className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Database Connection Pool',
     desc: 'Bypass TCP/SSL socket handshakes. Borrow warmed pre-allocated connections instantly, analyze pool exhaustion queues and timeouts.',
     link: '/learn/connection-pooling',
@@ -484,7 +484,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Sharding Key Routing',
     desc: 'Scale datastores horizontally. Contrast Range-Based sharding hotspots, Modulo re-mapping outages, and Consistent Hashing ring stability.',
     link: '/learn/sharding-key-routing',
@@ -494,7 +494,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Vector Clocks Consistency',
     desc: 'Map decentralized logical causality. Analyze how physical clock drifts fail, detect concurrent conflicts, and resolve siblings.',
     link: '/learn/vector-clocks',
@@ -510,7 +510,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Multi-Leader Conflict Resolve',
     desc: 'Scale geographically write-active multi-leader clusters. Contrast Last-Write-Wins (LWW) data loss, CRDT PN-counters, and collaborative OT merges.',
     link: '/learn/multi-leader-conflict',
@@ -527,7 +527,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <RefreshCw className="w-6 h-6 text-emerald-400" />,
+    icon: <RefreshCw className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Circuit Breaker Machine',
     desc: 'Prevent cascading system failures. Wrap remote microservice calls inside CLOSED, OPEN, and HALF_OPEN state machine conditions.',
     link: '/learn/circuit-breaker',
@@ -537,7 +537,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Bulkhead Resource Isolation',
     desc: 'Isolate resource pools to survive outages. Partition thread-pools or semaphore limits individually so slow features cannot crash the gateway.',
     link: '/learn/bulkhead',
@@ -547,7 +547,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Retry Backoff & Jitter',
     desc: 'Survive transient network glitches. Observe double-time Exponential Backoff delays and randomized Jitter to prevent thundering herds.',
     link: '/learn/retry-pattern',
@@ -557,7 +557,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Timer className="w-6 h-6 text-emerald-400" />,
+    icon: <Timer className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Idempotency Key Handling',
     desc: 'Handle request timeouts without duplicate processing. Intercept client key headers in Redis, returning cached responses safely.',
     link: '/learn/idempotency',
@@ -567,7 +567,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Graceful Fallback Engine',
     desc: 'Swaps failing primary requests to static stubs, stale cached values, or backup services on the fly to avoid page crashes.',
     link: '/learn/fallback',
@@ -577,7 +577,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Idempotent Consumer',
     desc: 'Protect database state from duplicate events. Query and write unique message IDs in Redis to discard duplicate packets safely.',
     link: '/learn/idempotent-consumer',
@@ -587,7 +587,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'DLQ Re-drive Mechanics',
     desc: 'Isolate failed poison pill messages to avoid Head-of-Line blocking. Deploy software hotfixes and trigger automated log re-drives.',
     link: '/learn/dlq-redrive',
@@ -597,7 +597,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Heart className="w-6 h-6 text-emerald-400" />,
+    icon: <Heart className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Heartbeat Health Checking',
     desc: 'Monitor server availability. Observe active load-balancer HTTP ping-pong checks and passive node heartbeat TTL expirations.',
     link: '/learn/heartbeat-health',
@@ -607,7 +607,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <RefreshCw className="w-6 h-6 text-emerald-400" />,
+    icon: <RefreshCw className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Raft Consensus Visualizer',
     desc: 'Explore distributed leader election. Observe follower randomized timeout expirations, candidate promotion, and quorum vote collections.',
     link: '/learn/raft-consensus',
@@ -617,7 +617,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Cpu className="w-6 h-6 text-emerald-400" />,
+    icon: <Cpu className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Load Shedding Prioritize',
     desc: 'Protect server threads from thrashing. Intercept excess traffic at the gateway, and prioritize high-business transactions during spikes.',
     link: '/learn/load-shedding',
@@ -627,7 +627,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Active-Active Failover',
     desc: 'Deploy geo-distributed active leaders. Observe geographic Anycast routing, cross-WAN replication, and instant regional disaster failovers.',
     link: '/learn/active-active-failover',
@@ -637,7 +637,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    icon: <Server className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Active-Passive Standby',
     desc: 'Run a single active leader paired with an idle standby. Observe async database replication and standby leader promotion failover.',
     link: '/learn/active-passive-failover',
@@ -653,7 +653,7 @@ const rawLabsData = [
   },
   {
     category: 'Performance',
-    icon: <Database className="w-6 h-6 text-yellow-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Cache-Aside Lazy Load',
     desc: 'Understand the industry-standard caching pattern. Observe lazy cache hits and misses, DB transactions, and cache key eviction updates.',
     link: '/learn/cache-aside',
@@ -663,7 +663,7 @@ const rawLabsData = [
   },
   {
     category: 'Performance',
-    icon: <Database className="w-6 h-6 text-yellow-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Write-Through Caching',
     desc: 'Guarantee strict data consistency synchronously. Write modifications to both Cache and DB before returning success.',
     link: '/learn/write-through',
@@ -673,7 +673,7 @@ const rawLabsData = [
   },
   {
     category: 'Performance',
-    icon: <Database className="w-6 h-6 text-yellow-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Write-Behind Caching',
     desc: 'Unleash sub-millisecond writes. Write asynchronously to memory first, and let background flushers commit to disk in batches.',
     link: '/learn/write-behind',
@@ -683,7 +683,7 @@ const rawLabsData = [
   },
   {
     category: 'Performance',
-    icon: <Timer className="w-6 h-6 text-yellow-400" />,
+    icon: <Timer className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Refresh-Ahead Caching',
     desc: 'Eliminate cache-miss latency. Trigger asynchronous background refreshes when hot keys are read close to expiration TTL bounds.',
     link: '/learn/refresh-ahead',
@@ -693,7 +693,7 @@ const rawLabsData = [
   },
   {
     category: 'Performance',
-    icon: <RefreshCw className="w-6 h-6 text-yellow-400" />,
+    icon: <RefreshCw className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Cache Stampede Machine',
     desc: 'Mitigate thundering herds on hot keys. Deploy distributed Mutex Locks to force concurrent threads to wait while cache warms.',
     link: '/learn/cache-stampede',
@@ -709,7 +709,7 @@ const rawLabsData = [
   },
   {
     category: 'Performance',
-    icon: <Layers className="w-6 h-6 text-yellow-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Bloom Filter DB Shield',
     desc: 'Optimize database lookups against cache penetration. Leverage probabilistic bit arrays to discard non-existent queries in 1ms.',
     link: '/learn/bloom-filter',
@@ -725,7 +725,7 @@ const rawLabsData = [
   },
   {
     category: 'Performance',
-    icon: <Cpu className="w-6 h-6 text-yellow-400" />,
+    icon: <Cpu className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Protobuf vs JSON Serialization',
     desc: 'Compare data compression and parsing speeds. Contrast text-string JSON structures against compressed binary Protobuf streams.',
     link: '/learn/serialization',
@@ -735,7 +735,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Backpressure Stream Handling',
     desc: 'Explore reactive stream flow control. Observe how slow consumers trigger feedback throttle signals to prevent buffer overflows.',
     link: '/learn/backpressure',
@@ -751,7 +751,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Fan-Out / Fan-In Messaging',
     desc: 'Leverage concurrent MapReduce batching. Split tasks concurrently across workers and compile results inside a single aggregator.',
     link: '/learn/fan-out-in',
@@ -761,17 +761,17 @@ const rawLabsData = [
   },
   {
     category: 'Compute & Scaling',
-    icon: <Globe className="w-6 h-6 text-cyan-400" />,
+    icon: <Globe className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Edge Route Optimization',
     desc: 'Offload intelligence closer to users. Observe edge Workers serving cached static assets or dynamically optimizing core routes.',
     link: '/learn/edge-routing',
     color: 'from-cyan-500/20 to-blue-500/5',
-    borderColor: 'group-hover:border-cyan-500/40',
+    borderColor: 'group-hover:border-[var(--sb-border-strong)]',
     tags: ['edge computing', 'cdn', 'cloudflare workers', 'latency routing', 'anycast'],
   },
   {
     category: 'Messaging & Events',
-    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    icon: <Server className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Competing Consumers',
     desc: 'Scale messaging throughput horizontally. Observe queue brokers load-balancing tasks across concurrent workers to resolve lag.',
     link: '/learn/competing-consumers',
@@ -781,7 +781,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Claim Check Pattern',
     desc: 'Bypass message queue payload size limits. Offload heavy binaries to S3 and route only a tiny reference token through SQS.',
     link: '/learn/claim-check',
@@ -791,7 +791,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Sliders className="w-6 h-6 text-emerald-400" />,
+    icon: <Sliders className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Content-Based Router',
     desc: 'Route messages dynamically on-the-fly. Inspect JSON payload fields and re-direct requests to dedicated isolated queues.',
     link: '/learn/content-router',
@@ -801,7 +801,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Database className="w-6 h-6 text-emerald-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Message Aggregator',
     desc: 'Buffer and consolidate high-frequency writes in RAM. Execute high-speed single bulk SQL flushes to PostgreSQL DB.',
     link: '/learn/message-aggregator',
@@ -811,7 +811,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'SSE Unidirectional Stream',
     desc: 'Stream server updates unidirectionally over a single persistent HTTP connection, featuring automatic browser re-connections.',
     link: '/learn/sse-stream',
@@ -821,7 +821,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <RefreshCw className="w-6 h-6 text-emerald-400" />,
+    icon: <RefreshCw className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'WebSockets Full-Duplex',
     desc: 'Establish a persistent, long-lived, full-duplex connection. Experience initial protocol switching upgrade handshakes and live bidirectional chat exchanges.',
     link: '/learn/websockets',
@@ -831,7 +831,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Long Polling Lifecycle',
     desc: 'Bypass short-polling database lock contention. Observe long-poll server thread suspensions and event-driven held socket flushes.',
     link: '/learn/long-polling',
@@ -841,7 +841,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'GraphQL Federation',
     desc: 'Decouple monolithic API gateways. Compose schemas across independent user, product, and reviews subgraphs dynamically on startup.',
     link: '/learn/graphql-federation',
@@ -851,7 +851,7 @@ const rawLabsData = [
   },
   {
     category: 'Messaging & Events',
-    icon: <Server className="w-6 h-6 text-emerald-400" />,
+    icon: <Server className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'BFF Pattern Gateway',
     desc: 'Tailor dedicated API gateways to distinct frontends. Compare high-resolution Web payloads with trimmed, compressed Mobile payloads.',
     link: '/learn/bff-pattern',
@@ -863,7 +863,7 @@ const rawLabsData = [
   // 6. Advanced Concepts
   {
     category: 'Advanced Concepts',
-    icon: <Activity className="w-6 h-6 text-rose-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Rate Limiting',
     desc: 'Understand Token Bucket algorithms used to protect services from resource abuse and DDoS attacks.',
     link: '/learn/rate-limiting',
@@ -873,7 +873,7 @@ const rawLabsData = [
   },
   {
     category: 'Advanced Concepts',
-    icon: <Cpu className="w-6 h-6 text-rose-400" />,
+    icon: <Cpu className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Token Bucket Limiter',
     desc: 'Shape bursting API gateway traffic. Observe pre-warmed token consumption, background refills, and rate-limit drops.',
     link: '/learn/token-bucket',
@@ -883,7 +883,7 @@ const rawLabsData = [
   },
   {
     category: 'Advanced Concepts',
-    icon: <Layers className="w-6 h-6 text-rose-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Leaky Bucket Limiter',
     desc: 'Flatten traffic bursts into a steady, constant stream. Observe queue buffer capacity constraints and background leaks.',
     link: '/learn/leaky-bucket',
@@ -893,7 +893,7 @@ const rawLabsData = [
   },
   {
     category: 'Advanced Concepts',
-    icon: <Network className="w-6 h-6 text-rose-400" />,
+    icon: <Network className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Consistent Hashing',
     desc: 'See how distributed caches minimize data rebalancing when nodes fail or are added.',
     link: '/learn/consistent-hashing',
@@ -903,7 +903,7 @@ const rawLabsData = [
   },
   {
     category: 'Advanced Concepts',
-    icon: <Lock className="w-6 h-6 text-rose-400" />,
+    icon: <Lock className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Distributed Locking',
     desc: 'Prevent race conditions when multiple clients modify the same data concurrently.',
     link: '/learn/distributed-locking',
@@ -915,7 +915,7 @@ const rawLabsData = [
   // 7. System Cases
   {
     category: 'System Cases',
-    icon: <Globe className="w-6 h-6 text-indigo-400" />,
+    icon: <Globe className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'URL Shortener',
     desc: 'Design a highly scalable tinyURL system from hashing algorithms to redirect caching.',
     link: '/learn/case-url-shortener',
@@ -925,7 +925,7 @@ const rawLabsData = [
   },
   {
     category: 'System Cases',
-    icon: <MessageSquare className="w-6 h-6 text-indigo-400" />,
+    icon: <MessageSquare className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Chat Application',
     desc: 'Architecture of a real-time chat app using WebSockets, Pub/Sub, and connection servers.',
     link: '/learn/case-chat-app',
@@ -937,7 +937,7 @@ const rawLabsData = [
   // 8. Algorithms (DSA)
   {
     category: 'Algorithms (DSA)',
-    icon: <Network className="w-6 h-6 text-orange-400" />,
+    icon: <Network className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Pathfinding',
     desc: 'Visualize pathfinding algorithms like Dijkstra and A* navigating through grid obstacles.',
     link: '/learn/pathfinding',
@@ -947,7 +947,7 @@ const rawLabsData = [
   },
   {
     category: 'Algorithms (DSA)',
-    icon: <GitBranch className="w-6 h-6 text-orange-400" />,
+    icon: <GitBranch className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Tree Traversals',
     desc: 'Interactively explore Pre-order, In-order, Post-order, and Level-order tree traversals.',
     link: '/learn/tree-traversals',
@@ -959,7 +959,7 @@ const rawLabsData = [
   // 9. Security & Auth
   {
     category: 'Security & Auth',
-    icon: <Lock className="w-6 h-6 text-teal-400" />,
+    icon: <Lock className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'JSON Web Tokens (JWT)',
     desc: 'Deconstruct a JWT token into Header, Payload, and Signature. Simulate stateless verification and signature tampering.',
     link: '/learn/jwt',
@@ -969,7 +969,7 @@ const rawLabsData = [
   },
   {
     category: 'Security & Auth',
-    icon: <Shield className="w-6 h-6 text-teal-400" />,
+    icon: <Shield className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'OAuth 2.0 Flow',
     desc: 'Step through authorization grant flows between Client, Resource Owner, Auth Server, and API.',
     link: '/learn/oauth',
@@ -979,7 +979,7 @@ const rawLabsData = [
   },
   {
     category: 'Security & Auth',
-    icon: <Lock className="w-6 h-6 text-teal-400" />,
+    icon: <Lock className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'TLS Handshake',
     desc: 'Visualize asymmetric/symmetric encryption handshakes that secure client-server communications.',
     link: '/learn/tls',
@@ -989,7 +989,7 @@ const rawLabsData = [
   },
   {
     category: 'Security & Auth',
-    icon: <ShieldCheck className="w-6 h-6 text-teal-400" />,
+    icon: <ShieldCheck className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Role-Based Access (RBAC)',
     desc: 'Secure distributed resources. Verify user claims from signed JWT role tokens against a cached gatekeeper permission table, blocking unauthorized transactions.',
     link: '/learn/rbac-verification',
@@ -1005,7 +1005,7 @@ const rawLabsData = [
   },
   {
     category: 'Security & Auth',
-    icon: <ShieldCheck className="w-6 h-6 text-teal-400" />,
+    icon: <ShieldCheck className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Attribute-Based (ABAC)',
     desc: 'Secure resources contextually. Combine Subject (role), Resource (class), and Environment (time/device) attributes to enforce fine-grained access policies.',
     link: '/learn/abac-engine',
@@ -1015,7 +1015,7 @@ const rawLabsData = [
   },
   {
     category: 'Security & Auth',
-    icon: <Lock className="w-6 h-6 text-teal-400" />,
+    icon: <Lock className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Token Introspection',
     desc: 'Leverage instant, centralized token revocation. Query authorization server back-channels to verify opaque reference token session states dynamically.',
     link: '/learn/token-introspection',
@@ -1025,7 +1025,7 @@ const rawLabsData = [
   },
   {
     category: 'Security & Auth',
-    icon: <RefreshCw className="w-6 h-6 text-teal-400" />,
+    icon: <RefreshCw className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Mutual TLS (mTLS) Sync',
     desc: 'Enforce Zero-Trust cryptographic network boundaries. Step through bidirectional client-server X.509 certificate root CA verifications.',
     link: '/learn/mtls-handshake',
@@ -1037,7 +1037,7 @@ const rawLabsData = [
   // 10. Dev Workflows
   {
     category: 'Dev Workflows',
-    icon: <GitBranch className="w-6 h-6 text-fuchsia-400" />,
+    icon: <GitBranch className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'CI/CD Pipelines',
     desc: 'Simulate automated integration, building, testing, and deployment pipelines.',
     link: '/learn/ci-cd',
@@ -1049,7 +1049,7 @@ const rawLabsData = [
   // 11. Challenges
   {
     category: 'Challenges',
-    icon: <Activity className="w-6 h-6 text-red-500" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Fix the SPOF',
     desc: 'Identify single points of failure in an interactive topology and fix them to build highly available systems.',
     link: '/learn/challenge-spof',
@@ -1061,7 +1061,7 @@ const rawLabsData = [
   // 12. AI Engineering
   {
     category: 'AI Engineering',
-    icon: <Brain className="w-6 h-6 text-cyan-400" />,
+    icon: <Brain className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'RAG Pipeline',
     desc: 'Ground frozen LLMs with external knowledge search via text embeddings and vector databases.',
     link: '/learn/rag-pipeline',
@@ -1071,7 +1071,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Network className="w-6 h-6 text-cyan-400" />,
+    icon: <Network className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'AI Gateway Proxy',
     desc: 'Accelerate latency with semantic vector caching and ensure 100% SLA uptime via LLM failovers.',
     link: '/learn/ai-gateway',
@@ -1081,7 +1081,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Brain className="w-6 h-6 text-cyan-400" />,
+    icon: <Brain className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Agentic ReAct',
     desc: 'Simulate reasoning-and-acting loops where autonomous LLM agents invoke stock and math tools.',
     link: '/learn/agent-react',
@@ -1091,7 +1091,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Search className="w-6 h-6 text-cyan-400" />,
+    icon: <Search className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Hybrid Search & Reranking',
     desc: 'Combine lexical BM25 search and dense vector search with RRF merge and Cross-Encoder reranking.',
     link: '/learn/hybrid-search',
@@ -1101,7 +1101,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Shield className="w-6 h-6 text-cyan-400" />,
+    icon: <Shield className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'AI Guardrails & Safety',
     desc: 'Simulate Input and Output safety wrappers designed to prevent PII leaks, prompt injections, and hallucinations.',
     link: '/learn/ai-guardrails',
@@ -1111,7 +1111,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <GitBranch className="w-6 h-6 text-cyan-400" />,
+    icon: <GitBranch className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Mixture of Experts (MoE)',
     desc: 'Optimize parameter execution compute by dynamically routing query prompts to specialized Expert sub-networks.',
     link: '/learn/moe-routing',
@@ -1121,7 +1121,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Cpu className="w-6 h-6 text-cyan-400" />,
+    icon: <Cpu className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Speculative Decoding',
     desc: 'Accelerate LLM token generation throughput by drafting tokens on a tiny model and verifying them in parallel on a large model.',
     link: '/learn/speculative-decoding',
@@ -1131,7 +1131,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Sliders className="w-6 h-6 text-cyan-400" />,
+    icon: <Sliders className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'LoRA PEFT Architecture',
     desc: 'Reduce LLM training parameters by 99% by freezing original base weights and training low-rank adapter matrices.',
     link: '/learn/lora-peft',
@@ -1141,7 +1141,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Share2 className="w-6 h-6 text-cyan-400" />,
+    icon: <Share2 className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'GraphRAG Knowledge Retrieval',
     desc: 'Extract entities and structured relations into Knowledge Graphs to resolve holistic, macro-level thematic questions.',
     link: '/learn/graph-rag',
@@ -1151,7 +1151,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Brain className="w-6 h-6 text-cyan-400" />,
+    icon: <Brain className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Reasoning Paths (CoT-SC)',
     desc: 'Explore intermediate reasoning steps using Chain of Thought and resolve complex arithmetic or logical decisions with Majority Vote consensus.',
     link: '/learn/reasoning-paths',
@@ -1161,7 +1161,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <ShieldCheck className="w-6 h-6 text-cyan-400" />,
+    icon: <ShieldCheck className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'DPO Model Alignment',
     desc: 'Align raw LLM policy models with human safety and compliance preferences using Direct Preference Optimization.',
     link: '/learn/dpo-alignment',
@@ -1171,7 +1171,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Layers className="w-6 h-6 text-cyan-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'HNSW Vector Indexing',
     desc: 'Compare brute-force flat vector array scans with hierarchical navigable small world (HNSW) graphs to optimize vector search query speeds.',
     link: '/learn/vector-indexing',
@@ -1181,7 +1181,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Users className="w-6 h-6 text-cyan-400" />,
+    icon: <Users className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Agent Swarm Orchestration',
     desc: 'Coordinate multiple specialized, cooperative AI agents (Researcher, Writer, Editor) through a central Supervisor Agent to solve complex, multi-layered objectives.',
     link: '/learn/agent-swarm',
@@ -1191,7 +1191,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Layers className="w-6 h-6 text-cyan-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Structured Outputs',
     desc: 'Force strict JSON schema compliance token-by-token using logit bias masking to guarantee 100% valid syntax in production.',
     link: '/learn/structured-outputs',
@@ -1208,7 +1208,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Award className="w-6 h-6 text-cyan-400" />,
+    icon: <Award className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'LLM-as-a-Judge Evaluation',
     desc: 'Implement automated model evaluations (G-Eval) using a larger, highly aligned judge LLM to score factual consistency, relevance, and safety.',
     link: '/learn/llm-judge',
@@ -1218,7 +1218,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Sliders className="w-6 h-6 text-cyan-400" />,
+    icon: <Sliders className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'DSPy Prompt Optimization',
     desc: 'Bypass manual prompt engineering by using a declarative teleprompter compiler to automatically bootstrap few-shot examples and optimize instructions.',
     link: '/learn/dspy-optimizer',
@@ -1235,7 +1235,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Cpu className="w-6 h-6 text-cyan-400" />,
+    icon: <Cpu className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Agentic Self-Correction',
     desc: 'Simulate automated reflexion and repair loops where coding agents compile draft scripts, capture stack traces, and iteratively correct syntax errors.',
     link: '/learn/self-correction',
@@ -1254,7 +1254,7 @@ const rawLabsData = [
   // Previously uncataloged labs (synced with topics & routes)
   {
     category: 'Distributed Systems',
-    icon: <Timer className="w-6 h-6 text-rose-400" />,
+    icon: <Timer className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Sliding Window Log',
     desc: 'Track exact request timestamps inside a rolling time window to eliminate boundary burst spikes in API rate limiting.',
     link: '/learn/sliding-window-log',
@@ -1264,7 +1264,7 @@ const rawLabsData = [
   },
   {
     category: 'Security & Auth',
-    icon: <Shield className="w-6 h-6 text-teal-400" />,
+    icon: <Shield className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'WAF Traffic Filtering',
     desc: 'Inspect inbound HTTP payloads at the edge to block SQL injection, XSS, and volumetric bot traffic before reaching app servers.',
     link: '/learn/waf-filtering',
@@ -1274,7 +1274,7 @@ const rawLabsData = [
   },
   {
     category: 'Observability & Chaos',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Distributed Tracing',
     desc: 'Follow a single request across microservices using trace IDs, spans, and OpenTelemetry context propagation.',
     link: '/learn/distributed-tracing',
@@ -1284,7 +1284,7 @@ const rawLabsData = [
   },
   {
     category: 'Observability & Chaos',
-    icon: <Layers className="w-6 h-6 text-emerald-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Logging Aggregation',
     desc: 'Ship structured logs from ephemeral containers into a centralized pipeline for indexing, querying, and alerting.',
     link: '/learn/logging-pipeline',
@@ -1294,7 +1294,7 @@ const rawLabsData = [
   },
   {
     category: 'Observability & Chaos',
-    icon: <Activity className="w-6 h-6 text-emerald-400" />,
+    icon: <Activity className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Metrics Collection',
     desc: 'Compare pull-based scraping and push-based time-series ingestion for latency percentiles, counters, and gauges.',
     link: '/learn/metrics-collection',
@@ -1304,7 +1304,7 @@ const rawLabsData = [
   },
   {
     category: 'Observability & Chaos',
-    icon: <Heart className="w-6 h-6 text-emerald-400" />,
+    icon: <Heart className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Health Check Aggregator',
     desc: 'Distinguish liveness vs readiness probes and aggregate dependency health without cascading false-positive restarts.',
     link: '/learn/health-check-aggregation',
@@ -1314,7 +1314,7 @@ const rawLabsData = [
   },
   {
     category: 'Observability & Chaos',
-    icon: <Zap className="w-6 h-6 text-rose-400" />,
+    icon: <Zap className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Chaos Monkey',
     desc: 'Inject controlled instance failures and network latency into production clusters to validate auto-healing and resilience.',
     link: '/learn/chaos-monkey',
@@ -1324,7 +1324,7 @@ const rawLabsData = [
   },
   {
     category: 'Deployment & DevOps',
-    icon: <GitBranch className="w-6 h-6 text-fuchsia-400" />,
+    icon: <GitBranch className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Blue-Green Deployment',
     desc: 'Run two identical production environments and shift 100% of live traffic atomically for instant zero-downtime rollbacks.',
     link: '/learn/blue-green-deploy',
@@ -1334,7 +1334,7 @@ const rawLabsData = [
   },
   {
     category: 'Deployment & DevOps',
-    icon: <GitBranch className="w-6 h-6 text-fuchsia-400" />,
+    icon: <GitBranch className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Canary Deployment',
     desc: 'Gradually route 1% -> 10% -> 50% -> 100% of production traffic to a new release while watching real-time error budgets.',
     link: '/learn/canary-deploy',
@@ -1344,7 +1344,7 @@ const rawLabsData = [
   },
   {
     category: 'Deployment & DevOps',
-    icon: <RefreshCw className="w-6 h-6 text-fuchsia-400" />,
+    icon: <RefreshCw className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Rolling Deployment',
     desc: 'Replace pods incrementally in controlled batches while preserving minimum healthy capacity during upgrades.',
     link: '/learn/rolling-deploy',
@@ -1354,7 +1354,7 @@ const rawLabsData = [
   },
   {
     category: 'Deployment & DevOps',
-    icon: <GitBranch className="w-6 h-6 text-fuchsia-400" />,
+    icon: <GitBranch className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'GitOps Sync Loop',
     desc: 'Watch a cluster reconciliation controller continuously diff live infrastructure against declarative Git manifests.',
     link: '/learn/gitops-sync',
@@ -1364,7 +1364,7 @@ const rawLabsData = [
   },
   {
     category: 'Deployment & DevOps',
-    icon: <Share2 className="w-6 h-6 text-fuchsia-400" />,
+    icon: <Share2 className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Shadow Deployments',
     desc: 'Mirror live production traffic asynchronously to a dark release candidate to benchmark performance with zero user impact.',
     link: '/learn/shadow-deploy',
@@ -1374,7 +1374,7 @@ const rawLabsData = [
   },
   {
     category: 'Deployment & DevOps',
-    icon: <SlidersHorizontal className="w-6 h-6 text-fuchsia-400" />,
+    icon: <SlidersHorizontal className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Feature Toggling',
     desc: 'Decouple code deployment from feature release using dynamic flags, percentage rollouts, and instant kill switches.',
     link: '/learn/feature-toggles',
@@ -1384,7 +1384,7 @@ const rawLabsData = [
   },
   {
     category: 'Deployment & DevOps',
-    icon: <Database className="w-6 h-6 text-fuchsia-400" />,
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Database Migrations',
     desc: 'Execute zero-downtime expand-and-contract schema migrations safely alongside rolling application deployments.',
     link: '/learn/db-migrations',
@@ -1394,7 +1394,7 @@ const rawLabsData = [
   },
   {
     category: 'Deployment & DevOps',
-    icon: <ShieldCheck className="w-6 h-6 text-fuchsia-400" />,
+    icon: <ShieldCheck className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'IaC Drift Detection',
     desc: 'Detect and reconcile manual out-of-band cloud console changes that diverge from Terraform desired state.',
     link: '/learn/iac-drift',
@@ -1404,7 +1404,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <ArrowRightLeft className="w-6 h-6 text-cyan-400" />,
+    icon: <ArrowRightLeft className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Dynamic Router Agent',
     desc: 'Classify incoming user intents with a fast router model and dispatch queries to specialized tools or reasoning tiers.',
     link: '/learn/dynamic-router-agent',
@@ -1414,7 +1414,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <RefreshCw className="w-6 h-6 text-cyan-400" />,
+    icon: <RefreshCw className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Evaluator-Optimizer',
     desc: 'Pair a generator LLM with a critic evaluator in an iterative feedback loop until outputs pass strict quality thresholds.',
     link: '/learn/evaluator-optimizer',
@@ -1424,7 +1424,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Users className="w-6 h-6 text-cyan-400" />,
+    icon: <Users className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Orchestrator-Workers',
     desc: 'Decompose complex goals dynamically in a lead orchestrator and fan out parallel subtasks to specialized worker agents.',
     link: '/learn/orchestrator-workers',
@@ -1434,7 +1434,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <MessageSquare className="w-6 h-6 text-cyan-400" />,
+    icon: <MessageSquare className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Multi-Agent Debate',
     desc: 'Reduce hallucinations by having multiple independent LLM agents critique each other before a judge synthesizes the final answer.',
     link: '/learn/multi-agent-debate',
@@ -1444,7 +1444,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Zap className="w-6 h-6 text-cyan-400" />,
+    icon: <Zap className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'RAG Semantic Cache',
     desc: 'Cache LLM responses by embedding cosine similarity so paraphrased queries return in milliseconds at near-zero token cost.',
     link: '/learn/semantic-cache',
@@ -1454,7 +1454,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Search className="w-6 h-6 text-cyan-400" />,
+    icon: <Search className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'IVF Vector Indexing',
     desc: 'Partition high-dimensional vector spaces into Voronoi centroids (Inverted File Index) to accelerate nearest-neighbor search.',
     link: '/learn/ivf-vector',
@@ -1464,7 +1464,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Network className="w-6 h-6 text-cyan-400" />,
+    icon: <Network className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'GraphRAG Triplet Traversal',
     desc: 'Traverse entity-relation-entity knowledge graph triplets to answer multi-hop reasoning questions that flat vector search misses.',
     link: '/learn/graph-rag-triplet',
@@ -1474,7 +1474,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <ShieldCheck className="w-6 h-6 text-cyan-400" />,
+    icon: <ShieldCheck className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Prompt Injection Defenses',
     desc: 'Defend LLM pipelines against direct and indirect prompt injections using input classifiers, privilege separation, and output filters.',
     link: '/learn/prompt-injection-defenses',
@@ -1484,7 +1484,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Code className="w-6 h-6 text-cyan-400" />,
+    icon: <Code className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'LLM Output Repair',
     desc: 'Validate structured model outputs against schemas and automatically feed validation errors back into a bounded repair loop.',
     link: '/learn/output-repair',
@@ -1494,7 +1494,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Brain className="w-6 h-6 text-cyan-400" />,
+    icon: <Brain className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Tree of Thoughts Search',
     desc: 'Explore branching reasoning trajectories with BFS/DFS pruning and heuristic scoring to solve multi-step planning problems.',
     link: '/learn/tree-of-thoughts',
@@ -1504,7 +1504,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Search className="w-6 h-6 text-cyan-400" />,
+    icon: <Search className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'RAG Query Transformation',
     desc: 'Improve retrieval recall with HyDE hypothetical documents, multi-query expansion, and step-back query rewriting.',
     link: '/learn/query-transformation',
@@ -1514,7 +1514,7 @@ const rawLabsData = [
   },
   {
     category: 'AI Engineering',
-    icon: <Layers className="w-6 h-6 text-cyan-400" />,
+    icon: <Layers className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
     title: 'Prompt Ensembling',
     desc: 'Run diverse prompt templates or models in parallel and aggregate answers via majority voting to boost accuracy.',
     link: '/learn/prompt-ensembling',

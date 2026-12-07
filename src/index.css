@@ -1,16 +1,212 @@
 @import "tailwindcss";
 
-html, body, #root {
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Neutralize cold blue-indigo Tailwind slate into architectural neutral graphite/zinc */
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f4f4f5;
+  --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-600: #52525b;
+  --color-slate-700: #303238;
+  --color-slate-800: #22242a;
+  --color-slate-900: #17191e;
+  --color-slate-950: #111216;
+}
+
+/* =========================================================================
+   SYSTEMBLOCKS ARCHITECTURAL DESIGN SYSTEM
+   Graphite Carbon (#0D0E11) & Architectural Daylight (#F7F7F5)
+   Zero Neon · Zero Glows · Precision Engineering Typography
+   ========================================================================= */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --sb-bg: #0d0e11;
+  --sb-canvas: #0f1115;
+  --sb-panel: #14161b;
+  --sb-topbar: rgba(20, 22, 27, 0.92);
+  --sb-surface: #181b21;
+  --sb-surface-elevated: #1f232b;
+  --sb-surface-subtle: #111317;
+  --sb-node-bg: #17191f;
+  --sb-node-sub: #101216;
+  --sb-border: rgba(255, 255, 255, 0.08);
+  --sb-border-strong: rgba(255, 255, 255, 0.16);
+  --sb-grid-dot: rgba(255, 255, 255, 0.11);
+  --sb-edge-idle: #3f4451;
+  --sb-ink: #f3f4f6;
+  --sb-ink-secondary: #a1a7b3;
+  --sb-ink-muted: #6e7582;
+
+  --sb-primary-bg: #f3f4f6;
+  --sb-primary-fg: #0d0e11;
+  --sb-primary-hover: #ffffff;
+
+  --sb-accent: #3b82f6;
+  --sb-accent-ink: #60a5fa;
+  --sb-accent-soft: rgba(59, 130, 246, 0.12);
+  --sb-accent-border: rgba(96, 165, 250, 0.28);
+
+  --sb-node-shadow: 0 2px 8px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --sb-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sb-dialog-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --sb-scrollbar: #272a33;
+  --sb-scrollbar-hover: #3a3e4a;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --sb-bg: #f7f7f5;
+  --sb-canvas: #f1f2f4;
+  --sb-panel: #ffffff;
+  --sb-topbar: rgba(255, 255, 255, 0.92);
+  --sb-surface: #ffffff;
+  --sb-surface-elevated: #f5f6f8;
+  --sb-surface-subtle: #f1f2f5;
+  --sb-node-bg: #ffffff;
+  --sb-node-sub: #f4f5f7;
+  --sb-border: rgba(17, 19, 24, 0.09);
+  --sb-border-strong: rgba(17, 19, 24, 0.18);
+  --sb-grid-dot: rgba(17, 19, 24, 0.15);
+  --sb-edge-idle: #9ca3af;
+  --sb-ink: #111318;
+  --sb-ink-secondary: #4b5262;
+  --sb-ink-muted: #717888;
+
+  --sb-primary-bg: #14161b;
+  --sb-primary-fg: #ffffff;
+  --sb-primary-hover: #272a34;
+
+  --sb-accent: #2563eb;
+  --sb-accent-ink: #1d4ed8;
+  --sb-accent-soft: rgba(37, 99, 235, 0.08);
+  --sb-accent-border: rgba(37, 99, 235, 0.24);
+
+  --sb-node-shadow: 0 2px 8px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sb-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sb-dialog-shadow: 0 24px 64px rgba(15, 23, 42, 0.16);
+  --sb-scrollbar: #d4d7de;
+  --sb-scrollbar-hover: #b4b9c4;
+
+  /* Invert neutral slate utilities cleanly inside Light Mode so all 137 lab sub-cards stay high-contrast */
+  --color-slate-950: #f2f3f5;
+  --color-slate-900: #f4f5f7;
+  --color-slate-800: #e3e5ea;
+  --color-slate-700: #cfd3dc;
+  --color-slate-600: #788091;
+  --color-slate-500: #5d6576;
+  --color-slate-400: #464d5d;
+  --color-slate-300: #252932;
+  --color-slate-200: #161920;
+  --color-slate-100: #111318;
+
+  /* Calibrate semantic 300/400 text utilities for WCAG AA readability on light surfaces */
+  --color-emerald-300: #047857;
+  --color-emerald-400: #047857;
+  --color-yellow-300: #b45309;
+  --color-yellow-400: #b45309;
+  --color-yellow-500: #a16207;
+  --color-amber-300: #b45309;
+  --color-amber-400: #b45309;
+  --color-cyan-300: #0369a1;
+  --color-cyan-400: #0369a1;
+  --color-sky-300: #0369a1;
+  --color-sky-400: #0369a1;
+  --color-blue-300: #1d4ed8;
+  --color-blue-400: #1d4ed8;
+  --color-indigo-300: #4338ca;
+  --color-indigo-400: #4338ca;
+  --color-purple-300: #6d28d9;
+  --color-purple-400: #6d28d9;
+  --color-pink-400: #be185d;
+  --color-rose-400: #be123c;
+  --color-red-400: #b91c1c;
+}
+
+html,
+body,
+#root {
   height: 100%;
   width: 100%;
   margin: 0;
   padding: 0;
-  background-color: #050510;
-  color: white;
+  background-color: var(--sb-bg);
+  color: var(--sb-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
 }
 
-/* Custom Scrollbar for Sidebar and main areas */
+/* Reusable Architectural Primitives */
+.sb-canvas {
+  background-color: var(--sb-canvas);
+  color: var(--sb-ink);
+}
+
+.sb-panel {
+  background-color: var(--sb-panel);
+  border-color: var(--sb-border);
+  color: var(--sb-ink);
+}
+
+.sb-card {
+  background-color: var(--sb-surface);
+  border: 1px solid var(--sb-border);
+  box-shadow: var(--sb-card-shadow);
+}
+
+.sb-hud-overlay {
+  background-color: color-mix(in srgb, var(--sb-surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--sb-border-strong);
+  box-shadow: var(--sb-card-shadow);
+  color: var(--sb-ink);
+}
+
+.sb-btn-primary {
+  background-color: var(--sb-primary-bg);
+  color: var(--sb-primary-fg);
+  border: 1px solid transparent;
+  font-weight: 600;
+  transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+}
+
+.sb-btn-primary:hover:not(:disabled) {
+  background-color: var(--sb-primary-hover);
+}
+
+.sb-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sb-btn-secondary {
+  background-color: var(--sb-surface);
+  color: var(--sb-ink);
+  border: 1px solid var(--sb-border-strong);
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.sb-btn-secondary:hover:not(:disabled) {
+  background-color: var(--sb-surface-elevated);
+}
+
+.sb-btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Custom Scrollbars */
 .custom-scrollbar::-webkit-scrollbar,
 ::-webkit-scrollbar {
   width: 6px;
@@ -22,51 +218,63 @@ html, body, #root {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 10px;
+  background: var(--sb-scrollbar);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: var(--sb-scrollbar-hover);
 }
 
-/* Custom React Flow Node Styling */
+/* React Flow Overrides — Clean Architectural Nodes & Controls */
 .react-flow__node {
-  border-radius: 8px;
-  font-family: monospace;
+  border-radius: 10px;
+  font-family: var(--font-sans);
 }
 
 .custom-node {
-  background: #1e293b;
-  border: 2px solid #475569;
-  border-radius: 8px;
-  padding: 15px;
-  color: white;
+  background: var(--sb-node-bg);
+  border: 1px solid var(--sb-border-strong);
+  border-radius: 10px;
+  padding: 14px;
+  color: var(--sb-ink);
   text-align: center;
   width: 150px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  transition: all 0.3s ease;
+  box-shadow: var(--sb-node-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .custom-node.active {
-  box-shadow: 0 0 15px 5px rgba(56, 189, 248, 0.4);
-  border-color: #38bdf8;
+  border-color: var(--sb-accent);
+  box-shadow: 0 0 0 2px var(--sb-accent-soft), var(--sb-node-shadow);
 }
 
 .custom-node.overloaded {
-  box-shadow: 0 0 15px 5px rgba(239, 68, 68, 0.4);
   border-color: #ef4444;
-  animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16), var(--sb-node-shadow);
+  animation: shake 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
 @keyframes shake {
-  10%, 90% { transform: translate3d(-2px, 0, 0); }
-  20%, 80% { transform: translate3d(4px, 0, 0); }
-  30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
-  40%, 60% { transform: translate3d(6px, 0, 0); }
+  10%,
+  90% {
+    transform: translate3d(-1.5px, 0, 0);
+  }
+  20%,
+  80% {
+    transform: translate3d(3px, 0, 0);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  40%,
+  60% {
+    transform: translate3d(4px, 0, 0);
+  }
 }
 
-/* Custom animated edge */
 .animated-edge {
   stroke-dasharray: 5;
   animation: dashdraw 0.5s linear infinite;
@@ -78,27 +286,35 @@ html, body, #root {
   }
 }
 
-/* Dark-theme React Flow Controls & Attribution */
+/* Architectural React Flow Controls & Attribution */
+main:has([aria-label='Lab navigation']) .react-flow__controls.bottom.left {
+  margin-bottom: 54px !important;
+}
+
 .react-flow__controls {
-  background: rgba(10, 15, 30, 0.9) !important;
-  border: 1px solid rgba(34, 211, 238, 0.2) !important;
-  border-radius: 10px !important;
+  background: var(--sb-surface) !important;
+  border: 1px solid var(--sb-border-strong) !important;
+  border-radius: 8px !important;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: var(--sb-card-shadow) !important;
 }
 
 .react-flow__controls-button {
   background: transparent !important;
-  border-bottom: 1px solid rgba(51, 65, 85, 0.6) !important;
-  color: #cbd5e1 !important;
-  fill: #cbd5e1 !important;
+  border-bottom: 1px solid var(--sb-border) !important;
+  color: var(--sb-ink-secondary) !important;
+  fill: var(--sb-ink-secondary) !important;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
 .react-flow__controls-button:hover {
-  background: rgba(34, 211, 238, 0.12) !important;
-  color: #22d3ee !important;
-  fill: #22d3ee !important;
+  background: var(--sb-surface-elevated) !important;
+  color: var(--sb-ink) !important;
+  fill: var(--sb-ink) !important;
 }
 
 .react-flow__controls-button svg {
@@ -106,12 +322,12 @@ html, body, #root {
 }
 
 .react-flow__attribution {
-  background: rgba(5, 5, 16, 0.65) !important;
-  color: rgba(148, 163, 184, 0.55) !important;
+  background: color-mix(in srgb, var(--sb-canvas) 82%, transparent) !important;
+  color: var(--sb-ink-muted) !important;
   font-size: 10px !important;
   border-top-left-radius: 6px;
 }
 
 .react-flow__attribution a {
-  color: rgba(148, 163, 184, 0.65) !important;
+  color: var(--sb-ink-muted) !important;
 }

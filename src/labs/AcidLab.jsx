@@ -196,7 +196,7 @@ const acidQueries = {
         lock: false,
         edge1Active: false,
         edge2Active: true,
-        edge2Color: '#ff0055',
+        edge2Color: '#ef4444',
         log: 'Tx 2 queries balance again inside the SAME transaction. It now sees the newly committed value of 150. Tx 2 read different values mid-transaction! (Non-Repeatable Read)',
         metrics: {
           dirtyReads: 'Prevented ✅',
@@ -289,12 +289,12 @@ const acidQueries = {
         t1: 'Inactive',
         t2: 'UPDATE balance = 150 (SUCCESS)',
         dbValue: 'bal: 150 (Uncommitted)',
-        dbColor: '#ff0055',
+        dbColor: '#ef4444',
         lock: true,
         lockType: 'exclusive',
         edge1Active: false,
         edge2Active: true,
-        edge2Color: '#ff0055',
+        edge2Color: '#ef4444',
         log: 'Tx 2 is unblocked, immediately acquires an Exclusive write lock on Row #1, and writes balance of 150.',
         metrics: {
           dirtyReads: 'Prevented',
@@ -450,7 +450,7 @@ export default function AcidLab() {
   ];
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Transaction Flow Visualizer Canvas */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -460,22 +460,22 @@ export default function AcidLab() {
           edgeTypes={SharedEdgeTypes}
           fitView
           fitViewOptions={{ padding: 0.2 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={25} size={1} style={{ opacity: 0.08 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
           <Controls className="bg-slate-800 border-slate-700 fill-white" />
         </ReactFlow>
       </div>
 
       {/* 2. Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-          <Layers className="text-cyan-400" size={24} /> ACID Transactions
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+          <Layers className="text-[var(--sb-accent-ink)]" size={24} /> ACID Transactions
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCURRENCY & TRANSACTION ISOLATION
         </p>
 
@@ -496,9 +496,9 @@ export default function AcidLab() {
         </p>
 
         {/* Live Safety Metrics */}
-        <div className="bg-black/40 border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
+        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
           <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
-            <BarChart3 size={14} className="text-cyan-400" /> Transaction Isolation Metrics
+            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> Transaction Isolation Metrics
           </div>
 
           <div className="space-y-1.5 text-slate-300">
@@ -507,7 +507,7 @@ export default function AcidLab() {
               <span
                 className={
                   currentStepData?.metrics?.dirtyReads.includes('OCCURRED')
-                    ? 'text-rose-500 font-black'
+                    ? 'text-rose-500 font-semibold'
                     : 'text-emerald-400 font-bold'
                 }
               >
@@ -519,7 +519,7 @@ export default function AcidLab() {
               <span
                 className={
                   currentStepData?.metrics?.repeatableReads.includes('FAILED')
-                    ? 'text-rose-500 font-black'
+                    ? 'text-rose-500 font-semibold'
                     : 'text-emerald-400 font-bold'
                 }
               >
@@ -533,10 +533,10 @@ export default function AcidLab() {
               </span>
             </div>
             <div className="flex justify-between pt-1.5 text-[11px]">
-              <span className="font-bold text-white flex items-center gap-1">
+              <span className="font-bold text-[var(--sb-ink)] flex items-center gap-1">
                 <Compass size={14} className="text-emerald-400" /> State:
               </span>
-              <span className="text-cyan-400 font-black">
+              <span className="text-[var(--sb-accent-ink)] font-semibold">
                 {currentStepData?.metrics?.state || 'Idle'}
               </span>
             </div>
@@ -546,7 +546,7 @@ export default function AcidLab() {
         {/* Configuration / Scenarios */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               1. Select Isolation Level
             </h4>
 
@@ -576,10 +576,10 @@ export default function AcidLab() {
             </button>
             <button
               onClick={() => setIsPlaying(!isPlaying)}
-              className={`flex-1 font-black py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+              className={`flex-1 font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
                 isPlaying
                   ? 'bg-rose-500 hover:bg-rose-400 text-white animate-pulse'
-                  : 'bg-cyan-500 hover:bg-cyan-400 text-black'
+                  : 'sb-btn-primary'
               }`}
             >
               {isPlaying ? (

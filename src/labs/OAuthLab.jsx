@@ -110,7 +110,7 @@ export default function OAuthLab() {
         data: {
           label: 'User (Resource Owner)',
           subLabel: activeStep >= 3 ? 'Status: Logged In & Approved' : 'Status: Idle',
-          color: '#0ff',
+          color: '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 120 },
@@ -165,7 +165,7 @@ export default function OAuthLab() {
         source: 'user',
         target: 'client_app',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-client-auth',
@@ -194,7 +194,7 @@ export default function OAuthLab() {
       addLog(`[Step 1] User clicks 'Login with Auth0'. Initiating oauth handshake...`, 'write');
       pushPacket(
         'e-user-client',
-        '#0ff',
+        '#0ea5e9',
         false,
         () => {
           setActiveStep(1);
@@ -231,7 +231,7 @@ export default function OAuthLab() {
       addLog(`[Step 3] User enters password and clicks 'Authorize/Approve Permissions'.`, 'write');
       pushPacket(
         'e-user-client',
-        '#0ff',
+        '#0ea5e9',
         false,
         () => {
           setActiveStep(3);
@@ -358,7 +358,7 @@ export default function OAuthLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -370,13 +370,13 @@ export default function OAuthLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* Legend Overlay */}
-        <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-purple-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
+        <div className="absolute top-4 left-4 sb-hud-overlay border border-purple-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
           <div className="text-purple-400 font-bold uppercase tracking-wider text-[10px] mb-1">
             Authorization State
           </div>
@@ -398,11 +398,11 @@ export default function OAuthLab() {
       </div>
 
       {/* 2. Educational Control Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Shield className="text-purple-400" size={24} /> OAuth 2.0 Flow
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-semibold mb-4">
           CONCEPT: AUTHORIZATION
         </p>
 
@@ -424,7 +424,7 @@ export default function OAuthLab() {
 
           {/* Interactive Steps Control Box */}
           <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-2.5">
-            <div className="text-cyan-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
+            <div className="text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
               <Zap size={14} /> Interactive Handshake Steps
             </div>
 
@@ -434,7 +434,7 @@ export default function OAuthLab() {
                 disabled={isSending || activeStep !== 0}
                 className={`w-full py-1.5 px-3 rounded text-left flex justify-between ${
                   activeStep === 0 && !isSending
-                    ? 'bg-cyan-600 text-white font-bold cursor-pointer'
+                    ? 'sb-btn-primary cursor-pointer'
                     : activeStep > 0
                       ? 'bg-slate-950 text-slate-500 line-through'
                       : 'bg-slate-900/40 text-slate-600 cursor-not-allowed'
@@ -449,7 +449,7 @@ export default function OAuthLab() {
                 disabled={isSending || activeStep !== 1}
                 className={`w-full py-1.5 px-3 rounded text-left flex justify-between ${
                   activeStep === 1 && !isSending
-                    ? 'bg-cyan-600 text-white font-bold cursor-pointer'
+                    ? 'sb-btn-primary cursor-pointer'
                     : activeStep > 1
                       ? 'bg-slate-950 text-slate-500 line-through'
                       : 'bg-slate-900/40 text-slate-600 cursor-not-allowed'
@@ -464,7 +464,7 @@ export default function OAuthLab() {
                 disabled={isSending || activeStep !== 2}
                 className={`w-full py-1.5 px-3 rounded text-left flex justify-between ${
                   activeStep === 2 && !isSending
-                    ? 'bg-cyan-600 text-white font-bold cursor-pointer'
+                    ? 'sb-btn-primary cursor-pointer'
                     : activeStep > 2
                       ? 'bg-slate-950 text-slate-500 line-through'
                       : 'bg-slate-900/40 text-slate-600 cursor-not-allowed'
@@ -479,7 +479,7 @@ export default function OAuthLab() {
                 disabled={isSending || activeStep !== 3}
                 className={`w-full py-1.5 px-3 rounded text-left flex justify-between ${
                   activeStep === 3 && !isSending
-                    ? 'bg-cyan-600 text-white font-bold cursor-pointer'
+                    ? 'sb-btn-primary cursor-pointer'
                     : activeStep > 3
                       ? 'bg-slate-950 text-slate-500 line-through'
                       : 'bg-slate-900/40 text-slate-600 cursor-not-allowed'
@@ -494,7 +494,7 @@ export default function OAuthLab() {
                 disabled={isSending || activeStep !== 4}
                 className={`w-full py-1.5 px-3 rounded text-left flex justify-between ${
                   activeStep === 4 && !isSending
-                    ? 'bg-cyan-600 text-white font-bold cursor-pointer'
+                    ? 'sb-btn-primary cursor-pointer'
                     : activeStep > 4
                       ? 'bg-slate-950 text-slate-500 line-through'
                       : 'bg-slate-900/40 text-slate-600 cursor-not-allowed'
@@ -509,7 +509,7 @@ export default function OAuthLab() {
                 disabled={isSending || activeStep !== 5}
                 className={`w-full py-1.5 px-3 rounded text-left flex justify-between ${
                   activeStep === 5 && !isSending
-                    ? 'bg-cyan-600 text-white font-bold cursor-pointer'
+                    ? 'sb-btn-primary cursor-pointer'
                     : activeStep > 5
                       ? 'bg-slate-950 text-slate-500 line-through'
                       : 'bg-slate-900/40 text-slate-600 cursor-not-allowed'
@@ -524,7 +524,7 @@ export default function OAuthLab() {
                 disabled={isSending || activeStep !== 6}
                 className={`w-full py-1.5 px-3 rounded text-left flex justify-between ${
                   activeStep === 6 && !isSending
-                    ? 'bg-cyan-600 text-white font-bold cursor-pointer'
+                    ? 'sb-btn-primary cursor-pointer'
                     : activeStep > 6
                       ? 'bg-slate-950 text-slate-500 line-through'
                       : 'bg-slate-900/40 text-slate-600 cursor-not-allowed'
@@ -539,7 +539,7 @@ export default function OAuthLab() {
                 disabled={isSending || activeStep !== 7}
                 className={`w-full py-1.5 px-3 rounded text-left flex justify-between ${
                   activeStep === 7 && !isSending
-                    ? 'bg-cyan-600 text-white font-bold cursor-pointer'
+                    ? 'sb-btn-primary cursor-pointer'
                     : activeStep > 7
                       ? 'bg-slate-950 text-slate-500 line-through'
                       : 'bg-slate-900/40 text-slate-600 cursor-not-allowed'
@@ -557,7 +557,7 @@ export default function OAuthLab() {
           <button
             onClick={resetLab}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
           >
             Reset Handshake Flow
           </button>

@@ -154,6 +154,10 @@ export function initAnalytics() {
  * Send a custom analytics event to Amplitude and GA4.
  */
 export function trackEvent(eventName, properties = {}) {
+  if (import.meta.env.DEV) {
+    console.log(`[Analytics] Track event: "${eventName}"`, properties);
+  }
+
   if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
     window.gtag('event', eventName, properties);
   }

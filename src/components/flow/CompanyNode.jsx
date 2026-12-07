@@ -8,6 +8,8 @@ import {
   SiPostgresql,
 } from 'react-icons/si';
 import { Server, Database, Network, Cloud } from 'lucide-react';
+import { useAppContext } from '../../context/AppContext';
+import { resolveSemanticPalette } from '../../lib/themePalette';
 
 const ICON_MAP = {
   SiGooglecloud,
@@ -23,118 +25,118 @@ const ICON_MAP = {
   Cloud,
 };
 
+const handleStyle = (isInteractive) => ({
+  opacity: isInteractive ? 1 : 0,
+  width: 8,
+  height: 8,
+  background: 'var(--sb-node-bg)',
+  border: '1.5px solid var(--sb-accent)',
+  transition: 'opacity 0.15s ease',
+  zIndex: 10,
+});
+
 export const CompanyNode = ({ data }) => {
+  const appCtx = useAppContext();
   const loadPercentage = Math.min(((data.load || 0) / (data.maxLoad || 100)) * 100, 100);
   const isOverloaded = loadPercentage >= 100;
 
-  // Default values
-  const themeColor = data.color || '#3b82f6';
+  const palette = resolveSemanticPalette(
+    isOverloaded && !data.ignoreWarning ? '#ef4444' : data.color || '#3b82f6',
+    'blue',
+    appCtx?.theme
+  );
+  const brandColor = data.color || palette.accent;
   const IconComponent = (data.iconName && ICON_MAP[data.iconName]) || Server;
 
   return (
     <div
       style={{
-        background: '#0a0f1e',
-        color: '#fff',
-        border: `2px solid ${isOverloaded && !data.ignoreWarning ? '#ff0055' : themeColor}`,
-        borderRadius: '8px',
+        background: 'var(--sb-node-bg)',
+        color: 'var(--sb-ink)',
+        border: `1px solid ${isOverloaded && !data.ignoreWarning ? '#ef4444' : 'var(--sb-border-strong)'}`,
+        borderTop: `2.5px solid ${isOverloaded && !data.ignoreWarning ? '#ef4444' : brandColor}`,
+        borderRadius: '10px',
         padding: '12px',
         width: 150,
         fontSize: '12px',
-        boxShadow: `0 0 15px ${isOverloaded && !data.ignoreWarning ? 'rgba(255,0,85,0.4)' : themeColor + '40'}`,
-        fontFamily: 'monospace',
+        boxShadow: 'var(--sb-node-shadow)',
+        fontFamily: 'var(--font-sans)',
         textAlign: 'center',
+        position: 'relative',
         animation:
           isOverloaded && !data.noShake
-            ? 'shake 0.4s cubic-bezier(.36,.07,.19,.97) infinite'
+            ? 'shake 0.35s cubic-bezier(.36,.07,.19,.97) infinite'
             : 'none',
-        transition: 'all 0.3s ease-in-out',
+        transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
       }}
     >
-      <Handle
-        type="target"
-        position={Position.Left}
-        style={{
-          opacity: data.isInteractive ? 1 : 0,
-          width: 10,
-          height: 10,
-          background: '#1e293b',
-          border: '2px solid #38bdf8',
-          transition: 'opacity 0.2s',
-          zIndex: 10,
-        }}
-      />
+      <Handle type="target" position={Position.Left} style={handleStyle(data.isInteractive)} />
       <Handle
         type="target"
         position={Position.Top}
         id="top-target"
-        style={{
-          opacity: data.isInteractive ? 1 : 0,
-          width: 10,
-          height: 10,
-          background: '#1e293b',
-          border: '2px solid #38bdf8',
-          transition: 'opacity 0.2s',
-          zIndex: 10,
-        }}
+        style={handleStyle(data.isInteractive)}
       />
 
-      <div className="flex justify-center mb-2" style={{ color: themeColor }}>
-        <IconComponent size={28} />
+      <div className="flex justify-center mb-2">
+        <div
+          className="w-8 h-8 rounded-lg flex items-center justify-center"
+          style={{
+            background: palette.tintBg,
+            border: `1px solid ${palette.tintBorder}`,
+            color: brandColor,
+          }}
+        >
+          <IconComponent size={18} />
+        </div>
       </div>
 
-      <div className="font-bold mb-1" style={{ color: themeColor }}>
+      <div
+        className="font-semibold mb-1 text-[12px] tracking-tight"
+        style={{ color: 'var(--sb-ink)' }}
+      >
         {data.companyName || 'Vendor'}
       </div>
-      <div className="text-[10px] text-slate-300 bg-black/50 p-1 rounded min-h-[20px]">
+      <div
+        className="text-[10px] p-1 rounded-md min-h-[20px] flex items-center justify-center"
+        style={{
+          background: 'var(--sb-node-sub)',
+          border: '1px solid var(--sb-border)',
+          color: 'var(--sb-ink-secondary)',
+          fontFamily: 'var(--font-mono)',
+        }}
+      >
         {data.serviceType || data.label || 'Service'}
       </div>
 
       {data.maxLoad > 0 && (
-        <div className="w-full h-[4px] bg-slate-800 rounded overflow-hidden mt-2">
+        <div
+          className="w-full h-[4px] rounded-full overflow-hidden mt-2"
+          style={{ background: 'var(--sb-node-sub)' }}
+        >
           <div
             style={{
               height: '4px',
               width: `${loadPercentage}%`,
-              background: isOverloaded && !data.ignoreWarning ? '#ff0055' : themeColor,
-              transition: 'width 0.2s',
+              background: isOverloaded && !data.ignoreWarning ? '#ef4444' : brandColor,
+              transition: 'width 0.2s ease',
             }}
           />
         </div>
       )}
 
       {data.isCrashed && (
-        <div className="absolute inset-0 bg-red-500/20 backdrop-blur-sm rounded-lg flex items-center justify-center font-bold text-red-500 text-lg border-2 border-red-500 z-10">
+        <div className="absolute inset-0 bg-red-950/85 backdrop-blur-[2px] rounded-[9px] flex items-center justify-center font-mono font-semibold text-red-400 text-xs tracking-wider border border-red-500 z-10">
           OFFLINE
         </div>
       )}
 
-      <Handle
-        type="source"
-        position={Position.Right}
-        style={{
-          opacity: data.isInteractive ? 1 : 0,
-          width: 10,
-          height: 10,
-          background: '#1e293b',
-          border: '2px solid #38bdf8',
-          transition: 'opacity 0.2s',
-          zIndex: 10,
-        }}
-      />
+      <Handle type="source" position={Position.Right} style={handleStyle(data.isInteractive)} />
       <Handle
         type="source"
         position={Position.Bottom}
         id="bottom-source"
-        style={{
-          opacity: data.isInteractive ? 1 : 0,
-          width: 10,
-          height: 10,
-          background: '#1e293b',
-          border: '2px solid #38bdf8',
-          transition: 'opacity 0.2s',
-          zIndex: 10,
-        }}
+        style={handleStyle(data.isInteractive)}
       />
     </div>
   );

@@ -327,7 +327,7 @@ export default function TokenIntrospectionLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
           nodes={nodes}
@@ -338,17 +338,17 @@ export default function TokenIntrospectionLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable
           zoomOnScroll
           panOnDrag
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* Dynamic visual overlay */}
-        <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+        <div className="absolute top-4 left-4 sb-hud-overlay border border-[var(--sb-border)] rounded p-3 text-xs space-y-1.5 z-10 font-mono">
+          <div className="text-[var(--sb-accent-ink)] font-bold uppercase tracking-wider text-[10px] mb-1">
             Token Introspection
           </div>
           <div className="flex items-center gap-2">
@@ -367,11 +367,11 @@ export default function TokenIntrospectionLab() {
       </div>
 
       {/* 2. Educational Info Panel (Takes style of right sidebar in AI engineering pages) */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-          <Lock className="text-cyan-400" size={24} /> Introspection
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+          <Lock className="text-[var(--sb-accent-ink)]" size={24} /> Introspection
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: RFC 7662 REFERENCE TOKEN VERIFICATION
         </p>
 
@@ -386,7 +386,7 @@ export default function TokenIntrospectionLab() {
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide">
               1. Select Token Status
             </h4>
             <ClientTabs
@@ -409,7 +409,7 @@ export default function TokenIntrospectionLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               2. Commit Operations
             </h4>
             <p className="text-[11px] text-slate-400">
@@ -420,14 +420,14 @@ export default function TokenIntrospectionLab() {
             <button
               onClick={handleExecuteIntrospection}
               disabled={isRunning}
-              className="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="w-full sb-btn-primary py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Send size={12} /> Execute Introspect Verification
             </button>
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               Security Metrics
             </h4>
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
@@ -437,7 +437,7 @@ export default function TokenIntrospectionLab() {
               </div>
               <div className="flex justify-between border-t border-slate-900 pt-1.5 mt-1">
                 <span className="text-rose-500 font-bold">Unauthorized Rejections (401):</span>
-                <span className="text-rose-400 font-black">{blockedCount} blocked</span>
+                <span className="text-rose-400 font-semibold">{blockedCount} blocked</span>
               </div>
             </div>
           </div>

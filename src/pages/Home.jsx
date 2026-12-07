@@ -2,16 +2,16 @@ import { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
-  SlidersHorizontal,
   Star,
   CheckCircle2,
   ArrowRight,
-  Sparkles,
+  ArrowUpRight,
   Server,
   Database,
   Brain,
   Trophy,
   Play,
+  Layers,
 } from 'lucide-react';
 import { categories, labsData, getLabMetaByPath } from '../data/labsData';
 import { useAppContext } from '../context/AppContext';
@@ -20,36 +20,32 @@ import { trackSearch } from '../lib/analytics';
 const LEARNING_TRACKS = [
   {
     title: 'Backend Foundations',
-    desc: 'DNS, Client-Server, Load Balancers, Caching & CDN.',
+    desc: 'DNS resolution, HTTP request lifecycles, load balancers, reverse proxies, and CDNs.',
     category: 'Foundations',
     startPath: '/learn/dns',
-    icon: <Server className="w-5 h-5 text-cyan-400" />,
-    accent: 'border-cyan-500/25 hover:border-cyan-400/50 from-cyan-500/10 to-transparent',
+    icon: <Server className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
   },
   {
     title: 'AI Systems Engineering',
-    desc: 'RAG Pipelines, Agent Swarms, ReAct Loops, MoE & Semantic Cache.',
+    desc: 'RAG pipelines, multi-agent swarms, ReAct tool loops, MoE routing, and vector indexes.',
     category: 'AI Engineering',
     startPath: '/learn/rag-pipeline',
-    icon: <Brain className="w-5 h-5 text-emerald-400" />,
-    accent: 'border-emerald-500/30 hover:border-emerald-400/60 from-emerald-500/12 to-transparent',
+    icon: <Brain className="w-4 h-4 text-[var(--sb-accent-ink)]" />,
     highlightBadge: '2026 Focus',
   },
   {
     title: 'Distributed Data & Resilience',
-    desc: 'CAP Theorem, Replication, Sharding, Raft & Circuit Breakers.',
+    desc: 'CAP trade-offs, WAL durability, sharding, Raft consensus, and circuit breakers.',
     category: 'Data & Storage',
     startPath: '/learn/cap-theorem',
-    icon: <Database className="w-5 h-5 text-purple-400" />,
-    accent: 'border-purple-500/25 hover:border-purple-400/50 from-purple-500/10 to-transparent',
+    icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
   },
   {
     title: 'Sandbox & Challenges',
-    desc: 'Build architectures from scratch and fix production SPOFs.',
+    desc: 'Design custom topologies from scratch and diagnose single points of failure.',
     category: 'Challenges',
     startPath: '/whiteboard',
-    icon: <Trophy className="w-5 h-5 text-slate-500" />,
-    accent: 'border-slate-800/80 from-slate-900/40 to-transparent',
+    icon: <Trophy className="w-4 h-4 text-[var(--sb-ink-muted)]" />,
     disabled: true,
   },
 ];
@@ -59,39 +55,276 @@ const FEATURED_SIMULATIONS = [
     path: '/learn/rag-pipeline',
     tag: 'AI Architecture',
     badge: 'Vector + LLM',
-    accent: 'hover:border-emerald-500/45 from-emerald-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
   },
   {
     path: '/learn/agent-swarm',
     tag: 'Multi-Agent',
     badge: 'Handoff Graph',
-    accent: 'hover:border-cyan-500/45 from-cyan-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
   },
   {
     path: '/learn/agent-react',
     tag: 'Agentic Loop',
     badge: 'Reason + Tool',
-    accent: 'hover:border-emerald-500/45 from-emerald-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
   },
   {
     path: '/learn/semantic-cache',
     tag: 'LLM Infra',
     badge: 'Sub-10ms Hit',
-    accent: 'hover:border-sky-500/45 from-sky-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
   },
   {
     path: '/learn/raft-consensus',
     tag: 'Consensus',
     badge: 'Leader Election',
-    accent: 'hover:border-amber-500/45 from-amber-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
   },
   {
     path: '/learn/cdc-debezium',
     tag: 'Event Streaming',
     badge: 'WAL Capture',
-    accent: 'hover:border-purple-500/45 from-purple-500/[0.07] via-[#0a0f1e]/90 to-[#0a0f1e]/90',
   },
 ];
+
+function ArchitecturePreviewCard() {
+  return (
+    <Link
+      to="/learn/rag-pipeline"
+      aria-label="Preview live RAG Pipeline architecture simulation"
+      className="group block rounded-xl border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] bg-[var(--sb-surface)] overflow-hidden transition-colors"
+      style={{ boxShadow: 'var(--sb-card-shadow)' }}
+    >
+      {/* Card Header */}
+      <div className="px-4 py-2.5 border-b border-[var(--sb-border)] bg-[var(--sb-panel)] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--sb-ink-secondary)]">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span>LIVE TOPOLOGY · RAG PIPELINE</span>
+        </div>
+        <span className="text-[10.5px] font-mono text-[var(--sb-ink-muted)] group-hover:text-[var(--sb-ink)] flex items-center gap-1 transition-colors">
+          <span>Interactive</span>
+          <ArrowUpRight className="w-3 h-3" />
+        </span>
+      </div>
+
+      {/* Schematic Diagram Preview */}
+      <div
+        className="relative px-4 py-5 sb-canvas"
+        style={{
+          backgroundImage: 'radial-gradient(var(--sb-grid-dot) 1px, transparent 1px)',
+          backgroundSize: '18px 18px',
+        }}
+      >
+        <svg
+          viewBox="0 0 420 176"
+          className="w-full h-auto block select-none"
+          role="img"
+          aria-label="Architecture flow between Client, Orchestrator, Vector Index, and LLM"
+        >
+          {/* Connector Paths */}
+          <path
+            d="M 96 88 L 154 88"
+            stroke="var(--sb-edge-idle)"
+            strokeWidth="1.5"
+            fill="none"
+          />
+          <path
+            d="M 264 72 C 292 72, 292 42, 318 42"
+            stroke="var(--sb-edge-idle)"
+            strokeWidth="1.5"
+            fill="none"
+          />
+          <path
+            d="M 264 104 C 292 104, 292 134, 318 134"
+            stroke="var(--sb-edge-idle)"
+            strokeWidth="1.5"
+            fill="none"
+          />
+
+          {/* Animated Telemetry Tokens */}
+          <circle r="3.5" fill="#3b82f6">
+            <animateMotion dur="2.6s" repeatCount="indefinite" path="M 96 88 L 154 88" />
+          </circle>
+          <circle r="3.5" fill="#8b5cf6">
+            <animateMotion
+              dur="2.8s"
+              begin="-0.9s"
+              repeatCount="indefinite"
+              path="M 264 72 C 292 72, 292 42, 318 42"
+            />
+          </circle>
+          <circle r="3.5" fill="#10b981">
+            <animateMotion
+              dur="3.1s"
+              begin="-1.8s"
+              repeatCount="indefinite"
+              path="M 264 104 C 292 104, 292 134, 318 134"
+            />
+          </circle>
+
+          {/* Node 1: Client */}
+          <g transform="translate(12, 58)">
+            <rect
+              width="84"
+              height="60"
+              rx="8"
+              fill="var(--sb-node-bg)"
+              stroke="var(--sb-border-strong)"
+              strokeWidth="1"
+            />
+            <line x1="1" y1="1" x2="83" y2="1" stroke="#3b82f6" strokeWidth="2" />
+            <text
+              x="42"
+              y="26"
+              textAnchor="middle"
+              fill="var(--sb-ink)"
+              fontSize="10.5"
+              fontWeight="600"
+              fontFamily="var(--font-sans)"
+            >
+              Client
+            </text>
+            <rect
+              x="8"
+              y="35"
+              width="68"
+              height="16"
+              rx="4"
+              fill="var(--sb-node-sub)"
+              stroke="var(--sb-border)"
+            />
+            <text
+              x="42"
+              y="46"
+              textAnchor="middle"
+              fill="var(--sb-ink-muted)"
+              fontSize="8.5"
+              fontFamily="var(--font-mono)"
+            >
+              POST /query
+            </text>
+          </g>
+
+          {/* Node 2: Orchestrator */}
+          <g transform="translate(154, 54)">
+            <rect
+              width="110"
+              height="68"
+              rx="8"
+              fill="var(--sb-node-bg)"
+              stroke="var(--sb-border-strong)"
+              strokeWidth="1"
+            />
+            <line x1="1" y1="1" x2="109" y2="1" stroke="#10b981" strokeWidth="2" />
+            <text
+              x="55"
+              y="27"
+              textAnchor="middle"
+              fill="var(--sb-ink)"
+              fontSize="10.5"
+              fontWeight="600"
+              fontFamily="var(--font-sans)"
+            >
+              RAG Router
+            </text>
+            <rect
+              x="10"
+              y="37"
+              width="90"
+              height="18"
+              rx="4"
+              fill="var(--sb-node-sub)"
+              stroke="var(--sb-border)"
+            />
+            <text
+              x="55"
+              y="49"
+              textAnchor="middle"
+              fill="var(--sb-ink-secondary)"
+              fontSize="8.5"
+              fontFamily="var(--font-mono)"
+            >
+              embed + rank
+            </text>
+          </g>
+
+          {/* Node 3: Vector Index */}
+          <g transform="translate(318, 14)">
+            <rect
+              width="90"
+              height="56"
+              rx="8"
+              fill="var(--sb-node-bg)"
+              stroke="var(--sb-border-strong)"
+              strokeWidth="1"
+            />
+            <line x1="1" y1="1" x2="89" y2="1" stroke="#8b5cf6" strokeWidth="2" />
+            <text
+              x="45"
+              y="24"
+              textAnchor="middle"
+              fill="var(--sb-ink)"
+              fontSize="10"
+              fontWeight="600"
+              fontFamily="var(--font-sans)"
+            >
+              HNSW Index
+            </text>
+            <text
+              x="45"
+              y="41"
+              textAnchor="middle"
+              fill="var(--sb-ink-muted)"
+              fontSize="8.5"
+              fontFamily="var(--font-mono)"
+            >
+              cos_sim 0.94
+            </text>
+          </g>
+
+          {/* Node 4: LLM Inference */}
+          <g transform="translate(318, 106)">
+            <rect
+              width="90"
+              height="56"
+              rx="8"
+              fill="var(--sb-node-bg)"
+              stroke="var(--sb-border-strong)"
+              strokeWidth="1"
+            />
+            <line x1="1" y1="1" x2="89" y2="1" stroke="#f59e0b" strokeWidth="2" />
+            <text
+              x="45"
+              y="24"
+              textAnchor="middle"
+              fill="var(--sb-ink)"
+              fontSize="10"
+              fontWeight="600"
+              fontFamily="var(--font-sans)"
+            >
+              LLM Worker
+            </text>
+            <text
+              x="45"
+              y="41"
+              textAnchor="middle"
+              fill="var(--sb-ink-muted)"
+              fontSize="8.5"
+              fontFamily="var(--font-mono)"
+            >
+              200 OK · 38ms
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      {/* Trace Footer */}
+      <div className="px-4 py-2.5 border-t border-[var(--sb-border)] bg-[var(--sb-panel)] font-mono text-[11px] text-[var(--sb-ink-secondary)] flex items-center justify-between gap-2">
+        <span className="truncate">
+          <span className="text-emerald-500 font-medium">[200 OK]</span> Context grounded · top-k
+          chunk injected
+        </span>
+        <span className="text-[var(--sb-ink-muted)] shrink-0">Open lab →</span>
+      </div>
+    </Link>
+  );
+}
 
 export default function Home() {
   const { isLabFavorite, toggleFavoriteLab, isLabCompleted, completedLabs, lastVisitedLab } =
@@ -104,7 +337,6 @@ export default function Home() {
   );
   const [visibleCount, setVisibleCount] = useState(12);
 
-  // Sync filters to URL params so Back navigation restores filter state
   useEffect(() => {
     const next = new URLSearchParams();
     if (selectedCategory && selectedCategory !== 'All') next.set('category', selectedCategory);
@@ -136,7 +368,6 @@ export default function Home() {
     });
   }, [searchQuery, selectedCategory]);
 
-  // Debounced search telemetry
   useEffect(() => {
     if (!searchQuery.trim()) return;
     const timer = setTimeout(() => {
@@ -153,68 +384,92 @@ export default function Home() {
   const progressPercent = Math.round((activeCompletedCount / Math.max(labsData.length, 1)) * 100);
 
   return (
-    <div className="h-full overflow-y-auto w-full bg-transparent relative custom-scrollbar">
-      {/* Background Grid Pattern */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20 pointer-events-none" />
-
+    <div className="h-full overflow-y-auto w-full bg-[var(--sb-bg)] relative custom-scrollbar">
       <div className="min-h-full flex flex-col relative z-10">
-        <div className="max-w-7xl w-full mx-auto px-5 sm:px-8 pt-14 md:pt-20 pb-20 flex-1">
-          {/* Hero Section */}
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 text-xs font-semibold tracking-widest uppercase mb-6">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-              {labsData.length} Live Interactive Simulations
+        <div className="max-w-7xl w-full mx-auto px-5 sm:px-8 pt-10 md:pt-16 pb-20 flex-1">
+          {/* Editorial Architectural Hero */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pb-12 mb-12 border-b border-[var(--sb-border)]">
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--sb-surface)] border border-[var(--sb-border-strong)] text-[var(--sb-ink-secondary)] text-xs font-mono mb-5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>{labsData.length} Live Interactive Simulations</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold text-[var(--sb-ink)] tracking-[-0.035em] mb-5 leading-[1.12]">
+                Master System Design{' '}
+                <span className="text-[var(--sb-ink-secondary)] font-normal block sm:inline">
+                  through live simulations.
+                </span>
+              </h1>
+
+              <p className="text-sm sm:text-base md:text-lg text-[var(--sb-ink-secondary)] mb-7 leading-relaxed max-w-2xl">
+                Step beyond static diagrams. Inspect distributed databases, consensus state
+                machines, caching layers, and multi-agent AI architectures by running real packet
+                flows and failure scenarios directly in your browser.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <Link
+                  to={lastLabMeta ? lastLabMeta.link : '/learn/dns'}
+                  className="sb-btn-primary px-5 py-2.5 rounded-lg text-sm flex items-center justify-center gap-2"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>{lastLabMeta ? `Continue: ${lastLabMeta.title}` : 'Start First Lab'}</span>
+                </Link>
+
+                <a
+                  href="#curriculum"
+                  className="sb-btn-secondary px-5 py-2.5 rounded-lg text-sm text-center"
+                >
+                  Browse All {labsData.length}
+                </a>
+              </div>
+
+              {/* Clean Engineering Spec Strip */}
+              <div className="grid grid-cols-3 gap-4 mt-8 pt-6 border-t border-[var(--sb-border)] max-w-lg">
+                <div>
+                  <div className="text-lg font-semibold text-[var(--sb-ink)] font-mono">
+                    {labsData.length}
+                  </div>
+                  <div className="text-xs text-[var(--sb-ink-muted)]">Interactive Labs</div>
+                </div>
+                <div>
+                  <div className="text-lg font-semibold text-[var(--sb-ink)] font-mono">
+                    {categoryCounts['AI Engineering'] || 29}
+                  </div>
+                  <div className="text-xs text-[var(--sb-ink-muted)]">AI Systems Modules</div>
+                </div>
+                <div>
+                  <div className="text-lg font-semibold text-[var(--sb-ink)] font-mono">15</div>
+                  <div className="text-xs text-[var(--sb-ink-muted)]">Core Domains</div>
+                </div>
+              </div>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white tracking-tighter mb-6 leading-[1.08]">
-              Master System Design <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-                Visually.
-              </span>
-            </h1>
-
-            <p className="text-base sm:text-lg md:text-xl text-slate-400 mb-9 leading-relaxed">
-              Stop reading boring text walls. Understand distributed systems, databases, consensus,
-              and AI architectures by playing with live simulations right in your browser.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
-              <Link
-                to={lastLabMeta ? lastLabMeta.link : '/learn/dns'}
-                className="bg-cyan-500 hover:bg-cyan-400 text-black px-7 py-3.5 rounded-xl font-bold text-base transition-all shadow-[0_0_24px_rgba(0,255,255,0.3)] hover:shadow-[0_0_32px_rgba(0,255,255,0.5)] w-full sm:w-auto text-center flex items-center justify-center gap-2"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                <span>{lastLabMeta ? `Continue: ${lastLabMeta.title}` : 'Start First Lab'}</span>
-              </Link>
-
-              <a
-                href="#curriculum"
-                className="bg-white/5 hover:bg-white/10 text-slate-200 border border-slate-700/80 px-7 py-3.5 rounded-xl font-semibold text-base transition-all w-full sm:w-auto text-center"
-              >
-                Browse All {labsData.length}
-              </a>
+            <div className="lg:col-span-5">
+              <ArchitecturePreviewCard />
             </div>
           </div>
 
           {/* Progress Bar (when user has started learning) */}
           {activeCompletedCount > 0 && (
-            <div className="max-w-3xl mx-auto mb-12 p-4 rounded-2xl bg-[#0a0f1e]/80 border border-emerald-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="mb-12 p-4 rounded-xl bg-[var(--sb-surface)] border border-[var(--sb-border-strong)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-                  <Sparkles className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-500 shrink-0">
+                  <CheckCircle2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-sm font-bold text-white">
+                  <div className="text-sm font-semibold text-[var(--sb-ink)]">
                     Your Progress: {activeCompletedCount} / {labsData.length} Labs Mastered
                   </div>
-                  <div className="text-xs text-slate-400">
-                    {progressPercent}% of full curriculum
+                  <div className="text-xs text-[var(--sb-ink-muted)]">
+                    {progressPercent}% of full curriculum completed
                   </div>
                 </div>
               </div>
-              <div className="w-full sm:w-48 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div className="w-full sm:w-52 h-2 bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500"
+                  className="h-full bg-emerald-500 transition-all duration-500"
                   style={{ width: `${Math.max(progressPercent, 3)}%` }}
                 />
               </div>
@@ -222,58 +477,65 @@ export default function Home() {
           )}
 
           {/* Curated Learning Tracks */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-14">
             {LEARNING_TRACKS.map((track) =>
               track.disabled ? (
                 <div
                   key={track.title}
                   aria-disabled="true"
                   title="Coming soon"
-                  className="p-5 rounded-2xl bg-[#0a0f1e]/40 border border-slate-800/70 opacity-65 cursor-not-allowed select-none flex flex-col justify-between"
+                  className="p-5 rounded-xl bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] opacity-70 cursor-not-allowed select-none flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="w-9 h-9 rounded-lg bg-black/40 border border-white/5 flex items-center justify-center">
+                    <div className="flex items-center justify-between mb-3.5">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--sb-surface)] border border-[var(--sb-border)] flex items-center justify-center">
                         {track.icon}
                       </div>
-                      <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-500 border border-slate-700/60">
+                      <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--sb-surface)] text-[var(--sb-ink-muted)] border border-[var(--sb-border)]">
                         Soon
                       </span>
                     </div>
-                    <h3 className="text-sm font-bold text-slate-400 mb-1">{track.title}</h3>
-                    <p className="text-xs text-slate-500 leading-relaxed">{track.desc}</p>
+                    <h3 className="text-sm font-semibold text-[var(--sb-ink-secondary)] mb-1">
+                      {track.title}
+                    </h3>
+                    <p className="text-xs text-[var(--sb-ink-muted)] leading-relaxed">
+                      {track.desc}
+                    </p>
                   </div>
                 </div>
               ) : (
                 <Link
                   key={track.title}
                   to={track.startPath}
-                  className={`group p-5 rounded-2xl bg-gradient-to-br ${track.accent} bg-[#0a0f1e]/70 border transition-all hover:-translate-y-0.5 flex flex-col justify-between`}
+                  style={{ boxShadow: 'var(--sb-card-shadow)' }}
+                  className="group p-5 rounded-xl bg-[var(--sb-surface)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] transition-colors flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="w-9 h-9 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center">
+                    <div className="flex items-center justify-between mb-3.5">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] flex items-center justify-center">
                         {track.icon}
                       </div>
                       <div className="flex items-center gap-2">
                         {categoryCounts[track.category] > 0 && (
                           <span
-                            className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md border ${
+                            className={`text-[10px] font-mono font-medium px-2 py-0.5 rounded border ${
                               track.highlightBadge
-                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                                : 'bg-white/[0.04] text-slate-400 border-white/[0.08]'
+                                ? 'bg-[var(--sb-accent-soft)] text-[var(--sb-accent-ink)] border-[var(--sb-accent-border)]'
+                                : 'bg-[var(--sb-surface-subtle)] text-[var(--sb-ink-muted)] border-[var(--sb-border)]'
                             }`}
                           >
                             {categoryCounts[track.category]} labs
                           </span>
                         )}
-                        <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[var(--sb-ink-muted)] group-hover:text-[var(--sb-ink)] group-hover:translate-x-0.5 transition-all" />
                       </div>
                     </div>
-                    <h3 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors mb-1">
+                    <h3 className="text-sm font-semibold text-[var(--sb-ink)] mb-1">
                       {track.title}
                     </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">{track.desc}</p>
+                    <p className="text-xs text-[var(--sb-ink-secondary)] leading-relaxed">
+                      {track.desc}
+                    </p>
                   </div>
                 </Link>
               )
@@ -284,11 +546,11 @@ export default function Home() {
           <section aria-label="Featured Simulations" className="mb-16">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
               <div>
-                <div className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-widest text-emerald-400 mb-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" />
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium uppercase tracking-wider text-[var(--sb-ink-muted)] mb-1">
+                  <Layers className="w-3.5 h-3.5 text-[var(--sb-accent-ink)]" />
                   <span>Featured Architecture &amp; AI Stack</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-semibold text-[var(--sb-ink)] tracking-tight">
                   High-Impact Production Simulations
                 </h2>
               </div>
@@ -301,7 +563,7 @@ export default function Home() {
                   setVisibleCount(29);
                   document.getElementById('curriculum')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/25 hover:border-emerald-400/40 px-3.5 py-2 rounded-lg transition-all cursor-pointer self-start sm:self-auto"
+                className="sb-btn-secondary inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-lg cursor-pointer self-start sm:self-auto"
               >
                 <span>
                   Explore all {categoryCounts['AI Engineering'] || 29} AI Engineering labs
@@ -319,24 +581,31 @@ export default function Home() {
                   <Link
                     key={item.path}
                     to={meta.link}
-                    className={`group p-4 rounded-xl bg-gradient-to-br ${item.accent} border border-slate-800/90 transition-all duration-200 hover:-translate-y-0.5 flex items-start gap-3.5 relative overflow-hidden`}
+                    style={{ boxShadow: 'var(--sb-card-shadow)' }}
+                    className="group p-4 rounded-xl bg-[var(--sb-surface)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] transition-colors flex items-start gap-3.5"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:border-white/20 transition-all mt-0.5">
+                    <div className="w-9 h-9 rounded-lg bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] flex items-center justify-center shrink-0 mt-0.5">
                       {meta.icon}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-cyan-400/90 truncate">
+                        <span className="text-[10.5px] font-mono font-medium text-[var(--sb-ink-muted)] truncate">
                           {item.tag}
                         </span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.08] text-slate-400 group-hover:text-slate-200 shrink-0">
+                        <span
+                          className={`text-[10px] font-mono px-1.5 py-0.5 rounded border shrink-0 ${
+                            completed
+                              ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-500'
+                              : 'bg-[var(--sb-surface-subtle)] border-[var(--sb-border)] text-[var(--sb-ink-secondary)]'
+                          }`}
+                        >
                           {completed ? 'Completed' : item.badge}
                         </span>
                       </div>
-                      <h3 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors truncate">
+                      <h3 className="text-sm font-semibold text-[var(--sb-ink)] group-hover:text-[var(--sb-accent-ink)] transition-colors truncate">
                         {meta.title}
                       </h3>
-                      <p className="text-xs text-slate-400 leading-relaxed line-clamp-2 mt-1">
+                      <p className="text-xs text-[var(--sb-ink-secondary)] leading-relaxed line-clamp-2 mt-1">
                         {meta.desc}
                       </p>
                     </div>
@@ -346,22 +615,22 @@ export default function Home() {
             </div>
           </section>
 
-          {/* Labs Grid */}
+          {/* Labs Directory */}
           <div id="curriculum" className="scroll-mt-20">
-            <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between border-b border-slate-800 pb-6">
+            <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-[var(--sb-border)] pb-5">
               <div>
-                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight">
                   Interactive Modules
                 </h2>
-                <p className="text-slate-400 text-sm mt-1.5">
-                  Pick a topic to start simulating. ({filteredLabs.length} of {labsData.length}{' '}
-                  modules)
+                <p className="text-[var(--sb-ink-secondary)] text-sm mt-1">
+                  Select an architecture lab to launch the simulator ({filteredLabs.length} of{' '}
+                  {labsData.length} modules)
                 </p>
               </div>
 
-              {/* Neon Search Input */}
+              {/* Clean Search Input */}
               <div className="relative w-full md:w-80">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--sb-ink-muted)] w-4 h-4" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -371,7 +640,7 @@ export default function Home() {
                   }}
                   placeholder="Search labs, technologies..."
                   aria-label="Search interactive modules"
-                  className="w-full pl-10 pr-16 py-2.5 bg-black/40 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all shadow-inner"
+                  className="w-full pl-9 pr-16 py-2 bg-[var(--sb-surface)] border border-[var(--sb-border-strong)] rounded-lg text-sm text-[var(--sb-ink)] placeholder-[var(--sb-ink-muted)] focus:outline-none focus:border-[var(--sb-accent)] transition-colors"
                 />
                 {searchQuery && (
                   <button
@@ -380,17 +649,16 @@ export default function Home() {
                       setSearchQuery('');
                       setVisibleCount(12);
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-[11px] bg-slate-800/80 hover:bg-slate-700 px-2 py-0.5 rounded font-bold cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] text-[10.5px] bg-[var(--sb-surface-subtle)] hover:bg-[var(--sb-surface-elevated)] border border-[var(--sb-border)] px-2 py-0.5 rounded font-mono cursor-pointer"
                   >
-                    CLEAR
+                    <span>CLEAR</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Wrapped Category Pill Filters (all categories visible without hidden horizontal scroll) */}
-            <div className="flex flex-wrap items-center gap-2 mb-8 select-none">
-              <SlidersHorizontal className="w-4 h-4 text-slate-500 shrink-0 hidden md:block mr-1" />
+            {/* Category Filter Bar */}
+            <div className="flex flex-wrap items-center gap-1.5 mb-7 select-none">
               {categories.map((category) => {
                 const count = categoryCounts[category] || 0;
                 if (category !== 'All' && count === 0) return null;
@@ -403,15 +671,17 @@ export default function Home() {
                       setSelectedCategory(category);
                       setVisibleCount(12);
                     }}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide border cursor-pointer transition-all flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-colors flex items-center gap-1.5 ${
                       active
-                        ? 'bg-cyan-500/15 border-cyan-500 text-cyan-300 shadow-[0_0_12px_rgba(0,255,255,0.2)]'
-                        : 'bg-[#0a0f1e]/60 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
+                        ? 'bg-[var(--sb-primary-bg)] border-transparent text-[var(--sb-primary-fg)]'
+                        : 'bg-[var(--sb-surface)] border-[var(--sb-border)] text-[var(--sb-ink-secondary)] hover:border-[var(--sb-border-strong)] hover:text-[var(--sb-ink)]'
                     }`}
                   >
                     <span>{category}</span>
                     <span
-                      className={`text-[10px] font-mono ${active ? 'text-cyan-400' : 'text-slate-500'}`}
+                      className={`text-[10px] font-mono ${
+                        active ? 'opacity-75' : 'text-[var(--sb-ink-muted)]'
+                      }`}
                     >
                       {count}
                     </span>
@@ -420,73 +690,87 @@ export default function Home() {
               })}
             </div>
 
-            {/* Labs Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {/* Labs Specification Cards Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredLabs.length > 0 ? (
                 filteredLabs.slice(0, visibleCount).map((lab) => {
                   const completed = isLabCompleted(lab.link);
                   const favorite = isLabFavorite(lab.link);
 
                   return (
-                    <div
+                    <Link
                       key={lab.link}
-                      className="transition-all duration-300 transform hover:-translate-y-1"
+                      to={lab.link}
+                      style={{ boxShadow: 'var(--sb-card-shadow)' }}
+                      className="flex flex-col h-full bg-[var(--sb-surface)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] rounded-xl p-5 transition-colors group"
                     >
-                      <Link
-                        to={lab.link}
-                        className={`flex flex-col h-full bg-gradient-to-br ${lab.color} border border-slate-800 ${lab.borderColor || 'hover:border-slate-600'} rounded-2xl p-6 sm:p-7 transition-all group relative overflow-hidden`}
-                      >
-                        <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-
-                        <div className="flex items-start justify-between mb-5">
-                          <div className="w-11 h-11 bg-black/45 rounded-xl flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform">
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 bg-[var(--sb-surface-subtle)] rounded-lg flex items-center justify-center border border-[var(--sb-border)] shrink-0">
                             {lab.icon}
                           </div>
-
-                          <div className="flex items-center gap-1.5">
-                            {completed && (
-                              <span
-                                title="Completed"
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-wider"
-                              >
-                                <CheckCircle2 className="w-3 h-3" />
-                                Done
-                              </span>
-                            )}
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                toggleFavoriteLab(lab.link);
-                              }}
-                              aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}
-                              className={`p-1.5 rounded-md transition-all cursor-pointer ${
-                                favorite
-                                  ? 'text-amber-400 bg-amber-400/15 hover:bg-amber-400/25'
-                                  : 'text-slate-500 hover:text-amber-400 hover:bg-white/5'
-                              }`}
-                            >
-                              <Star className="w-4 h-4" fill={favorite ? 'currentColor' : 'none'} />
-                            </button>
-                          </div>
+                          <span className="text-[11px] font-mono text-[var(--sb-ink-muted)] truncate">
+                            {lab.category}
+                          </span>
                         </div>
 
-                        <span className="text-[11px] text-cyan-400/80 uppercase tracking-widest font-bold mb-2">
-                          {lab.category}
-                        </span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {completed && (
+                            <span
+                              title="Completed"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/12 border border-emerald-500/25 text-emerald-500 text-[10px] font-mono font-medium"
+                            >
+                              <CheckCircle2 className="w-3 h-3" />
+                              <span>Done</span>
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              toggleFavoriteLab(lab.link);
+                            }}
+                            aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}
+                            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                              favorite
+                                ? 'text-amber-500 bg-amber-500/12 hover:bg-amber-500/20'
+                                : 'text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)]'
+                            }`}
+                          >
+                            <Star className="w-3.5 h-3.5" fill={favorite ? 'currentColor' : 'none'} />
+                          </button>
+                        </div>
+                      </div>
 
-                        <h3 className="text-lg font-bold text-white mb-2.5 group-hover:text-cyan-400 transition-colors">
-                          {lab.title}
-                        </h3>
+                      <h3 className="text-[15.5px] font-semibold text-[var(--sb-ink)] tracking-tight mb-1.5 group-hover:text-[var(--sb-accent-ink)] transition-colors">
+                        {lab.title}
+                      </h3>
 
-                        <p className="text-slate-400 leading-relaxed text-sm flex-1">{lab.desc}</p>
-                      </Link>
-                    </div>
+                      <p className="text-[var(--sb-ink-secondary)] leading-relaxed text-[13px] flex-1">
+                        {lab.desc}
+                      </p>
+
+                      {lab.tags && lab.tags.length > 0 && (
+                        <div className="flex items-center justify-between gap-2 mt-4 pt-3.5 border-t border-[var(--sb-border)]">
+                          <div className="flex flex-wrap gap-1.5 min-w-0">
+                            {lab.tags.slice(0, 3).map((tag) => (
+                              <span
+                                key={tag}
+                                className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] text-[var(--sb-ink-muted)]"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-[var(--sb-ink-muted)] group-hover:text-[var(--sb-ink)] shrink-0 transition-colors" />
+                        </div>
+                      )}
+                    </Link>
                   );
                 })
               ) : (
-                <div className="col-span-full py-16 text-center bg-[#0a0f1e]/30 border border-dashed border-slate-800 rounded-2xl">
-                  <p className="text-slate-400 font-mono text-sm">
+                <div className="col-span-full py-14 text-center bg-[var(--sb-surface)] border border-dashed border-[var(--sb-border-strong)] rounded-xl">
+                  <p className="text-[var(--sb-ink-secondary)] font-mono text-sm">
                     No matching labs found for &quot;{searchQuery}&quot;
                   </p>
                   <button
@@ -496,29 +780,29 @@ export default function Home() {
                       setSelectedCategory('All');
                       setVisibleCount(12);
                     }}
-                    className="mt-4 text-cyan-400 hover:text-cyan-300 font-bold text-sm underline cursor-pointer"
+                    className="mt-3 text-[var(--sb-ink)] hover:underline font-medium text-sm cursor-pointer"
                   >
-                    Reset all filters
+                    <span>Reset all filters</span>
                   </button>
                 </div>
               )}
             </div>
 
             {filteredLabs.length > visibleCount && (
-              <div className="flex flex-wrap justify-center gap-3 mt-12">
+              <div className="flex flex-wrap justify-center gap-3 mt-10">
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + 24)}
-                  className="bg-[#0f172a] hover:bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 hover:border-cyan-500/50 px-8 py-3.5 rounded-xl font-bold text-sm transition-all cursor-pointer shadow-[0_0_15px_rgba(0,255,255,0.05)]"
+                  className="sb-btn-primary px-6 py-2.5 rounded-lg text-sm cursor-pointer"
                 >
-                  Load More ({filteredLabs.length - visibleCount} remaining)
+                  <span>Load More ({filteredLabs.length - visibleCount} remaining)</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setVisibleCount(filteredLabs.length)}
-                  className="bg-white/5 hover:bg-white/10 text-slate-300 border border-slate-700 px-6 py-3.5 rounded-xl font-semibold text-sm transition-all cursor-pointer"
+                  className="sb-btn-secondary px-5 py-2.5 rounded-lg text-sm cursor-pointer"
                 >
-                  Show All {filteredLabs.length}
+                  <span>Show All {filteredLabs.length}</span>
                 </button>
               </div>
             )}
@@ -528,16 +812,14 @@ export default function Home() {
         {/* Minimalist Footer */}
         <footer
           role="contentinfo"
-          className="border-t border-slate-800/80 bg-[#070b15]/60 backdrop-blur-sm shrink-0"
+          className="border-t border-[var(--sb-border)] bg-[var(--sb-panel)] shrink-0"
         >
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--sb-ink-muted)]">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1">
-              <span className="font-bold text-slate-400 tracking-tight">
-                SYSTEM<span className="text-cyan-400">BLOCKS</span>.DEV
+              <span className="font-semibold text-[var(--sb-ink)] tracking-tight">
+                SystemBlocks.dev
               </span>
-              <span className="text-slate-700" aria-hidden="true">
-                ·
-              </span>
+              <span aria-hidden="true">·</span>
               <span>© {new Date().getFullYear()} All rights reserved.</span>
             </div>
 
@@ -548,12 +830,12 @@ export default function Home() {
                   href="https://x.com/solotounicorn"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-slate-300 hover:text-cyan-400 font-medium transition-colors"
+                  className="text-[var(--sb-ink)] hover:underline font-medium transition-colors"
                 >
                   Kirill Login
                 </a>
               </span>
-              <span className="text-slate-700 hidden sm:inline" aria-hidden="true">
+              <span className="hidden sm:inline" aria-hidden="true">
                 ·
               </span>
               <div className="flex items-center gap-3">
@@ -563,7 +845,7 @@ export default function Home() {
                   rel="noreferrer"
                   aria-label="Contact on X"
                   title="Feedback & contact on X"
-                  className="inline-flex items-center gap-1.5 text-slate-400 hover:text-cyan-400 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] transition-colors"
                 >
                   <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current" aria-hidden="true">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -571,42 +853,12 @@ export default function Home() {
                   <span>@solotounicorn</span>
                 </a>
                 <a
-                  href="https://www.threads.com/@solotounicorn"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Threads profile"
-                  title="Threads (@solotounicorn)"
-                  className="inline-flex items-center gap-1 text-slate-400 hover:text-cyan-400 transition-colors"
-                >
-                  <span>Threads</span>
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/loginov-kirill/"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="LinkedIn profile"
-                  title="LinkedIn"
-                  className="inline-flex items-center gap-1 text-slate-400 hover:text-cyan-400 transition-colors"
-                >
-                  <span>LinkedIn</span>
-                </a>
-                <a
-                  href="https://solotounicorn.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="SoloToUnicorn website"
-                  title="SoloToUnicorn"
-                  className="inline-flex items-center gap-1 text-slate-400 hover:text-cyan-400 transition-colors"
-                >
-                  <span>SoloToUnicorn</span>
-                </a>
-                <a
                   href="https://github.com/loginov-kirill"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="GitHub profile"
                   title="GitHub profile"
-                  className="inline-flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] transition-colors"
                 >
                   <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current" aria-hidden="true">
                     <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.4-5.26 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />

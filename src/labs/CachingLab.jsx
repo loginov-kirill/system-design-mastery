@@ -130,7 +130,7 @@ export default function CachingLab() {
         data: {
           label: 'Client App',
           subLabel: 'Status: Connected',
-          color: '#0ff',
+          color: '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 220 },
@@ -175,14 +175,14 @@ export default function CachingLab() {
         source: 'client',
         target: 'cache_node',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-client-db',
         source: 'client',
         target: 'db_node',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-cache-db',
@@ -204,7 +204,7 @@ export default function CachingLab() {
     // All reads first query the cache
     pushPacket(
       'e-client-cache',
-      '#0ff',
+      '#0ea5e9',
       false,
       () => {
         if (isCacheCrashed) {
@@ -322,7 +322,7 @@ export default function CachingLab() {
 
           pushPacket(
             'e-client-cache',
-            '#ff0055',
+            '#ef4444',
             false,
             () => {
               addLog(`[Cache-Aside] Cache key evicted successfully.`, 'replicate');
@@ -519,7 +519,7 @@ export default function CachingLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -531,13 +531,13 @@ export default function CachingLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* Legend Overlay */}
-        <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-pink-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
+        <div className="absolute top-4 left-4 sb-hud-overlay border border-pink-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
           <div className="text-pink-400 font-bold uppercase tracking-wider text-[10px] mb-1">
             Caching Metrics
           </div>
@@ -559,11 +559,11 @@ export default function CachingLab() {
       </div>
 
       {/* 2. Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Zap className="text-pink-400" size={24} /> Database Caching Strategies
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-pink-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: DATA RETRIEVAL OPTIMIZATION
         </p>
 
@@ -627,7 +627,7 @@ export default function CachingLab() {
 
           {/* User actions */}
           <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-3">
-            <div className="text-cyan-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
+            <div className="text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
               <Zap size={14} /> Client Database Operations
             </div>
 
@@ -646,14 +646,14 @@ export default function CachingLab() {
                 <button
                   onClick={() => handleWrite('Premium')}
                   disabled={isSending}
-                  className="bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
+                  className="sb-btn-primary font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
                 >
                   SET status = "Premium"
                 </button>
                 <button
                   onClick={() => handleWrite('Inactive')}
                   disabled={isSending}
-                  className="bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
+                  className="sb-btn-primary font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
                 >
                   SET status = "Inactive"
                 </button>
@@ -699,7 +699,7 @@ export default function CachingLab() {
           <button
             onClick={handleReset}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
           >
             Reset Lab Simulation
           </button>

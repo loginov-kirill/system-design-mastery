@@ -123,38 +123,35 @@ export default function TreeTraversalLab() {
   const safeStepData = stepData || steps[0];
 
   const nodes = initialNodes.map((node) => {
-    let bg = '#1e293b';
-    let color = '#94a3b8';
-    let border = '2px solid #334155';
+    let bg = 'var(--sb-node-bg)';
+    let color = 'var(--sb-ink-secondary)';
+    let border = '1.5px solid var(--sb-border-strong)';
 
     if (safeStepData.visited.includes(node.id)) {
-      bg = '#3b82f6'; // visited blue
+      bg = '#2563eb';
       color = '#fff';
       border = '2px solid #60a5fa';
     }
 
     if (safeStepData.current === node.id) {
-      border = '4px solid #f59e0b'; // highlighting current node
-      color = '#fff';
+      border = '3px solid #f59e0b';
+      color = safeStepData.visited.includes(node.id) ? '#fff' : 'var(--sb-ink)';
     }
 
     return {
       ...node,
-      style: { ...node.style, background: bg, color, border },
+      style: { ...node.style, background: bg, color, border, boxShadow: 'var(--sb-card-shadow)' },
     };
   });
 
   return (
-    <div className="h-full w-full bg-[#050510]">
-      <ReactFlow nodes={nodes} edges={initialEdges} fitView className="bg-[#050510]">
-        <Background color="#1e293b" gap={16} />
-        <Controls className="bg-slate-800 border-slate-700 fill-white" />
+    <div className="h-full w-full sb-canvas">
+      <ReactFlow nodes={nodes} edges={initialEdges} fitView className="sb-canvas">
+        <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
+        <Controls />
 
-        <Panel
-          position="top-right"
-          className="bg-slate-900 p-4 border border-slate-700 rounded-lg shadow-xl w-72"
-        >
-          <h3 className="font-bold text-lg mb-2 text-cyan-400">Tree Traversals</h3>
+        <Panel position="top-right" className="sb-hud-overlay p-4 rounded-xl w-72">
+          <h3 className="font-bold text-lg mb-2 text-[var(--sb-accent-ink)]">Tree Traversals</h3>
 
           <div className="flex flex-col gap-2 mb-4">
             <div className="flex gap-2 bg-slate-800 p-1 rounded">
@@ -189,7 +186,7 @@ export default function TreeTraversalLab() {
 
           <div className="mb-4">
             <div className="text-xs text-slate-400 mb-1">Result Array:</div>
-            <div className="h-8 bg-slate-950 border border-slate-800 rounded flex items-center px-2 font-mono text-cyan-400 tracking-widest text-sm">
+            <div className="h-8 bg-slate-950 border border-slate-800 rounded flex items-center px-2 font-mono text-[var(--sb-accent-ink)] tracking-widest text-sm">
               [
               {safeStepData.visited
                 .map((id) => {
@@ -205,19 +202,19 @@ export default function TreeTraversalLab() {
           <div className="flex gap-2">
             <button
               onClick={prevStep}
-              className="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded text-sm text-white"
+              className="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded text-sm text-[var(--sb-ink)]"
             >
               Prev
             </button>
             <button
               onClick={() => setIsPlaying(!isPlaying)}
-              className={`flex-1 py-1 rounded text-sm font-bold ${isPlaying ? 'bg-rose-600' : 'bg-cyan-600'} text-white`}
+              className={`flex-1 py-1 rounded text-sm font-bold ${isPlaying ? 'bg-red-600 text-white' : 'sb-btn-primary'}`}
             >
               {isPlaying ? 'Pause' : 'Play'}
             </button>
             <button
               onClick={nextStep}
-              className="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded text-sm text-white"
+              className="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded text-sm text-[var(--sb-ink)]"
             >
               Next
             </button>

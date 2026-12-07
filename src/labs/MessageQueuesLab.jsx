@@ -136,7 +136,7 @@ export default function MessageQueuesLab() {
         data: {
           label: 'Client / Producer A',
           subLabel: 'Status: Publishing',
-          color: '#0ff',
+          color: '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 120 },
@@ -147,7 +147,7 @@ export default function MessageQueuesLab() {
         data: {
           label: 'Client / Producer B',
           subLabel: 'Status: Idle',
-          color: '#0ff',
+          color: '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 320 },
@@ -170,7 +170,7 @@ export default function MessageQueuesLab() {
         data: {
           label: 'Dead Letter (DLQ)',
           subLabel: `Failed: ${dlq.length} records`,
-          color: '#ff0055',
+          color: '#ef4444',
           isInteractive: true,
         },
         position: { x: 305, y: 380 },
@@ -224,14 +224,14 @@ export default function MessageQueuesLab() {
         source: 'prod_a',
         target: 'queue_buffer',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-prodb-queue',
         source: 'prod_b',
         target: 'queue_buffer',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-queue-worker1',
@@ -245,7 +245,7 @@ export default function MessageQueuesLab() {
         source: 'queue_buffer',
         target: 'dlq_buffer',
         type: 'packetEdge',
-        data: { color: '#ff0055', packets: [] },
+        data: { color: '#ef4444', packets: [] },
       },
     ];
 
@@ -291,7 +291,7 @@ export default function MessageQueuesLab() {
       // Animate packet producer -> Queue
       pushPacket(
         `e-${producerId === 'prod_a' ? 'proda' : 'prodb'}-queue`,
-        '#0ff',
+        '#0ea5e9',
         false,
         () => {
           setQueue((prev) => [...prev, newJob]);
@@ -400,7 +400,7 @@ export default function MessageQueuesLab() {
               // Animate to DLQ database
               pushPacket(
                 'e-queue-dlq',
-                '#ff0055',
+                '#ef4444',
                 false,
                 () => {
                   setDlq((prev) => [...prev, nextJob]);
@@ -465,7 +465,7 @@ export default function MessageQueuesLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -477,14 +477,14 @@ export default function MessageQueuesLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* DLQ Alert Banner */}
         {dlq.length > 0 && (
-          <div className="absolute top-4 left-4 bg-rose-500/10 border border-rose-500/30 text-rose-400 font-mono text-[10px] p-3 rounded flex items-center gap-2 z-10 shadow-[0_0_15px_rgba(239,68,68,0.15)]">
+          <div className="absolute top-4 left-4 bg-rose-500/10 border border-rose-500/30 text-rose-400 font-mono text-[10px] p-3 rounded flex items-center gap-2 z-10">
             <AlertTriangle size={16} className="text-rose-500 animate-bounce shrink-0" />
             <div>
               <span className="font-bold">DLQ Alerts:</span> {dlq.length} failed jobs detected!
@@ -495,11 +495,11 @@ export default function MessageQueuesLab() {
       </div>
 
       {/* 2. Educational & Controls Sidebar */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Mail className="text-emerald-400" size={24} /> Message Queues
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-semibold mb-4">
           CONCEPT: ASYNCHRONOUS DECOUPLING
         </p>
 
@@ -552,7 +552,7 @@ export default function MessageQueuesLab() {
                 drains them safely.
                 <button
                   onClick={triggerTrafficSpike}
-                  className="mt-2 text-cyan-400 hover:text-cyan-300 block font-bold hover:underline cursor-pointer"
+                  className="mt-2 text-[var(--sb-accent-ink)] hover:text-[var(--sb-accent-ink)] block font-bold hover:underline cursor-pointer"
                 >
                   🔥 Trigger Traffic Spike (Try Me!)
                 </button>
@@ -577,7 +577,7 @@ export default function MessageQueuesLab() {
           {/* Publisher Card */}
           <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-3.5">
             <div className="flex items-center justify-between">
-              <span className="text-cyan-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
+              <span className="text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
                 <Layers size={14} /> Task Producers
               </span>
               <span className="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-mono">
@@ -588,14 +588,14 @@ export default function MessageQueuesLab() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => publishJob('prod_a')}
-                className="bg-slate-800 hover:bg-slate-700 text-white font-mono text-[10px] py-2 rounded transition-all cursor-pointer"
+                className="bg-slate-800 hover:bg-slate-700 text-[var(--sb-ink)] font-mono text-[10px] py-2 rounded transition-all cursor-pointer"
               >
                 Publish Job (A)
               </button>
 
               <button
                 onClick={() => publishJob('prod_b')}
-                className="bg-slate-800 hover:bg-slate-700 text-white font-mono text-[10px] py-2 rounded transition-all cursor-pointer"
+                className="bg-slate-800 hover:bg-slate-700 text-[var(--sb-ink)] font-mono text-[10px] py-2 rounded transition-all cursor-pointer"
               >
                 Publish Job (B)
               </button>
@@ -627,7 +627,7 @@ export default function MessageQueuesLab() {
                     step="1"
                     value={publishRate}
                     onChange={(e) => setPublishRate(parseInt(e.target.value, 10))}
-                    className="w-full h-1 bg-slate-800 rounded accent-cyan-400 appearance-none cursor-pointer"
+                    className="w-full h-1 bg-slate-800 rounded accent-blue-500 appearance-none cursor-pointer"
                   />
                 </div>
               )}
@@ -763,7 +763,7 @@ export default function MessageQueuesLab() {
           <div className="flex gap-2">
             <button
               onClick={handleResetSimulation}
-              className="flex-1 py-1.5 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
+              className="flex-1 py-1.5 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
             >
               Reset Queue
             </button>

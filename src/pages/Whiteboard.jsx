@@ -25,7 +25,6 @@ import {
   Save,
   RotateCcw,
   BookOpen,
-  Sparkles,
   HelpCircle,
   Sliders,
   Zap,
@@ -56,21 +55,19 @@ import {
 const NoteNode = ({ data }) => {
   return (
     <div
-      className="group hover:scale-105"
       style={{
-        background: 'linear-gradient(145deg, rgba(15,23,42,0.6) 0%, rgba(2,6,23,0.8) 100%)',
-        backdropFilter: 'blur(8px)',
-        color: data.color || '#94a3b8',
-        border: `1px dashed ${data.color || '#475569'}`,
-        borderRadius: '12px',
-        padding: '12px',
+        background: 'var(--sb-node-bg)',
+        color: 'var(--sb-ink)',
+        border: '1px dashed var(--sb-border-strong)',
+        borderRadius: '10px',
+        padding: '11px 12px',
         fontSize: '11px',
-        fontFamily: 'monospace',
-        width: 140,
+        fontFamily: 'var(--font-sans)',
+        width: 144,
         textAlign: 'center',
-        boxShadow: `0 4px 20px ${data.color ? data.color + '20' : 'rgba(148, 163, 184, 0.1)'}, inset 0 1px 1px rgba(255,255,255,0.05)`,
+        boxShadow: 'var(--sb-card-shadow)',
         position: 'relative',
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+        transition: 'border-color 0.2s ease',
       }}
     >
       <Handle
@@ -117,7 +114,7 @@ const templates = {
       {
         id: 'client-1',
         type: 'client',
-        data: { label: 'Client App', color: '#0ff', isInteractive: true },
+        data: { label: 'Client App', color: '#0ea5e9', isInteractive: true },
         position: { x: 80, y: 220 },
       },
       {
@@ -154,7 +151,7 @@ const templates = {
         type: 'packetEdge',
         style: { stroke: '#06b6d4', strokeWidth: 2 },
         markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#06b6d4' },
-        data: { isAnimated: true, color: '#0ff', packets: [] },
+        data: { isAnimated: true, color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-s-d',
@@ -172,7 +169,7 @@ const templates = {
       {
         id: 'client-1',
         type: 'client',
-        data: { label: 'Browser Client', color: '#0ff', isInteractive: true },
+        data: { label: 'Browser Client', color: '#0ea5e9', isInteractive: true },
         position: { x: 40, y: 220 },
       },
       {
@@ -239,9 +236,9 @@ const templates = {
         source: 'client-1',
         target: 'lb-1',
         type: 'packetEdge',
-        style: { stroke: '#0ff', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ff' },
-        data: { isAnimated: true, color: '#0ff', packets: [] },
+        style: { stroke: '#0ea5e9', strokeWidth: 2 },
+        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ea5e9' },
+        data: { isAnimated: true, color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-lb-s1',
@@ -295,7 +292,7 @@ const templates = {
       {
         id: 'c-1',
         type: 'client',
-        data: { label: 'Mobile Client', color: '#0ff', isInteractive: true },
+        data: { label: 'Mobile Client', color: '#0ea5e9', isInteractive: true },
         position: { x: 40, y: 220 },
       },
       {
@@ -370,9 +367,9 @@ const templates = {
         source: 'c-1',
         target: 'gw-1',
         type: 'packetEdge',
-        style: { stroke: '#0ff', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ff' },
-        data: { isAnimated: true, color: '#0ff', packets: [] },
+        style: { stroke: '#0ea5e9', strokeWidth: 2 },
+        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ea5e9' },
+        data: { isAnimated: true, color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-gw-s1',
@@ -426,7 +423,7 @@ const templates = {
       {
         id: 'c-1',
         type: 'client',
-        data: { label: 'User Chat Interface', color: '#0ff', isInteractive: true },
+        data: { label: 'User Chat Interface', color: '#0ea5e9', isInteractive: true },
         position: { x: 40, y: 220 },
       },
       {
@@ -475,9 +472,9 @@ const templates = {
         source: 'c-1',
         target: 'srv-1',
         type: 'packetEdge',
-        style: { stroke: '#0ff', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ff' },
-        data: { isAnimated: true, color: '#0ff', packets: [] },
+        style: { stroke: '#0ea5e9', strokeWidth: 2 },
+        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ea5e9' },
+        data: { isAnimated: true, color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-orch-vec',
@@ -1048,7 +1045,7 @@ export default function Whiteboard() {
         id: packetIdCounter.current++,
         edgeId: edge.id,
         progress: 0,
-        color: edge.data?.color || edge.style?.stroke || '#0ff',
+        color: edge.data?.color || edge.style?.stroke || '#0ea5e9',
         label: edge.data?.label || '',
       });
     });
@@ -1148,27 +1145,27 @@ export default function Whiteboard() {
   }, []);
 
   return (
-    <div className="h-full w-full bg-gradient-to-br from-[#020617] to-[#0f172a] text-slate-300 flex flex-col md:flex-row overflow-hidden relative select-none">
+    <div className="h-full w-full sb-canvas text-[var(--sb-ink)] flex flex-col md:flex-row overflow-hidden relative select-none">
       {/* Toast Notification popup */}
       {toastMessage && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/80 border border-cyan-500/40 shadow-[0_0_25px_rgba(6,182,212,0.3)] text-cyan-400 font-mono text-xs font-bold px-5 py-3 rounded-2xl backdrop-blur-xl flex items-center gap-3 transition-all duration-300 animate-in fade-in slide-in-from-bottom-5">
-          <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/80 border border-[var(--sb-border)] text-[var(--sb-ink)] font-mono text-xs font-bold px-5 py-3 rounded-2xl backdrop-blur-xl flex items-center gap-3 transition-all duration-300 animate-in fade-in slide-in-from-bottom-5">
+          <Layers className="w-4 h-4 text-[var(--sb-accent-ink)]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* 1. COMPONENT TOOLBOX (LEFT SIDEBAR) */}
       <aside
-        className={`${mobileTab === 'toolbox' ? 'flex flex-1 h-full' : 'hidden'} ${showLeftSidebar ? 'md:flex md:w-64' : 'md:hidden'} border-b md:border-b-0 md:border-r border-slate-800/50 bg-slate-900/40 backdrop-blur-xl flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 shadow-[4px_0_24px_rgba(0,0,0,0.4)]`}
+        className={`${mobileTab === 'toolbox' ? 'flex flex-1 h-full' : 'hidden'} ${showLeftSidebar ? 'md:flex md:w-64' : 'md:hidden'} border-b md:border-b-0 md:border-r border-[var(--sb-border)] bg-[var(--sb-panel)] flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 `}
       >
         <div className="p-4 border-b border-slate-800/50 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
-            <h2 className="font-bold text-sm text-white tracking-widest uppercase font-mono">
+            <Layers className="w-4 h-4 text-[var(--sb-accent-ink)]" />
+            <h2 className="font-bold text-sm text-[var(--sb-ink)] tracking-widest uppercase font-mono">
               Toolbox
             </h2>
           </div>
-          <span className="text-[10px] bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 px-2 py-0.5 rounded font-mono">
+          <span className="text-[10px] bg-[var(--sb-surface-subtle)] text-[var(--sb-ink)] border border-[var(--sb-border)] px-2 py-0.5 rounded font-mono">
             DRAG & CLICK
           </span>
         </div>
@@ -1198,9 +1195,9 @@ export default function Whiteboard() {
                     height: 350,
                   })
                 }
-                className="w-full flex items-center justify-start gap-3 px-4 py-2.5 bg-black/30 border border-cyan-500/10 hover:border-cyan-500/40 hover:bg-cyan-500/5 rounded-lg transition-all text-xs cursor-pointer group shadow-[0_0_10px_rgba(56,189,248,0.1)]"
+                className="w-full flex items-center justify-start gap-3 px-4 py-2.5 bg-[var(--sb-surface)] border border-[var(--sb-border)] hover:border-[var(--sb-border)] hover:bg-[var(--sb-surface-elevated)] rounded-lg transition-all text-xs cursor-pointer group"
               >
-                <Box className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
+                <Box className="w-5 h-5 text-[var(--sb-ink)] group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Group / Boundary Box</span>
               </button>
             </div>
@@ -1214,12 +1211,12 @@ export default function Whiteboard() {
               <button
                 draggable
                 onDragStart={(e) =>
-                  onDragStart(e, 'client', { label: 'Browser App', color: '#00ffff' })
+                  onDragStart(e, 'client', { label: 'Browser App', color: '#0ea5e9' })
                 }
-                onClick={() => addComponent('client', { label: 'Browser App', color: '#00ffff' })}
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-cyan-500/10 hover:border-cyan-500/40 hover:bg-cyan-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                onClick={() => addComponent('client', { label: 'Browser App', color: '#0ea5e9' })}
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-[var(--sb-border)] hover:border-[var(--sb-border)] hover:bg-[var(--sb-surface-elevated)] rounded-lg transition-all text-xs cursor-pointer group"
               >
-                <MonitorSmartphone className="w-5 h-5 text-cyan-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <MonitorSmartphone className="w-5 h-5 text-[var(--sb-ink)] mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Client</span>
               </button>
               <button
@@ -1238,7 +1235,7 @@ export default function Whiteboard() {
                     color: '#10b981',
                   })
                 }
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Network className="w-5 h-5 text-emerald-400 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Balancer</span>
@@ -1261,7 +1258,7 @@ export default function Whiteboard() {
                     size: 90,
                   })
                 }
-                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-black/30 border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-[var(--sb-surface)] border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <ArrowRightLeft className="w-5 h-5 text-emerald-400 group-hover:rotate-180 transition-transform duration-500" />
                 <span className="font-mono text-[10px]">API Gateway / Proxy</span>
@@ -1272,7 +1269,7 @@ export default function Whiteboard() {
                   onDragStart(e, 'proxy', {
                     label: 'Cloud CDN',
                     subLabel: 'Edge Cache',
-                    color: '#00ffff',
+                    color: '#0ea5e9',
                     size: 90,
                   })
                 }
@@ -1280,24 +1277,24 @@ export default function Whiteboard() {
                   addComponent('proxy', {
                     label: 'Cloud CDN',
                     subLabel: 'Edge Cache',
-                    color: '#00ffff',
+                    color: '#0ea5e9',
                     size: 90,
                   })
                 }
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-cyan-500/10 hover:border-cyan-500/40 hover:bg-cyan-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-[var(--sb-border)] hover:border-[var(--sb-border)] hover:bg-[var(--sb-surface-elevated)] rounded-lg transition-all text-xs cursor-pointer group"
               >
-                <Cloud className="w-5 h-5 text-cyan-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <Cloud className="w-5 h-5 text-[var(--sb-ink)] mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Cloud CDN</span>
               </button>
               <button
                 draggable
                 onDragStart={(e) =>
-                  onDragStart(e, 'security', { label: 'WAF / Auth Gate', color: '#ff0055' })
+                  onDragStart(e, 'security', { label: 'WAF / Auth Gate', color: '#ef4444' })
                 }
                 onClick={() =>
-                  addComponent('security', { label: 'WAF / Auth Gate', color: '#ff0055' })
+                  addComponent('security', { label: 'WAF / Auth Gate', color: '#ef4444' })
                 }
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-red-500/10 hover:border-red-500/40 hover:bg-red-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-red-500/10 hover:border-red-500/40 hover:bg-red-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <ShieldCheck className="w-5 h-5 text-red-500 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Security Node</span>
@@ -1318,7 +1315,7 @@ export default function Whiteboard() {
                     color: '#3b82f6',
                   })
                 }
-                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-black/30 border border-blue-500/10 hover:border-blue-500/40 hover:bg-blue-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-[var(--sb-surface)] border border-blue-500/10 hover:border-blue-500/40 hover:bg-blue-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Globe className="w-5 h-5 text-blue-400 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">DNS Resolver</span>
@@ -1353,7 +1350,7 @@ export default function Whiteboard() {
                     showSpecs: false,
                   })
                 }
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-blue-500/10 hover:border-blue-500/40 hover:bg-blue-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-blue-500/10 hover:border-blue-500/40 hover:bg-blue-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Server className="w-5 h-5 text-blue-400 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Web Server</span>
@@ -1376,7 +1373,7 @@ export default function Whiteboard() {
                     color: '#8b5cf6',
                   })
                 }
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Blocks className="w-5 h-5 text-purple-400 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Microservice</span>
@@ -1399,7 +1396,7 @@ export default function Whiteboard() {
                     color: '#8b5cf6',
                   })
                 }
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Settings className="w-5 h-5 text-purple-400 mb-1.5 group-hover:rotate-180 duration-700 transition-transform" />
                 <span className="font-mono text-[10px]">Worker Node</span>
@@ -1424,7 +1421,7 @@ export default function Whiteboard() {
                     color: '#a855f7',
                   })
                 }
-                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-[var(--sb-surface)] border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <CreditCard className="w-5 h-5 text-purple-400 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Third-Party API</span>
@@ -1453,7 +1450,7 @@ export default function Whiteboard() {
                     color: '#eab308',
                   })
                 }
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Database className="w-5 h-5 text-yellow-400 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Database</span>
@@ -1474,7 +1471,7 @@ export default function Whiteboard() {
                     color: '#ec4899',
                   })
                 }
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-pink-500/10 hover:border-pink-500/40 hover:bg-pink-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-pink-500/10 hover:border-pink-500/40 hover:bg-pink-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Database className="w-5 h-5 text-pink-400 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Cache</span>
@@ -1495,7 +1492,7 @@ export default function Whiteboard() {
                     color: '#10b981',
                   })
                 }
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Mail className="w-5 h-5 text-emerald-400 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Message Queue</span>
@@ -1516,7 +1513,7 @@ export default function Whiteboard() {
                     color: '#eab308',
                   })
                 }
-                className="flex flex-col items-center justify-center p-3 bg-black/30 border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-xs cursor-pointer group"
+                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-xs cursor-pointer group"
               >
                 <Cloud className="w-5 h-5 text-yellow-500 mb-1.5 group-hover:scale-110 transition-transform" />
                 <span className="font-mono text-[10px]">Object Store</span>
@@ -1545,7 +1542,7 @@ export default function Whiteboard() {
                     color: '#eab308',
                   })
                 }
-                className="flex flex-col items-center justify-center p-3.5 bg-black/30 border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-[10px] cursor-pointer group text-center"
+                className="flex flex-col items-center justify-center p-3.5 bg-[var(--sb-surface)] border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-[10px] cursor-pointer group text-center"
               >
                 <Database className="w-5 h-5 text-yellow-400 mb-1.5" />
                 <span className="font-mono leading-none">Leader DB</span>
@@ -1568,7 +1565,7 @@ export default function Whiteboard() {
                     lag: 0,
                   })
                 }
-                className="flex flex-col items-center justify-center p-3.5 bg-black/30 border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-[10px] cursor-pointer group text-center"
+                className="flex flex-col items-center justify-center p-3.5 bg-[var(--sb-surface)] border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-[10px] cursor-pointer group text-center"
               >
                 <Database className="w-5 h-5 text-purple-400 mb-1.5" />
                 <span className="font-mono leading-none">Replica DB</span>
@@ -1589,7 +1586,7 @@ export default function Whiteboard() {
                     color: '#94a3b8',
                   })
                 }
-                className="col-span-2 flex items-center justify-center gap-2 p-2 bg-black/30 border border-dashed border-slate-700 hover:border-slate-500 hover:bg-white/5 rounded-lg transition-all text-xs cursor-pointer"
+                className="col-span-2 flex items-center justify-center gap-2 p-2 bg-[var(--sb-surface)] border border-dashed border-slate-700 hover:border-slate-500 hover:bg-white/5 rounded-lg transition-all text-xs cursor-pointer"
               >
                 <span className="font-mono text-[11px] text-slate-400">Add Text Annotation</span>
               </button>
@@ -1598,10 +1595,10 @@ export default function Whiteboard() {
         </div>
 
         {/* Board actions */}
-        <div className="p-4 mt-auto border-t border-cyan-500/10 space-y-2">
+        <div className="p-4 mt-auto border-t border-[var(--sb-border)] space-y-2">
           <button
             onClick={clearBoard}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-mono font-bold border border-red-500/20 text-red-500 bg-red-950/20 hover:bg-red-500 hover:text-black rounded transition-all cursor-pointer shadow-[0_0_10px_rgba(239,68,68,0.05)] hover:shadow-[0_0_15px_rgba(239,68,68,0.2)]"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-mono font-bold border border-red-500/20 text-red-500 bg-red-950/20 hover:bg-red-500 hover:text-black rounded transition-all cursor-pointer hover:"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Clear Canvas
@@ -1614,12 +1611,12 @@ export default function Whiteboard() {
         className={`${mobileTab === 'canvas' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:flex-1 relative h-full w-full overflow-hidden flex-col`}
       >
         {/* Top Control Bar */}
-        <header className="h-14 bg-slate-900/40 backdrop-blur-xl border-b border-slate-800/50 flex items-center justify-between px-3 md:px-6 z-10 shrink-0 shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
+        <header className="h-14 bg-slate-900/40 backdrop-blur-xl border-b border-slate-800/50 flex items-center justify-between px-3 md:px-6 z-10 shrink-0 ">
           <div className="flex items-center gap-2 md:gap-4">
             <div className="hidden md:flex items-center gap-2">
               <button
                 onClick={() => setShowLeftSidebar(!showLeftSidebar)}
-                className="text-slate-400 hover:text-cyan-400 transition-colors p-1.5 rounded hover:bg-slate-800/50"
+                className="text-slate-400 hover:text-[var(--sb-ink)] transition-colors p-1.5 rounded hover:bg-slate-800/50"
                 title="Toggle Toolbox"
               >
                 {showLeftSidebar ? (
@@ -1628,13 +1625,13 @@ export default function Whiteboard() {
                   <PanelLeft className="w-4 h-4" />
                 )}
               </button>
-              <h1 className="text-white font-black text-sm tracking-wider uppercase font-mono flex items-center gap-1.5 ml-1">
-                <SlidersHorizontal className="w-4 h-4 text-cyan-400" />
-                SYSTEM DESIGN WHITEBOARD
+              <h1 className="text-[var(--sb-ink)] font-semibold text-xs tracking-tight whitespace-nowrap flex items-center gap-1.5 ml-1">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />
+                <span>Whiteboard</span>
               </h1>
               <button
                 onClick={() => setShowRightSidebar(!showRightSidebar)}
-                className="text-slate-400 hover:text-cyan-400 transition-colors p-1.5 rounded hover:bg-slate-800/50"
+                className="text-slate-400 hover:text-[var(--sb-ink)] transition-colors p-1.5 rounded hover:bg-slate-800/50"
                 title="Toggle Inspector"
               >
                 {showRightSidebar ? (
@@ -1646,12 +1643,12 @@ export default function Whiteboard() {
             </div>
 
             {/* Template Selector dropdown */}
-            <div className="flex items-center gap-2 bg-black/40 border border-slate-800 rounded-lg px-2 py-1 ml-0 md:ml-4 text-xs font-mono">
+            <div className="flex items-center gap-2 bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg px-2 py-1 ml-0 md:ml-4 text-xs font-mono">
               <span className="text-slate-500 hidden sm:inline">Template:</span>
               <select
                 value={activeTemplate}
                 onChange={(e) => applyTemplate(e.target.value)}
-                className="bg-transparent text-cyan-400 focus:outline-none cursor-pointer pr-1 font-bold font-mono max-w-[100px] sm:max-w-none"
+                className="bg-transparent text-[var(--sb-ink)] focus:outline-none cursor-pointer pr-1 font-bold font-mono max-w-[100px] sm:max-w-none"
               >
                 <option value="blank">Blank Slate</option>
                 <option value="basic">Three-Tier Architecture</option>
@@ -1670,7 +1667,7 @@ export default function Whiteboard() {
                 onClick={handleUndo}
                 disabled={history.length === 0}
                 title="Undo (Ctrl+Z)"
-                className="p-1.5 rounded bg-black/40 border border-slate-800 hover:border-cyan-500/30 text-slate-400 hover:text-cyan-400 disabled:opacity-20 disabled:hover:text-slate-400 disabled:hover:border-slate-800 cursor-pointer transition-all"
+                className="p-1.5 rounded bg-[var(--sb-surface-subtle)] border border-slate-800 hover:border-[var(--sb-border)] text-slate-400 hover:text-[var(--sb-ink)] disabled:opacity-20 disabled:hover:text-slate-400 disabled:hover:border-slate-800 cursor-pointer transition-all"
               >
                 <Undo className="w-3.5 h-3.5" />
               </button>
@@ -1678,7 +1675,7 @@ export default function Whiteboard() {
                 onClick={handleRedo}
                 disabled={redoStack.length === 0}
                 title="Redo (Ctrl+Y)"
-                className="p-1.5 rounded bg-black/40 border border-slate-800 hover:border-cyan-500/30 text-slate-400 hover:text-cyan-400 disabled:opacity-20 disabled:hover:text-slate-400 disabled:hover:border-slate-800 cursor-pointer transition-all"
+                className="p-1.5 rounded bg-[var(--sb-surface-subtle)] border border-slate-800 hover:border-[var(--sb-border)] text-slate-400 hover:text-[var(--sb-ink)] disabled:opacity-20 disabled:hover:text-slate-400 disabled:hover:border-slate-800 cursor-pointer transition-all"
               >
                 <Redo className="w-3.5 h-3.5" />
               </button>
@@ -1689,13 +1686,13 @@ export default function Whiteboard() {
             <button
               onClick={triggerSimulationFlow}
               disabled={edges.length === 0}
-              className={`flex items-center gap-2 px-3 md:px-4 py-1.5 text-xs font-mono font-bold rounded transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                 isSimulating
-                  ? 'bg-amber-400 text-black shadow-[0_0_15px_rgba(251,191,36,0.5)]'
-                  : 'bg-cyan-500 text-black hover:bg-cyan-400 disabled:opacity-30 disabled:cursor-not-allowed shadow-[0_0_10px_rgba(6,182,212,0.3)] hover:shadow-[0_0_20px_rgba(6,182,212,0.5)]'
+                  ? 'bg-amber-500 text-black'
+                  : 'sb-btn-primary'
               }`}
             >
-              <Zap className={`w-3.5 h-3.5 shrink-0 ${isSimulating ? 'animate-bounce' : ''}`} />
+              <Zap className={`w-3.5 h-3.5 shrink-0 ${isSimulating ? '' : ''}`} />
               <span className="hidden sm:inline">
                 {isSimulating ? 'SIMULATING...' : 'SIMULATE REQUESTS'}
               </span>
@@ -1731,17 +1728,17 @@ export default function Whiteboard() {
             fitViewOptions={{ padding: 0.15 }}
             className="whiteboard-flow"
           >
-            <Background color="#38bdf8" gap={30} size={1.5} style={{ opacity: 0.1 }} />
-            <Controls className="!bg-slate-900/60 !backdrop-blur-md !border-slate-800/50 !shadow-[0_4px_20px_rgba(0,0,0,0.5)] [&>button]:!bg-transparent [&>button]:!border-slate-800/50 [&>button]:!text-slate-400 [&>button]:hover:!bg-slate-800/50 [&>button]:hover:!text-cyan-400 [&>svg]:!fill-current transition-all" />
+            <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
+            <Controls />
 
             {/* Help/Instruction Panel Layer inside Canvas */}
             {nodes.length === 0 && (
               <Panel
                 position="top-center"
-                className="bg-black/60 backdrop-blur-md border border-dashed border-cyan-500/20 rounded-xl p-5 max-w-sm text-center select-none shadow-[0_10px_30px_rgba(0,0,0,0.5)] mt-12 pointer-events-none"
+                className="bg-[var(--sb-surface)]/95 backdrop-blur-md border border-dashed border-[var(--sb-border)] rounded-xl p-5 max-w-sm text-center select-none shadow-[0_10px_30px_rgba(0,0,0,0.5)] mt-12 pointer-events-none"
               >
-                <Info className="w-6 h-6 text-cyan-400 mx-auto mb-2 animate-bounce" />
-                <h4 className="text-white text-xs font-black uppercase tracking-widest mb-1.5 font-mono">
+                <Info className="w-6 h-6 text-[var(--sb-ink)] mx-auto mb-2 " />
+                <h4 className="text-[var(--sb-ink)] text-xs font-semibold uppercase tracking-widest mb-1.5 font-mono">
                   Empty Canvas
                 </h4>
                 <p className="text-slate-400 text-[11px] leading-relaxed">
@@ -1757,12 +1754,12 @@ export default function Whiteboard() {
 
       {/* 3. INSPECTOR Drawer & Control Panel (RIGHT SIDEBAR) */}
       <aside
-        className={`${mobileTab === 'inspector' ? 'flex flex-1 h-full' : 'hidden'} ${showRightSidebar ? 'md:flex md:w-80' : 'md:hidden'} border-t md:border-t-0 md:border-l border-slate-800/50 bg-slate-900/40 backdrop-blur-xl flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 shadow-[-4px_0_24px_rgba(0,0,0,0.4)]`}
+        className={`${mobileTab === 'inspector' ? 'flex flex-1 h-full' : 'hidden'} ${showRightSidebar ? 'md:flex md:w-80' : 'md:hidden'} border-t md:border-t-0 md:border-l border-[var(--sb-border)] bg-[var(--sb-panel)] flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 `}
       >
         {/* Title bar */}
         <div className="p-4 border-b border-slate-800/50 flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-cyan-400" />
-          <h2 className="font-bold text-sm text-white tracking-widest uppercase font-mono">
+          <Sliders className="w-4 h-4 text-[var(--sb-ink)]" />
+          <h2 className="font-bold text-sm text-[var(--sb-ink)] tracking-widest uppercase font-mono">
             Inspector
           </h2>
         </div>
@@ -1771,9 +1768,9 @@ export default function Whiteboard() {
         <div className="p-5 flex-1 flex flex-col gap-6">
           {nodes.filter((n) => n.selected).length > 1 ? (
             <div className="space-y-6 flex-1 flex flex-col justify-center">
-              <div className="text-center p-4 bg-black/30 border border-dashed border-cyan-500/30 rounded-xl relative">
-                <Layers className="w-8 h-8 text-cyan-500 mx-auto mb-3 animate-pulse" />
-                <h4 className="text-white text-[11px] font-black uppercase tracking-widest mb-1 font-mono">
+              <div className="text-center p-4 bg-[var(--sb-surface)] border border-dashed border-[var(--sb-border)] rounded-xl relative">
+                <Layers className="w-8 h-8 text-[var(--sb-ink-secondary)] mx-auto mb-3 " />
+                <h4 className="text-[var(--sb-ink)] text-[11px] font-semibold uppercase tracking-widest mb-1 font-mono">
                   Multiple Nodes Selected
                 </h4>
                 <p className="text-slate-400 text-[10px] leading-relaxed max-w-[200px] mx-auto mb-4">
@@ -1795,7 +1792,7 @@ export default function Whiteboard() {
                       setSelectedNode(null);
                       setActiveTemplate('custom');
                     }}
-                    className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-bold bg-red-600/10 hover:bg-red-600 border border-red-500/20 text-red-500 hover:text-black rounded transition-all cursor-pointer shadow-[0_0_10px_rgba(239,68,68,0.05)] hover:shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+                    className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-bold bg-red-600/10 hover:bg-red-600 border border-red-500/20 text-red-500 hover:text-black rounded transition-all cursor-pointer hover:"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     DELETE {nodes.filter((n) => n.selected).length} COMPONENTS
@@ -1806,12 +1803,12 @@ export default function Whiteboard() {
           ) : selectedNode ? (
             <div className="space-y-6">
               {/* Header Details */}
-              <div className="flex items-center gap-3 bg-black/40 border border-slate-800 p-3.5 rounded-lg">
-                <div className="w-9 h-9 rounded bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+              <div className="flex items-center gap-3 bg-[var(--sb-surface-subtle)] border border-slate-800 p-3.5 rounded-lg">
+                <div className="w-9 h-9 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] flex items-center justify-center text-[var(--sb-ink)]">
                   <Server className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[9px] text-cyan-500 font-mono font-bold uppercase tracking-widest">
+                  <span className="text-[9px] text-[var(--sb-ink-secondary)] font-mono font-bold uppercase tracking-widest">
                     NODE: {selectedNode.type.toUpperCase()}
                   </span>
                   <div className="text-[10px] text-slate-500 font-mono truncate max-w-[150px]">
@@ -1830,7 +1827,7 @@ export default function Whiteboard() {
                   value={selectedNode.data.label || ''}
                   onChange={(e) => updateNodeData(selectedNode.id, { label: e.target.value })}
                   placeholder="e.g. Orders Service"
-                  className="w-full bg-black/40 border border-slate-800 focus:border-cyan-500 focus:outline-none px-3 py-2 text-sm text-white rounded-lg font-mono"
+                  className="w-full bg-[var(--sb-surface-subtle)] border border-slate-800 focus:border-[var(--sb-accent)] focus:outline-none px-3 py-2 text-sm text-[var(--sb-ink)] rounded-lg font-mono"
                 />
               </div>
 
@@ -1844,24 +1841,24 @@ export default function Whiteboard() {
                   value={selectedNode.data.subLabel || ''}
                   onChange={(e) => updateNodeData(selectedNode.id, { subLabel: e.target.value })}
                   placeholder="e.g. v1.2.0, PostgreSQL"
-                  className="w-full bg-black/40 border border-slate-800 focus:border-cyan-500 focus:outline-none px-3 py-2 text-sm text-white rounded-lg font-mono"
+                  className="w-full bg-[var(--sb-surface-subtle)] border border-slate-800 focus:border-[var(--sb-accent)] focus:outline-none px-3 py-2 text-sm text-[var(--sb-ink)] rounded-lg font-mono"
                 />
               </div>
 
               {/* Node Custom Color Theme */}
               <div className="space-y-2.5">
                 <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest font-mono block">
-                  Neon Theme Color
+                  Accent Color
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { hex: '#00ffff', name: 'Cyan' },
+                    { hex: '#0ea5e9', name: 'Sky' },
                     { hex: '#10b981', name: 'Emerald' },
                     { hex: '#3b82f6', name: 'Blue' },
                     { hex: '#a855f7', name: 'Purple' },
                     { hex: '#ec4899', name: 'Pink' },
                     { hex: '#eab308', name: 'Yellow' },
-                    { hex: '#ff0055', name: 'Crimson' },
+                    { hex: '#ef4444', name: 'Crimson' },
                     { hex: '#94a3b8', name: 'Slate' },
                   ].map((colorObj) => (
                     <button
@@ -1874,7 +1871,7 @@ export default function Whiteboard() {
                       }}
                       className={`px-2 py-1 border text-[9px] font-mono font-bold uppercase rounded cursor-pointer transition-all ${
                         selectedNode.data.color === colorObj.hex
-                          ? 'ring-2 ring-white/40 shadow-[0_0_10px_rgba(255,255,255,0.1)] font-black'
+                          ? 'ring-2 ring-white/40 font-semibold'
                           : 'opacity-60'
                       }`}
                     >
@@ -1894,7 +1891,7 @@ export default function Whiteboard() {
                     <div className="space-y-2">
                       <div className="flex justify-between items-center text-[10px] font-mono uppercase font-bold text-slate-400">
                         <span>Simulated Server Load</span>
-                        <span className="text-cyan-400">
+                        <span className="text-[var(--sb-ink)]">
                           {Math.floor(selectedNode.data.load || 0)} / {selectedNode.data.maxLoad}
                         </span>
                       </div>
@@ -1907,7 +1904,7 @@ export default function Whiteboard() {
                         onChange={(e) =>
                           updateNodeData(selectedNode.id, { load: Number(e.target.value) })
                         }
-                        className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-black rounded"
+                        className="w-full accent-blue-500 cursor-pointer h-1.5 bg-black rounded"
                       />
                     </div>
                   )}
@@ -1925,7 +1922,7 @@ export default function Whiteboard() {
                         onChange={(e) =>
                           updateNodeData(selectedNode.id, { showSpecs: e.target.checked })
                         }
-                        className="accent-cyan-400 w-4 h-4 cursor-pointer"
+                        className="accent-blue-500 w-4 h-4 cursor-pointer"
                       />
                     </div>
                   )}
@@ -1964,8 +1961,8 @@ export default function Whiteboard() {
                     }
                     className={`w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-bold rounded border transition-all cursor-pointer ${
                       selectedNode.data.isCrashed
-                        ? 'border-emerald-500/20 text-emerald-400 bg-emerald-950/20 hover:bg-emerald-500 hover:text-black shadow-[0_0_10px_rgba(16,185,129,0.1)]'
-                        : 'border-red-500/20 text-red-400 bg-red-950/20 hover:bg-red-500 hover:text-black shadow-[0_0_10px_rgba(239,68,68,0.1)]'
+                        ? 'border-emerald-500/20 text-emerald-400 bg-emerald-950/20 hover:bg-emerald-500 hover:text-black'
+                        : 'border-red-500/20 text-red-400 bg-red-950/20 hover:bg-red-500 hover:text-black'
                     }`}
                   >
                     <Power className="w-3.5 h-3.5" />
@@ -1980,7 +1977,7 @@ export default function Whiteboard() {
               <div className="border-t border-slate-800/60 pt-4">
                 <button
                   onClick={() => deleteNode(selectedNode.id)}
-                  className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-bold bg-red-600/10 hover:bg-red-600 border border-red-500/20 text-red-500 hover:text-black rounded transition-all cursor-pointer shadow-[0_0_10px_rgba(239,68,68,0.05)] hover:shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+                  className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-bold bg-red-600/10 hover:bg-red-600 border border-red-500/20 text-red-500 hover:text-black rounded transition-all cursor-pointer hover:"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   DELETE COMPONENT
@@ -1990,12 +1987,12 @@ export default function Whiteboard() {
           ) : selectedEdge ? (
             <div className="space-y-6">
               {/* Connection Details */}
-              <div className="flex items-center gap-3 bg-black/40 border border-slate-800 p-3.5 rounded-lg">
-                <div className="w-9 h-9 rounded bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-mono font-black text-xs">
+              <div className="flex items-center gap-3 bg-[var(--sb-surface-subtle)] border border-slate-800 p-3.5 rounded-lg">
+                <div className="w-9 h-9 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] flex items-center justify-center text-[var(--sb-ink)] font-mono font-semibold text-xs">
                   ➔
                 </div>
                 <div>
-                  <span className="text-[9px] text-cyan-500 font-mono font-bold uppercase tracking-widest block">
+                  <span className="text-[9px] text-[var(--sb-ink-secondary)] font-mono font-bold uppercase tracking-widest block">
                     CONNECTION
                   </span>
                   <div className="text-[10px] text-slate-500 font-mono truncate max-w-[150px]">
@@ -2021,7 +2018,7 @@ export default function Whiteboard() {
                     )
                   }
                   placeholder="e.g. GET /users, SQL Query"
-                  className="w-full bg-black/40 border border-slate-800 focus:border-cyan-500 focus:outline-none px-3 py-2 text-sm text-white rounded-lg font-mono"
+                  className="w-full bg-[var(--sb-surface-subtle)] border border-slate-800 focus:border-[var(--sb-accent)] focus:outline-none px-3 py-2 text-sm text-[var(--sb-ink)] rounded-lg font-mono"
                 />
               </div>
 
@@ -2040,7 +2037,7 @@ export default function Whiteboard() {
                       e.target.value
                     )
                   }
-                  className="w-full bg-black/40 border border-slate-800 focus:border-cyan-500 focus:outline-none px-3 py-2 text-sm text-cyan-400 rounded-lg font-mono cursor-pointer"
+                  className="w-full bg-[var(--sb-surface-subtle)] border border-slate-800 focus:border-[var(--sb-accent)] focus:outline-none px-3 py-2 text-sm text-[var(--sb-ink)] rounded-lg font-mono cursor-pointer"
                 >
                   <option value="bezier">Bezier Curve (Avoids Blocks)</option>
                   <option value="smoothstep">Smooth Step (Orthogonal)</option>
@@ -2055,7 +2052,7 @@ export default function Whiteboard() {
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    '#00ffff',
+                    '#0ea5e9',
                     '#10b981',
                     '#3b82f6',
                     '#a855f7',
@@ -2076,7 +2073,7 @@ export default function Whiteboard() {
                       style={{ background: `${colorHex}15`, borderColor: colorHex }}
                       className={`w-6 h-6 border rounded-full cursor-pointer transition-all ${
                         (selectedEdge.data?.color || selectedEdge.style?.stroke) === colorHex
-                          ? 'ring-2 ring-white scale-110 shadow-[0_0_10px_rgba(255,255,255,0.2)]'
+                          ? 'ring-2 ring-white scale-110'
                           : 'opacity-60'
                       }`}
                     />
@@ -2098,9 +2095,9 @@ export default function Whiteboard() {
           ) : (
             /* Standard Help guidelines if nothing is selected */
             <div className="space-y-6 flex-1 flex flex-col justify-center">
-              <div className="text-center p-4 bg-black/30 border border-dashed border-slate-800/60 rounded-xl relative">
-                <HelpCircle className="w-8 h-8 text-slate-500 mx-auto mb-3 animate-pulse" />
-                <h4 className="text-white text-[11px] font-black uppercase tracking-widest mb-1 font-mono">
+              <div className="text-center p-4 bg-[var(--sb-surface)] border border-dashed border-slate-800/60 rounded-xl relative">
+                <HelpCircle className="w-8 h-8 text-slate-500 mx-auto mb-3 " />
+                <h4 className="text-[var(--sb-ink)] text-[11px] font-semibold uppercase tracking-widest mb-1 font-mono">
                   No Selection
                 </h4>
                 <p className="text-slate-400 text-[10px] leading-relaxed max-w-[200px] mx-auto mb-4">
@@ -2109,26 +2106,26 @@ export default function Whiteboard() {
                 </p>
                 <div className="text-left space-y-2 border-t border-slate-800/60 pt-4 text-[10px] font-mono text-slate-500">
                   <div className="flex gap-2">
-                    <span className="text-cyan-400 font-bold">1.</span>
+                    <span className="text-[var(--sb-ink)] font-bold">1.</span>
                     <span>Click components to rename or style them.</span>
                   </div>
                   <div className="flex gap-2">
-                    <span className="text-cyan-400 font-bold">2.</span>
+                    <span className="text-[var(--sb-ink)] font-bold">2.</span>
                     <span>Set load values, or turn servers offline.</span>
                   </div>
                   <div className="flex gap-2">
-                    <span className="text-cyan-400 font-bold">3.</span>
+                    <span className="text-[var(--sb-ink)] font-bold">3.</span>
                     <span>Connect nodes by pulling lines between handle circles.</span>
                   </div>
                   <div className="flex gap-2">
-                    <span className="text-cyan-400 font-bold">4.</span>
-                    <span>Simulate request flow with neon packets!</span>
+                    <span className="text-[var(--sb-ink)] font-bold">4.</span>
+                    <span>Simulate live request flow across connected nodes.</span>
                   </div>
                 </div>
 
                 {/* Hotkeys Legend panel */}
                 <div className="border-t border-slate-800/80 mt-5 pt-4 text-left">
-                  <h5 className="text-[10px] text-slate-400 font-black uppercase tracking-wider mb-2.5 font-mono">
+                  <h5 className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-2.5 font-mono">
                     Whiteboard Hotkeys
                   </h5>
                   <div className="grid grid-cols-2 gap-y-2 text-[10px] font-mono text-slate-500">
@@ -2206,12 +2203,12 @@ export default function Whiteboard() {
       </aside>
 
       {/* Sleek Mobile Bottom Tab Bar for Whiteboard */}
-      <div className="md:hidden flex border-t border-slate-800/50 bg-slate-900/80 backdrop-blur-xl text-xs h-14 shrink-0 z-40 shadow-[0_-4px_24px_rgba(0,0,0,0.4)]">
+      <div className="md:hidden flex border-t border-slate-800/50 bg-slate-900/80 backdrop-blur-xl text-xs h-14 shrink-0 z-40 ">
         <button
           onClick={() => setMobileTab('toolbox')}
           className={`flex-1 flex flex-col items-center justify-center gap-1 font-bold transition-all cursor-pointer ${
             mobileTab === 'toolbox'
-              ? 'text-cyan-400 bg-cyan-500/5 shadow-[inset_0_-2px_0_0_#22d3ee]'
+              ? 'text-[var(--sb-ink)] bg-[var(--sb-surface-elevated)] border-t-2 border-[var(--sb-accent)]'
               : 'text-slate-500 hover:text-slate-300'
           }`}
         >
@@ -2219,27 +2216,27 @@ export default function Whiteboard() {
           <span>Toolbox</span>
         </button>
 
-        <div className="w-[1px] bg-cyan-500/10 my-3" />
+        <div className="w-[1px] bg-[var(--sb-surface-subtle)] my-3" />
 
         <button
           onClick={() => setMobileTab('canvas')}
           className={`flex-1 flex flex-col items-center justify-center gap-1 font-bold transition-all cursor-pointer ${
             mobileTab === 'canvas'
-              ? 'text-cyan-400 bg-cyan-500/5 shadow-[inset_0_-2px_0_0_#22d3ee]'
+              ? 'text-[var(--sb-ink)] bg-[var(--sb-surface-elevated)] border-t-2 border-[var(--sb-accent)]'
               : 'text-slate-500 hover:text-slate-300'
           }`}
         >
-          <Sparkles className="w-5 h-5" />
+          <Layers className="w-5 h-5" />
           <span>Whiteboard</span>
         </button>
 
-        <div className="w-[1px] bg-cyan-500/10 my-3" />
+        <div className="w-[1px] bg-[var(--sb-surface-subtle)] my-3" />
 
         <button
           onClick={() => setMobileTab('inspector')}
           className={`flex-1 flex flex-col items-center justify-center gap-1 font-bold transition-all cursor-pointer ${
             mobileTab === 'inspector'
-              ? 'text-cyan-400 bg-cyan-500/5 shadow-[inset_0_-2px_0_0_#22d3ee]'
+              ? 'text-[var(--sb-ink)] bg-[var(--sb-surface-elevated)] border-t-2 border-[var(--sb-accent)]'
               : 'text-slate-500 hover:text-slate-300'
           }`}
         >

@@ -164,7 +164,7 @@ const RateLimitingLab = () => {
           edgeId: 'e-c-g',
           progress: 0,
           speed: 0.03,
-          color: '#0ff',
+          color: '#0ea5e9',
           label: 'REQ',
         });
       }, i * 100);
@@ -172,7 +172,7 @@ const RateLimitingLab = () => {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
           nodes={nodes}
@@ -183,21 +183,21 @@ const RateLimitingLab = () => {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.3 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           zoomOnPinch={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.15 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <ShieldAlert className="text-rose-500" size={24} /> Rate Limiting
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-rose-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-rose-500/70 uppercase font-semibold mb-4">
           CONCEPT: TOKEN BUCKET
         </p>
 
@@ -212,24 +212,24 @@ const RateLimitingLab = () => {
               💡 <b>Token Bucket Algorithm:</b>
               <ul className="list-disc pl-4 mt-2 space-y-1">
                 <li>
-                  <strong className="text-white">Bucket Capacity:</strong> Maximum burst allowed (5
+                  <strong className="text-[var(--sb-ink)]">Bucket Capacity:</strong> Maximum burst allowed (5
                   tokens).
                 </li>
                 <li>
-                  <strong className="text-white">Refill Rate:</strong> Adds 1 token per second.
+                  <strong className="text-[var(--sb-ink)]">Refill Rate:</strong> Adds 1 token per second.
                 </li>
                 <li>
-                  <strong className="text-white">Condition:</strong> If bucket is empty, requests
+                  <strong className="text-[var(--sb-ink)]">Condition:</strong> If bucket is empty, requests
                   are dropped (HTTP 429 Too Many Requests).
                 </li>
               </ul>
             </span>
           </div>
 
-          <div className="flex gap-2 text-[10px] font-mono bg-black/40 px-3 py-2 rounded-lg border border-slate-800 w-full justify-between">
+          <div className="flex gap-2 text-[10px] font-mono bg-[var(--sb-surface-subtle)] px-3 py-2 rounded-lg border border-slate-800 w-full justify-between">
             <div className="text-center px-2 flex-1 border-r border-slate-700">
               <div className="text-slate-500">TOKENS</div>
-              <div className="text-cyan-400 font-bold text-lg">
+              <div className="text-[var(--sb-accent-ink)] font-bold text-lg">
                 {metrics.tokens}/{MAX_TOKENS}
               </div>
             </div>
@@ -244,7 +244,7 @@ const RateLimitingLab = () => {
           </div>
 
           <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-3">
-            <div className="text-cyan-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
+            <div className="text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
               <Zap size={14} /> Send Requests
             </div>
 
@@ -255,7 +255,7 @@ const RateLimitingLab = () => {
             <div className="grid grid-cols-1 gap-2">
               <button
                 onClick={() => sendRequest(1)}
-                className="bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-cyan-500/20 py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
+                className="bg-slate-800 hover:bg-slate-700 text-[var(--sb-accent-ink)] border border-[var(--sb-border)] py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
               >
                 1 Request
               </button>

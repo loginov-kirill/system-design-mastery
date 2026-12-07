@@ -9,7 +9,7 @@ const initialNodes = [
   {
     id: 'clientA',
     type: 'client',
-    data: { status: 'Idle', color: '#0ff', label: 'Client A' },
+    data: { status: 'Idle', color: '#0ea5e9', label: 'Client A' },
     position: { x: 50, y: 100 },
   },
   {
@@ -40,7 +40,7 @@ const initialEdges = [
     type: 'packetEdge',
     sourceHandle: 'source-right',
     targetHandle: 'target-left',
-    data: { color: '#0ff', packets: [] },
+    data: { color: '#0ea5e9', packets: [] },
   },
   {
     id: 'edge-b-redis',
@@ -58,7 +58,7 @@ const initialEdges = [
     type: 'packetEdge',
     sourceHandle: 'source-right',
     targetHandle: 'target-left',
-    data: { color: '#0ff', packets: [] },
+    data: { color: '#0ea5e9', packets: [] },
   },
   {
     id: 'edge-b-db',
@@ -151,7 +151,7 @@ export default function DistributedLockingLab() {
       edgeId: 'edge-a-db',
       progress: 0,
       label: 'GET /value',
-      color: '#0ff',
+      color: '#0ea5e9',
       onComplete: () => {
         packetsRef.current.push({
           id: 'resA',
@@ -159,7 +159,7 @@ export default function DistributedLockingLab() {
           progress: 0,
           reverse: true,
           label: '100',
-          color: '#0ff',
+          color: '#0ea5e9',
           onComplete: () => {
             updateNodeData('clientA', { status: 'Val=100. Adding 10...' });
             setTimeout(() => {
@@ -168,7 +168,7 @@ export default function DistributedLockingLab() {
                 edgeId: 'edge-a-db',
                 progress: 0,
                 label: 'SET /value 110',
-                color: '#0ff',
+                color: '#0ea5e9',
                 onComplete: () => {
                   setDbValue(110);
                   updateNodeData('db', { subLabel: 'Value: 110' });
@@ -239,16 +239,16 @@ export default function DistributedLockingLab() {
       edgeId: 'edge-a-redis',
       progress: 0,
       label: 'SETNX lock',
-      color: '#0ff',
+      color: '#0ea5e9',
       onComplete: () => {
-        updateNodeData('redis', { subLabel: 'Lock: CLIENT_A', color: '#0ff' });
+        updateNodeData('redis', { subLabel: 'Lock: CLIENT_A', color: '#0ea5e9' });
         packetsRef.current.push({
           id: 'lockResA',
           edgeId: 'edge-a-redis',
           progress: 0,
           reverse: true,
           label: 'OK',
-          color: '#0ff',
+          color: '#0ea5e9',
           onComplete: () => {
             addLog('Client A acquired lock.');
             updateNodeData('clientA', { status: 'Lock OK. Reading DB...' });
@@ -285,7 +285,7 @@ export default function DistributedLockingLab() {
               edgeId: 'edge-a-db',
               progress: 0,
               label: 'GET',
-              color: '#0ff',
+              color: '#0ea5e9',
               onComplete: () => {
                 packetsRef.current.push({
                   id: 'resA2',
@@ -293,7 +293,7 @@ export default function DistributedLockingLab() {
                   progress: 0,
                   reverse: true,
                   label: '100',
-                  color: '#0ff',
+                  color: '#0ea5e9',
                   onComplete: () => {
                     setTimeout(() => {
                       packetsRef.current.push({
@@ -301,7 +301,7 @@ export default function DistributedLockingLab() {
                         edgeId: 'edge-a-db',
                         progress: 0,
                         label: 'SET 110',
-                        color: '#0ff',
+                        color: '#0ea5e9',
                         onComplete: () => {
                           setDbValue(110);
                           updateNodeData('db', { subLabel: 'Value: 110' });
@@ -313,7 +313,7 @@ export default function DistributedLockingLab() {
                             edgeId: 'edge-a-redis',
                             progress: 0,
                             label: 'DEL lock',
-                            color: '#0ff',
+                            color: '#0ea5e9',
                             onComplete: () => {
                               updateNodeData('redis', { subLabel: 'Lock: FREE', color: '#eab308' });
                               updateNodeData('clientA', { status: 'Done!' });
@@ -434,7 +434,7 @@ export default function DistributedLockingLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
           nodes={nodes}
@@ -446,15 +446,15 @@ export default function DistributedLockingLab() {
           fitView
           attributionPosition="bottom-right"
         >
-          <Background color="#1e293b" gap={20} size={1} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Lock className="text-yellow-400" size={24} /> Distributed Locking
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-yellow-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-yellow-500/70 uppercase font-semibold mb-4">
           CONCEPT: CONCURRENCY CONTROL
         </p>
 
@@ -469,7 +469,7 @@ export default function DistributedLockingLab() {
             <button
               onClick={simulateConflict}
               disabled={isRunning}
-              className="w-full flex items-center justify-between bg-slate-800 hover:bg-slate-700 text-white py-2.5 px-4 rounded text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+              className="w-full flex items-center justify-between bg-slate-800 hover:bg-slate-700 text-[var(--sb-ink)] py-2.5 px-4 rounded text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
             >
               <span>Simulate Race Condition</span>
               <Zap className="w-4 h-4 text-red-400" />
@@ -490,7 +490,7 @@ export default function DistributedLockingLab() {
           <button
             onClick={reset}
             disabled={isRunning}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
           >
             Reset Simulation
           </button>

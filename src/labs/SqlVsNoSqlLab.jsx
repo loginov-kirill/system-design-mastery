@@ -8,7 +8,7 @@ const initialNodes = [
   {
     id: 'client',
     type: 'client',
-    data: { label: 'Client App', color: '#0ff' },
+    data: { label: 'Client App', color: '#0ea5e9' },
     position: { x: 50, y: 250 },
   },
   {
@@ -45,7 +45,7 @@ const initialEdges = [
     source: 'client',
     target: 'api',
     type: 'packetEdge',
-    data: { color: '#0ff', packets: [] },
+    data: { color: '#0ea5e9', packets: [] },
   },
   {
     id: 'api-sql',
@@ -297,7 +297,7 @@ export default function SqlVsNoSqlLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
           nodes={nodes}
@@ -308,21 +308,21 @@ export default function SqlVsNoSqlLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.2 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           panOnDrag={true}
           zoomOnScroll={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Database className="text-yellow-400" size={24} /> SQL vs NoSQL
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-yellow-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-yellow-500/70 uppercase font-semibold mb-4">
           CONCEPT: DATABASE ARCHITECTURES
         </p>
 
@@ -335,7 +335,7 @@ export default function SqlVsNoSqlLab() {
           <div
             className={`p-4 rounded-xl border ${activeStep === 1 ? 'border-yellow-500 bg-yellow-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}
           >
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center gap-2">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide flex items-center gap-2">
               <Database className="w-3.5 h-3.5 text-yellow-500" /> Relational Query (SQL)
             </h4>
             <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
@@ -354,7 +354,7 @@ export default function SqlVsNoSqlLab() {
           <div
             className={`p-4 rounded-xl border ${activeStep === 2 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}
           >
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center gap-2">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide flex items-center gap-2">
               <Database className="w-3.5 h-3.5 text-purple-500" /> Document Fetch (NoSQL)
             </h4>
             <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
@@ -373,7 +373,7 @@ export default function SqlVsNoSqlLab() {
           <div
             className={`p-4 rounded-xl border ${activeStep === 3 ? 'border-yellow-500 bg-yellow-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}
           >
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center gap-2">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide flex items-center gap-2">
               <Server className="w-3.5 h-3.5 text-yellow-500" /> Scale SQL: Vertical Scaling
             </h4>
             <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
@@ -392,7 +392,7 @@ export default function SqlVsNoSqlLab() {
           <div
             className={`p-4 rounded-xl border ${activeStep === 4 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-slate-900/50'} transition-colors`}
           >
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide flex items-center gap-2">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide flex items-center gap-2">
               <Layers className="w-3.5 h-3.5 text-purple-500" /> Scale NoSQL: Horizontal Scaling
             </h4>
             <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">

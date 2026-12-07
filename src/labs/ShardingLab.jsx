@@ -178,7 +178,7 @@ export default function ShardingLab() {
         data: {
           label: 'Client App',
           subLabel: `ID: ${userId} | Name: "${userName}"`,
-          color: '#0ff',
+          color: '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 220 },
@@ -256,7 +256,7 @@ export default function ShardingLab() {
         source: 'client',
         target: 'router',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-router-shard_0',
@@ -317,7 +317,7 @@ export default function ShardingLab() {
     // 1. Client -> Router
     pushPacket(
       'e-client-router',
-      '#0ff',
+      '#0ea5e9',
       false,
       () => {
         // If Directory strategy, we must fetch the metadata map first! (Visual 1 hop overhead)
@@ -431,7 +431,7 @@ export default function ShardingLab() {
     // 1. Client -> Router
     pushPacket(
       'e-client-router',
-      '#0ff',
+      '#0ea5e9',
       false,
       () => {
         addLog(
@@ -547,7 +547,7 @@ export default function ShardingLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -559,14 +559,14 @@ export default function ShardingLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* Range boundary overlay indicators */}
         {strategy === 'RANGE' && (
-          <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-purple-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
+          <div className="absolute top-4 left-4 sb-hud-overlay border border-purple-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
             <div className="text-purple-400 font-bold uppercase tracking-wider text-[10px] mb-1">
               Range Partition Rules
             </div>
@@ -578,8 +578,8 @@ export default function ShardingLab() {
 
         {/* Modulo indicators */}
         {strategy === 'HASH' && (
-          <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-            <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+          <div className="absolute top-4 left-4 sb-hud-overlay border border-[var(--sb-border)] rounded p-3 text-xs space-y-1.5 z-10 font-mono">
+            <div className="text-[var(--sb-accent-ink)] font-bold uppercase tracking-wider text-[10px] mb-1">
               Hash Sharding Rules
             </div>
             <div>🧮 Shard Formula: ID % 3</div>
@@ -591,11 +591,11 @@ export default function ShardingLab() {
       </div>
 
       {/* 2. Educational & Control Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Network className="text-purple-400" size={24} /> Sharding & Partitioning
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-semibold mb-4">
           CONCEPT: DATA DISTRIBUTION
         </p>
 
@@ -660,7 +660,7 @@ export default function ShardingLab() {
 
           {/* Insert Record form */}
           <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-3">
-            <div className="flex items-center gap-1.5 text-cyan-400 font-bold text-xs uppercase tracking-wider font-mono">
+            <div className="flex items-center gap-1.5 text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider font-mono">
               <Zap size={14} /> Insert New Record
             </div>
 
@@ -675,7 +675,7 @@ export default function ShardingLab() {
                   max="30"
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
-                  className="w-full bg-black border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full bg-black border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-cyan-400"
                 />
               </div>
 
@@ -688,7 +688,7 @@ export default function ShardingLab() {
                   maxLength={10}
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
-                  className="w-full bg-black border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full bg-black border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-cyan-400"
                 />
               </div>
             </div>
@@ -705,7 +705,7 @@ export default function ShardingLab() {
               <button
                 onClick={handleInsertRecord}
                 disabled={isSending}
-                className="flex-1 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(6,182,212,0.15)] hover:shadow-[0_0_15px_rgba(6,182,212,0.3)] cursor-pointer"
+                className="flex-1 sb-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold py-2 rounded transition-all hover: cursor-pointer"
               >
                 {isSending ? 'Sending Packet...' : 'Write to Sharded DB'}
               </button>
@@ -726,7 +726,7 @@ export default function ShardingLab() {
             <button
               onClick={handleScatterGather}
               disabled={isSending}
-              className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(168,85,247,0.15)] hover:shadow-[0_0_15px_rgba(168,85,247,0.3)] cursor-pointer"
+              className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all hover: cursor-pointer"
             >
               Execute Scatter-Gather Scan
             </button>
@@ -813,7 +813,7 @@ export default function ShardingLab() {
               <div className="text-yellow-400 font-bold text-[11px] uppercase tracking-wider font-mono">
                 🗂️ Metadata Lookup Table (Directory DB)
               </div>
-              <div className="max-h-24 overflow-y-auto custom-scrollbar border border-slate-800 rounded p-2 bg-black/40 text-[9px] font-mono grid grid-cols-2 gap-x-4 gap-y-1">
+              <div className="max-h-24 overflow-y-auto custom-scrollbar border border-slate-800 rounded p-2 bg-[var(--sb-surface-subtle)] text-[9px] font-mono grid grid-cols-2 gap-x-4 gap-y-1">
                 {Object.keys(directoryLookup).map((name) => (
                   <div key={name} className="flex justify-between border-b border-slate-900 py-0.5">
                     <span className="text-slate-400">"{name}"</span>
@@ -830,7 +830,7 @@ export default function ShardingLab() {
           <button
             onClick={handleResetShards}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
           >
             Reset Databases Shards
           </button>

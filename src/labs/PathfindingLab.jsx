@@ -161,44 +161,41 @@ export default function PathfindingLab() {
     useSimulationSteps(bfsSteps, 800);
 
   const nodes = initialNodes.map((node) => {
-    let bg = '#1e293b';
-    let color = '#94a3b8';
-    let border = '2px solid #334155';
+    let bg = 'var(--sb-node-bg)';
+    let color = 'var(--sb-ink-secondary)';
+    let border = '1.5px solid var(--sb-border-strong)';
 
     if (stepData.path.includes(node.id)) {
-      bg = '#065f46'; // path green
+      bg = '#059669';
       color = '#fff';
       border = '2px solid #10b981';
     } else if (stepData.visited.includes(node.id)) {
-      bg = '#3b82f6'; // visited blue
+      bg = '#2563eb';
       color = '#fff';
       border = '2px solid #60a5fa';
     } else if (stepData.queue.includes(node.id)) {
-      bg = '#b45309'; // queue yellow/orange
+      bg = '#d97706';
       color = '#fff';
-      border = '2px solid #f59e0b';
+      border = '2px solid #fbbf24';
     }
 
-    if (node.id === 'n-0-0') border = '3px solid #10b981';
-    if (node.id === `n-${GRID_SIZE - 1}-${GRID_SIZE - 1}`) border = '3px solid #ef4444';
+    if (node.id === 'n-0-0') border = '2.5px solid #10b981';
+    if (node.id === `n-${GRID_SIZE - 1}-${GRID_SIZE - 1}`) border = '2.5px solid #ef4444';
 
     return {
       ...node,
-      style: { ...node.style, background: bg, color, border },
+      style: { ...node.style, background: bg, color, border, boxShadow: 'var(--sb-card-shadow)' },
     };
   });
 
   return (
-    <div className="h-full w-full bg-[#050510]">
-      <ReactFlow nodes={nodes} edges={initialEdges} fitView className="bg-[#050510]">
-        <Background color="#1e293b" gap={16} />
-        <Controls className="bg-slate-800 border-slate-700 fill-white" />
+    <div className="h-full w-full sb-canvas">
+      <ReactFlow nodes={nodes} edges={initialEdges} fitView className="sb-canvas">
+        <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
+        <Controls />
 
-        <Panel
-          position="top-right"
-          className="bg-slate-900 p-4 border border-slate-700 rounded-lg shadow-xl w-72"
-        >
-          <h3 className="font-bold text-lg mb-2 text-cyan-400">Breadth-First Search (BFS)</h3>
+        <Panel position="top-right" className="sb-hud-overlay p-4 rounded-xl w-72">
+          <h3 className="font-bold text-lg mb-2 text-[var(--sb-accent-ink)]">Breadth-First Search (BFS)</h3>
           <p className="text-xs text-slate-400 mb-4">
             Guarantees shortest path on unweighted graphs.
           </p>
@@ -220,25 +217,25 @@ export default function PathfindingLab() {
           <div className="flex gap-2">
             <button
               onClick={prevStep}
-              className="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded text-sm text-white"
+              className="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded text-sm text-[var(--sb-ink)]"
             >
               Prev
             </button>
             <button
               onClick={() => setIsPlaying(!isPlaying)}
-              className={`flex-1 py-1 rounded text-sm font-bold ${isPlaying ? 'bg-rose-600' : 'bg-cyan-600'} text-white`}
+              className={`flex-1 py-1 rounded text-sm font-bold ${isPlaying ? 'bg-red-600 text-white' : 'sb-btn-primary'}`}
             >
               {isPlaying ? 'Pause' : 'Play'}
             </button>
             <button
               onClick={nextStep}
-              className="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded text-sm text-white"
+              className="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded text-sm text-[var(--sb-ink)]"
             >
               Next
             </button>
           </div>
           <div className="mt-3 flex justify-between">
-            <button onClick={reset} className="text-xs text-slate-500 hover:text-white">
+            <button onClick={reset} className="text-xs text-slate-500 hover:text-[var(--sb-ink)]">
               Reset
             </button>
             <div className="text-xs text-slate-500">

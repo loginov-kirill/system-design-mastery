@@ -11,34 +11,37 @@ const MonolithNode = ({ data }) => {
   return (
     <div
       style={{
-        background: '#0a0f1e',
-        color: '#fff',
-        border: `2px solid ${isOverloaded ? '#ff0055' : '#eab308'}`,
-        borderRadius: '12px',
-        padding: '16px',
+        background: 'var(--sb-node-bg)',
+        color: 'var(--sb-ink)',
+        border: `1px solid ${isOverloaded ? '#ef4444' : 'var(--sb-border-strong)'}`,
+        borderTop: `2.5px solid ${isOverloaded ? '#ef4444' : '#f59e0b'}`,
+        borderRadius: '10px',
+        padding: '14px',
         width: 180,
         fontSize: '12px',
-        boxShadow: `0 0 20px ${isOverloaded ? 'rgba(255, 0, 85, 0.4)' : 'rgba(234, 179, 8, 0.2)'}`,
-        fontFamily: 'monospace',
+        boxShadow: 'var(--sb-node-shadow)',
+        fontFamily: 'var(--font-sans)',
         textAlign: 'center',
-        animation: isOverloaded ? 'shake 0.4s cubic-bezier(.36,.07,.19,.97) infinite' : 'none',
-        transition: 'border-color 0.3s, box-shadow 0.3s',
+        animation: isOverloaded ? 'shake 0.35s cubic-bezier(.36,.07,.19,.97) infinite' : 'none',
+        transition: 'border-color 0.2s, box-shadow 0.2s',
       }}
     >
       <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
-      <div className="flex justify-center mb-2 text-yellow-400">
-        <LayoutTemplate size={28} />
+      <div className="flex justify-center mb-2 text-amber-500">
+        <LayoutTemplate size={22} />
       </div>
-      <div className="font-bold text-yellow-400 mb-3 text-sm">Monolith App</div>
+      <div className="font-semibold text-[var(--sb-ink)] mb-2.5 text-xs tracking-tight">
+        Monolith App
+      </div>
 
-      <div className="flex flex-col gap-1 mb-3">
-        <div className="bg-slate-800/50 border border-slate-700 p-1 text-[10px] rounded">
+      <div className="flex flex-col gap-1 mb-2.5 font-mono">
+        <div className="bg-[var(--sb-node-sub)] border border-[var(--sb-border)] p-1 text-[10px] rounded text-[var(--sb-ink-secondary)]">
           Auth Module
         </div>
-        <div className="bg-slate-800/50 border border-slate-700 p-1 text-[10px] rounded">
+        <div className="bg-[var(--sb-node-sub)] border border-[var(--sb-border)] p-1 text-[10px] rounded text-[var(--sb-ink-secondary)]">
           Billing Module
         </div>
-        <div className="bg-slate-800/50 border border-slate-700 p-1 text-[10px] rounded">
+        <div className="bg-[var(--sb-node-sub)] border border-[var(--sb-border)] p-1 text-[10px] rounded text-[var(--sb-ink-secondary)]">
           Order Module
         </div>
       </div>
@@ -49,7 +52,7 @@ const MonolithNode = ({ data }) => {
           style={{
             height: '4px',
             width: `${data.load || 0}%`,
-            background: isOverloaded ? '#ff0055' : '#eab308',
+            background: isOverloaded ? '#ef4444' : '#eab308',
             transition: 'width 0.2s',
           }}
         />
@@ -82,7 +85,7 @@ const monolithEdges = [
     source: 'client',
     target: 'monolith',
     type: 'packetEdge',
-    data: { color: '#0ff', packets: [] },
+    data: { color: '#0ea5e9', packets: [] },
   },
   {
     id: 'e-m-d',
@@ -173,7 +176,7 @@ export default function MicroservicesLab() {
       {
         id: 'client',
         type: 'client',
-        data: { status: 'Idle', color: '#0ff' },
+        data: { status: 'Idle', color: '#0ea5e9' },
         position: { x: 20, y: 250 },
       },
       {
@@ -359,7 +362,7 @@ export default function MicroservicesLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* Interactive Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -371,21 +374,21 @@ export default function MicroservicesLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={false}
           panOnDrag={true}
           zoomOnScroll={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <LayoutTemplate className="text-pink-400" size={24} /> Microservices
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-pink-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: ARCHITECTURE EVOLUTION
         </p>
 
@@ -397,7 +400,7 @@ export default function MicroservicesLab() {
 
         <div className="space-y-4 mb-6 flex-1">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex flex-col gap-2">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide">
               Traffic Simulator
             </h4>
             <div className="grid grid-cols-3 gap-2">
@@ -424,7 +427,7 @@ export default function MicroservicesLab() {
 
           {!isMicroservices ? (
             <div className="p-4 rounded-xl border border-slate-700 bg-slate-800/30">
-              <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+              <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide">
                 The Monolith Problem
               </h4>
               <ul className="text-[11px] text-slate-400 space-y-2 list-disc pl-4 leading-relaxed">
@@ -437,8 +440,8 @@ export default function MicroservicesLab() {
               </ul>
             </div>
           ) : (
-            <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-900/10">
-              <h4 className="font-bold text-xs text-cyan-400 mb-2 uppercase tracking-wide">
+            <div className="p-4 rounded-xl border border-[var(--sb-border-strong)] bg-[var(--sb-surface)]">
+              <h4 className="font-bold text-xs text-[var(--sb-accent-ink)] mb-2 uppercase tracking-wide">
                 The Microservice Advantage
               </h4>
               <ul className="text-[11px] text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
@@ -462,7 +465,7 @@ export default function MicroservicesLab() {
           <button
             onClick={migrateToMicroservices}
             disabled={isMicroservices}
-            className="w-full border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-400 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full border border-[var(--sb-border-strong)] hover:bg-[var(--sb-accent-soft)] text-[var(--sb-accent-ink)] py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {isMicroservices ? 'Architecture Evolved' : 'Split into Microservices'}
           </button>

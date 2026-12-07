@@ -13,6 +13,16 @@ function safeReadArray(key) {
   }
 }
 
+function safeReadTheme() {
+  try {
+    const saved = localStorage.getItem('sysarch_theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage access errors
+  }
+  return 'dark';
+}
+
 export function AppProvider({ children }) {
   const [completedLabs, setCompletedLabs] = useState(() => safeReadArray('sysarch_completed_labs'));
   const [favoriteLabs, setFavoriteLabs] = useState(() => safeReadArray('sysarch_favorite_labs'));
@@ -24,6 +34,30 @@ export function AppProvider({ children }) {
     }
   });
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [theme, setThemeState] = useState(safeReadTheme);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.theme = theme;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', theme === 'light' ? '#f7f7f5' : '#0d0e11');
+      }
+    }
+    try {
+      localStorage.setItem('sysarch_theme', theme);
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [theme]);
+
+  const setTheme = useCallback((nextTheme) => {
+    setThemeState(nextTheme === 'light' ? 'light' : 'dark');
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
 
   useEffect(() => {
     try {
@@ -98,6 +132,9 @@ export function AppProvider({ children }) {
       openCommandPalette,
       closeCommandPalette,
       toggleCommandPalette,
+      theme,
+      setTheme,
+      toggleTheme,
     }),
     [
       completedLabs,
@@ -113,6 +150,9 @@ export function AppProvider({ children }) {
       openCommandPalette,
       closeCommandPalette,
       toggleCommandPalette,
+      theme,
+      setTheme,
+      toggleTheme,
     ]
   );
 

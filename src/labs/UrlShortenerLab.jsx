@@ -191,7 +191,7 @@ const UrlShortenerLab = () => {
       edgeId: 'e-c-lb',
       progress: 0,
       speed: 0.02,
-      color: '#0ff',
+      color: '#0ea5e9',
       label: 'POST /api/v1/data/shorten',
     });
   };
@@ -211,26 +211,26 @@ const UrlShortenerLab = () => {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative">
       <div className="absolute top-0 left-0 w-full h-full z-10 p-3 lg:p-6 pointer-events-none flex flex-col justify-between">
-        <header className="bg-[#0a0f1e]/85 backdrop-blur-md border-b border-cyan-500/20 rounded-xl p-4 lg:p-6 flex flex-col md:flex-row justify-between items-center shadow-[0_0_30px_rgba(0,255,255,0.05)] pointer-events-auto gap-4 md:gap-0">
+        <header className="bg-[var(--sb-panel)]/85 backdrop-blur-md border-b border-[var(--sb-border)] rounded-xl p-4 lg:p-6 flex flex-col md:flex-row justify-between items-center pointer-events-auto gap-4 md:gap-0">
           <div className="text-center md:text-left w-full md:w-auto">
-            <h1 className="text-xl md:text-3xl font-black tracking-tighter">
+            <h1 className="text-xl md:text-3xl font-semibold tracking-tighter">
               SYS
-              <span className="text-cyan-400 drop-shadow-[0_0_10px_rgba(0,255,255,0.8)]">
+              <span className="text-[var(--sb-accent-ink)] drop-">
                 .CASE
               </span>
             </h1>
-            <p className="text-[10px] md:text-xs tracking-widest text-cyan-500/70 mt-1 uppercase font-bold">
+            <p className="text-[10px] md:text-xs tracking-widest text-[var(--sb-ink-muted)] mt-1 uppercase font-bold">
               SYSTEM: URL SHORTENER
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 md:gap-6 w-full md:w-auto justify-center md:justify-end">
-            <div className="flex gap-2 text-[10px] md:text-xs font-mono bg-black/40 px-3 py-1.5 md:px-4 md:py-2 rounded-lg border border-slate-800">
+            <div className="flex gap-2 text-[10px] md:text-xs font-mono bg-[var(--sb-surface-subtle)] px-3 py-1.5 md:px-4 md:py-2 rounded-lg border border-slate-800">
               <div className="text-center px-2 border-r border-slate-700">
                 <div className="text-slate-500">URLS CREATED</div>
-                <div className="text-cyan-400 font-bold text-sm md:text-lg">
+                <div className="text-[var(--sb-accent-ink)] font-bold text-sm md:text-lg">
                   {metrics.urlsCreated}
                 </div>
               </div>
@@ -251,13 +251,13 @@ const UrlShortenerLab = () => {
             <div className="flex flex-wrap justify-center gap-2">
               <button
                 onClick={triggerShorten}
-                className="bg-gradient-to-br from-[#0a0f1e] to-[#002233] border border-cyan-400 text-cyan-400 shadow-[0_0_10px_rgba(0,255,255,0.3)] hover:bg-cyan-400 hover:text-black transition-all px-3 py-2 md:px-5 md:py-2.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="sb-btn-primary transition-all px-3 py-2 md:px-5 md:py-2.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Create Short URL
               </button>
               <button
                 onClick={triggerResolve}
-                className="bg-gradient-to-br from-[#0a0f1e] to-[#332200] border border-[#f59e0b] text-[#f59e0b] shadow-[0_0_10px_rgba(245,158,11,0.3)] hover:bg-[#f59e0b] hover:text-black transition-all px-3 py-2 md:px-5 md:py-2.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="sb-btn-secondary transition-all px-3 py-2 md:px-5 md:py-2.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Resolve URL
               </button>
@@ -265,24 +265,24 @@ const UrlShortenerLab = () => {
           </div>
         </header>
 
-        <div className="mt-auto mb-2 md:mb-6 md:ml-auto md:mr-0 bg-[#0a0f1e]/85 backdrop-blur-md border border-cyan-500/20 w-full md:w-96 rounded-xl p-4 md:p-6 shadow-[0_0_30px_rgba(0,255,255,0.05)] pointer-events-auto">
-          <h3 className="text-cyan-400 font-black tracking-widest text-xs md:text-sm mb-2">
+        <div className="mt-auto mb-2 md:mb-6 md:ml-auto md:mr-0 bg-[var(--sb-panel)]/85 backdrop-blur-md border border-[var(--sb-border)] w-full md:w-96 rounded-xl p-4 md:p-6 pointer-events-auto">
+          <h3 className="text-[var(--sb-accent-ink)] font-semibold tracking-widest text-xs md:text-sm mb-2">
             SYSTEM BEHAVIOR
           </h3>
           <p className="text-[10px] md:text-sm text-slate-300 leading-relaxed mb-2 md:mb-3 font-mono">
             {infoText}
           </p>
-          <ul className="text-[9px] md:text-xs text-slate-400 space-y-1 md:space-y-2 list-disc pl-4 marker:text-cyan-500">
+          <ul className="text-[9px] md:text-xs text-slate-400 space-y-1 md:space-y-2 list-disc pl-4 marker:text-[var(--sb-ink-muted)]">
             <li>
-              <strong className="text-white">Shortening:</strong> Base62 encoding is often used to
+              <strong className="text-[var(--sb-ink)]">Shortening:</strong> Base62 encoding is often used to
               map a unique ID to a short URL (e.g. ID 12345 = 'dNh').
             </li>
             <li>
-              <strong className="text-white">Redirecting:</strong> When users visit the short URL,
+              <strong className="text-[var(--sb-ink)]">Redirecting:</strong> When users visit the short URL,
               the system looks up the long URL and responds with a 301/302 Redirect.
             </li>
             <li>
-              <strong className="text-white">Caching:</strong> Highly accessed URLs are cached in
+              <strong className="text-[var(--sb-ink)]">Caching:</strong> Highly accessed URLs are cached in
               Redis to reduce DB load.
             </li>
           </ul>
@@ -298,13 +298,13 @@ const UrlShortenerLab = () => {
         onEdgesChange={onEdgesChange}
         fitView
         fitViewOptions={{ padding: 0.3 }}
-        className="bg-[#050510]"
+        className="sb-canvas"
         nodesDraggable={true}
         zoomOnScroll={true}
         zoomOnPinch={true}
         panOnDrag={true}
       >
-        <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.15 }} />
+        <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
       </ReactFlow>
     </div>
   );

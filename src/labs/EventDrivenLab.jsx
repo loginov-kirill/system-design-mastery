@@ -124,7 +124,7 @@ export default function EventDrivenLab() {
         data: {
           label: 'Client App',
           subLabel: `Read Balance: $${readDbBalance}`,
-          color: '#0ff',
+          color: '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 220 },
@@ -386,7 +386,7 @@ export default function EventDrivenLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -398,13 +398,13 @@ export default function EventDrivenLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* Dynamic visual overlay */}
-        <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-pink-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
+        <div className="absolute top-4 left-4 sb-hud-overlay border border-pink-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
           <div className="text-pink-400 font-bold uppercase tracking-wider text-[10px] mb-1">
             CQRS Pipeline Paths
           </div>
@@ -424,11 +424,11 @@ export default function EventDrivenLab() {
       </div>
 
       {/* 2. Educational Control Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Zap className="text-pink-400" size={24} /> Event-Driven Design
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-pink-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: CQRS & EVENT SOURCING
         </p>
 
@@ -515,7 +515,7 @@ export default function EventDrivenLab() {
             <button
               onClick={handleClientQuery}
               disabled={isSending || isReplaying}
-              className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-mono text-xs py-2 rounded font-bold transition-all shadow-[0_0_10px_rgba(59,130,246,0.15)] cursor-pointer"
+              className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-mono text-xs py-2 rounded font-bold transition-all cursor-pointer"
             >
               Query Balance View (GET /balance)
             </button>
@@ -524,7 +524,7 @@ export default function EventDrivenLab() {
               <button
                 onClick={handleReplayLog}
                 disabled={isSending || isReplaying || eventLog.length <= 1}
-                className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-mono text-xs py-2 rounded font-bold flex items-center justify-center gap-1.5 transition-all mt-1 shadow-[0_0_10px_rgba(168,85,247,0.15)] cursor-pointer"
+                className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-mono text-xs py-2 rounded font-bold flex items-center justify-center gap-1.5 transition-all mt-1 cursor-pointer"
               >
                 <RotateCcw size={12} /> Replay Logs & Rebuild State
               </button>
@@ -550,7 +550,7 @@ export default function EventDrivenLab() {
                 >
                   <div>
                     <span className="text-pink-400 font-bold">#{event.id}</span>
-                    <span className="ml-2 font-black text-slate-300">{event.type}</span>
+                    <span className="ml-2 font-semibold text-slate-300">{event.type}</span>
                   </div>
                   <span className="text-slate-500 text-[8px] italic">
                     {event.type === 'AccountOpened'
@@ -568,7 +568,7 @@ export default function EventDrivenLab() {
           <button
             onClick={handleReset}
             disabled={isSending || isReplaying}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
           >
             Reset Event Store
           </button>

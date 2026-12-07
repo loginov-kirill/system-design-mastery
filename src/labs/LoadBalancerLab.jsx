@@ -9,7 +9,7 @@ const initialNodes = [
   {
     id: 'server-1',
     type: 'server',
-    data: { label: 'NODE-01', load: 0, maxLoad: 10, color: '#0ff' },
+    data: { label: 'NODE-01', load: 0, maxLoad: 10, color: '#0ea5e9' },
     position: { x: 600, y: 250 },
   },
 ];
@@ -118,19 +118,19 @@ const LoadBalancerLab = () => {
       {
         id: 'server-1',
         type: 'server',
-        data: { label: 'NODE-01', load: 0, maxLoad: 10, color: '#0ff' },
+        data: { label: 'NODE-01', load: 0, maxLoad: 10, color: '#0ea5e9' },
         position: { x: 250, y: 30 },
       },
       {
         id: 'server-2',
         type: 'server',
-        data: { label: 'NODE-02', load: 0, maxLoad: 10, color: '#0ff' },
+        data: { label: 'NODE-02', load: 0, maxLoad: 10, color: '#0ea5e9' },
         position: { x: 250, y: 150 },
       },
       {
         id: 'server-3',
         type: 'server',
-        data: { label: 'NODE-03', load: 0, maxLoad: 10, color: '#0ff' },
+        data: { label: 'NODE-03', load: 0, maxLoad: 10, color: '#0ea5e9' },
         position: { x: 250, y: 270 },
       },
     ];
@@ -189,7 +189,7 @@ const LoadBalancerLab = () => {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* Interactive Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -201,22 +201,22 @@ const LoadBalancerLab = () => {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.3 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           zoomOnPinch={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.15 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-          <Network className="text-cyan-400" size={24} /> Load Balancing
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+          <Network className="text-[var(--sb-accent-ink)]" size={24} /> Load Balancing
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: TRAFFIC DISTRIBUTION
         </p>
 
@@ -227,18 +227,18 @@ const LoadBalancerLab = () => {
         </p>
 
         {/* Packet Loss Counter */}
-        <div className="flex items-center justify-between bg-black/40 px-4 py-3 rounded-lg border border-slate-800 mb-6">
+        <div className="flex items-center justify-between bg-[var(--sb-surface-subtle)] px-4 py-3 rounded-lg border border-slate-800 mb-6">
           <div className="text-xs text-slate-500 uppercase tracking-widest font-bold">
             Packet Loss
           </div>
-          <div className="text-2xl font-mono text-[#ff0055] drop-shadow-[0_0_10px_rgba(255,0,85,0.8)] font-black leading-none">
+          <div className="text-2xl font-mono text-[#ef4444] drop- font-semibold leading-none">
             {errorCount}
           </div>
         </div>
 
         <div className="space-y-4 mb-6 flex-1">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex flex-col gap-2">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide">
               Traffic Controls
             </h4>
             <button
@@ -249,7 +249,7 @@ const LoadBalancerLab = () => {
             </button>
             <button
               onClick={() => simulateTraffic(25)}
-              className="w-full bg-[#ff0055]/20 hover:bg-[#ff0055]/40 text-[#ff0055] border border-[#ff0055]/30 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5"
+              className="w-full bg-[#ef4444]/20 hover:bg-[#ef4444]/40 text-[#ef4444] border border-[#ef4444]/30 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5"
             >
               <Zap fill="currentColor" size={12} /> DDOS Spike
             </button>
@@ -262,8 +262,8 @@ const LoadBalancerLab = () => {
           )}
 
           {isEvolved && (
-            <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-900/10">
-              <h4 className="font-bold text-xs text-cyan-400 mb-2 uppercase tracking-wide">
+            <div className="p-4 rounded-xl border border-[var(--sb-border-strong)] bg-[var(--sb-surface)]">
+              <h4 className="font-bold text-xs text-[var(--sb-accent-ink)] mb-2 uppercase tracking-wide">
                 Load Balancer Deployed
               </h4>
               <p className="text-[11px] text-slate-300 mb-2">
@@ -287,7 +287,7 @@ const LoadBalancerLab = () => {
           {!isEvolved ? (
             <button
               onClick={evolveArchitecture}
-              className="w-full bg-cyan-600/30 text-cyan-400 font-bold py-2.5 rounded-lg border border-cyan-500/50 hover:bg-cyan-600/50 transition-colors cursor-pointer"
+              className="w-full sb-btn-primary py-2.5 rounded-lg transition-colors cursor-pointer"
             >
               Deploy Load Balancer
             </button>

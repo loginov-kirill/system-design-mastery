@@ -9,7 +9,7 @@ const initialNodes = [
   {
     id: 'client',
     type: 'client',
-    data: { label: 'Client', color: '#0ff' },
+    data: { label: 'Client', color: '#0ea5e9' },
     position: { x: 50, y: 250 },
   },
   {
@@ -52,7 +52,7 @@ const initialEdges = [
     source: 'client',
     target: 'router',
     type: 'packetEdge',
-    data: { color: '#0ff', packets: [] },
+    data: { color: '#0ea5e9', packets: [] },
   },
   {
     id: 'e-router-s1',
@@ -233,7 +233,7 @@ export default function ConsistentHashingLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden flex flex-col md:flex-row">
       {/* Simulation Area */}
       <div className="flex-1 relative">
         <ReactFlow
@@ -245,18 +245,18 @@ export default function ConsistentHashingLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.2 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* Control Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Hash className="text-emerald-400" size={24} /> Consistent Hashing
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-semibold mb-4">
           CONCEPT: DATA PARTITIONING
         </p>
 
@@ -268,7 +268,7 @@ export default function ConsistentHashingLab() {
 
         <div className="space-y-4 flex-1">
           <div className="mb-4">
-            <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-3">
+            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3">
               Fetch Data
             </h4>
 
@@ -312,7 +312,7 @@ export default function ConsistentHashingLab() {
           </div>
 
           <div className="pt-4 border-t border-slate-800">
-            <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-3">
+            <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3">
               Simulate Outage
             </h4>
             <p className="text-[11px] text-slate-400 mb-3">

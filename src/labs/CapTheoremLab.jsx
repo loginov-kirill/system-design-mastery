@@ -10,7 +10,7 @@ const initialNodes = [
   {
     id: 'client-a',
     type: 'client',
-    data: { label: 'Alice (New York)', status: 'Idle', color: '#0ff' },
+    data: { label: 'Alice (New York)', status: 'Idle', color: '#0ea5e9' },
     position: { x: 50, y: 100 },
   },
   {
@@ -39,7 +39,7 @@ const initialEdges = [
     source: 'client-a',
     target: 'db-ny',
     type: 'packetEdge',
-    data: { color: '#0ff', packets: [] },
+    data: { color: '#0ea5e9', packets: [] },
   },
   {
     id: 'e-b-lon',
@@ -152,9 +152,9 @@ export default function CapTheoremLab() {
           return {
             ...e,
             style: newPartitionState
-              ? { stroke: '#ff0055', strokeWidth: 1, opacity: 0.2 }
+              ? { stroke: '#ef4444', strokeWidth: 1, opacity: 0.2 }
               : { stroke: '#10b981', strokeDasharray: '5 5', strokeWidth: 3, opacity: 1 },
-            data: { ...e.data, color: newPartitionState ? '#ff0055' : '#10b981' },
+            data: { ...e.data, color: newPartitionState ? '#ef4444' : '#10b981' },
           };
         }
         return e;
@@ -186,13 +186,13 @@ export default function CapTheoremLab() {
       edgeId: 'e-a-ny',
       progress: 0,
       reverse: false,
-      color: '#0ff',
+      color: '#0ea5e9',
       speed: 0.02,
       label: '+$50',
       onComplete: () => {
         if (isPartitioned && systemMode === 'CP') {
           // CP Mode during partition: Reject write to maintain consistency
-          updateNodeData('db-ny', { color: '#ff0055' });
+          updateNodeData('db-ny', { color: '#ef4444' });
           setExplanation(
             'CP Mode: The NY Database refuses the deposit. It knows it cannot reach London to sync, so it sacrifices Availability to ensure data remains Consistent everywhere.'
           );
@@ -203,7 +203,7 @@ export default function CapTheoremLab() {
               edgeId: 'e-a-ny',
               progress: 0,
               reverse: true,
-              color: '#ff0055',
+              color: '#ef4444',
               speed: 0.02,
               isError: true,
               label: 'ERROR',
@@ -312,7 +312,7 @@ export default function CapTheoremLab() {
       onComplete: () => {
         if (isPartitioned && systemMode === 'CP') {
           // Strict CP: Might refuse read if it knows it's partitioned and might be stale
-          updateNodeData('db-lon', { color: '#ff0055' });
+          updateNodeData('db-lon', { color: '#ef4444' });
           setExplanation(
             'CP Mode: London refuses the read. It knows the network is broken and it might have stale data. It sacrifices Availability for perfect Consistency.'
           );
@@ -323,7 +323,7 @@ export default function CapTheoremLab() {
               edgeId: 'e-b-lon',
               progress: 0,
               reverse: true,
-              color: '#ff0055',
+              color: '#ef4444',
               speed: 0.02,
               isError: true,
               label: 'ERROR',
@@ -415,12 +415,12 @@ export default function CapTheoremLab() {
   }, [systemMode]);
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* Interactive Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         {isPartitioned && (
-          <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 bg-gradient-to-r from-transparent via-red-500 to-transparent shadow-[0_0_20px_#ff0055] z-10 pointer-events-none flex items-center justify-center">
-            <div className="flex items-center gap-2 bg-[#050510]/95 text-red-500 font-mono font-bold text-xs tracking-widest uppercase px-4 py-2 rounded-lg border-2 border-red-500 shadow-[0_0_25px_rgba(255,0,85,0.6)] backdrop-blur-md">
+          <div className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 bg-gradient-to-r from-transparent via-red-500 to-transparent z-10 pointer-events-none flex items-center justify-center">
+            <div className="flex items-center gap-2 bg-[var(--sb-surface-subtle)] text-red-500 font-mono font-bold text-xs tracking-widest uppercase px-4 py-2 rounded-lg border-2 border-red-500 backdrop-blur-md">
               <Unplug size={16} className="animate-pulse" />
               <span>NETWORK SPLIT (PARTITION)</span>
               <Unplug size={16} className="animate-pulse" />
@@ -437,21 +437,21 @@ export default function CapTheoremLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.25 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           panOnDrag={true}
           zoomOnScroll={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <ShieldAlert className="text-red-400" size={24} /> The CAP Theorem
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-red-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-red-500/70 uppercase font-semibold mb-4">
           CONCEPT: DISTRIBUTED SYSTEMS
         </p>
 
@@ -471,13 +471,13 @@ export default function CapTheoremLab() {
 
         <div className="space-y-4 mb-6 flex-1">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-sm text-white mb-3">1. Network Condition</h4>
+            <h4 className="font-bold text-sm text-[var(--sb-ink)] mb-3">1. Network Condition</h4>
             <button
               onClick={togglePartition}
               disabled={isRunning}
               className={`w-full font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2 ${
                 isPartitioned
-                  ? 'bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.4)] hover:bg-emerald-400'
+                  ? 'bg-emerald-500 text-black hover:bg-emerald-400'
                   : 'bg-red-500/20 text-red-400 border border-red-500/50 hover:bg-red-500/30'
               } disabled:opacity-50`}
             >
@@ -489,7 +489,7 @@ export default function CapTheoremLab() {
           <div
             className={`p-4 rounded-xl border transition-colors duration-500 ${isPartitioned ? 'border-yellow-500/50 bg-yellow-500/10' : 'border-slate-800 bg-slate-900/50 opacity-50'}`}
           >
-            <h4 className="font-bold text-sm text-white mb-2 flex items-center justify-between">
+            <h4 className="font-bold text-sm text-[var(--sb-ink)] mb-2 flex items-center justify-between">
               2. Choose Trade-off
               {!isPartitioned && (
                 <span className="text-[10px] font-normal text-slate-500">
@@ -509,7 +509,7 @@ export default function CapTheoremLab() {
                 }}
               />
             ) : (
-              <div className="flex bg-[#050510]/80 p-1 rounded-lg border border-slate-800/50 opacity-40 select-none">
+              <div className="flex bg-[var(--sb-surface-subtle)] p-1 rounded-lg border border-slate-800/50 opacity-40 select-none">
                 <span className="flex-1 text-center py-1.5 text-xs text-slate-500 font-mono">
                   AP (Availability)
                 </span>
@@ -521,12 +521,12 @@ export default function CapTheoremLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-sm text-white mb-3">3. User Actions</h4>
+            <h4 className="font-bold text-sm text-[var(--sb-ink)] mb-3">3. User Actions</h4>
             <div className="flex gap-2">
               <button
                 onClick={simulateDeposit}
                 disabled={isRunning}
-                className="flex-1 bg-slate-800 text-cyan-400 font-bold py-3 rounded-lg border border-slate-700 hover:bg-slate-700 transition-colors disabled:opacity-50 text-xs flex flex-col items-center gap-1"
+                className="flex-1 bg-slate-800 text-[var(--sb-accent-ink)] font-bold py-3 rounded-lg border border-slate-700 hover:bg-slate-700 transition-colors disabled:opacity-50 text-xs flex flex-col items-center gap-1"
               >
                 <span>Alice (NY)</span>
                 <span className="text-[10px] font-normal text-slate-400">Deposit $50</span>
@@ -546,7 +546,7 @@ export default function CapTheoremLab() {
         <div className="mt-auto pt-4">
           <button
             onClick={resetSimulation}
-            className="w-full bg-transparent border border-slate-700 text-slate-400 text-xs font-bold py-3 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
+            className="w-full bg-transparent border border-slate-700 text-slate-400 text-xs font-bold py-3 rounded-lg hover:bg-slate-800 hover:text-[var(--sb-ink)] transition-colors"
           >
             Reset Bank Simulation
           </button>

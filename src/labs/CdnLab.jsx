@@ -117,7 +117,7 @@ export default function CdnLab() {
         data: {
           label: 'Client (USA West)',
           subLabel: isNoCdn ? 'Origin Dist: 1,500 miles' : 'US Edge Dist: 80 miles',
-          color: '#0ff',
+          color: '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 80 },
@@ -128,7 +128,7 @@ export default function CdnLab() {
         data: {
           label: 'Client (Europe)',
           subLabel: isNoCdn ? 'Origin Dist: 5,400 miles' : 'EU Edge Dist: 45 miles',
-          color: '#0ff',
+          color: '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 220 },
@@ -139,7 +139,7 @@ export default function CdnLab() {
         data: {
           label: 'Client (Japan)',
           subLabel: isNoCdn ? 'Origin Dist: 6,800 miles' : 'Asia Edge Dist: 30 miles',
-          color: '#0ff',
+          color: '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 360 },
@@ -214,21 +214,21 @@ export default function CdnLab() {
           source: 'client_us',
           target: 'origin_server',
           type: 'packetEdge',
-          data: { color: '#0ff', packets: [] },
+          data: { color: '#0ea5e9', packets: [] },
         },
         {
           id: 'e-ceu-origin',
           source: 'client_eu',
           target: 'origin_server',
           type: 'packetEdge',
-          data: { color: '#0ff', packets: [] },
+          data: { color: '#0ea5e9', packets: [] },
         },
         {
           id: 'e-cas-origin',
           source: 'client_as',
           target: 'origin_server',
           type: 'packetEdge',
-          data: { color: '#0ff', packets: [] },
+          data: { color: '#0ea5e9', packets: [] },
         },
       ]);
     } else {
@@ -240,21 +240,21 @@ export default function CdnLab() {
           source: 'client_us',
           target: 'edge_us',
           type: 'packetEdge',
-          data: { color: '#0ff', packets: [] },
+          data: { color: '#0ea5e9', packets: [] },
         },
         {
           id: 'e-ceu-edgeeu',
           source: 'client_eu',
           target: 'edge_eu',
           type: 'packetEdge',
-          data: { color: '#0ff', packets: [] },
+          data: { color: '#0ea5e9', packets: [] },
         },
         {
           id: 'e-cas-edgeas',
           source: 'client_as',
           target: 'edge_as',
           type: 'packetEdge',
-          data: { color: '#0ff', packets: [] },
+          data: { color: '#0ea5e9', packets: [] },
         },
 
         // Edge -> Origin (synchronous transit trunk line)
@@ -304,7 +304,7 @@ export default function CdnLab() {
 
       pushPacket(
         `e-${clientNodeId}-origin`,
-        '#0ff',
+        '#0ea5e9',
         false,
         () => {
           addLog(
@@ -348,7 +348,7 @@ export default function CdnLab() {
       // 1. Client -> Local Edge (Extremely fast, near-zero distance!)
       pushPacket(
         `e-${clientNodeId}-${edgeNodeId}`,
-        '#0ff',
+        '#0ea5e9',
         false,
         () => {
           if (edgeCache[edgeNodeId] !== null) {
@@ -449,7 +449,7 @@ export default function CdnLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -461,30 +461,30 @@ export default function CdnLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* Latency Legend Overlay */}
-        <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-pink-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
+        <div className="absolute top-4 left-4 sb-hud-overlay border border-pink-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
           <div className="text-pink-400 font-bold uppercase tracking-wider text-[10px] mb-1">
             CDN Anycast Mapping
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 inline-block" />
+            <span className="w-2 h-2 rounded-full bg-[var(--sb-accent)] inline-block" />
             <span>
               USA Client <ArrowRight size={10} className="inline mx-1" /> Seattle Edge
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 inline-block" />
+            <span className="w-2 h-2 rounded-full bg-[var(--sb-accent)] inline-block" />
             <span>
               EU Client <ArrowRight size={10} className="inline mx-1" /> London Edge
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 inline-block" />
+            <span className="w-2 h-2 rounded-full bg-[var(--sb-accent)] inline-block" />
             <span>
               Japan Client <ArrowRight size={10} className="inline mx-1" /> Tokyo Edge
             </span>
@@ -493,11 +493,11 @@ export default function CdnLab() {
       </div>
 
       {/* 2. Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-          <Globe className="text-cyan-400" size={24} /> Content Delivery Network
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+          <Globe className="text-[var(--sb-accent-ink)]" size={24} /> Content Delivery Network
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: GLOBAL ASSET DISTRIBUTION
         </p>
 
@@ -549,7 +549,7 @@ export default function CdnLab() {
 
           {/* Simulate Client Requests */}
           <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-3">
-            <div className="text-cyan-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
+            <div className="text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
               <Globe size={14} /> Request Static Asset (/hero.png)
             </div>
 
@@ -599,7 +599,7 @@ export default function CdnLab() {
                 </button>
               </div>
 
-              <div className="text-[10px] font-mono border border-slate-800 rounded divide-y divide-slate-800 bg-black/40">
+              <div className="text-[10px] font-mono border border-slate-800 rounded divide-y divide-slate-800 bg-[var(--sb-surface-subtle)]">
                 <div className="flex justify-between p-2">
                   <span className="text-purple-400 font-bold">US Edge (Seattle):</span>
                   <span
@@ -637,7 +637,7 @@ export default function CdnLab() {
               addLog('Simulation full environment reset.', 'system');
             }}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
           >
             Reset Lab Simulation
           </button>

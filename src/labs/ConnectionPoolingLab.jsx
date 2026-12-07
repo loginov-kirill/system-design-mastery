@@ -561,7 +561,7 @@ export default function ConnectionPoolingLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -573,17 +573,17 @@ export default function ConnectionPoolingLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* Dynamic visual overlay */}
-        <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+        <div className="absolute top-4 left-4 sb-hud-overlay border border-[var(--sb-border)] rounded p-3 text-xs space-y-1.5 z-10 font-mono">
+          <div className="text-[var(--sb-accent-ink)] font-bold uppercase tracking-wider text-[10px] mb-1">
             Pool Diagnostics
           </div>
           <div className="flex items-center gap-2">
@@ -602,11 +602,11 @@ export default function ConnectionPoolingLab() {
       </div>
 
       {/* 2. Educational Info Panel (Takes style of right sidebar in AI engineering pages) */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-          <Server className="text-cyan-400" size={24} /> Pool Engine
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+          <Server className="text-[var(--sb-accent-ink)]" size={24} /> Pool Engine
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: DATABASE CONNECTION POOLING
         </p>
 
@@ -621,7 +621,7 @@ export default function ConnectionPoolingLab() {
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-xs text-white mb-2 uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide">
               1. Select Pooling Scenario
             </h4>
             <ClientTabs
@@ -645,7 +645,7 @@ export default function ConnectionPoolingLab() {
 
           {scenario === 'POOL_BORROW' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
                 Pre-Warmed Borrowing
               </h4>
               <p className="text-[11px] text-slate-400 mb-2">
@@ -656,7 +656,7 @@ export default function ConnectionPoolingLab() {
               <button
                 onClick={() => handleQueryInPool('Thread #1')}
                 disabled={isRunning}
-                className="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="w-full sb-btn-primary py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Send size={12} /> Execute Query (Lease Warm Socket)
               </button>
@@ -665,14 +665,14 @@ export default function ConnectionPoolingLab() {
 
           {scenario === 'POOL_EXHAUSTION' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-              <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+              <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
                 Pool Sizing & Concurrency
               </h4>
 
               <div>
                 <div className="flex justify-between text-[11px] text-slate-400 mb-1.5 font-mono">
                   <span>Pool Sockets Limit:</span>
-                  <span className="text-cyan-400 font-bold">{poolSize} Connections</span>
+                  <span className="text-[var(--sb-accent-ink)] font-bold">{poolSize} Connections</span>
                 </div>
                 <input
                   type="range"
@@ -682,7 +682,7 @@ export default function ConnectionPoolingLab() {
                   value={poolSize}
                   onChange={(e) => setPoolSize(Number(e.target.value))}
                   disabled={isRunning}
-                  className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500"
+                  className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
                 />
               </div>
 

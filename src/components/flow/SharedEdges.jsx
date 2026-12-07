@@ -1,11 +1,13 @@
 import React from 'react';
 import { getStraightPath, BaseEdge, getBezierPath, getSmoothStepPath, Position } from 'reactflow';
+import { useAppContext } from '../../context/AppContext';
+import { resolveSemanticPalette } from '../../lib/themePalette';
 
-const renderPacketShape = (packet, packetColor, glowColor) => {
+const renderPacketShape = (packet, packetFill) => {
   const type = String(packet.type || '').toLowerCase();
   const label = String(packet.label || '').toUpperCase();
 
-  // 1. Error / Failure Packet (Warning Triangle)
+  // 1. Error / Failure Packet (Crisp Alert Badge)
   if (
     packet.isError ||
     type === 'error' ||
@@ -17,17 +19,20 @@ const renderPacketShape = (packet, packetColor, glowColor) => {
   ) {
     return (
       <g style={{ transition: 'none' }}>
+        <circle cx="8" cy="8" r="8" fill="#ef4444" fillOpacity="0.18" />
         <path
-          d="M8 1L15 13H1L8 1z"
-          fill="#ff0055"
-          style={{ filter: 'drop-shadow(0px 0px 8px rgba(255, 0, 85, 0.9))' }}
+          d="M8 1.5L14.5 13H1.5L8 1.5z"
+          fill="#ef4444"
+          stroke="var(--sb-node-bg)"
+          strokeWidth="1"
+          strokeLinejoin="round"
         />
-        <path d="M8 5v4M8 11h.01" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M8 5.4v3.4M8 10.9h.01" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
       </g>
     );
   }
 
-  // 2. Write / Sync / Publish Packet (Database Cylinder)
+  // 2. Write / Sync / Publish Packet (Clean Cylinder Token)
   if (
     type === 'write' ||
     type === 'db' ||
@@ -40,30 +45,23 @@ const renderPacketShape = (packet, packetColor, glowColor) => {
   ) {
     return (
       <g style={{ transition: 'none' }}>
-        <path
-          d="M8 2c-3.3 0-5 0.8-5 1.5v2.5c0 0.7 1.7 1.5 5 1.5s5-0.8 5-1.5V3.5c0-0.7-1.7-1.5-5-1.5z"
-          fill={packetColor}
-          style={{ filter: `drop-shadow(0px 0px 6px ${glowColor})` }}
+        <circle cx="8" cy="8" r="8.5" fill={packetFill} fillOpacity="0.16" />
+        <rect
+          x="3"
+          y="3"
+          width="10"
+          height="10"
+          rx="3"
+          fill={packetFill}
+          stroke="var(--sb-node-bg)"
+          strokeWidth="1.2"
         />
-        <path
-          d="M3 4.5v2.5c0 .7 1.7 1.5 5 1.5s5-.8 5-1.5v-2.5"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="1"
-          style={{ opacity: 0.8 }}
-        />
-        <path
-          d="M3 7v2.5c0 .7 1.7 1.5 5 1.5s5-.8 5-1.5V7"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="1"
-          style={{ opacity: 0.8 }}
-        />
+        <path d="M5.5 6.5h5M5.5 9.5h5" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" />
       </g>
     );
   }
 
-  // 3. Read / Request / Query / Get Packet (Document with Lines)
+  // 3. Read / Request / Query Packet (Document Token)
   if (
     type === 'read' ||
     type === 'query' ||
@@ -77,44 +75,28 @@ const renderPacketShape = (packet, packetColor, glowColor) => {
   ) {
     return (
       <g style={{ transition: 'none' }}>
+        <circle cx="8" cy="8" r="8.5" fill={packetFill} fillOpacity="0.16" />
+        <rect
+          x="3.2"
+          y="2.5"
+          width="9.6"
+          height="11"
+          rx="2"
+          fill={packetFill}
+          stroke="var(--sb-node-bg)"
+          strokeWidth="1.2"
+        />
         <path
-          d="M12 2H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4L12 2z"
-          fill={packetColor}
-          style={{ filter: `drop-shadow(0px 0px 6px ${glowColor})` }}
-        />
-        <path d="M10 2v2.5h2.5" fill="none" stroke="#fff" strokeWidth="0.8" />
-        <line
-          x1="5"
-          y1="6"
-          x2="10"
-          y2="6"
-          stroke="#050510"
-          strokeWidth="1"
-          style={{ opacity: 0.7 }}
-        />
-        <line
-          x1="5"
-          y1="9"
-          x2="11"
-          y2="9"
-          stroke="#050510"
-          strokeWidth="1"
-          style={{ opacity: 0.7 }}
-        />
-        <line
-          x1="5"
-          y1="12"
-          x2="8"
-          y2="12"
-          stroke="#050510"
-          strokeWidth="1"
-          style={{ opacity: 0.7 }}
+          d="M5.5 6h5M5.5 8.5h5M5.5 11h3"
+          stroke="#fff"
+          strokeWidth="1.05"
+          strokeLinecap="round"
         />
       </g>
     );
   }
 
-  // 4. Lock / Auth / JWT / Handshake Packet (Keylock Shield)
+  // 4. Auth / JWT / OK Packet (Lock Shield Token)
   if (
     type === 'auth' ||
     type === 'token' ||
@@ -127,46 +109,73 @@ const renderPacketShape = (packet, packetColor, glowColor) => {
   ) {
     return (
       <g style={{ transition: 'none' }}>
+        <circle cx="8" cy="8" r="8.5" fill={packetFill} fillOpacity="0.16" />
         <rect
-          x="3"
-          y="6"
-          width="10"
-          height="7"
-          rx="1"
-          fill={packetColor}
-          style={{ filter: `drop-shadow(0px 0px 6px ${glowColor})` }}
+          x="3.2"
+          y="6.2"
+          width="9.6"
+          height="6.8"
+          rx="1.6"
+          fill={packetFill}
+          stroke="var(--sb-node-bg)"
+          strokeWidth="1.1"
         />
         <path
-          d="M5 6V4a3 3 0 0 1 6 0v2"
+          d="M5.4 6.2V4.6a2.6 2.6 0 0 1 5.2 0v1.6"
           fill="none"
-          stroke="#fff"
-          strokeWidth="1.2"
+          stroke={packetFill}
+          strokeWidth="1.4"
           strokeLinecap="round"
         />
       </g>
     );
   }
 
-  // 5. Default glowing concentric orbit sphere
+  // 5. Default Precision Telemetry Pulse Token (Zero Neon Blur)
   return (
     <g style={{ transition: 'none' }}>
+      <circle cx="8" cy="8" r="8" fill={packetFill} fillOpacity="0.18" />
       <circle
         cx="8"
         cy="8"
-        r="4"
-        fill="#fff"
-        style={{ filter: `drop-shadow(0px 0px 8px ${glowColor})` }}
+        r="4.5"
+        fill={packetFill}
+        stroke="var(--sb-node-bg)"
+        strokeWidth="1.5"
       />
-      <circle
-        cx="8"
-        cy="8"
-        r="6"
-        fill="none"
-        stroke={packetColor}
+    </g>
+  );
+};
+
+const renderPillLabel = (x, y, rawText, accentColor) => {
+  const text = String(rawText || '');
+  const pillWidth = Math.max(text.length * 5.8 + 12, 28);
+  const pillHeight = 16;
+
+  return (
+    <g style={{ pointerEvents: 'none' }}>
+      <rect
+        x={x - pillWidth / 2}
+        y={y - pillHeight / 2}
+        width={pillWidth}
+        height={pillHeight}
+        rx="4"
+        fill="var(--sb-node-bg)"
+        stroke={accentColor || 'var(--sb-border-strong)'}
+        strokeOpacity="0.55"
         strokeWidth="1"
-        strokeDasharray="2 1"
-        style={{ opacity: 0.8 }}
       />
+      <text
+        x={x}
+        y={y + 3.2}
+        fill="var(--sb-ink)"
+        fontSize="9.5px"
+        fontWeight="500"
+        fontFamily="var(--font-mono)"
+        textAnchor="middle"
+      >
+        {text}
+      </text>
     </g>
   );
 };
@@ -199,8 +208,6 @@ const getEdgePoint = (sx, sy, tx, ty, sourcePosition, targetPosition, t, pathTyp
       };
     }
   } else {
-    // Default: Bezier curve
-    // Calculate control points based on connection positions
     const dx = Math.abs(tx - sx);
     const dy = Math.abs(ty - sy);
 
@@ -209,13 +216,12 @@ const getEdgePoint = (sx, sy, tx, ty, sourcePosition, targetPosition, t, pathTyp
     let p2x = tx;
     let p2y = ty;
 
-    // Determine direction vectors based on position handles
     const isHorizontal =
       sourcePosition === Position.Left ||
       sourcePosition === Position.Right ||
       targetPosition === Position.Left ||
       targetPosition === Position.Right ||
-      !sourcePosition; // Fallback
+      !sourcePosition;
 
     if (isHorizontal) {
       const offset = Math.max(dx / 2, 30);
@@ -231,8 +237,6 @@ const getEdgePoint = (sx, sy, tx, ty, sourcePosition, targetPosition, t, pathTyp
       p2y = ty + tDir * offset;
     }
 
-    // Cubic Bezier interpolation formula:
-    // B(t) = (1-t)^3 * P0 + 3*(1-t)^2 * t * P1 + 3*(1-t)*t^2 * P2 + t^3 * P3
     const mt = 1 - t;
     const mt2 = mt * mt;
     const mt3 = mt2 * mt;
@@ -258,6 +262,7 @@ export const PacketEdge = ({
   markerEnd,
   data,
 }) => {
+  const appCtx = useAppContext();
   let edgePath = '';
 
   if (data?.pathType === 'straight') {
@@ -274,7 +279,6 @@ export const PacketEdge = ({
     });
     edgePath = path;
   } else {
-    // Default is beautiful bezier curve
     const [path] = getBezierPath({
       sourceX,
       sourceY,
@@ -285,6 +289,12 @@ export const PacketEdge = ({
     });
     edgePath = path;
   }
+
+  const edgePalette = data?.color
+    ? resolveSemanticPalette(data.color, 'neutral', appCtx?.theme)
+    : null;
+
+  const hasActivePackets = Boolean(data?.packets && data.packets.length > 0);
 
   const labelPoint = data?.label
     ? getEdgePoint(
@@ -299,6 +309,12 @@ export const PacketEdge = ({
       )
     : null;
 
+  // Normalize any neon inline style.stroke passed by labs
+  const cleanedStyle = { ...style };
+  if (cleanedStyle.stroke) {
+    cleanedStyle.stroke = resolveSemanticPalette(cleanedStyle.stroke, 'neutral', appCtx?.theme).stroke;
+  }
+
   return (
     <>
       <path
@@ -307,11 +323,11 @@ export const PacketEdge = ({
         d={edgePath}
         markerEnd={markerEnd}
         style={{
-          strokeWidth: 2,
-          stroke: data?.color || '#475569',
-          opacity: 0.5,
-          filter: `drop-shadow(0 0 6px ${data?.color ? data.color + '66' : 'rgba(71,85,105,0.4)'})`,
-          ...style,
+          strokeWidth: hasActivePackets ? 2 : 1.5,
+          stroke: edgePalette ? edgePalette.stroke : 'var(--sb-edge-idle)',
+          opacity: hasActivePackets ? 0.85 : 0.45,
+          transition: 'opacity 0.15s ease, stroke-width 0.15s ease',
+          ...cleanedStyle,
         }}
       />
       <path
@@ -321,19 +337,7 @@ export const PacketEdge = ({
         strokeWidth={20}
         className="react-flow__edge-interaction"
       />
-      {labelPoint && (!data?.packets || data.packets.length === 0) && (
-        <text
-          x={labelPoint.x}
-          y={labelPoint.y - 8}
-          fill="#cbd5e1"
-          fontSize="10px"
-          fontFamily="monospace"
-          textAnchor="middle"
-          style={{ pointerEvents: 'none', filter: 'drop-shadow(0px 2px 2px rgba(0,0,0,0.9))' }}
-        >
-          {data.label}
-        </text>
-      )}
+      {labelPoint && !hasActivePackets && renderPillLabel(labelPoint.x, labelPoint.y - 10, data.label)}
 
       {data?.packets?.map((packet) => {
         const prog = packet.reverse ? 1 - packet.progress : packet.progress;
@@ -348,29 +352,18 @@ export const PacketEdge = ({
           data?.pathType
         );
 
-        const packetColor = packet.isError ? '#ff0055' : packet.color || data?.color || '#0ff';
-        const glowColor = packet.isError ? 'rgba(255, 0, 85, 0.8)' : packetColor;
+        const rawPacketColor = packet.isError
+          ? '#ef4444'
+          : packet.color || data?.color || '#3b82f6';
+        const pktPalette = resolveSemanticPalette(rawPacketColor, 'blue', appCtx?.theme);
 
         return (
           <g key={packet.id} style={{ transition: 'none' }}>
-            {/* Custom glowing semantic shape centered dynamically */}
             <g transform={`translate(${point.x - 8}, ${point.y - 8})`}>
-              {renderPacketShape(packet, packetColor, glowColor)}
+              {renderPacketShape(packet, pktPalette.packet)}
             </g>
 
-            {packet.label && (
-              <text
-                x={point.x}
-                y={point.y - 15}
-                fill="#fff"
-                fontSize="10px"
-                fontFamily="monospace"
-                textAnchor="middle"
-                style={{ filter: 'drop-shadow(0px 2px 2px rgba(0,0,0,0.8))' }}
-              >
-                {packet.label}
-              </text>
-            )}
+            {packet.label && renderPillLabel(point.x, point.y - 18, packet.label, pktPalette.stroke)}
           </g>
         );
       })}
@@ -379,7 +372,6 @@ export const PacketEdge = ({
 };
 
 export const AnimatedBezierEdge = ({
-  id,
   sourceX,
   sourceY,
   targetX,
@@ -390,6 +382,7 @@ export const AnimatedBezierEdge = ({
   data,
   markerEnd,
 }) => {
+  const appCtx = useAppContext();
   const [edgePath] = getBezierPath({
     sourceX,
     sourceY,
@@ -399,11 +392,17 @@ export const AnimatedBezierEdge = ({
     targetPosition,
   });
 
+  const palette = resolveSemanticPalette(style.stroke || '#3b82f6', 'blue', appCtx?.theme);
+
   return (
     <>
-      <BaseEdge path={edgePath} markerEnd={markerEnd} style={style} />
+      <BaseEdge
+        path={edgePath}
+        markerEnd={markerEnd}
+        style={{ ...style, stroke: style.stroke ? palette.stroke : 'var(--sb-edge-idle)' }}
+      />
       {data?.isAnimated && (
-        <circle r="4" fill={style.stroke || '#06b6d4'}>
+        <circle r="4" fill={palette.packet}>
           <animateMotion dur="2s" repeatCount="indefinite" path={edgePath} />
         </circle>
       )}

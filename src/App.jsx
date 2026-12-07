@@ -79,9 +79,9 @@ function App() {
       <RouteEffects />
       <Suspense
         fallback={
-          <div className="flex items-center justify-center w-full h-full min-h-[50vh] text-cyan-400 font-mono text-sm gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-            Loading simulator...
+          <div className="flex items-center justify-center w-full h-full min-h-[50vh] text-[var(--sb-ink-secondary)] font-mono text-xs gap-2.5">
+            <span className="w-2 h-2 rounded-full bg-[var(--sb-accent)] animate-pulse" />
+            <span>Loading simulator...</span>
           </div>
         }
       >

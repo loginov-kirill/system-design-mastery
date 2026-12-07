@@ -176,7 +176,7 @@ export default function HealthCheckAggregationLab() {
     updateNodeData('db', {
       isCrashed: !isDbUp,
       subLabel: isDbUp ? 'Port 5432 (CRITICAL)' : 'OFFLINE (CRITICAL)',
-      color: isDbUp ? '#3b82f6' : '#ff0055',
+      color: isDbUp ? '#3b82f6' : '#ef4444',
     });
   }, [isDbUp]);
 
@@ -184,7 +184,7 @@ export default function HealthCheckAggregationLab() {
     updateNodeData('redis', {
       isCrashed: !isRedisUp,
       subLabel: isRedisUp ? 'Port 6379 (NON-CRIT)' : 'OFFLINE (NON-CRIT)',
-      color: isRedisUp ? '#f59e0b' : '#ff0055',
+      color: isRedisUp ? '#f59e0b' : '#ef4444',
     });
   }, [isRedisUp]);
 
@@ -192,7 +192,7 @@ export default function HealthCheckAggregationLab() {
     updateNodeData('pay_api', {
       isCrashed: !isPayApiUp,
       subLabel: isPayApiUp ? 'External (NON-CRIT)' : 'OFFLINE (NON-CRIT)',
-      color: isPayApiUp ? '#ec4899' : '#ff0055',
+      color: isPayApiUp ? '#ec4899' : '#ef4444',
     });
   }, [isPayApiUp]);
 
@@ -257,7 +257,7 @@ export default function HealthCheckAggregationLab() {
         // Probe DB
         pushPacket(
           'e-agg-db',
-          isDbUp ? '#3b82f6' : '#ff0055',
+          isDbUp ? '#3b82f6' : '#ef4444',
           false,
           () => {
             dbFinished = true;
@@ -270,7 +270,7 @@ export default function HealthCheckAggregationLab() {
         // Probe Redis
         pushPacket(
           'e-agg-red',
-          isRedisUp ? '#f59e0b' : '#ff0055',
+          isRedisUp ? '#f59e0b' : '#ef4444',
           false,
           () => {
             redisFinished = true;
@@ -283,7 +283,7 @@ export default function HealthCheckAggregationLab() {
         // Probe Pay API
         pushPacket(
           'e-agg-pay',
-          isPayApiUp ? '#ec4899' : '#ff0055',
+          isPayApiUp ? '#ec4899' : '#ef4444',
           false,
           () => {
             payFinished = true;
@@ -319,7 +319,7 @@ export default function HealthCheckAggregationLab() {
   const currentResult = getAggregatedStatus();
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -331,24 +331,24 @@ export default function HealthCheckAggregationLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* Live Aggregated JSON Output Schema */}
-        <div className="absolute top-4 left-4 bg-[#0a0f1e]/95 border border-cyan-500/20 rounded-lg p-3 text-xs space-y-1.5 z-10 font-mono w-[300px]">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px]">
+        <div className="absolute top-4 left-4 sb-hud-overlay border border-[var(--sb-border)] rounded-lg p-3 text-xs space-y-1.5 z-10 font-mono w-[300px]">
+          <div className="text-[var(--sb-accent-ink)] font-bold uppercase tracking-wider text-[10px]">
             Aggregator Response JSON
           </div>
-          <div className="bg-black/50 p-2.5 rounded border border-slate-900 text-[10px] space-y-1 font-mono text-slate-300 select-all">
+          <div className="bg-[var(--sb-surface-subtle)] p-2.5 rounded border border-slate-900 text-[10px] space-y-1 font-mono text-slate-300 select-all">
             {`{`} <br />
             &nbsp;&nbsp;{`"status": "`}
             <span
-              className={`font-black ${currentResult.status === 'UP' ? 'text-emerald-400' : currentResult.status === 'DEGRADED' ? 'text-yellow-400' : 'text-red-500'}`}
+              className={`font-semibold ${currentResult.status === 'UP' ? 'text-emerald-400' : currentResult.status === 'DEGRADED' ? 'text-yellow-400' : 'text-red-500'}`}
             >
               {currentResult.status}
             </span>
@@ -365,11 +365,11 @@ export default function HealthCheckAggregationLab() {
       </div>
 
       {/* 2. Educational Info Panel (Takes style of right sidebar in AI engineering pages) */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-          <Heart className="text-cyan-400" size={24} /> Health Aggregator
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+          <Heart className="text-[var(--sb-accent-ink)]" size={24} /> Health Aggregator
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: DEEP HEALTH CHECK AGGREGATION
         </p>
 
@@ -392,7 +392,7 @@ export default function HealthCheckAggregationLab() {
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               1. Toggle Downstream Health
             </h4>
 
@@ -445,7 +445,7 @@ export default function HealthCheckAggregationLab() {
             <button
               onClick={handleQueryHealth}
               disabled={isRunning}
-              className="flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
             >
               <Play size={12} /> Query Health Aggregator
             </button>

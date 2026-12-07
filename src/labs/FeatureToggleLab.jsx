@@ -271,7 +271,7 @@ export default function FeatureToggleLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -283,30 +283,30 @@ export default function FeatureToggleLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* Floating evaluation monitor */}
-        <div className="absolute top-4 left-4 bg-[#0a0f1e]/95 border border-cyan-500/20 rounded-lg p-3.5 text-xs space-y-2.5 z-10 font-mono w-[280px]">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
+        <div className="absolute top-4 left-4 sb-hud-overlay border border-[var(--sb-border)] rounded-lg p-3.5 text-xs space-y-2.5 z-10 font-mono w-[280px]">
+          <div className="text-[var(--sb-accent-ink)] font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
             <Sliders size={12} className="text-pink-500" /> Feature Flag Evaluation
           </div>
 
           <div className="bg-slate-950 p-2 rounded border border-slate-900 text-[10px] space-y-1">
             <div className="flex justify-between">
               <span className="text-slate-500">Query User Segment:</span>
-              <span className="text-cyan-400 font-bold">{userSegment}</span>
+              <span className="text-[var(--sb-accent-ink)] font-bold">{userSegment}</span>
             </div>
 
             <div className="flex justify-between border-t border-slate-900 pt-1 mt-1">
               <span className="text-slate-500">Modern_UI Flag Evaluation:</span>
               <span
-                className={`font-black ${evalResult === 'ENABLED' ? 'text-emerald-400 animate-pulse' : evalResult === 'DISABLED' ? 'text-red-500' : 'text-slate-600'}`}
+                className={`font-semibold ${evalResult === 'ENABLED' ? 'text-emerald-400 animate-pulse' : evalResult === 'DISABLED' ? 'text-red-500' : 'text-slate-600'}`}
               >
                 {evalResult || 'PENDING'}
               </span>
@@ -316,11 +316,11 @@ export default function FeatureToggleLab() {
       </div>
 
       {/* 2. Educational Info Panel (Takes style of right sidebar in AI engineering pages) */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-          <Sliders className="text-cyan-400" size={24} /> Feature Toggling
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+          <Sliders className="text-[var(--sb-accent-ink)]" size={24} /> Feature Toggling
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: RUNTIME DEPLOY COUPLING
         </p>
 
@@ -344,7 +344,7 @@ export default function FeatureToggleLab() {
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               1. Query User Segment
             </h4>
             <ClientTabs
@@ -358,7 +358,7 @@ export default function FeatureToggleLab() {
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               2. Flag Server Configuration
             </h4>
             <div className="flex items-center justify-between bg-slate-950 p-2.5 rounded border border-slate-800 font-mono text-xs">
@@ -381,7 +381,7 @@ export default function FeatureToggleLab() {
             <button
               onClick={handleRequest}
               disabled={isRunning}
-              className="flex-1 bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
             >
               <Play size={12} /> Request Web App
             </button>

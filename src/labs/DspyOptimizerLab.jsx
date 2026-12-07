@@ -422,7 +422,7 @@ export default function DspyOptimizerLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -434,21 +434,21 @@ export default function DspyOptimizerLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.2 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* 2. Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Sliders className="text-yellow-400" size={24} /> DSPy Optimizer
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-yellow-400/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-yellow-400/70 uppercase font-semibold mb-4">
           METHODOLOGY: DECLARATIVE PROMPT COMPILATION
         </p>
 
@@ -462,7 +462,7 @@ export default function DspyOptimizerLab() {
         </p>
 
         {/* Live Search Solver Dashboard */}
-        <div className="bg-black/40 border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
+        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
           <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
             <BarChart3 size={14} className="text-yellow-400" /> Compiled Prompt Program
           </div>
@@ -470,7 +470,7 @@ export default function DspyOptimizerLab() {
           <div className="space-y-1.5 text-slate-300">
             <div>
               <span className="text-slate-500 block mb-1">Optimized Output Prompt:</span>
-              <pre className="bg-[#050510] border border-slate-800/80 p-2.5 rounded text-[10px] text-slate-300 leading-normal max-h-[100px] overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+              <pre className="sb-canvas border border-slate-800/80 p-2.5 rounded text-[10px] text-slate-300 leading-normal max-h-[100px] overflow-y-auto custom-scrollbar [&>*]:shrink-0">
                 {compiledPrompt || 'No compiled prompt generated yet...'}
               </pre>
             </div>
@@ -486,15 +486,15 @@ export default function DspyOptimizerLab() {
             </div>
 
             <div className="flex justify-between border-t border-slate-900/60 pt-1.5 text-xs">
-              <span className="font-bold text-white flex items-center gap-1">
+              <span className="font-bold text-[var(--sb-ink)] flex items-center gap-1">
                 Metric Success Rate:
               </span>
               <span
                 className={
                   metrics.successRate.includes('94')
-                    ? 'text-emerald-400 font-black'
+                    ? 'text-emerald-400 font-semibold'
                     : metrics.successRate.includes('35')
-                      ? 'text-rose-500 font-black'
+                      ? 'text-rose-500 font-semibold'
                       : 'text-slate-500'
                 }
               >
@@ -507,7 +507,7 @@ export default function DspyOptimizerLab() {
         {/* Configurations Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               1. Configuration
             </h4>
 
@@ -532,7 +532,7 @@ export default function DspyOptimizerLab() {
             <button
               onClick={handleRun}
               disabled={isRunning}
-              className="flex-1 bg-yellow-500 hover:bg-yellow-400 text-black font-black py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
+              className="flex-1 bg-yellow-500 hover:bg-yellow-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
             >
               <Play size={14} fill="black" /> Trigger Compile Loop
             </button>

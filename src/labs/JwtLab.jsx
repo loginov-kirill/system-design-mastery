@@ -174,7 +174,7 @@ export default function JwtLab() {
     // 1. Client -> Auth Server
     pushPacket(
       'e-client-auth',
-      '#0ff',
+      '#0ea5e9',
       false,
       () => {
         addLog(
@@ -217,7 +217,7 @@ export default function JwtLab() {
       // 1. Client -> API Server
       pushPacket(
         'e-client-api',
-        '#0ff',
+        '#0ea5e9',
         false,
         () => {
           addLog(
@@ -280,7 +280,7 @@ export default function JwtLab() {
     // 1. Client -> API Server
     pushPacket(
       'e-client-api',
-      '#0ff',
+      '#0ea5e9',
       false,
       () => {
         addLog(
@@ -353,7 +353,7 @@ export default function JwtLab() {
   const pushFailurePacket = () => {
     pushPacket(
       'e-client-api',
-      '#ff0055',
+      '#ef4444',
       true,
       () => {
         addLog(`❌ Client received Response: HTTP 401 Unauthorized. Access Denied!`, 'error');
@@ -416,7 +416,7 @@ export default function JwtLab() {
           subLabel: clientToken
             ? `localStorage: JWT Token Present ${tamperValue ? '(⚠️ TAMPERED)' : '✅'}`
             : 'localStorage: EMPTY (Guest)',
-          color: tamperValue ? '#ff0055' : clientToken ? '#10b981' : '#0ff',
+          color: tamperValue ? '#ef4444' : clientToken ? '#10b981' : '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 220 },
@@ -457,14 +457,14 @@ export default function JwtLab() {
         source: 'client',
         target: 'auth_server',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-client-api',
         source: 'client',
         target: 'api_server',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-api-auth',
@@ -478,7 +478,7 @@ export default function JwtLab() {
   }, [scenario, setEdges]);
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -490,17 +490,17 @@ export default function JwtLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* JWT Structure Breakdown Overlay */}
         {clientToken && (
-          <div className="absolute top-4 left-4 bg-[#0a0f1e]/95 border border-cyan-500/20 rounded p-4 text-xs space-y-2.5 z-10 font-mono w-[310px] shadow-[0_0_15px_rgba(0,255,255,0.05)]">
-            <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1 flex justify-between items-center">
+          <div className="absolute top-4 left-4 sb-hud-overlay border border-[var(--sb-border)] rounded p-4 text-xs space-y-2.5 z-10 font-mono w-[310px]">
+            <div className="text-[var(--sb-accent-ink)] font-bold uppercase tracking-wider text-[10px] mb-1 flex justify-between items-center">
               <span>Token Decomposition</span>
-              <span className={tamperValue ? 'text-rose-500 font-black' : 'text-emerald-400'}>
+              <span className={tamperValue ? 'text-rose-500 font-semibold' : 'text-emerald-400'}>
                 {tamperValue ? 'Tampered' : 'Valid'}
               </span>
             </div>
@@ -517,12 +517,12 @@ export default function JwtLab() {
               </div>
               <div className="border-t border-slate-900 my-1" />
               <div>
-                <span className="text-cyan-500 font-bold">Signature: </span>
-                <span className="text-cyan-300">{jwt.signature}</span>
+                <span className="text-[var(--sb-accent-ink)] font-bold">Signature: </span>
+                <span className="text-[var(--sb-accent-ink)]">{jwt.signature}</span>
               </div>
             </div>
 
-            <div className="text-[9px] text-slate-500 italic mt-2 bg-black/40 p-2 rounded leading-relaxed border border-slate-900">
+            <div className="text-[9px] text-slate-500 italic mt-2 bg-[var(--sb-surface-subtle)] p-2 rounded leading-relaxed border border-slate-900">
               Claim content in Payload:
               <br />
               <code>{`{ "username": "${username}", "role": "${tamperValue ? 'ADMIN' : role}" }`}</code>
@@ -532,11 +532,11 @@ export default function JwtLab() {
       </div>
 
       {/* 2. Educational Control Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Lock className="text-emerald-400" size={24} /> JSON Web Tokens (JWT)
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-semibold mb-4">
           CONCEPT: STATELESS AUTHENTICATION
         </p>
 
@@ -612,7 +612,7 @@ export default function JwtLab() {
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full bg-black border border-slate-700 rounded px-2 py-1 text-xs font-mono text-white focus:outline-none"
+                    className="w-full bg-black border border-slate-700 rounded px-2 py-1 text-xs font-mono text-[var(--sb-ink)] focus:outline-none"
                   />
                 </div>
 
@@ -623,7 +623,7 @@ export default function JwtLab() {
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="w-full bg-black border border-slate-700 rounded px-2 py-1 text-xs font-mono text-white focus:outline-none"
+                    className="w-full bg-black border border-slate-700 rounded px-2 py-1 text-xs font-mono text-[var(--sb-ink)] focus:outline-none"
                   >
                     <option value="USER">USER</option>
                     <option value="ADMIN">ADMIN</option>
@@ -639,7 +639,7 @@ export default function JwtLab() {
                   type="text"
                   value={secretKey}
                   onChange={(e) => setSecretKey(e.target.value)}
-                  className="w-full bg-black border border-slate-700 rounded px-2 py-1.5 text-xs font-mono text-white focus:outline-none"
+                  className="w-full bg-black border border-slate-700 rounded px-2 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none"
                 />
               </div>
             </div>
@@ -647,7 +647,7 @@ export default function JwtLab() {
 
           {/* Action Triggers */}
           <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-2.5">
-            <div className="text-cyan-400 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
+            <div className="text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
               <Zap size={14} /> Client Authentication Actions
             </div>
 
@@ -655,7 +655,7 @@ export default function JwtLab() {
               <button
                 onClick={handleLogin}
                 disabled={isSending}
-                className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-xs font-bold py-2 rounded transition-all cursor-pointer"
+                className="w-full sb-btn-primary font-mono text-xs font-bold py-2 rounded transition-all cursor-pointer"
               >
                 Log In & Sign Token (POST /login)
               </button>
@@ -664,7 +664,7 @@ export default function JwtLab() {
                 <button
                   onClick={handleQueryApi}
                   disabled={isSending}
-                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(16,185,129,0.15)] cursor-pointer"
+                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold py-2 rounded transition-all cursor-pointer"
                 >
                   Query Dashboard (GET /dashboard)
                 </button>
@@ -688,7 +688,7 @@ export default function JwtLab() {
           <button
             onClick={handleReset}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-white transition-colors cursor-pointer"
+            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
           >
             Clear / Reset Token
           </button>

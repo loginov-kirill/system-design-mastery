@@ -13,19 +13,19 @@ This is an interactive, educational platform built to teach System Design visual
 - **Icons:** `lucide-react`
 - **Animations:** `framer-motion` (UI) and `requestAnimationFrame` (Canvas)
 
-## 2. Visual Aesthetic & Theme
-The platform uses a dark, modern, "cyberpunk/neon" aesthetic.
-- **Backgrounds:** Global background is `#050510`. UI panels/sidebars use `#0a0f1e` with varying opacities and `backdrop-blur`.
-- **Borders:** Thin, semi-transparent colored borders (e.g., `border-cyan-500/20`).
-- **Glows:** Heavy use of `box-shadow` and `drop-shadow` to create glowing neon effects around active nodes and packets.
-- **Typography:** Standard sans-serif for UI, `font-mono` exclusively for code, logs, IPs, and technical node data.
-- **Color Meanings:**
-  - `Cyan (#0ff / #22d3ee)`: Clients, frontend, standard traffic.
-  - `Blue (#3b82f6)`: Standard backend servers.
-  - `Emerald (#10b981)`: Load balancers, success states, healthy syncs.
-  - `Purple (#a855f7)`: API Gateways, scaled-up vertical servers, document databases.
-  - `Yellow (#eab308 / #facc15)`: Relational databases, warnings, monoliths.
-  - `Red/Rose (#ff0055 / #f43f5e)`: Errors, network partitions, offline nodes, blocked requests.
+## 2. Visual Aesthetic & Theme (Architectural Precision — Zero Neon / Zero AI Slop)
+The platform uses a clean, understated **Architectural Engineering UI** (inspired by Linear, Vercel, and Stripe Docs) with instant switching between **Graphite Dark** (`data-theme="dark"`, `#0d0e11` / `#14161b` / `#181b21`) and **Architectural Daylight** (`data-theme="light"`, `#f7f7f5` / `#ffffff`).
+- **Strictly Banned ("Neon / AI-Generated" Anti-Patterns):**
+  - Never use blue-purple cyberpunk backgrounds (`#050510`, `#0a0f1e`), floating ambient blur orbs, rainbow card background gradients, gradient `bg-clip-text` headlines, `<Sparkles />` icons, or screaming `font-black` (`900`) uppercase headers.
+  - Never use neon hexes (`#00ffff`, `#0ff`, `#ff0055`, `#ec4899`) or glowing `box-shadow: 0 0 20px ...` / `drop-shadow(...)` halos on buttons, cards, nodes, or edges.
+- **Surfaces & Borders:** Use semantic design tokens (`sb-canvas`, `sb-panel`, `sb-card`, `sb-hud-overlay`, `sb-btn-primary`, `sb-btn-secondary`) and crisp `1px` hairline borders (`var(--sb-border)` / `var(--sb-border-strong)`).
+- **Typography:** `Inter` (`font-sans`, `500`–`600` weights, tight `-0.025em` to `-0.035em` display tracking) for UI and node titles; `JetBrains Mono` (`font-mono`, `tabular-nums`) strictly for IPs, ports, SQL, latencies, packet tags, and event traces.
+- **Calibrated Semantic Accents (`src/lib/themePalette.js`):**
+  - `Sky / Cobalt (#0ea5e9 / #3b82f6)`: Clients, edge/CDN, standard services.
+  - `Emerald (#10b981)`: Load balancers, queues, healthy state transitions.
+  - `Violet / Indigo (#8b5cf6 / #6366f1)`: Gateways, workers, vector/replica stores.
+  - `Amber (#f59e0b)`: Primary relational databases, storage buckets, degraded warnings.
+  - `Crimson (#ef4444)`: Failures, network partitions, offline nodes, dropped packets.
 
 ## 3. React Flow Architecture (CRITICAL)
 **DO NOT** create custom nodes or edges inside individual lab files unless absolutely unavoidable (e.g., a highly specific architecture like the `MonolithNode`).
@@ -61,15 +61,17 @@ Packets have the following properties:
 All new interactive labs must follow the standard split-screen layout, which gracefully collapses into a stacked view on mobile:
 
 ```jsx
-<div className="w-full h-full bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+<div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
   
   {/* 1. Canvas Area (Order 2 on mobile, Order 1 on Desktop) */}
-  <div className="flex-1 relative order-2 md:order-1 h-[50vh] md:h-full">
-      <ReactFlow ... />
+  <div className="flex-1 relative order-2 md:order-1 h-[45vh] md:h-full">
+      <ReactFlow className="sb-canvas" ...>
+        <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
+      </ReactFlow>
   </div>
 
   {/* 2. Educational Info Panel (Order 1 on mobile, Order 2 on Desktop) */}
-  <div className="w-full md:w-[400px] lg:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto custom-scrollbar">
+  <div className="w-full md:w-[400px] lg:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 shrink-0 md:h-full overflow-y-auto custom-scrollbar">
       {/* Educational content, dynamic explanation boxes, and simulation control buttons go here */}
   </div>
 </div>
@@ -83,11 +85,13 @@ When instructed to add a new system design concept:
 4. Add the navigation link to the curriculum array in `src/components/Sidebar.jsx` (setting `disabled: false`).
 5. Update `src/pages/Home.jsx` to feature the new lab in the grid (if there is space/relevance).
 
-## 6. Component Guidelines
+## 6. Component & Educational Copy Guidelines
 - Use React functional components.
 - Use `lucide-react` for all iconography.
 - Avoid large monolithic components; if an explanation panel gets too complex, extract it.
 - Never write text walls. Break explanations into steps, visually tied to the current animation state (e.g., highlighting Step 1 when the packet is flying for Step 1).
+- **100% Plain Human Developer Copy (Zero AI Typography / Tells):** Write all lab titles, tooltips, packet labels, and explanation steps in crisp, direct English like a real systems engineer. Never use em-dashes (`—`), en-dashes (`–`), decorative AI sparkles (`✦`, `✨`), contrast clichés (`"It's not X, it's Y"`), or AI filler buzzwords (`delve`, `tapestry`, `game-changer`, `unleash`, `seamless`, `leverage`).
+- **Canonical Public Creator Name (`Kirill Login`):** Whenever displaying or referencing the creator's name on `systemblocks.dev` (footer, metadata, OpenGraph, docs), **always write `Kirill Login`** (`https://solotounicorn.com`, GitHub `https://github.com/loginov-kirill`).
 
 ## 7. Version Control
 - Prepend commits with standard semantic prefixes (`feat:`, `fix:`, `refactor:`).

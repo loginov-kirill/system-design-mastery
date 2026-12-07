@@ -270,18 +270,18 @@ const BTreeNode = ({ data }) => {
   return (
     <div
       style={{
-        background: '#0a0f1e',
-        color: '#fff',
-        border: `2px solid ${data.borderColor || '#334155'}`,
+        background: 'var(--sb-node-bg)',
+        color: 'var(--sb-ink)',
+        border: `1.5px solid ${data.borderColor || 'var(--sb-border-strong)'}`,
         borderRadius: '8px',
         padding: '8px 12px',
         fontSize: '12px',
-        fontFamily: 'monospace',
-        boxShadow: data.boxShadow,
+        fontFamily: 'var(--font-mono)',
+        boxShadow: data.boxShadow || 'var(--sb-node-shadow)',
         display: 'flex',
         alignItems: 'center',
         gap: '2px',
-        transition: 'all 0.3s ease-in-out',
+        transition: 'all 0.25s ease-in-out',
         transform: data.transform,
         position: 'relative',
       }}
@@ -308,12 +308,12 @@ const BTreeNode = ({ data }) => {
         <React.Fragment key={idx}>
           {idx > 0 && <span className="text-slate-600 px-1 font-bold">|</span>}
           <span
-            className={`px-1.5 py-0.5 rounded font-black transition-all duration-300 ${
+            className={`px-1.5 py-0.5 rounded font-semibold transition-all duration-300 ${
               data.highlightedKeys && data.highlightedKeys.includes(key)
                 ? data.isSuccess
-                  ? 'bg-emerald-500 text-slate-950 shadow-[0_0_8px_#10b981]'
-                  : 'bg-amber-500 text-slate-950 shadow-[0_0_8px_#f59e0b]'
-                : 'text-cyan-400'
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'bg-amber-500 text-slate-950'
+                : 'text-[var(--sb-accent-ink)]'
             }`}
           >
             {key}
@@ -418,19 +418,19 @@ export default function BTreeLab() {
     const isSuccess = stepData && stepData.isSuccess;
     const highlightedKeys = isActive ? stepData.highlightedKeys || [] : [];
 
-    let borderColor = '#334155';
-    let boxShadow = '0 0 10px rgba(51, 65, 85, 0.1)';
+    let borderColor = 'var(--sb-border-strong)';
+    let boxShadow = 'var(--sb-node-shadow)';
     let transform = 'scale(1)';
 
     if (isActive) {
       if (isSuccess) {
         borderColor = '#10b981';
-        boxShadow = '0 0 20px rgba(16, 185, 129, 0.4)';
-        transform = 'scale(1.12)';
+        boxShadow = '0 0 0 2px rgba(16, 185, 129, 0.2), var(--sb-node-shadow)';
+        transform = 'scale(1.08)';
       } else {
         borderColor = '#f59e0b';
-        boxShadow = '0 0 20px rgba(245, 158, 11, 0.4)';
-        transform = 'scale(1.12)';
+        boxShadow = '0 0 0 2px rgba(245, 158, 11, 0.2), var(--sb-node-shadow)';
+        transform = 'scale(1.08)';
       }
     }
 
@@ -486,7 +486,7 @@ export default function BTreeLab() {
   });
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Interactive Simulation Canvas */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -495,39 +495,39 @@ export default function BTreeLab() {
           nodeTypes={nodeTypes}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={25} size={1} style={{ opacity: 0.08 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
           <Controls className="bg-slate-800 border-slate-700 fill-white" />
         </ReactFlow>
       </div>
 
       {/* 2. Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
-          <Layers className="text-cyan-500" size={24} /> B-Tree Indexing
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+          <Layers className="text-[var(--sb-accent-ink)]" size={24} /> B-Tree Indexing
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-cyan-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           STRUCTURE: BALANCED MULTI-WAY SEARCH TREES
         </p>
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
           Relational databases store records on physical disk blocks. Without an index, finding a
-          row forces a full table scan (<code className="text-cyan-300">O(N)</code> pages loaded).
+          row forces a full table scan (<code className="text-[var(--sb-accent-ink)]">O(N)</code> pages loaded).
           <strong> B-Trees and B+ Trees</strong> construct a balanced search tree of contiguous
           blocks (pages). Traversal starts at the root, compares keys, and jumps down child pointers
-          to retrieve targets in logarithmic (<code className="text-cyan-300">O(log N)</code>)
+          to retrieve targets in logarithmic (<code className="text-[var(--sb-accent-ink)]">O(log N)</code>)
           search time. In a B+ Tree, leaf nodes also link horizontally as a sibling chain, allowing
           contiguous range queries to scan pages sequentially without backtracking!
         </p>
 
         {/* Live Benchmarks Dashboard */}
-        <div className="bg-black/40 border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
+        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
           <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
-            <BarChart3 size={14} className="text-cyan-500" /> B-Tree Performance Metrics
+            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> B-Tree Performance Metrics
           </div>
 
           <div className="space-y-1.5 text-slate-300">
@@ -543,13 +543,13 @@ export default function BTreeLab() {
             </div>
             <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
               <span>Traversal State:</span>
-              <span className="text-cyan-400 font-bold">{stepData?.metrics?.state || 'Idle'}</span>
+              <span className="text-[var(--sb-accent-ink)] font-bold">{stepData?.metrics?.state || 'Idle'}</span>
             </div>
             <div className="flex justify-between pt-1.5 text-[11px]">
-              <span className="font-bold text-white flex items-center gap-1">
+              <span className="font-bold text-[var(--sb-ink)] flex items-center gap-1">
                 <Compass size={14} className="text-emerald-400" /> Index Speedup:
               </span>
-              <span className="text-emerald-400 font-black">
+              <span className="text-emerald-400 font-semibold">
                 {activeScenario === 'RANGE_SCAN' ? '~ 4x Over Scan' : '~ 12x Over Scan'}
               </span>
             </div>
@@ -559,7 +559,7 @@ export default function BTreeLab() {
         {/* Configuration / Scenarios */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               1. Select Query Scenario
             </h4>
 
@@ -589,10 +589,10 @@ export default function BTreeLab() {
             </button>
             <button
               onClick={() => setIsPlaying(!isPlaying)}
-              className={`flex-1 font-black py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+              className={`flex-1 font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
                 isPlaying
                   ? 'bg-rose-500 hover:bg-rose-400 text-white animate-pulse'
-                  : 'bg-cyan-500 hover:bg-cyan-400 text-black'
+                  : 'sb-btn-primary'
               }`}
             >
               {isPlaying ? (

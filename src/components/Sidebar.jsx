@@ -10,7 +10,7 @@ import {
   ChevronDown,
   ChevronRight,
   Trophy,
-  Sparkles,
+  Layers,
 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { topics } from './topics';
@@ -39,7 +39,6 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
     [activeCategoryName]: true,
   }));
 
-  // Auto-expand category containing the currently active lab
   useEffect(() => {
     setExpandedCategories((prev) =>
       prev[activeCategoryName] ? prev : { ...prev, [activeCategoryName]: true }
@@ -94,7 +93,7 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
 
     return {
       category: 'Favorites',
-      icon: <Star className="w-4 h-4 text-amber-400" />,
+      icon: <Star className="w-3.5 h-3.5 text-amber-500" />,
       items: filteredItems,
     };
   }, [favoriteLabs, searchQuery]);
@@ -106,61 +105,61 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
       {/* Mobile Overlay Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-[#050510]/80 backdrop-blur-sm z-30 md:hidden"
+          className="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-30 md:hidden"
           onClick={closeSidebar}
         />
       )}
 
       <aside
         aria-label="Course Curriculum"
-        className={`absolute top-0 left-0 h-full z-40 w-72 shrink-0 border-r border-cyan-500/20 bg-gradient-to-b from-[#0d1424]/95 via-[#070b15]/95 to-[#090e1c]/95 backdrop-blur-md flex flex-col overflow-y-auto custom-scrollbar transition-transform duration-300 ease-in-out ${
-          isOpen ? 'translate-x-0 shadow-[10px_0_30px_rgba(0,0,0,0.6)]' : '-translate-x-full'
+        className={`absolute top-0 left-0 h-full z-40 w-72 shrink-0 border-r border-[var(--sb-border)] bg-[var(--sb-panel)] flex flex-col overflow-y-auto custom-scrollbar transition-transform duration-200 ease-out ${
+          isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         } ${desktopVisible ? 'md:static md:translate-x-0 md:shadow-none' : 'md:hidden'}`}
       >
-        <div className="p-5 pb-20 relative z-10">
+        <div className="p-4 pb-20 relative z-10">
           {/* Mobile Header */}
-          <div className="flex justify-between items-center mb-5 md:hidden">
-            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">
+          <div className="flex justify-between items-center mb-4 md:hidden">
+            <h3 className="text-[11px] font-semibold text-[var(--sb-ink-muted)] uppercase tracking-wider">
               Navigation
             </h3>
             <button
               type="button"
               onClick={closeSidebar}
               aria-label="Close navigation"
-              className="text-slate-400 hover:text-white cursor-pointer p-1 -mr-1 rounded-md hover:bg-white/5"
+              className="text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] cursor-pointer p-1 -mr-1 rounded-md hover:bg-[var(--sb-surface-elevated)]"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Quick Links (Home, Whiteboard, Challenges) */}
-          <div className="flex flex-col gap-1.5 mb-6 pb-5 border-b border-slate-800/80">
+          <div className="flex flex-col gap-1 mb-5 pb-4 border-b border-[var(--sb-border)]">
             <NavLink
               to="/"
               end
               onClick={closeSidebar}
               className={({ isActive }) =>
-                `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all font-semibold ${
+                `flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs transition-colors font-medium ${
                   isActive
-                    ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/25'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                    ? 'bg-[var(--sb-surface-elevated)] text-[var(--sb-ink)] border border-[var(--sb-border-strong)]'
+                    : 'text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)] border border-transparent'
                 }`
               }
             >
-              <HomeIcon className="w-4 h-4 shrink-0" />
+              <HomeIcon className="w-3.5 h-3.5 shrink-0" />
               <span>All Modules (Home)</span>
             </NavLink>
 
             <div
               aria-disabled="true"
               title="Whiteboard Sandbox (Coming soon)"
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 border border-transparent cursor-not-allowed select-none"
+              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium text-[var(--sb-ink-muted)] opacity-75 cursor-not-allowed select-none"
             >
               <span className="flex items-center gap-2.5">
-                <Edit3 className="w-4 h-4 shrink-0 text-slate-600" />
+                <Edit3 className="w-3.5 h-3.5 shrink-0 opacity-70" />
                 <span>Whiteboard</span>
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-500 border border-slate-700/50 font-mono uppercase tracking-wider">
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] text-[var(--sb-ink-muted)] border border-[var(--sb-border)] font-mono">
                 Soon
               </span>
             </div>
@@ -168,72 +167,74 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
             <div
               aria-disabled="true"
               title="Architecture Challenges (Coming soon)"
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 border border-transparent cursor-not-allowed select-none md:hidden"
+              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium text-[var(--sb-ink-muted)] opacity-75 cursor-not-allowed select-none md:hidden"
             >
               <span className="flex items-center gap-2.5">
-                <Trophy className="w-4 h-4 shrink-0 text-slate-600" />
+                <Trophy className="w-3.5 h-3.5 shrink-0 opacity-70" />
                 <span>Challenges</span>
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-500 border border-slate-700/50 font-mono uppercase tracking-wider">
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] text-[var(--sb-ink-muted)] border border-[var(--sb-border)] font-mono">
                 Soon
               </span>
             </div>
           </div>
 
-          <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
-            Course Curriculum
-          </h3>
+          <div className="flex items-center justify-between mb-2.5">
+            <h3 className="text-[11px] font-semibold text-[var(--sb-ink-muted)] uppercase tracking-wider">
+              Curriculum
+            </h3>
+          </div>
 
           {/* Sidebar Search Input */}
-          <div className="relative mb-5">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4" />
+          <div className="relative mb-4">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--sb-ink-muted)] w-3.5 h-3.5" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search curriculum..."
               aria-label="Search curriculum"
-              className="w-full pl-9 pr-12 py-2 bg-black/40 border border-slate-800/80 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
+              className="w-full pl-8 pr-12 py-1.5 bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] rounded-lg text-xs text-[var(--sb-ink)] placeholder-[var(--sb-ink-muted)] focus:outline-none focus:border-[var(--sb-border-strong)] transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-[10px] bg-slate-800/80 hover:bg-slate-700 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] text-[10px] bg-[var(--sb-surface)] hover:bg-[var(--sb-surface-elevated)] border border-[var(--sb-border)] px-1.5 py-0.5 rounded font-medium cursor-pointer"
               >
-                Clear
+                <span>Clear</span>
               </button>
             )}
           </div>
 
           {filteredTopics.length > 0 || favoriteTopics ? (
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               {favoriteTopics && (
-                <div className="pb-2 border-b border-amber-500/15">
-                  <div className="flex items-center gap-2 text-amber-400 font-bold text-xs tracking-wide mb-2 uppercase">
+                <div className="pb-3 border-b border-[var(--sb-border)]">
+                  <div className="flex items-center gap-2 text-[var(--sb-ink)] font-semibold text-[11px] tracking-wide mb-1.5 uppercase">
                     {favoriteTopics.icon}
                     <span>{favoriteTopics.category}</span>
-                    <span className="ml-auto text-[11px] font-mono text-amber-400/70">
+                    <span className="ml-auto text-[10px] font-mono text-[var(--sb-ink-muted)]">
                       {favoriteTopics.items.length}
                     </span>
                   </div>
-                  <ul className="space-y-1 border-l border-amber-500/20 ml-2 pl-3">
+                  <ul className="space-y-0.5 border-l border-[var(--sb-border)] ml-2 pl-3">
                     {favoriteTopics.items.map((item, i) => (
                       <li key={`fav-${i}`}>
                         <NavLink
                           to={item.path}
                           onClick={closeSidebar}
                           className={({ isActive }) =>
-                            `flex items-center justify-between py-1.5 text-[13px] transition-all ${
+                            `flex items-center justify-between py-1 px-2 -ml-2 rounded-md text-[12.5px] transition-colors ${
                               isActive
-                                ? 'text-cyan-400 font-bold'
-                                : 'text-slate-400 hover:text-white'
+                                ? 'bg-[var(--sb-surface-elevated)] text-[var(--sb-ink)] font-semibold'
+                                : 'text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)]'
                             }`
                           }
                         >
                           <span className="truncate pr-2">{item.name}</span>
                           {isLabCompleted(item.path) && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                           )}
                         </NavLink>
                       </li>
@@ -243,10 +244,10 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
               )}
 
               {!isSearching && (
-                <div className="pb-3 border-b border-emerald-500/15">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2 text-emerald-400 font-bold text-[11px] tracking-wider uppercase">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <div className="pb-3 border-b border-[var(--sb-border)]">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-1.5 text-[var(--sb-ink-muted)] font-semibold text-[11px] tracking-wider uppercase">
+                      <Layers className="w-3.5 h-3.5 text-[var(--sb-accent-ink)] shrink-0" />
                       <span>Featured &amp; AI</span>
                     </div>
                     <button
@@ -259,37 +260,31 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
                             ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }, 40);
                       }}
-                      className="text-[10px] font-mono font-semibold text-emerald-400/85 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/20 px-1.5 py-0.5 rounded transition-colors cursor-pointer"
+                      className="text-[10px] font-mono font-medium text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] bg-[var(--sb-surface-subtle)] hover:bg-[var(--sb-surface-elevated)] border border-[var(--sb-border)] px-1.5 py-0.5 rounded transition-colors cursor-pointer"
                     >
-                      <span>All 29 AI →</span>
+                      <span>All 29 AI</span>
                     </button>
                   </div>
-                  <ul className="space-y-0.5 border-l border-emerald-500/20 ml-2 pl-3">
+                  <ul className="space-y-0.5 border-l border-[var(--sb-border)] ml-2 pl-3">
                     {SIDEBAR_FEATURED.map((item) => (
                       <li key={`feat-${item.path}`}>
                         <NavLink
                           to={item.path}
                           onClick={closeSidebar}
                           className={({ isActive }) =>
-                            `flex items-center justify-between py-1 px-2 -ml-2 rounded-md text-[13px] transition-all ${
+                            `flex items-center justify-between py-1 px-2 -ml-2 rounded-md text-[12.5px] transition-colors ${
                               isActive
-                                ? 'bg-cyan-500/10 text-cyan-400 font-bold'
-                                : 'text-slate-300 hover:text-white hover:bg-white/5'
+                                ? 'bg-[var(--sb-surface-elevated)] text-[var(--sb-ink)] font-semibold'
+                                : 'text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)]'
                             }`
                           }
                         >
                           <span className="truncate pr-2">{item.name}</span>
                           <span className="flex items-center gap-1.5 shrink-0">
                             {isLabCompleted(item.path) ? (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                             ) : (
-                              <span
-                                className={`text-[9px] font-mono uppercase px-1 py-0.2 rounded border ${
-                                  item.tag === 'AI'
-                                    ? 'text-emerald-400/90 bg-emerald-500/10 border-emerald-500/20'
-                                    : 'text-cyan-400/80 bg-cyan-500/10 border-cyan-500/20'
-                                }`}
-                              >
+                              <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink-muted)]">
                                 {item.tag}
                               </span>
                             )}
@@ -319,31 +314,31 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
                       type="button"
                       onClick={() => toggleCategory(module.category)}
                       aria-expanded={isExpanded}
-                      className={`w-full flex items-center gap-2 text-left font-bold text-[12px] tracking-wide py-1.5 uppercase cursor-pointer group ${
+                      className={`w-full flex items-center gap-2 text-left font-semibold text-[12px] tracking-tight py-1.5 cursor-pointer group ${
                         isModuleDisabled
-                          ? 'text-slate-500 hover:text-slate-400'
-                          : 'text-slate-200 hover:text-white'
+                          ? 'text-[var(--sb-ink-muted)] opacity-75'
+                          : 'text-[var(--sb-ink)] hover:text-[var(--sb-ink)]'
                       }`}
                     >
                       {isExpanded ? (
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 shrink-0" />
+                        <ChevronDown className="w-3.5 h-3.5 text-[var(--sb-ink-muted)] group-hover:text-[var(--sb-ink)] shrink-0" />
                       ) : (
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 shrink-0" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[var(--sb-ink-muted)] group-hover:text-[var(--sb-ink)] shrink-0" />
                       )}
-                      <span className={`shrink-0 ${isModuleDisabled ? 'opacity-45' : ''}`}>
+                      <span className={`shrink-0 ${isModuleDisabled ? 'opacity-45' : 'opacity-85'}`}>
                         {module.icon}
                       </span>
                       <span className="truncate flex-1">{module.category}</span>
                       {isModuleDisabled ? (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 bg-slate-800/80 text-slate-500 uppercase tracking-wider">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink-muted)]">
                           Soon
                         </span>
                       ) : (
                         <span
                           className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
                             completedInModule === activeItems.length && activeItems.length > 0
-                              ? 'bg-emerald-500/15 text-emerald-400'
-                              : 'bg-slate-800/80 text-slate-400'
+                              ? 'bg-emerald-500/12 text-emerald-500 border border-emerald-500/20'
+                              : 'bg-[var(--sb-surface-subtle)] text-[var(--sb-ink-muted)]'
                           }`}
                         >
                           {completedInModule}/{activeItems.length}
@@ -352,13 +347,13 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
                     </button>
 
                     {isExpanded && (
-                      <ul className="space-y-0.5 border-l border-slate-800 ml-3 pl-3 mt-1 mb-2">
+                      <ul className="space-y-0.5 border-l border-[var(--sb-border)] ml-2.5 pl-3 mt-0.5 mb-2">
                         {module.items.map((item) => (
                           <li key={item.path}>
                             {item.disabled ? (
-                              <span className="flex items-center py-1.5 text-[13px] text-slate-600 cursor-not-allowed">
+                              <span className="flex items-center py-1 text-[12.5px] text-[var(--sb-ink-muted)] opacity-70 cursor-not-allowed">
                                 <span className="truncate">{item.name}</span>
-                                <span className="ml-2 text-[10px] bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider shrink-0">
+                                <span className="ml-2 text-[9.5px] bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink-muted)] px-1.5 py-0.5 rounded font-mono shrink-0">
                                   Soon
                                 </span>
                               </span>
@@ -367,16 +362,16 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
                                 to={item.path}
                                 onClick={closeSidebar}
                                 className={({ isActive }) =>
-                                  `flex items-center justify-between py-1.5 px-2 -ml-2 rounded-md text-[13px] transition-all ${
+                                  `flex items-center justify-between py-1.5 px-2 -ml-2 rounded-md text-[12.5px] transition-colors ${
                                     isActive
-                                      ? 'bg-cyan-500/10 text-cyan-400 font-bold'
-                                      : 'text-slate-400 hover:text-white hover:bg-white/5'
+                                      ? 'bg-[var(--sb-surface-elevated)] text-[var(--sb-ink)] font-semibold'
+                                      : 'text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)]'
                                   }`
                                 }
                               >
                                 <span className="truncate pr-2">{item.name}</span>
                                 {isLabCompleted(item.path) && (
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                                 )}
                               </NavLink>
                             )}
@@ -389,80 +384,17 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
               })}
             </div>
           ) : (
-            <div className="py-8 text-center bg-[#0a0f1e]/20 border border-dashed border-slate-800/60 rounded-xl">
-              <p className="text-slate-500 text-xs font-mono">No matching labs found</p>
+            <div className="py-8 text-center bg-[var(--sb-surface-subtle)] border border-dashed border-[var(--sb-border-strong)] rounded-lg">
+              <p className="text-[var(--sb-ink-muted)] text-xs font-mono">No matching labs found</p>
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="mt-2 text-cyan-400 hover:text-cyan-300 font-bold text-xs underline cursor-pointer"
+                className="mt-2 text-[var(--sb-ink)] hover:underline font-medium text-xs cursor-pointer"
               >
-                Reset Search
+                <span>Reset Search</span>
               </button>
             </div>
           )}
-
-          {/* Creator & Community Attribution */}
-          <div className="mt-8 pt-5 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-500 font-mono text-[10px] uppercase tracking-wider">
-                100% Free &amp; Ad-Free
-              </span>
-              <a
-                href="https://solotounicorn.com"
-                target="_blank"
-                rel="noreferrer"
-                className="text-cyan-400/90 hover:text-cyan-300 font-medium transition-colors"
-              >
-                solotounicorn.com
-              </a>
-            </div>
-            <p className="text-slate-400 leading-relaxed">
-              Built by{' '}
-              <a
-                href="https://x.com/solotounicorn"
-                target="_blank"
-                rel="noreferrer"
-                className="text-slate-200 hover:text-cyan-400 font-semibold transition-colors"
-              >
-                Kirill Login
-              </a>
-              . New architecture &amp; AI engineering deep dives every week:
-            </p>
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <a
-                href="https://x.com/solotounicorn"
-                target="_blank"
-                rel="noreferrer"
-                className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-cyan-500/15 border border-slate-800 hover:border-cyan-500/35 text-slate-300 hover:text-cyan-300 font-mono text-[10px] transition-all"
-              >
-                X @solotounicorn
-              </a>
-              <a
-                href="https://www.threads.com/@solotounicorn"
-                target="_blank"
-                rel="noreferrer"
-                className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/10 border border-slate-800 text-slate-400 hover:text-white font-mono text-[10px] transition-all"
-              >
-                Threads
-              </a>
-              <a
-                href="https://www.linkedin.com/in/loginov-kirill/"
-                target="_blank"
-                rel="noreferrer"
-                className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/10 border border-slate-800 text-slate-400 hover:text-white font-mono text-[10px] transition-all"
-              >
-                LinkedIn
-              </a>
-              <a
-                href="https://www.instagram.com/solotounicorn/"
-                target="_blank"
-                rel="noreferrer"
-                className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/10 border border-slate-800 text-slate-400 hover:text-white font-mono text-[10px] transition-all"
-              >
-                IG
-              </a>
-            </div>
-          </div>
         </div>
       </aside>
     </>

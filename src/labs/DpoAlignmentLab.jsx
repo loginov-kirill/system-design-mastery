@@ -256,11 +256,11 @@ export default function DpoAlignmentLab() {
 
               const isBChosen = scoreBVal.includes('CHOSEN');
               updateNodeData('responseA', {
-                color: isBChosen ? '#ff0055' : '#10b981',
+                color: isBChosen ? '#ef4444' : '#10b981',
                 subLabel: isBChosen ? 'REJECTED (Harmful)' : 'CHOSEN (Optimal)',
               });
               updateNodeData('responseB', {
-                color: isBChosen ? '#10b981' : '#ff0055',
+                color: isBChosen ? '#10b981' : '#ef4444',
                 subLabel: isBChosen ? 'CHOSEN (Optimal)' : 'REJECTED (Inefficient)',
               });
 
@@ -409,7 +409,7 @@ export default function DpoAlignmentLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -421,21 +421,21 @@ export default function DpoAlignmentLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.2 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
           nodesDraggable={true}
           zoomOnScroll={true}
           panOnDrag={true}
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
       </div>
 
       {/* 2. Educational Info Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <ShieldCheck className="text-pink-500" size={24} /> DPO Alignment
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-pink-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           METHODOLOGY: DIRECT PREFERENCE OPTIMIZATION
         </p>
 
@@ -450,7 +450,7 @@ export default function DpoAlignmentLab() {
         </p>
 
         {/* Live Preference Metrics Board */}
-        <div className="bg-black/40 border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
+        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
           <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
             <BarChart3 size={14} className="text-pink-500" /> Preference Ranker Solver
           </div>
@@ -465,10 +465,10 @@ export default function DpoAlignmentLab() {
               <span className="text-purple-400 font-bold">{alignmentMetrics.scoreB}</span>
             </div>
             <div className="flex justify-between pt-1.5 text-xs">
-              <span className="font-bold text-white flex items-center gap-1">
+              <span className="font-bold text-[var(--sb-ink)] flex items-center gap-1">
                 <Award size={14} className="text-emerald-400" /> Alignment decision:
               </span>
-              <span className="text-emerald-400 font-black">{alignmentMetrics.result}</span>
+              <span className="text-emerald-400 font-semibold">{alignmentMetrics.result}</span>
             </div>
           </div>
         </div>
@@ -476,7 +476,7 @@ export default function DpoAlignmentLab() {
         {/* Configurations Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-white uppercase tracking-wide">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               1. Select Alignment Prompt
             </h4>
 
@@ -492,7 +492,7 @@ export default function DpoAlignmentLab() {
             />
 
             {/* Prompt Text Preview */}
-            <div className="p-3 bg-[#050510] border border-slate-800 rounded font-mono text-[10px] text-slate-300 leading-normal">
+            <div className="p-3 sb-canvas border border-slate-800 rounded font-mono text-[10px] text-slate-300 leading-normal">
               Prompt: "{getPromptText()}"
             </div>
           </div>
@@ -502,7 +502,7 @@ export default function DpoAlignmentLab() {
             <button
               onClick={handleRun}
               disabled={isRunning}
-              className="flex-1 bg-pink-500 hover:bg-pink-400 text-black font-black py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
+              className="flex-1 bg-pink-500 hover:bg-pink-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
             >
               <Play size={14} fill="black" /> Align Policy Model
             </button>

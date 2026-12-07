@@ -159,21 +159,21 @@ export default function ReplicationLab() {
         source: 'client',
         target: 'db_leader',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-client-db_f1',
         source: 'client',
         target: 'db_f1',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
       {
         id: 'e-client-db_f2',
         source: 'client',
         target: 'db_f2',
         type: 'packetEdge',
-        data: { color: '#0ff', packets: [] },
+        data: { color: '#0ea5e9', packets: [] },
       },
     ];
 
@@ -249,7 +249,7 @@ export default function ReplicationLab() {
         data: {
           label: 'Client App',
           subLabel: `Last Confirmed: "${lastClientWriteValue}"`,
-          color: '#0ff',
+          color: '#0ea5e9',
           isInteractive: true,
         },
         position: { x: 50, y: 220 },
@@ -310,7 +310,7 @@ export default function ReplicationLab() {
 
     pushPacket(
       clientToLeaderEdgeId,
-      '#0ff',
+      '#0ea5e9',
       false,
       () => {
         // Upon arriving at the Leader
@@ -745,7 +745,7 @@ export default function ReplicationLab() {
   };
 
   return (
-    <div className="w-full h-full flex-1 min-h-0 bg-[#050510] text-white font-sans overflow-hidden relative flex flex-col md:flex-row">
+    <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden relative flex flex-col md:flex-row">
       {/* 1. Canvas Area */}
       <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
@@ -757,18 +757,18 @@ export default function ReplicationLab() {
           onEdgesChange={onEdgesChange}
           fitView
           fitViewOptions={{ padding: 0.15 }}
-          className="bg-[#050510]"
+          className="sb-canvas"
         >
-          <Background color="#00ffff" gap={30} size={1} style={{ opacity: 0.1 }} />
+          <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
         </ReactFlow>
 
         {/* Legend Overlay */}
-        <div className="absolute top-4 left-4 bg-[#0a0f1e]/90 border border-cyan-500/20 rounded p-3 text-xs space-y-1.5 z-10 font-mono">
-          <div className="text-cyan-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+        <div className="absolute top-4 left-4 sb-hud-overlay border border-[var(--sb-border)] rounded p-3 text-xs space-y-1.5 z-10 font-mono">
+          <div className="text-[var(--sb-accent-ink)] font-bold uppercase tracking-wider text-[10px] mb-1">
             Packet Legend
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--sb-accent)] inline-block animate-pulse" />
             <span>Write Traffic</span>
           </div>
           <div className="flex items-center gap-2">
@@ -787,11 +787,11 @@ export default function ReplicationLab() {
       </div>
 
       {/* 2. Educational & Control Panel */}
-      <div className="w-full md:w-[450px] bg-[#0a0f1e] border-b md:border-b-0 md:border-l border-cyan-500/20 p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-black text-white tracking-tight mb-1 flex items-center gap-2">
+      <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
+        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Database className="text-blue-400" size={24} /> Database Replication
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-black mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-semibold mb-4">
           CONCEPT: DATA REDUNDANCY
         </p>
 
@@ -805,7 +805,7 @@ export default function ReplicationLab() {
         <div className="space-y-4 mb-6 flex-1">
           {/* Write Data Box */}
           <div className="bg-slate-900/50 border border-slate-800 rounded p-4">
-            <div className="flex items-center gap-1.5 text-cyan-400 font-bold text-xs uppercase tracking-wider mb-2">
+            <div className="flex items-center gap-1.5 text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider mb-2">
               <Zap size={14} /> Write Data (Leader Only)
             </div>
 
@@ -816,7 +816,7 @@ export default function ReplicationLab() {
                 onChange={(e) => setWriteInput(e.target.value)}
                 maxLength={25}
                 placeholder="Enter string to write"
-                className="flex-1 bg-black border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-cyan-400"
+                className="flex-1 bg-black border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-cyan-400"
               />
               <button
                 onClick={randomizeWriteInput}
@@ -830,7 +830,7 @@ export default function ReplicationLab() {
             <button
               onClick={() => handleWrite(writeInput)}
               disabled={isSending || !nodesStatus[leaderId]}
-              className="mt-3.5 w-full bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all shadow-[0_0_10px_rgba(6,182,212,0.15)] hover:shadow-[0_0_15px_rgba(6,182,212,0.3)] cursor-pointer"
+              className="mt-3.5 w-full sb-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold py-2 rounded transition-all hover: cursor-pointer"
             >
               {!nodesStatus[leaderId]
                 ? 'Leader Offline - Writes Blocked'
@@ -873,7 +873,7 @@ export default function ReplicationLab() {
             </div>
 
             {/* Explanatory Snippet */}
-            <p className="text-[10px] text-slate-400 leading-normal bg-black/40 p-2 rounded border border-slate-800/80">
+            <p className="text-[10px] text-slate-400 leading-normal bg-[var(--sb-surface-subtle)] p-2 rounded border border-slate-800/80">
               {replicationMode === 'ASYNC' ? (
                 <span>
                   <b>Asynchronous</b> replication responds "Success" immediately after leader
@@ -906,21 +906,21 @@ export default function ReplicationLab() {
               <button
                 onClick={() => handleRead(leaderId)}
                 disabled={isSending || !nodesStatus[leaderId]}
-                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
+                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-[var(--sb-ink)] font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
               >
                 Read from Leader
               </button>
               <button
                 onClick={() => handleRead('db_f1')}
                 disabled={isSending || !nodesStatus.db_f1}
-                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
+                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-[var(--sb-ink)] font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
               >
                 Read from Replica B ({lags.db_f1}s)
               </button>
               <button
                 onClick={() => handleRead('db_f2')}
                 disabled={isSending || !nodesStatus.db_f2}
-                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
+                className="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-[var(--sb-ink)] font-mono text-[10px] py-1.5 rounded transition-all cursor-pointer"
               >
                 Read from Replica C ({lags.db_f2}s)
               </button>

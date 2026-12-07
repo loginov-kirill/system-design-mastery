@@ -21,7 +21,7 @@ export const topics = [
   {
     category: '1. Foundations',
     shortCategory: 'Foundations',
-    icon: <Globe className="w-4 h-4 text-blue-400" />,
+    icon: <Globe className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'DNS & Networking', path: '/learn/dns', disabled: false },
       { name: 'Client-Server Model', path: '/learn/client-server', disabled: false },
@@ -31,7 +31,7 @@ export const topics = [
   {
     category: '2. Compute & Scaling',
     shortCategory: 'Compute & Scaling',
-    icon: <Server className="w-4 h-4 text-cyan-400" />,
+    icon: <Server className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'Vertical vs Horizontal', path: '/learn/scaling', disabled: false },
       { name: 'Load Balancing', path: '/learn/load-balancing', disabled: false },
@@ -44,7 +44,7 @@ export const topics = [
   {
     category: '3. Data & Storage',
     shortCategory: 'Data & Storage',
-    icon: <Database className="w-4 h-4 text-purple-400" />,
+    icon: <Database className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'SQL vs NoSQL', path: '/learn/databases', disabled: false },
       { name: 'B-Tree Indexing', path: '/learn/b-tree', disabled: false },
@@ -73,7 +73,7 @@ export const topics = [
   {
     category: '4. Performance & Caching',
     shortCategory: 'Performance',
-    icon: <Cpu className="w-4 h-4 text-yellow-400" />,
+    icon: <Cpu className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'Caching Strategies', path: '/learn/caching', disabled: false },
       { name: 'Content Delivery (CDN)', path: '/learn/cdn', disabled: false },
@@ -89,7 +89,7 @@ export const topics = [
   {
     category: '5. Messaging & Events',
     shortCategory: 'Messaging & Events',
-    icon: <Mail className="w-4 h-4 text-emerald-400" />,
+    icon: <Mail className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'Message Queues', path: '/learn/message-queues', disabled: false },
       { name: 'Pub/Sub Systems', path: '/learn/pub-sub', disabled: false },
@@ -109,7 +109,7 @@ export const topics = [
   {
     category: '6. Architecture Patterns',
     shortCategory: 'Architecture',
-    icon: <Layers className="w-4 h-4 text-sky-400" />,
+    icon: <Layers className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'DDD Bounded Contexts', path: '/learn/ddd-bounded-contexts', disabled: false },
       { name: 'CQRS Engine', path: '/learn/cqrs', disabled: false },
@@ -127,7 +127,7 @@ export const topics = [
   {
     category: '7. Resilience & Consensus',
     shortCategory: 'Resilience',
-    icon: <ShieldAlert className="w-4 h-4 text-amber-400" />,
+    icon: <ShieldAlert className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'Circuit Breaker Machine', path: '/learn/circuit-breaker', disabled: false },
       { name: 'Bulkhead Resource Isolation', path: '/learn/bulkhead', disabled: false },
@@ -144,7 +144,7 @@ export const topics = [
   {
     category: '8. APIs & Real-Time',
     shortCategory: 'APIs & Real-Time',
-    icon: <Radio className="w-4 h-4 text-pink-400" />,
+    icon: <Radio className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'SSE Unidirectional Stream', path: '/learn/sse-stream', disabled: false },
       { name: 'WebSockets Full-Duplex', path: '/learn/websockets', disabled: false },
@@ -156,7 +156,7 @@ export const topics = [
   {
     category: '9. Rate Limiting & Distributed',
     shortCategory: 'Distributed Systems',
-    icon: <Shield className="w-4 h-4 text-rose-400" />,
+    icon: <Shield className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'Rate Limiting', path: '/learn/rate-limiting', disabled: false },
       { name: 'Token Bucket Limiter', path: '/learn/token-bucket', disabled: false },
@@ -169,7 +169,7 @@ export const topics = [
   {
     category: '10. Security & Auth',
     shortCategory: 'Security & Auth',
-    icon: <Lock className="w-4 h-4 text-teal-400" />,
+    icon: <Lock className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'JSON Web Tokens (JWT)', path: '/learn/jwt', disabled: false },
       { name: 'OAuth 2.0 Flow', path: '/learn/oauth', disabled: false },
@@ -184,7 +184,7 @@ export const topics = [
   {
     category: '11. Deployment & DevOps',
     shortCategory: 'Deployment & DevOps',
-    icon: <GitBranch className="w-4 h-4 text-fuchsia-400" />,
+    icon: <GitBranch className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'CI/CD Pipelines', path: '/learn/ci-cd', disabled: false },
       { name: 'Blue-Green Deployment', path: '/learn/blue-green-deploy', disabled: false },
@@ -200,7 +200,7 @@ export const topics = [
   {
     category: '12. Observability & Chaos',
     shortCategory: 'Observability & Chaos',
-    icon: <Activity className="w-4 h-4 text-emerald-400" />,
+    icon: <Activity className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'Distributed Tracing', path: '/learn/distributed-tracing', disabled: false },
       { name: 'Logging Aggregation', path: '/learn/logging-pipeline', disabled: false },
@@ -212,7 +212,7 @@ export const topics = [
   {
     category: '13. AI Engineering',
     shortCategory: 'AI Engineering',
-    icon: <Brain className="w-4 h-4 text-cyan-400" />,
+    icon: <Brain className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'RAG Pipeline', path: '/learn/rag-pipeline', disabled: false },
       { name: 'AI Gateway Proxy', path: '/learn/ai-gateway', disabled: false },
@@ -252,7 +252,7 @@ export const topics = [
   {
     category: '14. System Cases',
     shortCategory: 'System Cases',
-    icon: <LayoutGrid className="w-4 h-4 text-indigo-400" />,
+    icon: <LayoutGrid className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'URL Shortener', path: '/learn/case-url-shortener', disabled: false },
       { name: 'Chat Application', path: '/learn/case-chat-app', disabled: false },
@@ -261,7 +261,7 @@ export const topics = [
   {
     category: '15. Algorithms (DSA)',
     shortCategory: 'Algorithms (DSA)',
-    icon: <Code2 className="w-4 h-4 text-orange-400" />,
+    icon: <Code2 className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [
       { name: 'Pathfinding', path: '/learn/pathfinding', disabled: false },
       { name: 'Tree Traversals', path: '/learn/tree-traversals', disabled: false },
@@ -270,7 +270,7 @@ export const topics = [
   {
     category: '16. Challenges',
     shortCategory: 'Challenges',
-    icon: <TerminalSquare className="w-4 h-4 text-red-500" />,
+    icon: <TerminalSquare className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />,
     items: [{ name: 'Fix the SPOF', path: '/learn/challenge-spof', disabled: true }],
   },
 ];
