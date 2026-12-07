@@ -1,0 +1,21 @@
+# SystemBlocks.dev — Open-Source Interactive System Design & AI Architecture Simulator
+
+> SystemBlocks.dev is a free, zero-login, MIT-licensed open-source educational platform and interactive architecture whiteboard built for software engineers. It features 136+ live 60fps browser simulations across distributed systems, databases, consensus protocols, caching, resilience patterns, and production AI/LLM architectures.
+
+- **Live Web App:** https://systemblocks.dev
+- **Interactive Architecture Whiteboard:** https://systemblocks.dev/whiteboard
+- **Open-Source GitHub Repository (MIT License):** https://github.com/loginov-kirill/system-design-mastery
+- **Creator:** Kirill Login (https://solotounicorn.com · https://x.com/solotounicorn)
+
+## Core Capabilities
+
+1. **136+ Live Interactive Architecture Labs (`/learn/<slug>`):**
+   - **Foundations & Networking:** DNS resolution (`/learn/dns`), HTTP request lifecycle (`/learn/client-server`), mTLS, CDN edge caching (`/learn/cdn`), L4/L7 Load Balancing (`/learn/load-balancing`), Reverse Proxies, API Gateways (`/learn/api-gateway`), WebSockets, Server-Sent Events.
+   - **Databases, Storage & Indexing:** B-Tree page splits (`/learn/b-tree`), LSM-Tree & MemTable flush (`/learn/lsm-tree`), WAL storage durability (`/learn/wal-system`), ACID isolation (`/learn/acid`), Primary-Replica Replication (`/learn/replication`), Sharding (`/learn/sharding`), Consistent Hashing (`/learn/consistent-hashing`), CDC with Debezium (`/learn/cdc-debezium`), Materialized Views.
+   - **Distributed Consensus & Fault Tolerance:** Raft Leader Election (`/learn/raft-consensus`), CAP Theorem Partition Simulator (`/learn/cap-theorem`), Two-Phase Commit (`/learn/two-phase-commit`), Three-Phase Commit, Gossip Protocol (`/learn/p2p-gossip`), Circuit Breakers (`/learn/circuit-breaker`), Backpressure (`/learn/backpressure`), Transactional Outbox (`/learn/transactional-outbox`), Saga Orchestration & Choreography.
+   - **AI Systems & LLM Engineering (29 Labs):** RAG Pipelines (`/learn/rag-pipeline`), Hybrid BM25 + Vector Search & Reranking (`/learn/hybrid-search`), GraphRAG (`/learn/graph-rag`), HNSW & IVF Vector Indexing (`/learn/vector-indexing`), Semantic Caching (`/learn/semantic-cache`), ReAct Agent Tool Loops (`/learn/agent-react`), Multi-Agent Swarms (`/learn/agent-swarm`), Multi-Agent Debate (`/learn/multi-agent-debate`), Mixture-of-Experts Routing, Speculative Decoding (`/learn/speculative-decoding`), KV-Cache Paged Attention.
+2. **Architecture Whiteboard Studio (`/whiteboard`):**
+   - Drag-and-drop 23 distributed systems and AI blocks (Clients, CDN, WAF, Load Balancers, API Gateways, Microservices, Serverless Workers, AI Agent Routers, LLM GPU Pools, Vector DBs, SQL Primary/Replicas, Redis Cache, Kafka Streams, S3 Buckets, resizable VPC boundaries).
+   - Run causal hop-by-hop packet traffic (`1x` / `2x` / `4x`), inject live node crashes to observe automatic Load Balancer failover and `503` / `429` error paths, auto-layout topologies, share boards via zero-backend `#board=...` URLs, and export crisp `.svg` / `.json` diagrams.
+3. **Engineering Stack:**
+   - React 19, Vite 8, Tailwind CSS v4, React Flow v11 with decoupled `requestAnimationFrame` packet state machines, Vitest, and Playwright E2E dual-theme (Graphite Dark & Architectural Daylight) WCAG contrast verification.

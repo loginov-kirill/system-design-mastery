@@ -1,6 +1,15 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Command, ArrowRight, Home as HomeIcon, CheckCircle2, Edit3 } from 'lucide-react';
+import {
+  Search,
+  Command,
+  ArrowRight,
+  ArrowUpRight,
+  Home as HomeIcon,
+  CheckCircle2,
+  Edit3,
+  Code2,
+} from 'lucide-react';
 import { topics } from './topics';
 import { useAppContext } from '../context/AppContext';
 import { trackSearch } from '../lib/analytics';
@@ -43,6 +52,13 @@ export default function CommandPalette() {
         path: '/whiteboard',
         category: 'Interactive Studio · Draw & Simulate Topologies',
         icon: <Edit3 className="w-4 h-4 text-[var(--sb-accent-ink)]" />,
+      },
+      {
+        name: 'Open-Source GitHub Repository (MIT)',
+        path: 'https://github.com/loginov-kirill/system-design-mastery',
+        external: true,
+        category: 'Open Source · Star, Fork & Contribute on GitHub',
+        icon: <Code2 className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
       },
     ];
     topics.forEach((topic) => {
@@ -104,9 +120,13 @@ export default function CommandPalette() {
     return () => clearTimeout(timer);
   }, [query, filteredLabs.length]);
 
-  const handleSelect = (path) => {
+  const handleSelect = (item) => {
     setOpen(false);
-    navigate(path);
+    if (item?.external) {
+      window.open(item.path, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    navigate(typeof item === 'string' ? item : item.path);
   };
 
   const handleKeyDown = (e) => {
@@ -120,7 +140,7 @@ export default function CommandPalette() {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (filteredLabs[selectedIndex]) {
-        handleSelect(filteredLabs[selectedIndex].path);
+        handleSelect(filteredLabs[selectedIndex]);
       }
     }
   };
@@ -179,7 +199,7 @@ export default function CommandPalette() {
                   <button
                     type="button"
                     key={lab.path}
-                    onClick={() => handleSelect(lab.path)}
+                    onClick={() => handleSelect(lab)}
                     onMouseEnter={() => setSelectedIndex(index)}
                     className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors text-left cursor-pointer border ${
                       selected
@@ -203,9 +223,12 @@ export default function CommandPalette() {
                         </div>
                       </div>
                     </div>
-                    {selected && (
-                      <ArrowRight className="w-4 h-4 text-[var(--sb-ink-secondary)] shrink-0" />
-                    )}
+                    {selected &&
+                      (lab.external ? (
+                        <ArrowUpRight className="w-4 h-4 text-[var(--sb-ink-secondary)] shrink-0" />
+                      ) : (
+                        <ArrowRight className="w-4 h-4 text-[var(--sb-ink-secondary)] shrink-0" />
+                      ))}
                   </button>
                 );
               })}

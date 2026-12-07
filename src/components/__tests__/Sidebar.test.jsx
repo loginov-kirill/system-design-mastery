@@ -24,6 +24,10 @@ describe('Sidebar Component', () => {
     expect(screen.getAllByText(/Foundations/i)[0]).toBeInTheDocument();
     expect(screen.getByText('DNS & Networking')).toBeInTheDocument();
     expect(screen.getByText('Client-Server Model')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open-Source GitHub Repository/i })).toHaveAttribute(
+      'href',
+      'https://github.com/loginov-kirill/system-design-mastery'
+    );
   });
 
   it('filters topics based on search query', () => {

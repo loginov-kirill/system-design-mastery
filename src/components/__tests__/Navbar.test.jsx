@@ -32,5 +32,10 @@ describe('Navbar', () => {
     const challengesTab = screen.getByTitle(/Architecture Challenges/i);
     expect(challengesTab).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByText('Soon')).toBeInTheDocument();
+
+    expect(screen.getByRole('link', { name: /GitHub repository/i })).toHaveAttribute(
+      'href',
+      'https://github.com/loginov-kirill/system-design-mastery'
+    );
   });
 });

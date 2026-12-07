@@ -26,7 +26,7 @@ describe('Home Page', () => {
     expect(screen.queryByText('Fix the SPOF')).toBeNull();
   });
 
-  it('renders minimalist footer with copyright, creator attribution, and open-source GitHub repo link', () => {
+  it('renders minimalist footer with MIT license, creator attribution, and open-source GitHub repo link', () => {
     render(
       <MemoryRouter>
         <AppProvider>
@@ -36,8 +36,12 @@ describe('Home Page', () => {
     );
 
     const footer = screen.getByRole('contentinfo');
-    expect(footer).toHaveTextContent(/All rights reserved/i);
+    expect(footer).toHaveTextContent(/MIT Open Source/i);
     expect(footer).toHaveTextContent(/Kirill Login/i);
+    expect(screen.getByRole('link', { name: /View source on GitHub/i })).toHaveAttribute(
+      'href',
+      'https://github.com/loginov-kirill/system-design-mastery'
+    );
     expect(screen.getByRole('link', { name: /Contact on X/i })).toHaveAttribute(
       'href',
       'https://x.com/solotounicorn'
