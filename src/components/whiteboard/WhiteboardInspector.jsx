@@ -20,7 +20,7 @@ import { useAppContext } from '../../context/AppContext';
 import { resolveSemanticPalette } from '../../lib/themePalette';
 import { ACCENT_SWATCHES, EDGE_PRESETS, getComponentVisualMeta } from './whiteboardCatalog';
 
-export default function WhiteboardInspector({
+export default React.memo(function WhiteboardInspector({
   mobileTab,
   showRightSidebar,
   nodes,
@@ -749,4 +749,4 @@ export default function WhiteboardInspector({
       </div>
     </aside>
   );
-}
+});

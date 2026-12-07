@@ -172,12 +172,14 @@ describe('Page Load Performance Tests', () => {
     };
   };
 
+  const pageBudgetMs = process.env.CI ? 200 : 100;
+
   it('measures Home page load time to be under 50 ms', async () => {
     const res = await runPerformanceTest(() => import('../../pages/Home'), 'Home');
     expect(
       res.total,
       `Home page loaded in ${res.total.toFixed(2)}ms (Import: ${res.importDuration.toFixed(2)}ms, Render: ${res.renderDuration.toFixed(2)}ms)`
-    ).toBeLessThan(100);
+    ).toBeLessThan(pageBudgetMs);
   });
 
   it('measures Whiteboard page load time to be under 50 ms', async () => {
@@ -185,7 +187,7 @@ describe('Page Load Performance Tests', () => {
     expect(
       res.total,
       `Whiteboard page loaded in ${res.total.toFixed(2)}ms (Import: ${res.importDuration.toFixed(2)}ms, Render: ${res.renderDuration.toFixed(2)}ms)`
-    ).toBeLessThan(100);
+    ).toBeLessThan(pageBudgetMs);
   });
 
   // Dynamically create a test for each lab

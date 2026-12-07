@@ -4,7 +4,7 @@ import { useAppContext } from '../../context/AppContext';
 import { resolveSemanticPalette } from '../../lib/themePalette';
 import { WHITEBOARD_CATALOG } from './whiteboardCatalog';
 
-export default function WhiteboardToolbox({
+export default React.memo(function WhiteboardToolbox({
   mobileTab,
   showLeftSidebar,
   onDragStart,
@@ -164,4 +164,4 @@ export default function WhiteboardToolbox({
       </div>
     </aside>
   );
-}
+});
