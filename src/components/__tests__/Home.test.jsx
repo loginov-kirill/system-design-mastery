@@ -34,7 +34,7 @@ describe('Home Page', () => {
 
     const footer = screen.getByRole('contentinfo');
     expect(footer).toHaveTextContent(/All rights reserved/i);
-    expect(footer).toHaveTextContent(/Kirill Loginov/i);
+    expect(footer).toHaveTextContent(/Kirill Login/i);
     expect(screen.getByRole('link', { name: /Contact on X/i })).toHaveAttribute(
       'href',
       'https://x.com/solotounicorn'

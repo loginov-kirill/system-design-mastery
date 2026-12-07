@@ -7,15 +7,16 @@ import { Cpu, TerminalSquare, XCircle, Database, RefreshCw, Zap, Sliders } from 
 export const ClientTabs = ({ tabs, activeTab, onTabChange }) => {
   return (
     <div className="flex bg-[#050510]/80 p-1 rounded-lg border border-cyan-500/20 gap-1 select-none">
-      {tabs.map((tab) => {
-        const id = tab.id || tab;
-        const label = tab.label || tab;
-        const icon = tab.icon;
+      {tabs.map((tab, idx) => {
+        const isObj = tab !== null && typeof tab === 'object';
+        const id = isObj && 'id' in tab ? tab.id : tab;
+        const label = isObj && 'label' in tab ? tab.label : String(tab);
+        const icon = isObj ? tab.icon : null;
         const isActive = activeTab === id;
 
         return (
           <button
-            key={id}
+            key={String(id ?? idx)}
             onClick={() => onTabChange(id)}
             className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded text-xs font-mono tracking-wider transition-all duration-300 ${
               isActive

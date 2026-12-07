@@ -97,7 +97,7 @@ test.describe('Home Page, Filters, Progress & SEO', () => {
     await expect(page).toHaveTitle(/SystemBlocks\.dev — Interactive System Design/);
 
     // Minimalist footer and "Soon" gated items render properly on Home & Navbar
-    await expect(page.getByRole('contentinfo')).toContainText('Kirill Loginov');
+    await expect(page.getByRole('contentinfo')).toContainText('Kirill Login');
     await expect(page.locator('nav').getByTitle(/Whiteboard Sandbox/i)).toHaveAttribute(
       'aria-disabled',
       'true'

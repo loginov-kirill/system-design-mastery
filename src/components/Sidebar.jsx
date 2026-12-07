@@ -400,6 +400,69 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
               </button>
             </div>
           )}
+
+          {/* Creator & Community Attribution */}
+          <div className="mt-8 pt-5 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500 font-mono text-[10px] uppercase tracking-wider">
+                100% Free &amp; Ad-Free
+              </span>
+              <a
+                href="https://solotounicorn.com"
+                target="_blank"
+                rel="noreferrer"
+                className="text-cyan-400/90 hover:text-cyan-300 font-medium transition-colors"
+              >
+                solotounicorn.com
+              </a>
+            </div>
+            <p className="text-slate-400 leading-relaxed">
+              Built by{' '}
+              <a
+                href="https://x.com/solotounicorn"
+                target="_blank"
+                rel="noreferrer"
+                className="text-slate-200 hover:text-cyan-400 font-semibold transition-colors"
+              >
+                Kirill Login
+              </a>
+              . New architecture &amp; AI engineering deep dives every week:
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <a
+                href="https://x.com/solotounicorn"
+                target="_blank"
+                rel="noreferrer"
+                className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-cyan-500/15 border border-slate-800 hover:border-cyan-500/35 text-slate-300 hover:text-cyan-300 font-mono text-[10px] transition-all"
+              >
+                X @solotounicorn
+              </a>
+              <a
+                href="https://www.threads.com/@solotounicorn"
+                target="_blank"
+                rel="noreferrer"
+                className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/10 border border-slate-800 text-slate-400 hover:text-white font-mono text-[10px] transition-all"
+              >
+                Threads
+              </a>
+              <a
+                href="https://www.linkedin.com/in/loginov-kirill/"
+                target="_blank"
+                rel="noreferrer"
+                className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/10 border border-slate-800 text-slate-400 hover:text-white font-mono text-[10px] transition-all"
+              >
+                LinkedIn
+              </a>
+              <a
+                href="https://www.instagram.com/solotounicorn/"
+                target="_blank"
+                rel="noreferrer"
+                className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/10 border border-slate-800 text-slate-400 hover:text-white font-mono text-[10px] transition-all"
+              >
+                IG
+              </a>
+            </div>
+          </div>
         </div>
       </aside>
     </>

@@ -1,6 +1,7 @@
 import * as amplitude from '@amplitude/analytics-browser';
 
 let isInitialized = false;
+let pixelsInitialized = false;
 
 function isAutomatedBrowser() {
   return (
@@ -9,24 +10,125 @@ function isAutomatedBrowser() {
   );
 }
 
+function shouldSkipTelemetry() {
+  if (typeof window === 'undefined') return true;
+  if (isAutomatedBrowser() && import.meta.env.VITE_AMPLITUDE_ENABLE_E2E !== 'true') {
+    return true;
+  }
+  if (import.meta.env.DEV && import.meta.env.VITE_AMPLITUDE_ENABLE_DEV !== 'true') {
+    return true;
+  }
+  return false;
+}
+
+function initGoogleAnalytics() {
+  const gaId = (import.meta.env.VITE_GA_MEASUREMENT_ID || '').trim();
+  if (!gaId) return;
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag =
+    window.gtag ||
+    function gtag() {
+      window.dataLayer.push(arguments);
+    };
+
+  if (!document.querySelector('script[data-gtag-loader="1"]')) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.dataset.gtagLoader = '1';
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.appendChild(script);
+  }
+
+  window.gtag('js', new Date());
+  window.gtag('config', gaId, { send_page_view: true });
+}
+
+function initMetaPixel() {
+  const pixelId = (import.meta.env.VITE_META_PIXEL_ID || '').trim();
+  if (!pixelId) return;
+
+  if (!window.fbq) {
+    const n = function (...args) {
+      if (n.callMethod) n.callMethod.apply(n, args);
+      else n.queue.push(args);
+    };
+    if (!window._fbq) window._fbq = n;
+    n.push = n;
+    n.loaded = true;
+    n.version = '2.0';
+    n.queue = [];
+    window.fbq = n;
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(script);
+  }
+
+  window.fbq('init', pixelId);
+  window.fbq('track', 'PageView');
+}
+
+function initCloudflareBeacon() {
+  const token = (import.meta.env.VITE_CF_BEACON_TOKEN || '').trim();
+  if (!token) return;
+  if (document.querySelector('script[src*="cloudflareinsights.com/beacon.min.js"]')) return;
+
+  const script = document.createElement('script');
+  script.defer = true;
+  script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  script.setAttribute('data-cf-beacon', JSON.stringify({ token }));
+  document.head.appendChild(script);
+}
+
+function initOptionalPixels() {
+  const xPixelId = (import.meta.env.VITE_X_PIXEL_ID || '').trim();
+  if (xPixelId && !window.twq) {
+    const s = function (...args) {
+      if (s.exe) s.exe.apply(s, args);
+      else s.queue.push(args);
+    };
+    s.version = '1.1';
+    s.queue = [];
+    window.twq = s;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://static.ads-twitter.com/uwt.js';
+    document.head.appendChild(script);
+    window.twq('config', xPixelId);
+  }
+
+  const clarityId = (import.meta.env.VITE_CLARITY_PROJECT_ID || '').trim();
+  if (clarityId && !window.clarity) {
+    window.clarity = function (...args) {
+      (window.clarity.q = window.clarity.q || []).push(args);
+    };
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.clarity.ms/tag/${encodeURIComponent(clarityId)}`;
+    document.head.appendChild(script);
+  }
+}
+
 /**
- * Initialize Amplitude Analytics for the web application.
+ * Initialize Amplitude, GA4, Meta Pixel, and Cloudflare RUM for SystemBlocks.dev.
  */
 export function initAnalytics() {
+  if (shouldSkipTelemetry()) {
+    return;
+  }
+
+  if (!pixelsInitialized) {
+    pixelsInitialized = true;
+    initGoogleAnalytics();
+    initMetaPixel();
+    initCloudflareBeacon();
+    initOptionalPixels();
+  }
+
   const apiKey = import.meta.env.VITE_AMPLITUDE_API_KEY;
-
-  if (isAutomatedBrowser() && import.meta.env.VITE_AMPLITUDE_ENABLE_E2E !== 'true') {
-    return;
-  }
-
-  if (import.meta.env.DEV && import.meta.env.VITE_AMPLITUDE_ENABLE_DEV !== 'true') {
-    return;
-  }
-
   if (!apiKey || apiKey.trim() === '') {
-    if (import.meta.env.DEV) {
-      console.warn('[Analytics] Amplitude API key is not configured. Analytics disabled.');
-    }
     return;
   }
 
@@ -43,24 +145,28 @@ export function initAnalytics() {
       minIdLength: 1,
     });
     isInitialized = true;
-
-    if (import.meta.env.DEV) {
-      console.log(
-        '[Analytics] Amplitude initialized successfully with key:',
-        `${apiKey.slice(0, 6)}...`
-      );
-    }
   } catch (error) {
     console.error('[Analytics] Failed to initialize Amplitude:', error);
   }
 }
 
 /**
- * Send a custom analytics event to Amplitude.
+ * Send a custom analytics event to Amplitude and GA4.
  */
 export function trackEvent(eventName, properties = {}) {
-  if (import.meta.env.DEV) {
-    console.log(`[Analytics] Track event: "${eventName}"`, properties);
+  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+    window.gtag('event', eventName, properties);
+  }
+
+  if (
+    eventName === 'page_viewed' &&
+    typeof window !== 'undefined' &&
+    typeof window.fbq === 'function'
+  ) {
+    window.fbq('track', 'ViewContent', {
+      content_name: properties.path || window.location.pathname,
+      content_category: 'system_design_lab',
+    });
   }
 
   if (!isInitialized) return;

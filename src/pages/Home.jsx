@@ -550,7 +550,7 @@ export default function Home() {
                   rel="noreferrer"
                   className="text-slate-300 hover:text-cyan-400 font-medium transition-colors"
                 >
-                  Kirill Loginov
+                  Kirill Login
                 </a>
               </span>
               <span className="text-slate-700 hidden sm:inline" aria-hidden="true">
@@ -569,6 +569,36 @@ export default function Home() {
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                   <span>@solotounicorn</span>
+                </a>
+                <a
+                  href="https://www.threads.com/@solotounicorn"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Threads profile"
+                  title="Threads (@solotounicorn)"
+                  className="inline-flex items-center gap-1 text-slate-400 hover:text-cyan-400 transition-colors"
+                >
+                  <span>Threads</span>
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/loginov-kirill/"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn profile"
+                  title="LinkedIn"
+                  className="inline-flex items-center gap-1 text-slate-400 hover:text-cyan-400 transition-colors"
+                >
+                  <span>LinkedIn</span>
+                </a>
+                <a
+                  href="https://solotounicorn.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="SoloToUnicorn website"
+                  title="SoloToUnicorn"
+                  className="inline-flex items-center gap-1 text-slate-400 hover:text-cyan-400 transition-colors"
+                >
+                  <span>SoloToUnicorn</span>
                 </a>
                 <a
                   href="https://github.com/loginov-kirill"
