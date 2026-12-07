@@ -43,7 +43,7 @@ const initialNodes = [
   {
     id: 'elasticsearch',
     type: 'db',
-    data: { label: 'Elasticsearch', subLabel: 'Central Index', color: '#ec4899' },
+    data: { label: 'Elasticsearch', subLabel: 'Central Index', color: '#6366f1' },
     position: { x: 590, y: 190 },
   },
 ];
@@ -75,7 +75,7 @@ const initialEdges = [
     source: 'kafka',
     target: 'elasticsearch',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -398,7 +398,8 @@ export default function LoggingAggregationLab() {
           {/* Elasticsearch Query Dashboard */}
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide flex items-center gap-1.5">
-              <Search size={14} className="text-[var(--sb-accent-ink)]" /> Kibana Elasticsearch Query View
+              <Search size={14} className="text-[var(--sb-accent-ink)]" /> Kibana Elasticsearch
+              Query View
             </h4>
 
             <div className="space-y-2">

@@ -36,19 +36,19 @@ const initialNodes = [
     id: 'replica_a',
     type: 'server',
     data: { label: 'Web Replica A', subLabel: 'inst-01 • Healthy', color: '#3b82f6' },
-    position: { x: 380, y: 70 },
+    position: { x: 380, y: 50 },
   },
   {
     id: 'replica_b',
     type: 'server',
     data: { label: 'Web Replica B', subLabel: 'inst-02 • Healthy', color: '#3b82f6' },
-    position: { x: 380, y: 190 },
+    position: { x: 380, y: 195 },
   },
   {
     id: 'replica_c',
     type: 'server',
     data: { label: 'Web Replica C', subLabel: 'inst-03 • Healthy', color: '#3b82f6' },
-    position: { x: 380, y: 310 },
+    position: { x: 380, y: 340 },
   },
   {
     id: 'chaos',

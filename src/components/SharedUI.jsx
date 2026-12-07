@@ -132,11 +132,15 @@ export const DatabaseStatusTable = ({ nodesData, nodesStatus, leaderId }) => {
             >
               <span className="font-semibold text-[var(--sb-ink)]">{name}</span>
 
-              <span className={isLeader ? 'text-amber-500 font-semibold' : 'text-[var(--sb-ink-muted)]'}>
+              <span
+                className={isLeader ? 'text-amber-500 font-semibold' : 'text-[var(--sb-ink-muted)]'}
+              >
                 {isLeader ? 'PRIMARY' : 'REPLICA'}
               </span>
 
-              <span className={isOnline ? 'text-emerald-500 font-medium' : 'text-red-500 font-semibold'}>
+              <span
+                className={isOnline ? 'text-emerald-500 font-medium' : 'text-red-500 font-semibold'}
+              >
                 {isOnline ? 'ONLINE' : 'OFFLINE'}
               </span>
 

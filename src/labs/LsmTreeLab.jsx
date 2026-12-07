@@ -156,7 +156,7 @@ export default function LsmTreeLab() {
         data: {
           label: 'WAL Journal',
           subLabel: `Size: ${walLogsCount} logs`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 250, y: 50 },
@@ -215,8 +215,8 @@ export default function LsmTreeLab() {
         source: 'memtable_ram',
         target: 'wal_disk',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-ram-flush',
@@ -269,7 +269,7 @@ export default function LsmTreeLab() {
       // MemTable -> WAL Disk
       pushPacket(
         'e-ram-wal',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           setWalLogsCount((prev) => prev + 1);

@@ -452,17 +452,15 @@ export default function ServiceMeshLab() {
                 `❌ [Sidecar B] Request failed: Connection refused on localhost port 8080 (Service B is Offline).`,
                 'error'
               );
-              setFailCount((prev) => {
-                const nextFail = prev + 1;
-                if (nextFail >= 3 && scenario === 'CIRCUIT_BREAKER') {
-                  setCircuitBreakerState('OPEN');
-                  addLog(
-                    '🚨 [Sidecar A] Envoy detected 3 consecutive failures. Circuit Breaker tripped to OPEN!',
-                    'error'
-                  );
-                }
-                return nextFail;
-              });
+              const nextFail = failCount + 1;
+              setFailCount(nextFail);
+              if (nextFail >= 3 && scenario === 'CIRCUIT_BREAKER') {
+                setCircuitBreakerState('OPEN');
+                addLog(
+                  '🚨 [Sidecar A] Envoy detected 3 consecutive failures. Circuit Breaker tripped to OPEN!',
+                  'error'
+                );
+              }
 
               // Return failure back
               pushPacket(targetSidecarEdge, '#f43f5e', true, () => {

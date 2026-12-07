@@ -137,7 +137,7 @@ export default function WriteBehindLab() {
           subLabel: isCrashed
             ? 'CRASHED (Data Lost) ❌'
             : `Val: $${cacheVal} [${isDirty ? 'DIRTY' : 'CLEAN'}]`,
-          color: isCrashed ? '#f43f5e' : isDirty ? '#eab308' : '#ec4899',
+          color: isCrashed ? '#f43f5e' : isDirty ? '#eab308' : '#6366f1',
         },
         position: { x: 550, y: 50 },
       },
@@ -163,8 +163,8 @@ export default function WriteBehindLab() {
         source: 'app_service',
         target: 'redis_cache',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-cache-db',
@@ -192,7 +192,7 @@ export default function WriteBehindLab() {
 
       pushPacket(
         'e-app-cache',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           setCacheVal(newVal);

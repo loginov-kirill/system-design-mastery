@@ -126,7 +126,13 @@ export const CompanyNode = ({ data }) => {
       )}
 
       {data.isCrashed && (
-        <div className="absolute inset-0 bg-red-950/85 backdrop-blur-[2px] rounded-[9px] flex items-center justify-center font-mono font-semibold text-red-400 text-xs tracking-wider border border-red-500 z-10">
+        <div
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--sb-node-bg) 88%, #ef4444 12%)',
+            borderColor: 'rgba(239, 68, 68, 0.55)',
+          }}
+          className="absolute inset-0 backdrop-blur-[2px] rounded-[9px] flex items-center justify-center font-mono font-semibold text-red-500 text-xs tracking-wider border z-10"
+        >
           OFFLINE
         </div>
       )}

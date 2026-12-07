@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import {
   Database,
@@ -145,7 +144,7 @@ export default function CachingLab() {
             : cacheData === null
               ? 'Key "status" is ABSENT (Miss)'
               : `Key "status" = "${cacheData}" (Hit)`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
           isCrashed: isCacheCrashed,
         },
@@ -189,7 +188,7 @@ export default function CachingLab() {
         source: 'cache_node',
         target: 'db_node',
         type: 'packetEdge',
-        data: { color: '#ec4899', packets: [] },
+        data: { color: '#6366f1', packets: [] },
       },
     ]);
   }, [setEdges]);
@@ -271,7 +270,7 @@ export default function CachingLab() {
               () => {
                 pushPacket(
                   'e-client-cache',
-                  '#ec4899',
+                  '#6366f1',
                   false,
                   () => {
                     addLog(`Cache populated lazy: "status" = "${dbData}".`, 'replicate');
@@ -355,7 +354,7 @@ export default function CachingLab() {
 
       pushPacket(
         'e-client-cache',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           setCacheData(val);
@@ -366,7 +365,7 @@ export default function CachingLab() {
 
           pushPacket(
             'e-cache-db',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               setDbValue(val);
@@ -414,7 +413,7 @@ export default function CachingLab() {
 
       pushPacket(
         'e-client-cache',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           setCacheData(val);

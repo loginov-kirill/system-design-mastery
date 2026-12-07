@@ -57,11 +57,11 @@ const acidQueries = {
         t1: 'UPDATE balance = 150',
         t2: 'Idle',
         dbValue: 'bal: 150 (Uncommitted)',
-        dbColor: '#ec4899',
+        dbColor: '#6366f1',
         lock: true,
         lockType: 'exclusive',
         edge1Active: true,
-        edge1Color: '#ec4899',
+        edge1Color: '#6366f1',
         edge2Active: false,
         log: 'Transaction 1 updates the row balance to 150. Under READ UNCOMMITTED, no lock blocks read queries.',
         metrics: {
@@ -76,7 +76,7 @@ const acidQueries = {
         t1: 'UPDATE balance = 150 (Uncommitted)',
         t2: 'SELECT balance -> 150',
         dbValue: 'bal: 150 (Uncommitted)',
-        dbColor: '#ec4899',
+        dbColor: '#6366f1',
         lock: true,
         lockType: 'exclusive',
         edge1Active: false,
@@ -431,7 +431,9 @@ export default function AcidLab() {
       target: 'database',
       animated: currentStepData.edge1Active,
       style: {
-        stroke: currentStepData.edge1Active ? currentStepData.edge1Color || '#a855f7' : '#334155',
+        stroke: currentStepData.edge1Active
+          ? currentStepData.edge1Color || '#a855f7'
+          : 'var(--sb-edge-idle)',
         strokeWidth: currentStepData.edge1Active ? 3 : 2,
         transition: 'all 0.3s ease',
       },
@@ -442,7 +444,9 @@ export default function AcidLab() {
       target: 'database',
       animated: currentStepData.edge2Active,
       style: {
-        stroke: currentStepData.edge2Active ? currentStepData.edge2Color || '#38bdf8' : '#334155',
+        stroke: currentStepData.edge2Active
+          ? currentStepData.edge2Color || '#38bdf8'
+          : 'var(--sb-edge-idle)',
         strokeWidth: currentStepData.edge2Active ? 3 : 2,
         transition: 'all 0.3s ease',
       },
@@ -466,7 +470,7 @@ export default function AcidLab() {
           panOnDrag={true}
         >
           <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
-          <Controls className="bg-slate-800 border-slate-700 fill-white" />
+          <Controls showInteractive={false} />
         </ReactFlow>
       </div>
 
@@ -498,7 +502,8 @@ export default function AcidLab() {
         {/* Live Safety Metrics */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
           <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
-            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> Transaction Isolation Metrics
+            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> Transaction Isolation
+            Metrics
           </div>
 
           <div className="space-y-1.5 text-slate-300">

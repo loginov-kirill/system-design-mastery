@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import {
   Layers,
@@ -135,7 +134,7 @@ export default function EventDrivenLab() {
         data: {
           label: 'Event Store (Ledger)',
           subLabel: `Log size: ${eventLog.length} events`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 340, y: 90 },
@@ -176,8 +175,8 @@ export default function EventDrivenLab() {
         source: 'client',
         target: 'event_store',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
 
       // Async Projection Stream (Event Store -> Projector -> Read DB)
@@ -230,7 +229,7 @@ export default function EventDrivenLab() {
     // 1. Send Command (Client -> Event Store)
     pushPacket(
       'e-client-command',
-      '#ec4899',
+      '#6366f1',
       false,
       () => {
         // Event Store registers immutable event
@@ -409,7 +408,7 @@ export default function EventDrivenLab() {
             CQRS Pipeline Paths
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-0.5 bg-[#ec4899] inline-block" />
+            <span className="w-2.5 h-0.5 bg-[#6366f1] inline-block" />
             <span className="text-pink-400">Command (Write) Path</span>
           </div>
           <div className="flex items-center gap-2">
@@ -546,7 +545,7 @@ export default function EventDrivenLab() {
               {eventLog.map((event, idx) => (
                 <div
                   key={`${event.id}-${idx}`}
-                  className="bg-pink-950/10 border border-pink-500/10 rounded p-1.5 text-slate-300 flex justify-between items-center"
+                  className="bg-pink-500/8 border border-pink-500/10 rounded p-1.5 text-slate-300 flex justify-between items-center"
                 >
                   <div>
                     <span className="text-pink-400 font-bold">#{event.id}</span>

@@ -266,7 +266,7 @@ export default function ReverseProxyLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <ArrowRightLeft className="text-emerald-400" size={24} /> Reverse Proxy
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: CONCEALMENT & CACHING
         </p>
 

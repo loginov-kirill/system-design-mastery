@@ -37,7 +37,7 @@ const initialNodes = [
   {
     id: 'evalMetric',
     type: 'service',
-    data: { label: 'Metric Evaluator', subLabel: 'Validates Output', color: '#ec4899' },
+    data: { label: 'Metric Evaluator', subLabel: 'Validates Output', color: '#6366f1' },
     position: { x: 440, y: 320 },
   },
   {
@@ -68,7 +68,7 @@ const initialEdges = [
     source: 'dspyCompiler',
     target: 'evalMetric',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-dc-op',
@@ -198,7 +198,7 @@ export default function DspyOptimizerLab() {
         // Compiler -> Evaluator
         pushPacket(
           'e-dc-em',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             updateNodeData('evalMetric', { status: 'Evaluating query...' });
@@ -226,7 +226,7 @@ export default function DspyOptimizerLab() {
               // Evaluator -> Compiler
               pushPacket(
                 'e-dc-em',
-                '#ec4899',
+                '#6366f1',
                 true,
                 () => {
                   updateNodeData('dspyCompiler', { status: 'Idle' });
@@ -301,7 +301,7 @@ export default function DspyOptimizerLab() {
                   // Compiler -> Evaluator
                   pushPacket(
                     'e-dc-em',
-                    '#ec4899',
+                    '#6366f1',
                     false,
                     () => {
                       updateNodeData('evalMetric', { status: 'Evaluating candidate...' });
@@ -329,7 +329,7 @@ export default function DspyOptimizerLab() {
                         // Evaluator -> Compiler
                         pushPacket(
                           'e-dc-em',
-                          '#ec4899',
+                          '#6366f1',
                           true,
                           () => {
                             updateNodeData('dspyCompiler', { status: 'Saving optimal prompt' });
@@ -448,7 +448,7 @@ export default function DspyOptimizerLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Sliders className="text-yellow-400" size={24} /> DSPy Optimizer
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-yellow-400/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           METHODOLOGY: DECLARATIVE PROMPT COMPILATION
         </p>
 

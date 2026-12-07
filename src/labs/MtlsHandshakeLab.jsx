@@ -160,7 +160,7 @@ export default function MtlsHandshakeLab() {
         data: {
           label: 'Trusted Root CA',
           subLabel: 'Validates PKI trust chains',
-          color: '#ec4899',
+          color: '#6366f1',
           size: 95,
           isInteractive: true,
         },
@@ -195,16 +195,16 @@ export default function MtlsHandshakeLab() {
         source: 'client_app',
         target: 'ca_authority',
         type: 'packetEdge',
-        style: { stroke: '#ec4899', strokeDasharray: '3 3' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1', strokeDasharray: '3 3' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-gateway-ca',
         source: 'mtls_gateway',
         target: 'ca_authority',
         type: 'packetEdge',
-        style: { stroke: '#ec4899', strokeDasharray: '3 3' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1', strokeDasharray: '3 3' },
+        data: { color: '#6366f1', packets: [] },
       },
 
       {
@@ -262,13 +262,13 @@ export default function MtlsHandshakeLab() {
           updateNodeData('client_app', { subLabel: 'Verifying Server Cert...' });
 
           // Client verifies Server cert via CA
-          pushPacket('e-client-ca', '#ec4899', false, () => {
+          pushPacket('e-client-ca', '#6366f1', false, () => {
             addLog(
               '🟢 [Client CA Store] Server cert verified successfully against trusted Root CA.',
               'success'
             );
 
-            pushPacket('e-client-ca', '#ec4899', true, () => {
+            pushPacket('e-client-ca', '#6366f1', true, () => {
               if (clientCert === 'NONE') {
                 addLog(
                   '❌ [Client] Certificate missing! Sending empty certificate payload response.',
@@ -319,7 +319,7 @@ export default function MtlsHandshakeLab() {
                   updateNodeData('mtls_gateway', { subLabel: 'Verifying Client Cert...' });
 
                   // Gateway -> CA check
-                  pushPacket('e-gateway-ca', '#ec4899', false, () => {
+                  pushPacket('e-gateway-ca', '#6366f1', false, () => {
                     if (isSelfSigned) {
                       addLog(
                         '❌ [Root CA] Verification failed: Client certificate is self-signed/untrusted.',
@@ -448,7 +448,7 @@ export default function MtlsHandshakeLab() {
             <span className="text-slate-300">mTLS Connection (Bidirectional secure socket)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-pink-400">Trusted Certificate Authority (Root CA check)</span>
           </div>
         </div>

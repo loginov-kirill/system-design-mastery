@@ -370,8 +370,8 @@ export default function ChallengeLayout({
           <ul className="text-[11px] text-[var(--sb-ink-secondary)] space-y-1.5 list-disc pl-4">
             <li>Drag from handles to connect nodes.</li>
             <li>
-              Select an edge or node and press <strong>Backspace</strong> or{' '}
-              <strong>Delete</strong> to remove it.
+              Select an edge or node and press <strong>Backspace</strong> or <strong>Delete</strong>{' '}
+              to remove it.
             </li>
             <li>
               Alternatively, <strong>double-click</strong> an edge or node to delete it.
@@ -433,22 +433,29 @@ export default function ChallengeLayout({
               className="absolute bottom-8 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90%] md:w-auto"
             >
               <div
-                className={`px-5 py-3.5 rounded-xl shadow-xl border flex items-center gap-4 ${
+                style={{ boxShadow: 'var(--sb-dialog-shadow)' }}
+                className={`px-5 py-3.5 rounded-xl border bg-[var(--sb-surface)] text-[var(--sb-ink)] flex items-center gap-4 ${
                   validationResult.success
-                    ? 'bg-emerald-950/92 border-emerald-500/50 text-emerald-100'
-                    : 'bg-red-950/92 border-red-500/50 text-red-100'
+                    ? 'border-emerald-500/50 border-l-4 border-l-emerald-500'
+                    : 'border-red-500/50 border-l-4 border-l-red-500'
                 }`}
               >
                 <div className="flex-1">
-                  <h4 className="font-semibold text-sm mb-0.5">
+                  <h4
+                    className={`font-semibold text-sm mb-0.5 ${
+                      validationResult.success ? 'text-emerald-500' : 'text-red-500'
+                    }`}
+                  >
                     {validationResult.success ? 'Success!' : 'Architecture Failed'}
                   </h4>
-                  <p className="text-xs opacity-90 leading-relaxed">{validationResult.message}</p>
+                  <p className="text-xs text-[var(--sb-ink-secondary)] leading-relaxed">
+                    {validationResult.message}
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setValidationResult(null)}
-                  className="pointer-events-auto p-1.5 hover:bg-black/20 rounded-md transition-colors flex shrink-0 items-center justify-center w-7 h-7"
+                  className="pointer-events-auto p-1.5 hover:bg-[var(--sb-surface-elevated)] text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)] rounded-md transition-colors flex shrink-0 items-center justify-center w-7 h-7 cursor-pointer"
                 >
                   <span>&#x2715;</span>
                 </button>

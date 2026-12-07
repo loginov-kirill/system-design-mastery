@@ -72,3 +72,10 @@
 ## 15. Allow Tunnel Host Headers (`server.allowedHosts: true`) for Mobile Remote Previews
 - **Issue:** Previewing local Vite `:5173` from iPhone over a Cloudflare Quick Tunnel (`*.trycloudflare.com` via `antigravity-remote`) returned `Blocked request. This host ("...trycloudflare.com") is not allowed`.
 - **Rule:** Keep `server.allowedHosts: true` and `preview.allowedHosts: true` in `vite.config.js` (while binding dev server to `127.0.0.1` locally) so mobile tunnel previews always load cleanly without host-header rejection.
+
+## 16. Dual-Theme Contrast Traps & Silent Dynamic `edgeId` Drops in Diagrams
+- **Issue 1 (Light-Mode Contrast Inversion Traps):** Because `[data-theme='light']` inverts `--color-slate-950/900` to light surfaces and `--color-slate-300/400` to dark ink, leaving `bg-black` or `bg-[#0f172a]` on inputs/cards (`JwtLab`, `ShardingLab`, `ReplicationLab`, `ChatAppLab`, `Whiteboard`) rendered unreadable `1.04:1`–`1.13:1` dark-on-dark text in Daylight mode, while `bg-amber-500 text-slate-950` (`BTreeLab`) rendered white-on-amber.
+- **Issue 2 (Silent Dynamic `edgeId` Mismatches & Node Overlaps):** Template-literal packet IDs (`e-lb-${id}` vs declared `e-lb-s1` in `ScalingLab`, and `e-lb-${targetApp}` vs `e-lb-a1` in `UrlShortenerLab`) silently dropped flying packets without throwing runtime errors because `onComplete` still fired at `progress >= 1`. Tight `90px` vertical spacing on tall 2-line `ServerNode`/`ServiceNode` stacks also caused 17%–26% node overlaps (`ConnectionPoolingLab`, `BlueGreenDeploymentLab`, `OrchestratorWorkersLab`).
+- **Rule:**
+  1. Never use `bg-black`, `bg-[#0f172a]`, or `bg-*-950` on cards/inputs; use `bg-[var(--sb-surface)]` / `bg-[var(--sb-surface-subtle)]` and keep `e2e/design-system-and-themes.spec.js` (canvas `getImageData` RGBA contrast >= `2.8` in both `dark` and `light` themes + `390x844` mobile canvas bounds) green.
+  2. Space vertically stacked `ServerNode` / `ServiceNode` / `DatabaseNode` rows at least `130px–145px` apart and verify zero `.react-flow__node` bounding-box collisions plus real downstream state updates in `e2e/all-labs.spec.js`.

@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import { Globe, Zap, Cpu, Sliders, RefreshCw, Trash2, ArrowRight } from 'lucide-react';
 
@@ -169,7 +168,7 @@ export default function CdnLab() {
             label: 'Edge PoP (Seattle)',
             subLabel:
               edgeCache.edge_us === null ? 'Cache: EMPTY (Miss)' : `Cached: "hero.png" (Hit)`,
-            color: '#ec4899',
+            color: '#6366f1',
             isInteractive: true,
           },
           position: { x: 340, y: 80 },
@@ -181,7 +180,7 @@ export default function CdnLab() {
             label: 'Edge PoP (London)',
             subLabel:
               edgeCache.edge_eu === null ? 'Cache: EMPTY (Miss)' : `Cached: "hero.png" (Hit)`,
-            color: '#ec4899',
+            color: '#6366f1',
             isInteractive: true,
           },
           position: { x: 340, y: 220 },
@@ -193,7 +192,7 @@ export default function CdnLab() {
             label: 'Edge PoP (Tokyo)',
             subLabel:
               edgeCache.edge_as === null ? 'Cache: EMPTY (Miss)' : `Cached: "hero.png" (Hit)`,
-            color: '#ec4899',
+            color: '#6366f1',
             isInteractive: true,
           },
           position: { x: 340, y: 360 },
@@ -263,21 +262,21 @@ export default function CdnLab() {
           source: 'edge_us',
           target: 'origin_server',
           type: 'packetEdge',
-          data: { color: '#ec4899', packets: [] },
+          data: { color: '#6366f1', packets: [] },
         },
         {
           id: 'e-edgeeu-origin',
           source: 'edge_eu',
           target: 'origin_server',
           type: 'packetEdge',
-          data: { color: '#ec4899', packets: [] },
+          data: { color: '#6366f1', packets: [] },
         },
         {
           id: 'e-edgeas-origin',
           source: 'edge_as',
           target: 'origin_server',
           type: 'packetEdge',
-          data: { color: '#ec4899', packets: [] },
+          data: { color: '#6366f1', packets: [] },
         },
       ]);
     }
@@ -384,7 +383,7 @@ export default function CdnLab() {
             const originSpeed = region === 'us' ? 0.015 : region === 'eu' ? 0.008 : 0.005;
             pushPacket(
               `e-${edgeNodeId}-origin`,
-              '#ec4899',
+              '#6366f1',
               false,
               () => {
                 addLog(`[Origin] Streaming "hero.png" back to ${edgeLabel}...`, 'replicate');

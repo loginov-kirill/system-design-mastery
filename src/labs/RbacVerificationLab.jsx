@@ -159,7 +159,7 @@ export default function RbacVerificationLab() {
         data: {
           label: 'RBAC Rules Cache',
           subLabel: 'Roles: [Guest, Staff, Admin]',
-          color: '#ec4899',
+          color: '#6366f1',
         },
         position: { x: 260, y: 50 },
       },
@@ -198,8 +198,8 @@ export default function RbacVerificationLab() {
         source: 'rbac_gateway',
         target: 'rule_table',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-proxy-service',
@@ -257,7 +257,7 @@ export default function RbacVerificationLab() {
       // Gateway -> Rules Cache check
       pushPacket(
         'e-proxy-cache',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           addLog(`[RBAC Rules Cache] Querying role permissions mapping: "${userRole}".`, 'system');
@@ -269,7 +269,7 @@ export default function RbacVerificationLab() {
           else if (userRole === 'STAFF' && operationType !== 'DELETE') isAuthorized = true;
           else if (userRole === 'GUEST' && operationType === 'GET') isAuthorized = true;
 
-          pushPacket('e-proxy-cache', '#ec4899', true, () => {
+          pushPacket('e-proxy-cache', '#6366f1', true, () => {
             if (isAuthorized) {
               setVerificationResult('ALLOWED');
               addLog(
@@ -397,7 +397,7 @@ export default function RbacVerificationLab() {
             <span className="text-slate-300">RBAC Gateway Interceptor (Enforces policy)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-pink-400 font-bold">In-Memory Permission Schema Cache</span>
           </div>
         </div>

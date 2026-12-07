@@ -43,7 +43,7 @@ const initialNodes = [
   {
     id: 'logitMask',
     type: 'service',
-    data: { label: 'Logit Bias Mask', subLabel: 'State Machine Regex', color: '#ec4899' },
+    data: { label: 'Logit Bias Mask', subLabel: 'State Machine Regex', color: '#6366f1' },
     position: { x: 440, y: 320 },
   },
 ];
@@ -68,14 +68,14 @@ const initialEdges = [
     source: 'llmPolicy',
     target: 'logitMask',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-m-p',
     source: 'logitMask',
     target: 'parserEngine',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -302,7 +302,7 @@ export default function StructuredOutputsLab() {
                 // LLM -> Logit Mask
                 pushPacket(
                   'e-l-m',
-                  '#ec4899',
+                  '#6366f1',
                   false,
                   () => {
                     updateNodeData('logitMask', { status: 'Masking logits...' });
@@ -317,7 +317,7 @@ export default function StructuredOutputsLab() {
                       // Logit Mask -> Gateway
                       pushPacket(
                         'e-m-p',
-                        '#ec4899',
+                        '#6366f1',
                         false,
                         () => {
                           updateNodeData('parserEngine', { status: 'JSON compiled!' });

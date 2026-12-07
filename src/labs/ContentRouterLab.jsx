@@ -174,7 +174,7 @@ export default function ContentRouterLab() {
         data: {
           label: 'Security Alert Bus',
           subLabel: `Active Alerts: ${alertCount}`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 550, y: 330 },
@@ -212,8 +212,8 @@ export default function ContentRouterLab() {
         source: 'content_router',
         target: 'alert_handler',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
     ];
 
@@ -270,7 +270,7 @@ export default function ContentRouterLab() {
 
           pushPacket(
             targetEdge,
-            activePayload === 'VIP' ? '#a855f7' : activePayload === 'ALERT' ? '#ec4899' : '#3b82f6',
+            activePayload === 'VIP' ? '#a855f7' : activePayload === 'ALERT' ? '#6366f1' : '#3b82f6',
             false,
             () => {
               if (activePayload === 'VIP') setPremiumCount((c) => c + 1);
@@ -344,7 +344,7 @@ export default function ContentRouterLab() {
             <span className="text-slate-300">Premium Queue (High value VIP writes)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-pink-400">Security Alert Bus (Real-time alerting)</span>
           </div>
         </div>

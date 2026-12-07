@@ -38,7 +38,7 @@ const initialNodes = [
   {
     id: 'reranker',
     type: 'service',
-    data: { label: 'Reranker (BGE-M3)', subLabel: 'Cross-Encoder Model', color: '#ec4899' },
+    data: { label: 'Reranker (BGE-M3)', subLabel: 'Cross-Encoder Model', color: '#6366f1' },
     position: { x: 245, y: 340 },
   },
 ];
@@ -70,7 +70,7 @@ const initialEdges = [
     source: 'orch',
     target: 'reranker',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -358,7 +358,7 @@ export default function HybridSearchLab() {
                 // Orchestrator -> Reranker
                 pushPacket(
                   'e-o-r',
-                  '#ec4899',
+                  '#6366f1',
                   false,
                   () => {
                     updateNodeData('reranker', { status: 'Computing Cross-Attention...' });
@@ -372,7 +372,7 @@ export default function HybridSearchLab() {
                       // Reranker -> Orchestrator
                       pushPacket(
                         'e-o-r',
-                        '#ec4899',
+                        '#6366f1',
                         true,
                         () => {
                           updateNodeData('orch', { status: 'Final Ordering' });

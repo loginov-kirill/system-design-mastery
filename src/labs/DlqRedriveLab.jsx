@@ -173,7 +173,7 @@ export default function DlqRedriveLab() {
         data: {
           label: 'Dead Letter (DLQ)',
           subLabel: `Isolated: ${dlqItems.length} failed logs`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 410, y: 320 },
@@ -215,8 +215,8 @@ export default function DlqRedriveLab() {
         source: 'event_consumer',
         target: 'dlq_queue',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-consumer-db',
@@ -317,7 +317,7 @@ export default function DlqRedriveLab() {
             // Consumer -> DLQ
             pushPacket(
               'e-consumer-dlq',
-              '#ec4899',
+              '#6366f1',
               false,
               () => {
                 setDlqItems((prev) => [...prev, msg]);
@@ -472,7 +472,7 @@ export default function DlqRedriveLab() {
             <span className="text-slate-300 font-bold">Primary Active Queue (High throughput)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block animate-pulse" />
             <span className="text-pink-400 font-bold">
               Dead Letter Queue (DLQ Poison isolation)
             </span>

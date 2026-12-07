@@ -226,7 +226,7 @@ export default function P2pGossipLab() {
         source: 'peer_a',
         target: 'peer_b',
         type: 'packetEdge',
-        style: { stroke: '#a855f7/30' },
+        style: { stroke: '#8b5cf6', opacity: 0.45 },
         data: { color: '#a855f7', packets: [] },
       },
       {
@@ -234,7 +234,7 @@ export default function P2pGossipLab() {
         source: 'peer_b',
         target: 'peer_c',
         type: 'packetEdge',
-        style: { stroke: '#a855f7/30' },
+        style: { stroke: '#8b5cf6', opacity: 0.45 },
         data: { color: '#a855f7', packets: [] },
       },
       {
@@ -242,7 +242,7 @@ export default function P2pGossipLab() {
         source: 'peer_c',
         target: 'peer_d',
         type: 'packetEdge',
-        style: { stroke: '#a855f7/30' },
+        style: { stroke: '#8b5cf6', opacity: 0.45 },
         data: { color: '#a855f7', packets: [] },
       },
       {
@@ -250,7 +250,7 @@ export default function P2pGossipLab() {
         source: 'peer_d',
         target: 'peer_e',
         type: 'packetEdge',
-        style: { stroke: '#a855f7/30' },
+        style: { stroke: '#8b5cf6', opacity: 0.45 },
         data: { color: '#a855f7', packets: [] },
       },
       {
@@ -258,7 +258,7 @@ export default function P2pGossipLab() {
         source: 'peer_e',
         target: 'peer_a',
         type: 'packetEdge',
-        style: { stroke: '#a855f7/30' },
+        style: { stroke: '#8b5cf6', opacity: 0.45 },
         data: { color: '#a855f7', packets: [] },
       },
 
@@ -268,7 +268,7 @@ export default function P2pGossipLab() {
         source: 'peer_a',
         target: 'peer_c',
         type: 'packetEdge',
-        style: { stroke: '#a855f7/30' },
+        style: { stroke: '#8b5cf6', opacity: 0.45 },
         data: { color: '#a855f7', packets: [] },
       },
       {
@@ -276,7 +276,7 @@ export default function P2pGossipLab() {
         source: 'peer_b',
         target: 'peer_d',
         type: 'packetEdge',
-        style: { stroke: '#a855f7/30' },
+        style: { stroke: '#8b5cf6', opacity: 0.45 },
         data: { color: '#a855f7', packets: [] },
       },
       {
@@ -284,7 +284,7 @@ export default function P2pGossipLab() {
         source: 'peer_e',
         target: 'peer_c',
         type: 'packetEdge',
-        style: { stroke: '#a855f7/30' },
+        style: { stroke: '#8b5cf6', opacity: 0.45 },
         data: { color: '#a855f7', packets: [] },
       },
     ];
@@ -353,13 +353,15 @@ export default function P2pGossipLab() {
           isRev,
           () => {
             // Merge state update on peer
+            if (ver > (nodeData[peerId]?.version ?? -1)) {
+              addLog(
+                `[${peerId.toUpperCase()}] Merged gossip: value updated to "${val}" (version: ${ver}) from ${nodeId.toUpperCase()}.`,
+                'success'
+              );
+            }
             setNodeData((prev) => {
               const currentPeerData = prev[peerId];
               if (ver > currentPeerData.version) {
-                addLog(
-                  `[${peerId.toUpperCase()}] Merged gossip: value updated to "${val}" (version: ${ver}) from ${nodeId.toUpperCase()}.`,
-                  'success'
-                );
                 return {
                   ...prev,
                   [peerId]: { value: val, version: ver, status: 'ALIVE' },
@@ -598,7 +600,9 @@ export default function P2pGossipLab() {
               <div>
                 <div className="flex justify-between text-[11px] text-slate-400 mb-1.5 font-mono">
                   <span>Gossip Fan-Out Rate (F):</span>
-                  <span className="text-[var(--sb-accent-ink)] font-bold">{fanout} peers/round</span>
+                  <span className="text-[var(--sb-accent-ink)] font-bold">
+                    {fanout} peers/round
+                  </span>
                 </div>
                 <input
                   type="range"

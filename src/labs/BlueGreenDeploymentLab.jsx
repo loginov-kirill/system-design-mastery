@@ -9,8 +9,8 @@ const initialNodes = [
   {
     id: 'client',
     type: 'client',
-    data: { label: 'Web Clients', status: 'Idle', color: '#22d3ee' },
-    position: { x: 40, y: 190 },
+    data: { label: 'Web Clients', status: 'Idle', color: '#0ea5e9' },
+    position: { x: 40, y: 215 },
   },
   {
     id: 'router',
@@ -21,31 +21,31 @@ const initialNodes = [
       color: '#3b82f6',
       size: 90,
     },
-    position: { x: 210, y: 190 },
+    position: { x: 225, y: 215 },
   },
   {
     id: 'blue_a',
     type: 'server',
     data: { label: 'Blue App A', subLabel: 'inst-blue-01 • v1.0', color: '#3b82f6' },
-    position: { x: 400, y: 50 },
+    position: { x: 420, y: 20 },
   },
   {
     id: 'blue_b',
     type: 'server',
     data: { label: 'Blue App B', subLabel: 'inst-blue-02 • v1.0', color: '#3b82f6' },
-    position: { x: 400, y: 140 },
+    position: { x: 420, y: 150 },
   },
   {
     id: 'green_a',
     type: 'server',
     data: { label: 'Green App A', subLabel: 'inst-green-01 • v1.1', color: '#64748b' },
-    position: { x: 400, y: 240 },
+    position: { x: 420, y: 280 },
   },
   {
     id: 'green_b',
     type: 'server',
     data: { label: 'Green App B', subLabel: 'inst-green-02 • v1.1', color: '#64748b' },
-    position: { x: 400, y: 330 },
+    position: { x: 420, y: 410 },
   },
 ];
 

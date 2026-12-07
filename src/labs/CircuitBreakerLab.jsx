@@ -205,26 +205,28 @@ export default function CircuitBreakerLab() {
   // Handle open state sleep timer countdown
   useEffect(() => {
     if (breakerState === 'OPEN') {
+      let remaining = 10;
+      setSleepRemaining(10);
       sleepTimerRef.current = setInterval(() => {
-        setSleepRemaining((prev) => {
-          if (prev <= 1) {
-            setBreakerState('HALF_OPEN');
-            setTrialCount(0);
-            addLog(
-              '[Circuit Breaker] Sleep window expired. Transitioning to HALF_OPEN. Permitting trial requests.',
-              'replicate'
-            );
-            clearInterval(sleepTimerRef.current);
-            return 10;
-          }
-          return prev - 1;
-        });
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(sleepTimerRef.current);
+          setSleepRemaining(10);
+          setBreakerState('HALF_OPEN');
+          setTrialCount(0);
+          addLog(
+            '[Circuit Breaker] Sleep window expired. Transitioning to HALF_OPEN. Permitting trial requests.',
+            'replicate'
+          );
+        } else {
+          setSleepRemaining(remaining);
+        }
       }, 1000);
     } else {
       clearInterval(sleepTimerRef.current);
     }
     return () => clearInterval(sleepTimerRef.current);
-  }, [breakerState]);
+  }, [breakerState, addLog]);
 
   // Execute Service request
   const handleTriggerRequest = () => {
@@ -533,11 +535,15 @@ export default function CircuitBreakerLab() {
             <div className="grid grid-cols-2 gap-2 text-[10px] font-mono bg-slate-950 p-2 rounded border border-slate-800 mb-2">
               <div className="flex justify-between col-span-2">
                 <span className="text-slate-500">Total Calls:</span>
-                <span className="text-[var(--sb-accent-ink)] font-bold">{totalRequests} queries</span>
+                <span className="text-[var(--sb-accent-ink)] font-bold">
+                  {totalRequests} queries
+                </span>
               </div>
               <div className="flex justify-between col-span-2 border-t border-slate-900 pt-1">
                 <span className="text-rose-500 font-bold">Fallback Served:</span>
-                <span className="text-rose-400 font-semibold">{fallbackRequests} cache matches</span>
+                <span className="text-rose-400 font-semibold">
+                  {fallbackRequests} cache matches
+                </span>
               </div>
             </div>
 

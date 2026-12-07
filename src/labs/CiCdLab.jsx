@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import {
   GitCommit,
@@ -129,11 +128,11 @@ export default function CiCdLab() {
       return '#475569'; // slate
     };
 
-    const getGlowStyle = (phase) => {
+    const getRingStyle = (phase) => {
       const status = phases[phase];
-      if (status === 'running') return `0 0 15px #eab30860`;
-      if (status === 'success') return `0 0 15px #10b98140`;
-      if (status === 'failed') return `0 0 15px rgba(239, 68, 68, 0.22)`;
+      if (status === 'running') return '0 0 0 2px rgba(245, 158, 11, 0.28)';
+      if (status === 'success') return '0 0 0 2px rgba(16, 185, 129, 0.25)';
+      if (status === 'failed') return '0 0 0 2px rgba(239, 68, 68, 0.28)';
       return 'none';
     };
 
@@ -166,7 +165,7 @@ export default function CiCdLab() {
           isInteractive: true,
         },
         position: { x: 240, y: 220 },
-        style: { boxShadow: getGlowStyle('build') },
+        style: { boxShadow: getRingStyle('build') },
       },
       {
         id: 'test_phase',
@@ -185,7 +184,7 @@ export default function CiCdLab() {
           isInteractive: true,
         },
         position: { x: 430, y: 220 },
-        style: { boxShadow: getGlowStyle('test') },
+        style: { boxShadow: getRingStyle('test') },
       },
       {
         id: 'deploy_phase',
@@ -204,7 +203,7 @@ export default function CiCdLab() {
           isInteractive: true,
         },
         position: { x: 620, y: 220 },
-        style: { boxShadow: getGlowStyle('deploy') },
+        style: { boxShadow: getRingStyle('deploy') },
       },
     ];
 
@@ -226,7 +225,7 @@ export default function CiCdLab() {
         source: 'build_phase',
         target: 'test_phase',
         type: 'packetEdge',
-        data: { color: '#ec4899', packets: [] },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-test-deploy',
@@ -287,7 +286,7 @@ export default function CiCdLab() {
 
           pushPacket(
             'e-build-test',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               addLog(
@@ -452,7 +451,7 @@ export default function CiCdLab() {
             <button
               onClick={executePipeline}
               disabled={isSending}
-              className="w-full sb-btn-primary disabled:opacity-40 disabled:cursor-not-allowed font-mono text-xs font-bold py-2.5 rounded transition-all hover: cursor-pointer"
+              className="w-full sb-btn-primary disabled:opacity-40 disabled:cursor-not-allowed font-mono text-xs font-bold py-2.5 rounded transition-all cursor-pointer"
             >
               {isSending ? 'Pipeline Running...' : 'Trigger Pipeline Run (git push)'}
             </button>

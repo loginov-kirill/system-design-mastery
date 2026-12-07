@@ -49,7 +49,7 @@ const initialNodes = [
   {
     id: 'compiler',
     type: 'service',
-    data: { label: 'Python Compiler', subLabel: 'Runs Unit Tests', color: '#ec4899' },
+    data: { label: 'Python Compiler', subLabel: 'Runs Unit Tests', color: '#6366f1' },
     position: { x: 480, y: 320 },
   },
 ];
@@ -74,7 +74,7 @@ const initialEdges = [
     source: 'supervisor',
     target: 'compiler',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -309,7 +309,7 @@ export default function SelfCorrectionLab() {
                   setActiveLoopStep(2);
                   pushPacket(
                     'e-s-v',
-                    '#ec4899',
+                    '#6366f1',
                     false,
                     () => {
                       updateNodeData('compiler', { status: 'Running tests...' });
@@ -329,7 +329,7 @@ export default function SelfCorrectionLab() {
                         // Compiler -> Supervisor
                         pushPacket(
                           'e-s-v',
-                          '#ec4899',
+                          '#6366f1',
                           true,
                           () => {
                             updateNodeData('supervisor', { status: 'Preparing Reflexion...' });
@@ -389,7 +389,7 @@ export default function SelfCorrectionLab() {
                                         setActiveLoopStep(4);
                                         pushPacket(
                                           'e-s-v',
-                                          '#ec4899',
+                                          '#6366f1',
                                           false,
                                           () => {
                                             updateNodeData('compiler', {
@@ -414,7 +414,7 @@ export default function SelfCorrectionLab() {
                                               // Compiler -> Supervisor
                                               pushPacket(
                                                 'e-s-v',
-                                                '#ec4899',
+                                                '#6366f1',
                                                 true,
                                                 () => {
                                                   updateNodeData('supervisor', {
@@ -552,7 +552,7 @@ export default function SelfCorrectionLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Cpu className="text-purple-400" size={24} /> Self-Correction
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           METHODOLOGY: REFLEXION & AUTO-REPAIR
         </p>
 

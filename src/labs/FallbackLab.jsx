@@ -168,7 +168,7 @@ export default function FallbackLab() {
         data: {
           label: 'Stale Cache (RAM)',
           subLabel: 'Backup State: $1,250 (v1.0.3)',
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 550, y: 190 },
@@ -213,8 +213,8 @@ export default function FallbackLab() {
         source: 'gateway_node',
         target: 'redis_cache',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-gw-backup',
@@ -292,7 +292,7 @@ export default function FallbackLab() {
 
               pushPacket(
                 'e-gw-cache',
-                '#ec4899',
+                '#6366f1',
                 false,
                 () => {
                   addLog(
@@ -300,10 +300,10 @@ export default function FallbackLab() {
                     'success'
                   );
 
-                  pushPacket('e-gw-cache', '#ec4899', true, () => {
+                  pushPacket('e-gw-cache', '#6366f1', true, () => {
                     pushPacket(
                       'e-client-gw',
-                      '#ec4899',
+                      '#6366f1',
                       true,
                       () => {
                         addLog(
@@ -427,7 +427,7 @@ export default function FallbackLab() {
             <span className="text-rose-400">Primary Service (CRASHED / Downstream Exception)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-pink-400">Redis Stale Cache Fallback path</span>
           </div>
           <div className="flex items-center gap-2">
@@ -535,11 +535,15 @@ export default function FallbackLab() {
             <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
               <div className="flex justify-between">
                 <span className="text-slate-500">Total Requests:</span>
-                <span className="text-[var(--sb-accent-ink)] font-bold">{totalRequests} queries</span>
+                <span className="text-[var(--sb-accent-ink)] font-bold">
+                  {totalRequests} queries
+                </span>
               </div>
               <div className="flex justify-between border-t border-slate-900 pt-1.5 mt-1">
                 <span className="text-rose-500 font-bold">Fallbacks Served:</span>
-                <span className="text-rose-400 font-semibold">{fallbackCount} degraded responses</span>
+                <span className="text-rose-400 font-semibold">
+                  {fallbackCount} degraded responses
+                </span>
               </div>
             </div>
 

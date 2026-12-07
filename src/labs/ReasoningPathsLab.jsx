@@ -33,7 +33,7 @@ const initialNodes = [
   {
     id: 'pathC',
     type: 'service',
-    data: { label: 'Reasoning Path C', subLabel: 'Temp: 0.7 (Active)', color: '#ec4899' },
+    data: { label: 'Reasoning Path C', subLabel: 'Temp: 0.7 (Active)', color: '#6366f1' },
     position: { x: 440, y: 330 },
   },
   {
@@ -71,7 +71,7 @@ const initialEdges = [
     source: 'reasoningEngine',
     target: 'pathC',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-pa-agg',
@@ -92,7 +92,7 @@ const initialEdges = [
     source: 'pathC',
     target: 'aggregator',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-agg-re',
@@ -438,7 +438,7 @@ export default function ReasoningPathsLab() {
         updateNodeData('pathC', { status: 'Reasoning...' });
         pushPacket(
           'e-re-pc',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             addLog(
@@ -449,7 +449,7 @@ export default function ReasoningPathsLab() {
               updateNodeData('pathC', { status: 'Completed' });
               pushPacket(
                 'e-pc-agg',
-                '#ec4899',
+                '#6366f1',
                 false,
                 () => {
                   pathCDone = true;
@@ -540,7 +540,8 @@ export default function ReasoningPathsLab() {
         {/* Live Vote Dashboard */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
           <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
-            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> Voting & Consensus solver
+            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> Voting & Consensus
+            solver
           </div>
 
           <div className="space-y-1.5 text-slate-300">

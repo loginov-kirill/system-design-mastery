@@ -170,7 +170,7 @@ export default function RaftConsensusLab() {
             nodeRoles.raft_b === 'LEADER'
               ? '#eab308'
               : nodeRoles.raft_b === 'CANDIDATE'
-                ? '#ec4899'
+                ? '#6366f1'
                 : '#3b82f6',
           isInteractive: true,
         },
@@ -187,7 +187,7 @@ export default function RaftConsensusLab() {
             nodeRoles.raft_c === 'LEADER'
               ? '#eab308'
               : nodeRoles.raft_c === 'CANDIDATE'
-                ? '#ec4899'
+                ? '#6366f1'
                 : '#3b82f6',
           isInteractive: true,
         },
@@ -343,7 +343,7 @@ export default function RaftConsensusLab() {
 
     pushPacket(
       'e-b-c',
-      '#ec4899',
+      '#6366f1',
       isRev,
       () => {
         addLog(
@@ -455,7 +455,7 @@ export default function RaftConsensusLab() {
             <span className="text-blue-400 font-bold">FOLLOWER Node (Monitoring timeouts)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block animate-pulse" />
             <span className="text-pink-400 font-bold">CANDIDATE Node (Requesting votes)</span>
           </div>
         </div>

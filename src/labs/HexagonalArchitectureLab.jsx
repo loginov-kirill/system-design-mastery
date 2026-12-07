@@ -194,7 +194,7 @@ export default function HexagonalArchitectureLab() {
         data: {
           label: 'OrderServiceCore',
           subLabel: 'Domain business logic',
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 570, y: 190 },
@@ -293,16 +293,16 @@ export default function HexagonalArchitectureLab() {
         source: 'port_in',
         target: 'hexagon_core',
         type: 'packetEdge',
-        style: { stroke: '#ec4899', strokeWidth: 3 },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1', strokeWidth: 3 },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-core-outport',
         source: 'hexagon_core',
         target: 'port_out',
         type: 'packetEdge',
-        style: { stroke: '#ec4899', strokeWidth: 3 },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1', strokeWidth: 3 },
+        data: { color: '#6366f1', packets: [] },
       },
 
       // Driven side
@@ -381,7 +381,7 @@ export default function HexagonalArchitectureLab() {
             updateNodeData('port_in', { subLabel: 'Port Invoked' });
 
             // 3. Port -> Hexagon Core logic
-            pushPacket('e-port-core', '#ec4899', false, () => {
+            pushPacket('e-port-core', '#6366f1', false, () => {
               addLog(
                 `[Hexagon: OrderServiceCore] Core business rules running inside isolation context. Executing checkout logic.`,
                 'replicate'
@@ -389,7 +389,7 @@ export default function HexagonalArchitectureLab() {
               updateNodeData('hexagon_core', { subLabel: 'Running Domain Logic ⚙️' });
 
               // 4. Hexagon Core logic -> Out Port
-              pushPacket('e-core-outport', '#ec4899', false, () => {
+              pushPacket('e-core-outport', '#6366f1', false, () => {
                 addLog(
                   `[Port: OrderOutPort] Core logic requested persistence storage. Invoking DB Adapter interface.`,
                   'system'
@@ -413,8 +413,8 @@ export default function HexagonalArchitectureLab() {
                       updateNodeData('adapter_db_inmem', { subLabel: 'Stub/Mock Adapter' });
                       // Reverse propagation
                       pushPacket('e-port-inmem', '#a855f7', true, () => {
-                        pushPacket('e-core-outport', '#ec4899', true, () => {
-                          pushPacket('e-port-core', '#ec4899', true, () => {
+                        pushPacket('e-core-outport', '#6366f1', true, () => {
+                          pushPacket('e-port-core', '#6366f1', true, () => {
                             pushPacket(
                               adapterEdge,
                               '#a855f7',
@@ -506,8 +506,8 @@ export default function HexagonalArchitectureLab() {
                           updateNodeData('adapter_db_postgres', { subLabel: 'Query Finished' });
 
                           pushPacket('e-port-postgres', '#eab308', true, () => {
-                            pushPacket('e-core-outport', '#ec4899', true, () => {
-                              pushPacket('e-port-core', '#ec4899', true, () => {
+                            pushPacket('e-core-outport', '#6366f1', true, () => {
+                              pushPacket('e-port-core', '#6366f1', true, () => {
                                 pushPacket(
                                   adapterEdge,
                                   '#a855f7',
@@ -566,8 +566,8 @@ export default function HexagonalArchitectureLab() {
                       updateNodeData('adapter_db_inmem', { subLabel: 'Stub/Mock Adapter' });
 
                       pushPacket('e-port-inmem', '#a855f7', true, () => {
-                        pushPacket('e-core-outport', '#ec4899', true, () => {
-                          pushPacket('e-port-core', '#ec4899', true, () => {
+                        pushPacket('e-core-outport', '#6366f1', true, () => {
+                          pushPacket('e-port-core', '#6366f1', true, () => {
                             pushPacket(
                               adapterEdge,
                               '#a855f7',
@@ -666,7 +666,7 @@ export default function HexagonalArchitectureLab() {
             <span className="text-slate-300">Ports Layer (Standardized Interfaces)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block animate-pulse" />
             <span className="text-pink-400 font-bold">Hexagon Core (Pure Domain Logic)</span>
           </div>
           <div className="flex items-center gap-2">

@@ -43,7 +43,7 @@ const initialNodes = [
   {
     id: 'editor',
     type: 'service',
-    data: { label: 'Editor Agent', subLabel: 'Reviews & Formats', color: '#ec4899' },
+    data: { label: 'Editor Agent', subLabel: 'Reviews & Formats', color: '#6366f1' },
     position: { x: 480, y: 320 },
   },
 ];
@@ -75,7 +75,7 @@ const initialEdges = [
     source: 'supervisor',
     target: 'editor',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -258,7 +258,7 @@ export default function AgentSwarmLab() {
 
                             pushPacket(
                               'e-s-e',
-                              '#ec4899',
+                              '#6366f1',
                               false,
                               () => {
                                 updateNodeData('editor', { status: 'Auditing draft copy...' });
@@ -277,7 +277,7 @@ export default function AgentSwarmLab() {
                                   // Editor -> Supervisor (reverse)
                                   pushPacket(
                                     'e-s-e',
-                                    '#ec4899',
+                                    '#6366f1',
                                     true,
                                     () => {
                                       // Step 5: Supervisor compiles and responds to Client
@@ -397,7 +397,7 @@ export default function AgentSwarmLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Users className="text-emerald-400" size={24} /> Agent Swarm
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           METHODOLOGY: MULTI-AGENT SWARM ORCHESTRATION
         </p>
 

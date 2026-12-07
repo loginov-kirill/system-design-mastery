@@ -461,7 +461,9 @@ export default function TreeOfThoughtsLab() {
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">Migration Goal</h4>
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Migration Goal
+            </h4>
             <div className="text-[10px] font-mono text-slate-400 leading-normal">
               Query: "Plan a highly resilient, budget-friendly 3-tier server cloud migration."
             </div>

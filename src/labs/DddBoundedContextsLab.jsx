@@ -318,7 +318,7 @@ export default function DddBoundedContextsLab() {
           data: {
             label: 'Billing Context',
             subLabel: `Revenue: $${billingTotal}`,
-            color: '#ec4899',
+            color: '#6366f1',
             isInteractive: true,
           },
           position: { x: 500, y: 270 },
@@ -347,8 +347,8 @@ export default function DddBoundedContextsLab() {
           source: 'order_context',
           target: 'billing_context',
           type: 'packetEdge',
-          style: { stroke: '#ec4899', strokeDasharray: '4 4' },
-          data: { color: '#ec4899', packets: [] },
+          style: { stroke: '#6366f1', strokeDasharray: '4 4' },
+          data: { color: '#6366f1', packets: [] },
         },
       ];
     } else if (scenario === 'ACL_PATTERN') {
@@ -595,7 +595,7 @@ export default function DddBoundedContextsLab() {
 
           pushPacket(
             'e-order-bill',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               addLog(
@@ -680,7 +680,7 @@ export default function DddBoundedContextsLab() {
                         "ACL: Translating payload to unified Domain Model: { id: 409, name: 'Jane Doe', address: '456 Cyber St', isEligible: true }",
                         'success'
                       );
-                      updateNodeData('acl_node', { subLabel: 'Adaptation Complete ✨' });
+                      updateNodeData('acl_node', { subLabel: 'Adaptation Complete' });
 
                       // ACL -> Order Context (with clean domain model)
                       pushPacket(

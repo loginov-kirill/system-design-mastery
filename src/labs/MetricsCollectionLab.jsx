@@ -38,7 +38,7 @@ const initialNodes = [
   {
     id: 'dashboard',
     type: 'db',
-    data: { label: 'Grafana', subLabel: 'Metrics Storage', color: '#ec4899' },
+    data: { label: 'Grafana', subLabel: 'Metrics Storage', color: '#6366f1' },
     position: { x: 500, y: 190 },
   },
 ];
@@ -63,7 +63,7 @@ const initialEdges = [
     source: 'collector',
     target: 'dashboard',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -161,7 +161,7 @@ export default function MetricsCollectionLab() {
     updateNodeData('collector', {
       label: scenario === 'PULL_MECHANICS' ? 'Telemetry (Pull)' : 'Metrics Receiver',
       subLabel: scenario === 'PULL_MECHANICS' ? 'Scrapes /metrics' : 'StatsD UDP Port',
-      color: scenario === 'PULL_MECHANICS' ? '#10b981' : '#ec4899',
+      color: scenario === 'PULL_MECHANICS' ? '#10b981' : '#6366f1',
     });
   }, [scenario]);
 
@@ -231,7 +231,7 @@ export default function MetricsCollectionLab() {
           updateNodeData('collector', { status: 'Indexing & writing...' });
           pushPacket(
             'e-col-db',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               updateNodeData('collector', { status: 'Idle' });
@@ -270,7 +270,7 @@ export default function MetricsCollectionLab() {
           updateNodeData('collector', { status: 'Forwarding buffer' });
           pushPacket(
             'e-col-db',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               updateNodeData('collector', { status: 'Idle' });

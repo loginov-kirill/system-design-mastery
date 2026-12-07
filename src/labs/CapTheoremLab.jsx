@@ -451,7 +451,7 @@ export default function CapTheoremLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <ShieldAlert className="text-red-400" size={24} /> The CAP Theorem
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-red-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: DISTRIBUTED SYSTEMS
         </p>
 
@@ -462,10 +462,12 @@ export default function CapTheoremLab() {
           your database to choose between <strong>AP</strong> or <strong>CP</strong>.
         </p>
 
-        <div className="bg-blue-500/10 border border-blue-500/30 p-4 rounded-xl mb-6 shadow-inner min-h-[90px]">
+        <div className="bg-[var(--sb-accent-soft)] border border-[var(--sb-accent-border)] p-4 rounded-xl mb-6 min-h-[90px]">
           <div className="flex items-start gap-3">
-            <Zap className="text-blue-400 mt-1 shrink-0" size={18} />
-            <p className="text-sm text-blue-200 leading-relaxed font-medium">{explanation}</p>
+            <Zap className="text-[var(--sb-accent-ink)] mt-1 shrink-0" size={18} />
+            <p className="text-sm text-[var(--sb-ink)] leading-relaxed font-medium">
+              {explanation}
+            </p>
           </div>
         </div>
 
@@ -475,10 +477,10 @@ export default function CapTheoremLab() {
             <button
               onClick={togglePartition}
               disabled={isRunning}
-              className={`w-full font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2 ${
+              className={`w-full font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
                 isPartitioned
-                  ? 'bg-emerald-500 text-black hover:bg-emerald-400'
-                  : 'bg-red-500/20 text-red-400 border border-red-500/50 hover:bg-red-500/30'
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-500'
+                  : 'bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25'
               } disabled:opacity-50`}
             >
               {isPartitioned ? <CheckCircle2 size={18} /> : <Unplug size={18} />}

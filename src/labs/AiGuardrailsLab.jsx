@@ -32,7 +32,7 @@ const initialNodes = [
   {
     id: 'outputGuard',
     type: 'service',
-    data: { label: 'Output Guardrail', subLabel: 'Factual & Bias Check', color: '#ec4899' },
+    data: { label: 'Output Guardrail', subLabel: 'Factual & Bias Check', color: '#6366f1' },
     position: { x: 505, y: 320 },
   },
 ];
@@ -57,7 +57,7 @@ const initialEdges = [
     source: 'llm',
     target: 'outputGuard',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-og-c',
@@ -257,7 +257,7 @@ export default function AiGuardrailsLab() {
                     // LLM -> Output Guardrail
                     pushPacket(
                       'e-l-og',
-                      '#ec4899',
+                      '#6366f1',
                       false,
                       () => {
                         triggerOutputGuardrail();
@@ -458,7 +458,7 @@ export default function AiGuardrailsLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Shield className="text-blue-500" size={24} /> AI Guardrails
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           METHODOLOGY: LLM INPUT/OUTPUT SAFETY FILTER
         </p>
 

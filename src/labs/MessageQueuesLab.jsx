@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect, useMemo } from 'react'
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import {
   Mail,
@@ -499,7 +498,7 @@ export default function MessageQueuesLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Mail className="text-emerald-400" size={24} /> Message Queues
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: ASYNCHRONOUS DECOUPLING
         </p>
 
@@ -643,13 +642,13 @@ export default function MessageQueuesLab() {
             {/* Scale Workers Toggle */}
             <div className="flex justify-between items-center text-[11px]">
               <span className="text-slate-400">Horizontal Scaled Workers:</span>
-              <div className="flex bg-black p-0.5 rounded border border-slate-800">
+              <div className="flex bg-[var(--sb-surface-subtle)] p-0.5 rounded border border-[var(--sb-border)]">
                 <button
                   onClick={() => {
                     setWorkerCount(1);
                     addLog('De-provisioned Worker B. Remaining: 1 worker.', 'system');
                   }}
-                  className={`px-2.5 py-1 text-[10px] font-bold font-mono rounded cursor-pointer ${workerCount === 1 ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}
+                  className={`px-2.5 py-1 text-[10px] font-bold font-mono rounded cursor-pointer ${workerCount === 1 ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-[var(--sb-ink)]'}`}
                 >
                   1 Worker
                 </button>
@@ -661,7 +660,7 @@ export default function MessageQueuesLab() {
                       'system'
                     );
                   }}
-                  className={`px-2.5 py-1 text-[10px] font-bold font-mono rounded cursor-pointer ${workerCount === 2 ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300'}`}
+                  className={`px-2.5 py-1 text-[10px] font-bold font-mono rounded cursor-pointer ${workerCount === 2 ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-[var(--sb-ink)]'}`}
                 >
                   2 Workers
                 </button>
@@ -714,7 +713,7 @@ export default function MessageQueuesLab() {
                     queue.map((job, idx) => (
                       <div
                         key={`${job.id}-${idx}`}
-                        className="bg-emerald-950/15 border border-emerald-500/10 rounded px-1.5 py-1 text-slate-300 flex justify-between"
+                        className="bg-emerald-500/8 border border-emerald-500/10 rounded px-1.5 py-1 text-slate-300 flex justify-between"
                       >
                         <span className="text-emerald-400 font-bold">#{job.id}</span>
                         <span className="truncate max-w-[65px]">{job.task}</span>
@@ -743,7 +742,7 @@ export default function MessageQueuesLab() {
                     dlq.map((job, idx) => (
                       <div
                         key={`${job.id}-${idx}`}
-                        className="bg-rose-950/15 border border-rose-500/10 rounded px-1.5 py-1 text-slate-300 flex justify-between"
+                        className="bg-rose-500/8 border border-rose-500/10 rounded px-1.5 py-1 text-slate-300 flex justify-between"
                       >
                         <span className="text-rose-400 font-bold">#{job.id}</span>
                         <span className="truncate max-w-[70px] text-rose-300 italic">

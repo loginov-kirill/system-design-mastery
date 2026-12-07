@@ -37,7 +37,7 @@ const initialNodes = [
   {
     id: 'postgres',
     type: 'db',
-    data: { label: 'PostgreSQL DB', subLabel: 'Entity: Database', color: '#ec4899' },
+    data: { label: 'PostgreSQL DB', subLabel: 'Entity: Database', color: '#6366f1' },
     position: { x: 580, y: 190 },
   },
 ];
@@ -62,7 +62,7 @@ const initialEdges = [
     source: 'acme',
     target: 'postgres',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -222,7 +222,7 @@ export default function KnowledgeGraphRagLab() {
                   updateNodeData('acme', { status: 'Traversing: uses_db' });
                   pushPacket(
                     'e-acme-pg',
-                    '#ec4899',
+                    '#6366f1',
                     false,
                     () => {
                       updateNodeData('postgres', { status: 'Hop 2 resolved' });

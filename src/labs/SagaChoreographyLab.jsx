@@ -228,8 +228,8 @@ export default function SagaChoreographyLab() {
         source: 'event_broker',
         target: 'inventory_service',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
     ];
 
@@ -342,7 +342,7 @@ export default function SagaChoreographyLab() {
                   );
 
                   // Broker -> Inventory Service (Subscribed to PaymentProcessed)
-                  pushPacket('e-broker-inventory', '#ec4899', false, () => {
+                  pushPacket('e-broker-inventory', '#6366f1', false, () => {
                     addLog(
                       "[Inventory Service] Detected 'PaymentProcessed'. Reserving 1x stock item...",
                       'system'

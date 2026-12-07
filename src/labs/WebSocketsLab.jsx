@@ -137,7 +137,7 @@ export default function WebSocketsLab() {
       {
         id: 'redis_node',
         type: 'db',
-        data: { label: 'Redis Pub/Sub', subLabel: 'Pub/Sub Stream channels', color: '#ec4899' },
+        data: { label: 'Redis Pub/Sub', subLabel: 'Pub/Sub Stream channels', color: '#6366f1' },
         position: { x: 570, y: 190 },
       },
     ];
@@ -160,8 +160,8 @@ export default function WebSocketsLab() {
         source: 'redis_node',
         target: 'ws_server',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
     ];
 
@@ -230,11 +230,11 @@ export default function WebSocketsLab() {
         addLog(`[WebSocket Server] Broadcasted message to Redis Pub/Sub room topic...`, 'system');
 
         // WS Server -> Redis Node
-        pushPacket('e-redis-server', '#ec4899', false, () => {
+        pushPacket('e-redis-server', '#6366f1', false, () => {
           addLog(`[Redis Pub/Sub] Published event to all subscriber worker processes.`, 'success');
 
           // Redis -> WS Server (Replication pull back)
-          pushPacket('e-redis-server', '#ec4899', true, () => {
+          pushPacket('e-redis-server', '#6366f1', true, () => {
             // Concurrently push downstream back to Client (Bidirectional!)
             addLog(
               '[WebSocket Server] Pushing message downstream to browser client persistently...',

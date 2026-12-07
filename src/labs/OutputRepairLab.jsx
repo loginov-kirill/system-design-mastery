@@ -41,7 +41,7 @@ const initialNodes = [
   {
     id: 'autofix',
     type: 'service',
-    data: { label: 'Autofix Agent', subLabel: 'Injects repair prompt', color: '#ec4899' },
+    data: { label: 'Autofix Agent', subLabel: 'Injects repair prompt', color: '#6366f1' },
     position: { x: 480, y: 190 },
   },
 ];
@@ -73,7 +73,7 @@ const initialEdges = [
     source: 'autofix',
     target: 'llm',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-v-c',
@@ -236,7 +236,7 @@ export default function OutputRepairLab() {
                       // Autofix -> LLM (for second attempt)
                       pushPacket(
                         'e-af-l',
-                        '#ec4899',
+                        '#6366f1',
                         false,
                         () => {
                           updateNodeData('llm', { status: 'Re-drafting output...' });
@@ -389,7 +389,8 @@ export default function OutputRepairLab() {
       {/* 2. Educational Info Panel (Takes style of right sidebar in AI engineering pages) */}
       <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
-          <Brain className="text-[var(--sb-accent-ink)] animate-pulse" size={24} /> Output Repair Loop
+          <Brain className="text-[var(--sb-accent-ink)] animate-pulse" size={24} /> Output Repair
+          Loop
         </h2>
         <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: SELF-HEALING JSON PARSER

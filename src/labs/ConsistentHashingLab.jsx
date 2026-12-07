@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import { Hash } from 'lucide-react';
 
 const initialNodes = [
@@ -215,27 +214,19 @@ export default function ConsistentHashingLab() {
   };
 
   const toggleServer = (serverId) => {
-    setNodesStatus((prev) => {
-      const next = { ...prev, [serverId]: !prev[serverId] };
-
-      // Update React Flow node visually
-      setNodes((nds) =>
-        nds.map((n) => {
-          if (n.id === serverId) {
-            return { ...n, data: { ...n.data, isCrashed: !next[serverId] } };
-          }
-          return n;
-        })
-      );
-
-      return next;
-    });
+    const nextOnline = !nodesStatus[serverId];
+    setNodesStatus((prev) => ({ ...prev, [serverId]: nextOnline }));
+    setNodes((nds) =>
+      nds.map((n) =>
+        n.id === serverId ? { ...n, data: { ...n.data, isCrashed: !nextOnline } } : n
+      )
+    );
   };
 
   return (
     <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden flex flex-col md:flex-row">
       {/* Simulation Area */}
-      <div className="flex-1 relative">
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -256,7 +247,7 @@ export default function ConsistentHashingLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Hash className="text-emerald-400" size={24} /> Consistent Hashing
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: DATA PARTITIONING
         </p>
 
@@ -276,37 +267,37 @@ export default function ConsistentHashingLab() {
               <button
                 onClick={() => sendRequest('Key1', 45, '#3b82f6')}
                 disabled={isSending}
-                className="w-full flex items-center justify-between bg-[#3b82f6]/10 border border-[#3b82f6]/30 hover:bg-[#3b82f6]/20 text-[#3b82f6] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full flex items-center justify-between bg-blue-500/10 border border-blue-500/30 hover:bg-blue-500/20 text-blue-400 px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
               >
                 <span>Fetch Key 1</span>
-                <span className="text-xs font-normal opacity-70">Hash: 45</span>
+                <span className="text-xs font-normal opacity-80">Hash: 45</span>
               </button>
 
               <button
                 onClick={() => sendRequest('Key2', 135, '#a855f7')}
                 disabled={isSending}
-                className="w-full flex items-center justify-between bg-[#a855f7]/10 border border-[#a855f7]/30 hover:bg-[#a855f7]/20 text-[#a855f7] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full flex items-center justify-between bg-purple-500/10 border border-purple-500/30 hover:bg-purple-500/20 text-purple-400 px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
               >
                 <span>Fetch Key 2</span>
-                <span className="text-xs font-normal opacity-70">Hash: 135</span>
+                <span className="text-xs font-normal opacity-80">Hash: 135</span>
               </button>
 
               <button
                 onClick={() => sendRequest('Key3', 225, '#eab308')}
                 disabled={isSending}
-                className="w-full flex items-center justify-between bg-[#eab308]/10 border border-[#eab308]/30 hover:bg-[#eab308]/20 text-[#eab308] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full flex items-center justify-between bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-amber-400 px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
               >
                 <span>Fetch Key 3</span>
-                <span className="text-xs font-normal opacity-70">Hash: 225</span>
+                <span className="text-xs font-normal opacity-80">Hash: 225</span>
               </button>
 
               <button
                 onClick={() => sendRequest('Key4', 315, '#f97316')}
                 disabled={isSending}
-                className="w-full flex items-center justify-between bg-[#f97316]/10 border border-[#f97316]/30 hover:bg-[#f97316]/20 text-[#f97316] px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full flex items-center justify-between bg-orange-500/10 border border-orange-500/30 hover:bg-orange-500/20 text-orange-400 px-4 py-2 rounded text-sm font-bold transition-all disabled:opacity-50 cursor-pointer"
               >
                 <span>Fetch Key 4</span>
-                <span className="text-xs font-normal opacity-70">Hash: 315</span>
+                <span className="text-xs font-normal opacity-80">Hash: 315</span>
               </button>
             </div>
           </div>

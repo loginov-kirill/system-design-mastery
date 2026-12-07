@@ -440,7 +440,7 @@ export default function BffPatternLab() {
               </div>
               {byteSizeResult === 12 && (
                 <div className="text-[9px] text-emerald-400 flex flex-col gap-0.5 pt-1.5 border-t border-slate-900 mt-1">
-                  <span>✨ 97% Bandwidth saved by Mobile BFF!</span>
+                  <span>97% Bandwidth saved by Mobile BFF!</span>
                 </div>
               )}
             </div>

@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import { Lock, Zap, Shield, Key, RefreshCw, AlertTriangle, ShieldCheck } from 'lucide-react';
 
@@ -17,7 +16,7 @@ export default function JwtLab() {
   // States
   const [username, setUsername] = useState('Alice');
   const [role, setRole] = useState('USER'); // 'USER' | 'ADMIN'
-  const [secretKey, setSecretKey] = useState('cyberpunk-secret-99');
+  const [secretKey, setSecretKey] = useState('prod-hmac-key-256');
 
   // JWT Token Parts
   const [jwt, setJwt] = useState({
@@ -536,7 +535,7 @@ export default function JwtLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Lock className="text-emerald-400" size={24} /> JSON Web Tokens (JWT)
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: STATELESS AUTHENTICATION
         </p>
 
@@ -575,7 +574,7 @@ export default function JwtLab() {
               <span>
                 🔒 <b>Stateless Verification:</b> Log in to receive a signed token. When querying
                 the API server, the API server recalculates the signature locally using its Secret
-                Key. If they match, the token is validated—
+                Key. If they match, the token is validated with{' '}
                 <b>zero database or server network calls needed! (1 hop).</b>
               </span>
             )}
@@ -612,7 +611,7 @@ export default function JwtLab() {
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full bg-black border border-slate-700 rounded px-2 py-1 text-xs font-mono text-[var(--sb-ink)] focus:outline-none"
+                    className="w-full bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] rounded px-2 py-1 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-[var(--sb-accent)]"
                   />
                 </div>
 
@@ -623,7 +622,7 @@ export default function JwtLab() {
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="w-full bg-black border border-slate-700 rounded px-2 py-1 text-xs font-mono text-[var(--sb-ink)] focus:outline-none"
+                    className="w-full bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] rounded px-2 py-1 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-[var(--sb-accent)]"
                   >
                     <option value="USER">USER</option>
                     <option value="ADMIN">ADMIN</option>
@@ -639,7 +638,7 @@ export default function JwtLab() {
                   type="text"
                   value={secretKey}
                   onChange={(e) => setSecretKey(e.target.value)}
-                  className="w-full bg-black border border-slate-700 rounded px-2 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none"
+                  className="w-full bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] rounded px-2 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-[var(--sb-accent)]"
                 />
               </div>
             </div>
@@ -688,7 +687,7 @@ export default function JwtLab() {
           <button
             onClick={handleReset}
             disabled={isSending}
-            className="w-full py-2 border border-slate-700 text-slate-400 text-[10px] font-mono rounded hover:bg-slate-850 hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
+            className="w-full py-2 border border-[var(--sb-border-strong)] text-[var(--sb-ink-secondary)] text-[10px] font-mono rounded hover:bg-[var(--sb-surface-elevated)] hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
           >
             Clear / Reset Token
           </button>

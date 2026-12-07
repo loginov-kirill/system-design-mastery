@@ -221,7 +221,7 @@ export default function ClientServerLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Server className="text-blue-400" size={24} /> Client-Server Model
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: REQUEST AND RESPONSE
         </p>
 

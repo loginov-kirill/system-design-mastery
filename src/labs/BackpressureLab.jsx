@@ -185,7 +185,7 @@ export default function BackpressureLab() {
           subLabel: isCrashed
             ? 'OFFLINE'
             : `Processing: 2 req/s • ${isThrottled ? 'BUFFER_HIGH' : 'OK'}`,
-          color: isCrashed ? '#64748b' : isThrottled ? '#ec4899' : '#a855f7',
+          color: isCrashed ? '#64748b' : isThrottled ? '#6366f1' : '#a855f7',
           isCrashed: isCrashed,
           isInteractive: true,
         },

@@ -141,7 +141,7 @@ export default function EdgeRoutingLab() {
       {
         id: 'edge_cache',
         type: 'cache',
-        data: { label: 'Edge Cache (CDN)', subLabel: 'Static asset mirror', color: '#ec4899' },
+        data: { label: 'Edge Cache (CDN)', subLabel: 'Static asset mirror', color: '#6366f1' },
         position: { x: 260, y: 50 },
       },
       // Core origins
@@ -183,8 +183,8 @@ export default function EdgeRoutingLab() {
         source: 'edge_node',
         target: 'edge_cache',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
 
       {
@@ -244,13 +244,13 @@ export default function EdgeRoutingLab() {
           setQueryLatency(5);
           updateNodeData('edge_node', { subLabel: 'Cache Hit!' });
 
-          pushPacket('e-edge-cache', '#ec4899', false, () => {
+          pushPacket('e-edge-cache', '#6366f1', false, () => {
             addLog(
               "🟢 [Edge Cache] CACHE HIT! Retrieved 'hero.png' from Edge SSD cache.",
               'success'
             );
 
-            pushPacket('e-edge-cache', '#ec4899', true, () => {
+            pushPacket('e-edge-cache', '#6366f1', true, () => {
               pushPacket(
                 'e-client-edge',
                 '#10b981',
@@ -410,7 +410,9 @@ export default function EdgeRoutingLab() {
               </div>
               <div className="flex justify-between border-t border-slate-900 pt-1 mt-1">
                 <span className="text-slate-500">Core Origin Requests:</span>
-                <span className="text-[var(--sb-accent-ink)] font-bold">{originRequests} WAN queries</span>
+                <span className="text-[var(--sb-accent-ink)] font-bold">
+                  {originRequests} WAN queries
+                </span>
               </div>
             </div>
 

@@ -36,7 +36,7 @@ const initialNodes = [
   {
     id: 'agent_ciso',
     type: 'server',
-    data: { label: 'CISO Agent', subLabel: 'Focus: Sec & Compliance', color: '#ec4899' },
+    data: { label: 'CISO Agent', subLabel: 'Focus: Sec & Compliance', color: '#6366f1' },
     position: { x: 490, y: 190 },
   },
 ];
@@ -61,7 +61,7 @@ const initialEdges = [
     source: 'agent_ciso',
     target: 'agent_cfo',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-cfo-tech',
@@ -249,7 +249,7 @@ export default function MultiAgentDebateLab() {
           updateNodeData('agent_cfo', { status: 'Speaking...' });
           pushPacket(
             'e-ciso-cfo',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               addLog(`[CFO] ${cfoArg}`, 'info');

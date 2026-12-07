@@ -36,7 +36,7 @@ const initialNodes = [
   {
     id: 'graphDb',
     type: 'db',
-    data: { label: 'Knowledge Graph (Neo4j)', subLabel: 'Entities & Relations', color: '#ec4899' },
+    data: { label: 'Knowledge Graph (Neo4j)', subLabel: 'Entities & Relations', color: '#6366f1' },
     position: { x: 500, y: 280 },
   },
   {
@@ -67,7 +67,7 @@ const initialEdges = [
     source: 'orch',
     target: 'graphDb',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-o-l',
@@ -304,7 +304,7 @@ export default function GraphRagLab() {
           // Orch -> Graph DB
           pushPacket(
             'e-o-g',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               updateNodeData('graphDb', { status: 'Cypher path traversal...' });
@@ -318,7 +318,7 @@ export default function GraphRagLab() {
                 // Graph DB -> Orch
                 pushPacket(
                   'e-o-g',
-                  '#ec4899',
+                  '#6366f1',
                   true,
                   () => {
                     updateNodeData('orch', { status: 'Analyzing Community Summaries' });

@@ -197,7 +197,7 @@ const RateLimitingLab = () => {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <ShieldAlert className="text-rose-500" size={24} /> Rate Limiting
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-rose-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: TOKEN BUCKET
         </p>
 
@@ -212,15 +212,16 @@ const RateLimitingLab = () => {
               💡 <b>Token Bucket Algorithm:</b>
               <ul className="list-disc pl-4 mt-2 space-y-1">
                 <li>
-                  <strong className="text-[var(--sb-ink)]">Bucket Capacity:</strong> Maximum burst allowed (5
-                  tokens).
+                  <strong className="text-[var(--sb-ink)]">Bucket Capacity:</strong> Maximum burst
+                  allowed (5 tokens).
                 </li>
                 <li>
-                  <strong className="text-[var(--sb-ink)]">Refill Rate:</strong> Adds 1 token per second.
+                  <strong className="text-[var(--sb-ink)]">Refill Rate:</strong> Adds 1 token per
+                  second.
                 </li>
                 <li>
-                  <strong className="text-[var(--sb-ink)]">Condition:</strong> If bucket is empty, requests
-                  are dropped (HTTP 429 Too Many Requests).
+                  <strong className="text-[var(--sb-ink)]">Condition:</strong> If bucket is empty,
+                  requests are dropped (HTTP 429 Too Many Requests).
                 </li>
               </ul>
             </span>
@@ -267,7 +268,7 @@ const RateLimitingLab = () => {
               </button>
               <button
                 onClick={() => sendRequest(15)}
-                className="bg-rose-900/30 hover:bg-rose-900/50 text-rose-400 border border-rose-500/30 py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
+                className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
               >
                 Flood (15 Req)
               </button>

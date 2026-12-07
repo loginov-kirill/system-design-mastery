@@ -30,7 +30,7 @@ const initialNodes = [
   {
     id: 'cache',
     type: 'cache',
-    data: { label: 'Semantic DB Cache', subLabel: 'Keys: 2 queries cached', color: '#ec4899' },
+    data: { label: 'Semantic DB Cache', subLabel: 'Keys: 2 queries cached', color: '#6366f1' },
     position: { x: 250, y: 360 },
   },
   {
@@ -72,7 +72,7 @@ const initialEdges = [
     source: 'gateway',
     target: 'cache',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-g-p',
@@ -237,7 +237,7 @@ export default function AiGatewayLab() {
         // Gateway -> Cache
         pushPacket(
           'e-g-c',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             const similarity = calculateSimilarity(promptText);
@@ -252,7 +252,7 @@ export default function AiGatewayLab() {
               // Cache -> Gateway (reverse)
               pushPacket(
                 'e-g-c',
-                '#ec4899',
+                '#6366f1',
                 true,
                 () => {
                   if (isHit) {
@@ -271,7 +271,7 @@ export default function AiGatewayLab() {
                     // Gateway -> Client
                     pushPacket(
                       'e-c-g',
-                      '#ec4899',
+                      '#6366f1',
                       true,
                       () => {
                         updateNodeData('client', { status: 'Answer: Cached Hit!' });
@@ -491,7 +491,7 @@ export default function AiGatewayLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Network className="text-emerald-400" size={24} /> AI Gateway
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: SEMANTIC CACHE & API FAILOVER
         </p>
 
@@ -515,7 +515,9 @@ export default function AiGatewayLab() {
           </div>
           <div className="text-center">
             <div className="text-slate-500">API SAVINGS</div>
-            <div className="text-[var(--sb-accent-ink)] text-lg font-bold">${metrics.costSaved.toFixed(3)}</div>
+            <div className="text-[var(--sb-accent-ink)] text-lg font-bold">
+              ${metrics.costSaved.toFixed(3)}
+            </div>
           </div>
         </div>
 
@@ -553,7 +555,9 @@ export default function AiGatewayLab() {
             <div>
               <div className="flex justify-between items-center text-[10px] text-slate-500 font-mono mb-1">
                 <span>Vector Similarity Match Threshold</span>
-                <span className="text-[var(--sb-accent-ink)] font-bold">{similarityThreshold.toFixed(2)}</span>
+                <span className="text-[var(--sb-accent-ink)] font-bold">
+                  {similarityThreshold.toFixed(2)}
+                </span>
               </div>
               <input
                 type="range"

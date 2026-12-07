@@ -190,8 +190,8 @@ export default function TokenIntrospectionLab() {
         source: 'resource_server',
         target: 'auth_server',
         type: 'packetEdge',
-        style: { stroke: '#ec4899', strokeDasharray: '3 3' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1', strokeDasharray: '3 3' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-service-db',
@@ -239,7 +239,7 @@ export default function TokenIntrospectionLab() {
       // Resource Server -> Auth Server
       pushPacket(
         'e-resource-auth',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           addLog(
@@ -247,7 +247,7 @@ export default function TokenIntrospectionLab() {
             'system'
           );
 
-          pushPacket('e-resource-auth', '#ec4899', true, () => {
+          pushPacket('e-resource-auth', '#6366f1', true, () => {
             if (isTokenActive) {
               setVerificationResult('ACTIVE');
               addLog(
@@ -352,7 +352,7 @@ export default function TokenIntrospectionLab() {
             Token Introspection
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block animate-pulse" />
             <span className="text-pink-400">Introspect Back-channel queries (Pink)</span>
           </div>
           <div className="flex items-center gap-2">

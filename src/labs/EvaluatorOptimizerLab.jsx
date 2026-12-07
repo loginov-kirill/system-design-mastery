@@ -33,7 +33,7 @@ const initialNodes = [
     data: {
       label: 'Evaluator Agent',
       subLabel: 'Grades & Reviews (LLM-Judge)',
-      color: '#ec4899',
+      color: '#6366f1',
       size: 100,
     },
     position: { x: 260, y: 280 },

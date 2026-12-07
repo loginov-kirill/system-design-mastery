@@ -37,6 +37,23 @@ export default function HeartbeatHealthLab() {
   const [server1HeartbeatRemaining, setServer1HeartbeatRemaining] = useState(10);
   const [server2HeartbeatRemaining, setServer2HeartbeatRemaining] = useState(10);
 
+  const s1FailsRef = useRef(0);
+  const s2FailsRef = useRef(0);
+  const s1TtlRef = useRef(10);
+  const s2TtlRef = useRef(10);
+  useEffect(() => {
+    s1FailsRef.current = server1FailsCount;
+  }, [server1FailsCount]);
+  useEffect(() => {
+    s2FailsRef.current = server2FailsCount;
+  }, [server2FailsCount]);
+  useEffect(() => {
+    s1TtlRef.current = server1HeartbeatRemaining;
+  }, [server1HeartbeatRemaining]);
+  useEffect(() => {
+    s2TtlRef.current = server2HeartbeatRemaining;
+  }, [server2HeartbeatRemaining]);
+
   const [logs, setLogs] = useState([
     {
       id: 'init',
@@ -241,34 +258,37 @@ export default function HeartbeatHealthLab() {
 
       // Setup passive heartbeat receiver timers countdown
       pollTimerRef.current = setInterval(() => {
-        // Countdown remaining TTL
-        setServer1HeartbeatRemaining((prev) => {
-          if (prev === 1 && isServer1Offline) {
-            addLog(
-              '[Discovery Registry] App Server #1 missing heartbeats for 10 seconds! Reaping from pool.',
-              'error'
-            );
-            return 0;
-          }
-          return Math.max(0, prev - 1);
-        });
+        if (s1TtlRef.current === 1 && isServer1Offline) {
+          addLog(
+            '[Discovery Registry] App Server #1 missing heartbeats for 10 seconds! Reaping from pool.',
+            'error'
+          );
+          s1TtlRef.current = 0;
+          setServer1HeartbeatRemaining(0);
+        } else {
+          const next1 = Math.max(0, s1TtlRef.current - 1);
+          s1TtlRef.current = next1;
+          setServer1HeartbeatRemaining(next1);
+        }
 
-        setServer2HeartbeatRemaining((prev) => {
-          if (prev === 1 && isServer2Offline) {
-            addLog(
-              '[Discovery Registry] App Server #2 missing heartbeats for 10 seconds! Reaping from pool.',
-              'error'
-            );
-            return 0;
-          }
-          return Math.max(0, prev - 1);
-        });
+        if (s2TtlRef.current === 1 && isServer2Offline) {
+          addLog(
+            '[Discovery Registry] App Server #2 missing heartbeats for 10 seconds! Reaping from pool.',
+            'error'
+          );
+          s2TtlRef.current = 0;
+          setServer2HeartbeatRemaining(0);
+        } else {
+          const next2 = Math.max(0, s2TtlRef.current - 1);
+          s2TtlRef.current = next2;
+          setServer2HeartbeatRemaining(next2);
+        }
 
         // Trigger active heartbeat generation from healthy nodes
         if (!isServer1Offline) {
           pushPacket(
             'e-lb-server1',
-            '#ec4899',
+            '#6366f1',
             true,
             () => {
               setServer1HeartbeatRemaining(10); // reset TTL
@@ -279,7 +299,7 @@ export default function HeartbeatHealthLab() {
         if (!isServer2Offline) {
           pushPacket(
             'e-lb-server2',
-            '#ec4899',
+            '#6366f1',
             true,
             () => {
               setServer2HeartbeatRemaining(10); // reset TTL
@@ -304,21 +324,21 @@ export default function HeartbeatHealthLab() {
       false,
       () => {
         if (isServer1Offline) {
-          setServer1FailsCount((prev) => {
-            const nextCount = prev + 1;
+          const nextCount = s1FailsRef.current + 1;
+          s1FailsRef.current = nextCount;
+          setServer1FailsCount(nextCount);
+          addLog(
+            `❌ [Server 1 Ping] Timeout! No response (Failure count: ${nextCount}/3).`,
+            'error'
+          );
+          if (nextCount >= 3) {
             addLog(
-              `❌ [Server 1 Ping] Timeout! No response (Failure count: ${nextCount}/3).`,
+              '🚨 [Server 1 Offline] Removing App Server #1 from load balancer active routing pool.',
               'error'
             );
-            if (nextCount >= 3) {
-              addLog(
-                '🚨 [Server 1 Offline] Removing App Server #1 from load balancer active routing pool.',
-                'error'
-              );
-            }
-            return nextCount;
-          });
+          }
         } else {
+          s1FailsRef.current = 0;
           setServer1FailsCount(0); // clear
           pushPacket(
             'e-lb-server1',
@@ -342,21 +362,21 @@ export default function HeartbeatHealthLab() {
         false,
         () => {
           if (isServer2Offline) {
-            setServer2FailsCount((prev) => {
-              const nextCount = prev + 1;
+            const nextCount = s2FailsRef.current + 1;
+            s2FailsRef.current = nextCount;
+            setServer2FailsCount(nextCount);
+            addLog(
+              `❌ [Server 2 Ping] Timeout! No response (Failure count: ${nextCount}/3).`,
+              'error'
+            );
+            if (nextCount >= 3) {
               addLog(
-                `❌ [Server 2 Ping] Timeout! No response (Failure count: ${nextCount}/3).`,
+                '🚨 [Server 2 Offline] Removing App Server #2 from active routing pool.',
                 'error'
               );
-              if (nextCount >= 3) {
-                addLog(
-                  '🚨 [Server 2 Offline] Removing App Server #2 from active routing pool.',
-                  'error'
-                );
-              }
-              return nextCount;
-            });
+            }
           } else {
+            s2FailsRef.current = 0;
             setServer2FailsCount(0); // clear
             pushPacket(
               'e-lb-server2',
@@ -417,7 +437,7 @@ export default function HeartbeatHealthLab() {
             <span className="text-slate-300">Ping-Pong active HTTP Probes (Green)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block animate-pulse" />
             <span className="text-pink-400">Passive heartbeats UDP emission (Pink)</span>
           </div>
         </div>

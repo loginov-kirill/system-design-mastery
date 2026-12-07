@@ -43,7 +43,7 @@ const initialNodes = [
   {
     id: 'db',
     type: 'db',
-    data: { label: 'Shared DB', subLabel: 'PostgreSQL', color: '#ec4899' },
+    data: { label: 'Shared DB', subLabel: 'PostgreSQL', color: '#6366f1' },
     position: { x: 550, y: 190 },
   },
 ];
@@ -75,14 +75,14 @@ const initialEdges = [
     source: 'order_service',
     target: 'db',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-i-d',
     source: 'inventory_service',
     target: 'db',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -276,7 +276,7 @@ export default function DistributedTracingLab() {
               setTimeout(() => {
                 pushPacket(
                   'e-o-d',
-                  '#ec4899',
+                  '#6366f1',
                   false,
                   () => {
                     addLog(
@@ -289,7 +289,7 @@ export default function DistributedTracingLab() {
                       startOffset: 60,
                       width: 25,
                       duration: 40,
-                      color: '#ec4899',
+                      color: '#6366f1',
                       isSlow: false,
                     };
                     setSpans((prev) => [...prev, dbOrderSpan]);
@@ -340,7 +340,7 @@ export default function DistributedTracingLab() {
               setTimeout(() => {
                 pushPacket(
                   'e-i-d',
-                  '#ec4899',
+                  '#6366f1',
                   false,
                   () => {
                     if (isSpike) {
@@ -357,7 +357,7 @@ export default function DistributedTracingLab() {
                       startOffset: 55,
                       width: isSpike ? 60 : 20,
                       duration: isSpike ? 650 : 35,
-                      color: '#ec4899',
+                      color: '#6366f1',
                       isSlow: isSpike,
                     };
                     setSpans((prev) => [...prev, dbInvSpan]);
@@ -430,7 +430,9 @@ export default function DistributedTracingLab() {
           </div>
           <div className="bg-[var(--sb-surface-subtle)] p-2 rounded text-[10px] space-y-1 select-all break-all border border-slate-900">
             <span className="text-pink-500 font-bold">traceparent:</span> 00-
-            <span className="text-[var(--sb-accent-ink)] font-bold">{activeTraceId || '0000000000000000'}</span>
+            <span className="text-[var(--sb-accent-ink)] font-bold">
+              {activeTraceId || '0000000000000000'}
+            </span>
             -0102030405060708-01
           </div>
           <div className="text-[9px] text-slate-500">
@@ -442,7 +444,8 @@ export default function DistributedTracingLab() {
       {/* 2. Educational Info Panel (Takes style of right sidebar in AI engineering pages) */}
       <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
-          <Activity className="text-[var(--sb-accent-ink)] animate-pulse" size={24} /> Distributed Tracing
+          <Activity className="text-[var(--sb-accent-ink)] animate-pulse" size={24} /> Distributed
+          Tracing
         </h2>
         <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: SPAN & CONTEXT PROPAGATION

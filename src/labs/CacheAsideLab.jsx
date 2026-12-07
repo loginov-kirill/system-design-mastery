@@ -161,7 +161,7 @@ export default function CacheAsideLab() {
           subLabel: cacheProfile
             ? `Key: alice • Val: "${cacheProfile.phone}"`
             : 'Empty (No Cache Key)',
-          color: cacheProfile ? '#ec4899' : '#64748b',
+          color: cacheProfile ? '#6366f1' : '#64748b',
         },
         position: { x: 550, y: 50 },
       },
@@ -194,8 +194,8 @@ export default function CacheAsideLab() {
         source: 'app_service',
         target: 'redis_cache',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-app-db',
@@ -228,7 +228,7 @@ export default function CacheAsideLab() {
       // App -> Redis Cache (Check Cache)
       pushPacket(
         'e-app-cache',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           const isCacheHit = cacheProfile !== null;
@@ -244,7 +244,7 @@ export default function CacheAsideLab() {
             updateNodeData('app_service', { subLabel: 'Cache Hit! 🟢' });
 
             // Return to App
-            pushPacket('e-app-cache', '#ec4899', true, () => {
+            pushPacket('e-app-cache', '#6366f1', true, () => {
               // Return to Client
               pushPacket(
                 'e-client-app',
@@ -291,13 +291,13 @@ export default function CacheAsideLab() {
                     // App -> Redis (Write Key)
                     pushPacket(
                       'e-app-cache',
-                      '#ec4899',
+                      '#6366f1',
                       false,
                       () => {
                         setCacheProfile(dbProfile);
                         addLog(`[Redis Cache] Written key 'alice' with TTL = 3600s.`, 'success');
 
-                        pushPacket('e-app-cache', '#ec4899', true, () => {
+                        pushPacket('e-app-cache', '#6366f1', true, () => {
                           // Return result to client
                           pushPacket(
                             'e-client-app',
@@ -386,13 +386,13 @@ export default function CacheAsideLab() {
             // App -> Redis (Delete Key)
             pushPacket(
               'e-app-cache',
-              '#ec4899',
+              '#6366f1',
               false,
               () => {
                 setCacheProfile(null); // clear cache
                 addLog("[Redis Cache] Key 'alice' purged successfully. Cache cleared.", 'success');
 
-                pushPacket('e-app-cache', '#ec4899', true, () => {
+                pushPacket('e-app-cache', '#6366f1', true, () => {
                   pushPacket('e-client-app', '#10b981', true, () => {
                     addLog(
                       '✅ Update completed. Cache key successfully evicted to guarantee eventual consistency.',
@@ -452,7 +452,7 @@ export default function CacheAsideLab() {
             Cache-Aside Diagnostics
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-slate-300">Redis Cache Storage (RAM, fast)</span>
           </div>
           <div className="flex items-center gap-2">

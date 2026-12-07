@@ -152,7 +152,7 @@ export default function LambdaArchitectureLab() {
         data: {
           label: 'Apache Flink',
           subLabel: 'Speed Layer (Streaming)',
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 420, y: 50 },
@@ -163,7 +163,7 @@ export default function LambdaArchitectureLab() {
         data: {
           label: 'Real-time (Redis)',
           subLabel: `Delta: +$${speedViewTotal}`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 640, y: 50 },
@@ -222,24 +222,24 @@ export default function LambdaArchitectureLab() {
         source: 'kafka_broker',
         target: 'speed_processor',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-speed-view',
         source: 'speed_processor',
         target: 'speed_view',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-speed-serving',
         source: 'speed_view',
         target: 'serving_layer',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
 
       // Batch Path
@@ -295,7 +295,7 @@ export default function LambdaArchitectureLab() {
 
         // Trigger parallel propagation
         // 1. Speed Path (Fast, approximate)
-        pushPacket('e-kafka-speed', '#ec4899', false, () => {
+        pushPacket('e-kafka-speed', '#6366f1', false, () => {
           addLog(
             '[Apache Flink] Speed Layer processing: Incremented real-time session sliding window counters.',
             'system'
@@ -303,7 +303,7 @@ export default function LambdaArchitectureLab() {
 
           pushPacket(
             'e-speed-view',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               setSpeedViewTotal((prev) => prev + amount);
@@ -404,7 +404,7 @@ export default function LambdaArchitectureLab() {
     );
 
     // Pull from Speed
-    pushPacket('e-speed-serving', '#ec4899', true, () => {
+    pushPacket('e-speed-serving', '#6366f1', true, () => {
       // Pull from Spark (representing serving layer lookup)
       pushPacket('e-spark-serving', '#3b82f6', true, () => {
         const mergedTotal = batchViewTotal + speedViewTotal;
@@ -460,7 +460,7 @@ export default function LambdaArchitectureLab() {
             Lambda Architecture
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-pink-400 font-bold">Speed Layer (Stream delta path)</span>
           </div>
           <div className="flex items-center gap-2">
@@ -572,7 +572,9 @@ export default function LambdaArchitectureLab() {
               <div className="bg-slate-950 p-2.5 rounded border border-slate-800 text-[10px] font-mono space-y-1">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Historical Master Batch:</span>
-                  <span className="text-[var(--sb-accent-ink)] font-bold">${batchViewTotal}.00</span>
+                  <span className="text-[var(--sb-accent-ink)] font-bold">
+                    ${batchViewTotal}.00
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Active Speed Cache:</span>

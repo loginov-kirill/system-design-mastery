@@ -159,7 +159,7 @@ export default function IdempotencyLab() {
         data: {
           label: 'Redis Key Cache',
           subLabel: isIdempotencyOn ? `Keys Saved: ${Object.keys(redisKeys).length}` : 'Bypassed',
-          color: isIdempotencyOn ? '#ec4899' : '#64748b',
+          color: isIdempotencyOn ? '#6366f1' : '#64748b',
           isInteractive: true,
         },
         position: { x: 260, y: 50 },
@@ -205,8 +205,8 @@ export default function IdempotencyLab() {
         source: 'idempotency_proxy',
         target: 'redis_cache',
         type: 'packetEdge',
-        style: { stroke: '#ec4899', opacity: isIdempotencyOn ? 1 : 0.15 },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1', opacity: isIdempotencyOn ? 1 : 0.15 },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-proxy-service',
@@ -275,7 +275,7 @@ export default function IdempotencyLab() {
       // Proxy -> Redis Cache
       pushPacket(
         'e-proxy-cache',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           const cachedKeyRecord = redisKeys[keyName];
@@ -314,7 +314,7 @@ export default function IdempotencyLab() {
               );
               updateNodeData('idempotency_proxy', { subLabel: 'Cached Hit!' });
 
-              pushPacket('e-proxy-cache', '#ec4899', true, () => {
+              pushPacket('e-proxy-cache', '#6366f1', true, () => {
                 pushPacket(
                   'e-client-proxy',
                   '#10b981',
@@ -344,7 +344,7 @@ export default function IdempotencyLab() {
             [keyName]: { status: 'IN_PROGRESS', response: null },
           }));
 
-          pushPacket('e-proxy-cache', '#ec4899', true, () => {
+          pushPacket('e-proxy-cache', '#6366f1', true, () => {
             proceedBillingService(keyName);
           });
         },
@@ -389,10 +389,10 @@ export default function IdempotencyLab() {
 
                   pushPacket(
                     'e-proxy-cache',
-                    '#ec4899',
+                    '#6366f1',
                     false,
                     () => {
-                      pushPacket('e-proxy-cache', '#ec4899', true, () => {
+                      pushPacket('e-proxy-cache', '#6366f1', true, () => {
                         handleResponseOutage();
                       });
                     },
@@ -457,7 +457,7 @@ export default function IdempotencyLab() {
         // Query Redis mid-progress
         pushPacket(
           'e-proxy-cache',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             addLog(
@@ -522,7 +522,7 @@ export default function IdempotencyLab() {
             Idempotency Diagnostics
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-slate-300">Redis Cache Storage (Protects transactions)</span>
           </div>
           <div className="flex items-center gap-2">

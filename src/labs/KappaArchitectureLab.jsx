@@ -177,7 +177,7 @@ export default function KappaArchitectureLab() {
         data: {
           label: 'Analytical View v1',
           subLabel: `Total Sales: $${view1Total}`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 740, y: 60 },
@@ -236,8 +236,8 @@ export default function KappaArchitectureLab() {
         source: 'flink_v1',
         target: 'view_v1',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
     ];
 
@@ -307,7 +307,7 @@ export default function KappaArchitectureLab() {
 
           pushPacket(
             'e-flink1-view1',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               setView1Total((prev) => prev + amount);

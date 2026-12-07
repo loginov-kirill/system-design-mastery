@@ -118,12 +118,7 @@ function ArchitecturePreviewCard() {
           aria-label="Architecture flow between Client, Orchestrator, Vector Index, and LLM"
         >
           {/* Connector Paths */}
-          <path
-            d="M 96 88 L 154 88"
-            stroke="var(--sb-edge-idle)"
-            strokeWidth="1.5"
-            fill="none"
-          />
+          <path d="M 96 88 L 154 88" stroke="var(--sb-edge-idle)" strokeWidth="1.5" fill="none" />
           <path
             d="M 264 72 C 292 72, 292 42, 318 42"
             stroke="var(--sb-edge-idle)"
@@ -737,7 +732,10 @@ export default function Home() {
                                 : 'text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)]'
                             }`}
                           >
-                            <Star className="w-3.5 h-3.5" fill={favorite ? 'currentColor' : 'none'} />
+                            <Star
+                              className="w-3.5 h-3.5"
+                              fill={favorite ? 'currentColor' : 'none'}
+                            />
                           </button>
                         </div>
                       </div>

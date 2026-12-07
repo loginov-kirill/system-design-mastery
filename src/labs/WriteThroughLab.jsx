@@ -124,7 +124,7 @@ export default function WriteThroughLab() {
       {
         id: 'redis_cache',
         type: 'cache',
-        data: { label: 'Redis Cache', subLabel: `Cached: $${cacheVal}`, color: '#ec4899' },
+        data: { label: 'Redis Cache', subLabel: `Cached: $${cacheVal}`, color: '#6366f1' },
         position: { x: 550, y: 50 },
       },
       {
@@ -149,8 +149,8 @@ export default function WriteThroughLab() {
         source: 'app_service',
         target: 'redis_cache',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-app-db',
@@ -178,7 +178,7 @@ export default function WriteThroughLab() {
 
       pushPacket(
         'e-app-cache',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           setCacheVal(newVal);
@@ -196,7 +196,7 @@ export default function WriteThroughLab() {
               addLog(`[Primary DB] SQL committed: balance set to $${newVal} on disk.`, 'success');
 
               pushPacket('e-app-db', '#eab308', true, () => {
-                pushPacket('e-app-cache', '#ec4899', true, () => {
+                pushPacket('e-app-cache', '#6366f1', true, () => {
                   pushPacket(
                     'e-client-app',
                     '#10b981',

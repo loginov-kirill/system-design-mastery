@@ -30,7 +30,7 @@ const initialNodes = [
   {
     id: 'flag_server',
     type: 'db',
-    data: { label: 'Flag Server', subLabel: 'LaunchDarkly config', color: '#ec4899' },
+    data: { label: 'Flag Server', subLabel: 'LaunchDarkly config', color: '#6366f1' },
     position: { x: 205, y: 320 },
   },
   {
@@ -60,7 +60,7 @@ const initialEdges = [
     source: 'gateway',
     target: 'flag_server',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-gw-lg',
@@ -194,7 +194,7 @@ export default function FeatureToggleLab() {
         // Gateway -> Flag Server (background check)
         pushPacket(
           'e-gw-fs',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             const isMatched = isFlagActive && userSegment === 'BETA_TESTER';
@@ -203,7 +203,7 @@ export default function FeatureToggleLab() {
             // Return evaluation
             pushPacket(
               'e-gw-fs',
-              '#ec4899',
+              '#6366f1',
               true,
               () => {
                 updateNodeData('gateway', {

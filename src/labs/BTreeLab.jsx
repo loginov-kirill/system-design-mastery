@@ -299,20 +299,20 @@ const BTreeNode = ({ data }) => {
           id="sibling-in"
           type="target"
           position={Position.Left}
-          style={{ background: '#db2777', width: 5, height: 5 }}
+          style={{ background: '#8b5cf6', width: 5, height: 5 }}
         />
       )}
 
       <span className="text-slate-500 font-bold mr-1">[</span>
       {keys.map((key, idx) => (
         <React.Fragment key={idx}>
-          {idx > 0 && <span className="text-slate-600 px-1 font-bold">|</span>}
+          {idx > 0 && <span className="text-slate-500 px-1 font-bold">|</span>}
           <span
             className={`px-1.5 py-0.5 rounded font-semibold transition-all duration-300 ${
               data.highlightedKeys && data.highlightedKeys.includes(key)
                 ? data.isSuccess
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'bg-amber-500 text-slate-950'
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-amber-600 text-white'
                 : 'text-[var(--sb-accent-ink)]'
             }`}
           >
@@ -335,7 +335,7 @@ const BTreeNode = ({ data }) => {
           id="sibling-out"
           type="source"
           position={Position.Right}
-          style={{ background: '#db2777', width: 5, height: 5 }}
+          style={{ background: '#8b5cf6', width: 5, height: 5 }}
         />
       )}
     </div>
@@ -456,7 +456,7 @@ export default function BTreeLab() {
   const edges = baseEdges.map((edge) => {
     const isActive = stepData && stepData.edgeId === edge.id;
 
-    let stroke = edge.isSibling ? '#db2777' : '#334155';
+    let stroke = edge.isSibling ? '#8b5cf6' : 'var(--sb-edge-idle)';
     let strokeWidth = edge.isSibling ? 1.5 : 2;
     let strokeDasharray = edge.isSibling ? '4,4' : '0';
     let animated = isActive;
@@ -481,7 +481,7 @@ export default function BTreeLab() {
         transition: 'all 0.3s ease',
       },
       label: edge.isSibling && isActive ? 'scan next leaf' : '',
-      labelStyle: { fill: '#f59e0b', fontSize: 8, fontFamily: 'monospace', fontWeight: 'black' },
+      labelStyle: { fill: '#f59e0b', fontSize: 9, fontFamily: 'var(--font-mono)', fontWeight: 600 },
     };
   });
 
@@ -501,7 +501,7 @@ export default function BTreeLab() {
           panOnDrag={true}
         >
           <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
-          <Controls className="bg-slate-800 border-slate-700 fill-white" />
+          <Controls showInteractive={false} />
         </ReactFlow>
       </div>
 
@@ -516,18 +516,21 @@ export default function BTreeLab() {
 
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
           Relational databases store records on physical disk blocks. Without an index, finding a
-          row forces a full table scan (<code className="text-[var(--sb-accent-ink)]">O(N)</code> pages loaded).
+          row forces a full table scan (<code className="text-[var(--sb-accent-ink)]">O(N)</code>{' '}
+          pages loaded).
           <strong> B-Trees and B+ Trees</strong> construct a balanced search tree of contiguous
           blocks (pages). Traversal starts at the root, compares keys, and jumps down child pointers
-          to retrieve targets in logarithmic (<code className="text-[var(--sb-accent-ink)]">O(log N)</code>)
-          search time. In a B+ Tree, leaf nodes also link horizontally as a sibling chain, allowing
-          contiguous range queries to scan pages sequentially without backtracking!
+          to retrieve targets in logarithmic (
+          <code className="text-[var(--sb-accent-ink)]">O(log N)</code>) search time. In a B+ Tree,
+          leaf nodes also link horizontally as a sibling chain, allowing contiguous range queries to
+          scan pages sequentially without backtracking!
         </p>
 
         {/* Live Benchmarks Dashboard */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
           <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
-            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> B-Tree Performance Metrics
+            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> B-Tree Performance
+            Metrics
           </div>
 
           <div className="space-y-1.5 text-slate-300">
@@ -543,7 +546,9 @@ export default function BTreeLab() {
             </div>
             <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
               <span>Traversal State:</span>
-              <span className="text-[var(--sb-accent-ink)] font-bold">{stepData?.metrics?.state || 'Idle'}</span>
+              <span className="text-[var(--sb-accent-ink)] font-bold">
+                {stepData?.metrics?.state || 'Idle'}
+              </span>
             </div>
             <div className="flex justify-between pt-1.5 text-[11px]">
               <span className="font-bold text-[var(--sb-ink)] flex items-center gap-1">

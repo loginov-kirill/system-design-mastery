@@ -325,7 +325,9 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
                       ) : (
                         <ChevronRight className="w-3.5 h-3.5 text-[var(--sb-ink-muted)] group-hover:text-[var(--sb-ink)] shrink-0" />
                       )}
-                      <span className={`shrink-0 ${isModuleDisabled ? 'opacity-45' : 'opacity-85'}`}>
+                      <span
+                        className={`shrink-0 ${isModuleDisabled ? 'opacity-45' : 'opacity-85'}`}
+                      >
                         {module.icon}
                       </span>
                       <span className="truncate flex-1">{module.category}</span>

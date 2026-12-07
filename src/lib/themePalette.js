@@ -186,7 +186,8 @@ export function getActiveTheme() {
 
 export function resolveSemanticPalette(rawColor, fallbackFamily = 'blue', explicitTheme) {
   const theme = explicitTheme || getActiveTheme();
-  const normalized = typeof rawColor === 'string' ? rawColor.trim().toLowerCase() : '';
+  const normalized =
+    typeof rawColor === 'string' ? rawColor.trim().toLowerCase().split('/')[0] : '';
   const familyKey = COLOR_TO_FAMILY[normalized] || fallbackFamily;
   const family = SEMANTIC_FAMILIES[familyKey] || SEMANTIC_FAMILIES.blue;
   return family[theme === 'light' ? 'light' : 'dark'];

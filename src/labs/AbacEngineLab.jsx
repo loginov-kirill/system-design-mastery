@@ -165,7 +165,7 @@ export default function AbacEngineLab() {
       {
         id: 'policy_db',
         type: 'db',
-        data: { label: 'XACML Policies', subLabel: 'Attributes Rule schema', color: '#ec4899' },
+        data: { label: 'XACML Policies', subLabel: 'Attributes Rule schema', color: '#6366f1' },
         position: { x: 260, y: 50 },
       },
       // Protected Medical service
@@ -203,8 +203,8 @@ export default function AbacEngineLab() {
         source: 'abac_gateway',
         target: 'policy_db',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-proxy-service',
@@ -281,7 +281,7 @@ export default function AbacEngineLab() {
       // Gateway -> Policy Database
       pushPacket(
         'e-proxy-cache',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           addLog(
@@ -297,7 +297,7 @@ export default function AbacEngineLab() {
 
           const isAllowed = isRoleOk && isDeptOk && isTimeOk && isDeviceOk;
 
-          pushPacket('e-proxy-cache', '#ec4899', true, () => {
+          pushPacket('e-proxy-cache', '#6366f1', true, () => {
             if (isAllowed) {
               setVerificationResult('ALLOWED');
               addLog(
@@ -438,7 +438,7 @@ export default function AbacEngineLab() {
             <span className="text-slate-300">ABAC Policy Decision Point (Gateway)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-pink-400">XACML Policy Information Point (PIP)</span>
           </div>
         </div>

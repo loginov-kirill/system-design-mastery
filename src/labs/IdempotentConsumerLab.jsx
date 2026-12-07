@@ -172,7 +172,7 @@ export default function IdempotentConsumerLab() {
           subLabel: isDeduplicationActive
             ? `Tracked IDs: ${Object.keys(processedEvents).length}`
             : 'Bypassed (Off)',
-          color: isDeduplicationActive ? '#ec4899' : '#64748b',
+          color: isDeduplicationActive ? '#6366f1' : '#64748b',
           isInteractive: true,
         },
         position: { x: 520, y: 50 },
@@ -214,8 +214,8 @@ export default function IdempotentConsumerLab() {
         source: 'billing_consumer',
         target: 'dedup_redis',
         type: 'packetEdge',
-        style: { stroke: '#ec4899', opacity: isDeduplicationActive ? 1 : 0.15 },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1', opacity: isDeduplicationActive ? 1 : 0.15 },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-consumer-db',
@@ -305,7 +305,7 @@ export default function IdempotentConsumerLab() {
           // Consumer -> Redis Cache
           pushPacket(
             'e-consumer-redis',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               const isProcessed = processedEvents[eventId];
@@ -319,7 +319,7 @@ export default function IdempotentConsumerLab() {
                 );
                 updateNodeData('billing_consumer', { subLabel: 'Duplicate Discarded! ✅' });
 
-                pushPacket('e-consumer-redis', '#ec4899', true, () => {
+                pushPacket('e-consumer-redis', '#6366f1', true, () => {
                   // Return green/success ACK to Kafka instantly without touching the DB ledger!
                   pushPacket(
                     'e-kafka-consumer',
@@ -345,7 +345,7 @@ export default function IdempotentConsumerLab() {
                 );
                 setProcessedEvents((prev) => ({ ...prev, [eventId]: true }));
 
-                pushPacket('e-consumer-redis', '#ec4899', true, () => {
+                pushPacket('e-consumer-redis', '#6366f1', true, () => {
                   proceedSQLWrite(eventId);
                 });
               }
@@ -456,7 +456,7 @@ export default function IdempotentConsumerLab() {
             Idempotent Consumer Diagnostics
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block animate-pulse" />
             <span className="text-slate-300">
               Redis Cache Deduplication database (Tracks processed keys)
             </span>

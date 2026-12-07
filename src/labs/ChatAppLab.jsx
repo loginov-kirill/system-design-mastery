@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import { MessageSquare } from 'lucide-react';
 const initialNodes = [
   {
@@ -198,7 +197,7 @@ export default function ChatAppLab() {
   return (
     <div className="w-full h-full flex-1 min-h-0 sb-canvas font-sans overflow-hidden flex flex-col md:flex-row">
       {/* Simulation Area */}
-      <div className="flex-1 relative">
+      <div className="relative order-2 md:order-1 h-[40vh] shrink-0 md:flex-1 md:h-full">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -219,7 +218,7 @@ export default function ChatAppLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <MessageSquare className="text-purple-400" size={24} /> Chat Application
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: REAL-TIME MESSAGING
         </p>
 
@@ -231,14 +230,14 @@ export default function ChatAppLab() {
         <div className="space-y-6 flex-1">
           {/* Alice -> Bob */}
           <div
-            className={`p-4 rounded-xl border transition-all ${activeStep === 1 ? 'border-[var(--sb-accent)] bg-[var(--sb-accent-soft)]' : 'border-slate-800 bg-[#0f172a]'}`}
+            className={`p-4 rounded-xl border transition-all ${activeStep === 1 ? 'border-[var(--sb-accent)] bg-[var(--sb-accent-soft)]' : 'border-[var(--sb-border)] bg-[var(--sb-surface)]'}`}
           >
             <h4 className="font-bold text-[var(--sb-ink)] mb-2 flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-[var(--sb-accent-soft)] text-[var(--sb-accent-ink)] text-xs flex items-center justify-center">
                   A
                 </span>
-                Alice sends msg
+                <span>Alice sends msg</span>
               </span>
             </h4>
             <p className="text-xs text-slate-400">
@@ -248,22 +247,22 @@ export default function ChatAppLab() {
             <button
               onClick={simulateAliceToBob}
               disabled={activeStep !== 0}
-              className="mt-3 w-full sb-btn-primary py-2 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="mt-3 w-full sb-btn-primary py-2 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-xs"
             >
-              Send from Alice
+              <span>Send from Alice</span>
             </button>
           </div>
 
           {/* Bob -> Alice */}
           <div
-            className={`p-4 rounded-xl border transition-all ${activeStep === 2 ? 'border-purple-500 bg-purple-500/10' : 'border-slate-800 bg-[#0f172a]'}`}
+            className={`p-4 rounded-xl border transition-all ${activeStep === 2 ? 'border-purple-500 bg-purple-500/10' : 'border-[var(--sb-border)] bg-[var(--sb-surface)]'}`}
           >
             <h4 className="font-bold text-[var(--sb-ink)] mb-2 flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-xs flex items-center justify-center">
                   B
                 </span>
-                Bob replies
+                <span>Bob replies</span>
               </span>
             </h4>
             <p className="text-xs text-slate-400">
@@ -273,9 +272,9 @@ export default function ChatAppLab() {
             <button
               onClick={simulateBobToAlice}
               disabled={activeStep !== 0}
-              className="mt-3 w-full bg-purple-500/20 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="mt-3 w-full bg-purple-500/15 text-purple-400 font-bold py-2 rounded border border-purple-500/30 hover:bg-purple-500/25 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-xs"
             >
-              Reply from Bob
+              <span>Reply from Bob</span>
             </button>
           </div>
         </div>

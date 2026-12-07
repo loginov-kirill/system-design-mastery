@@ -42,7 +42,7 @@ const initialNodes = [
   {
     id: 'llm',
     type: 'server',
-    data: { label: 'Core Gemini LLM', subLabel: 'Standard Inference', color: '#ec4899' },
+    data: { label: 'Core Gemini LLM', subLabel: 'Standard Inference', color: '#6366f1' },
     position: { x: 450, y: 300 },
   },
 ];
@@ -67,14 +67,14 @@ const initialEdges = [
     source: 'cache_engine',
     target: 'llm',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-llm-c',
     source: 'llm',
     target: 'client',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -266,7 +266,7 @@ export default function SemanticCacheLab() {
                     // Filter -> LLM Fallback
                     pushPacket(
                       'e-eng-llm',
-                      '#ec4899',
+                      '#6366f1',
                       false,
                       () => {
                         updateNodeData('llm', { status: 'Inference processing...' });
@@ -302,7 +302,7 @@ export default function SemanticCacheLab() {
                           // LLM -> Client (response path)
                           pushPacket(
                             'e-llm-c',
-                            '#ec4899',
+                            '#6366f1',
                             false,
                             () => {
                               updateNodeData('client', { status: 'LLM Response loaded' });
@@ -385,7 +385,9 @@ export default function SemanticCacheLab() {
           <div className="space-y-2 max-h-[160px] overflow-y-auto custom-scrollbar font-mono text-[9px] leading-normal">
             {cacheEntries.map((c, idx) => (
               <div key={idx} className="bg-slate-950 p-2 rounded border border-slate-900 space-y-1">
-                <div className="text-[var(--sb-accent-ink)] font-bold uppercase">Cached Vector [{idx + 1}]</div>
+                <div className="text-[var(--sb-accent-ink)] font-bold uppercase">
+                  Cached Vector [{idx + 1}]
+                </div>
                 <div>
                   <strong className="text-slate-500">Query:</strong> "{c.query}"
                 </div>
@@ -429,7 +431,9 @@ export default function SemanticCacheLab() {
             <div className="space-y-1">
               <div className="flex justify-between text-[11px] font-mono">
                 <span className="text-slate-400">Match Strictness:</span>
-                <span className="text-[var(--sb-accent-ink)] font-bold">{(threshold * 100).toFixed(0)}%</span>
+                <span className="text-[var(--sb-accent-ink)] font-bold">
+                  {(threshold * 100).toFixed(0)}%
+                </span>
               </div>
               <input
                 type="range"

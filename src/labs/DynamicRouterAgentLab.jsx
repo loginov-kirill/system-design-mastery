@@ -42,7 +42,7 @@ const initialNodes = [
       color: '#3b82f6',
       icon: <Code size={20} />,
     },
-    position: { x: 480, y: 70 },
+    position: { x: 480, y: 50 },
   },
   {
     id: 'fintech',
@@ -53,7 +53,7 @@ const initialNodes = [
       color: '#f59e0b',
       icon: <DollarSign size={20} />,
     },
-    position: { x: 480, y: 190 },
+    position: { x: 480, y: 195 },
   },
   {
     id: 'db_agent',
@@ -61,10 +61,10 @@ const initialNodes = [
     data: {
       label: 'DB Query Agent',
       subLabel: 'Domain specialist',
-      color: '#ec4899',
+      color: '#6366f1',
       icon: <Database size={20} />,
     },
-    position: { x: 480, y: 310 },
+    position: { x: 480, y: 340 },
   },
 ];
 
@@ -95,7 +95,7 @@ const initialEdges = [
     source: 'router',
     target: 'db_agent',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -232,7 +232,7 @@ export default function DynamicRouterAgentLab() {
             scores = { coder: 4, finance: 1, db: 95 };
             targetAgent = 'db_agent';
             targetEdge = 'e-r-d';
-            color = '#ec4899';
+            color = '#6366f1';
           }
 
           setConfidenceScores(scores);

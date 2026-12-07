@@ -163,7 +163,7 @@ export default function CdcDebeziumLab() {
         data: {
           label: 'Logical WAL Log',
           subLabel: isPollingMode ? 'BYPASSED (No binlog tailing)' : `Offset: v${walSize}`,
-          color: isPollingMode ? '#f43f5e' : '#ec4899',
+          color: isPollingMode ? '#f43f5e' : '#6366f1',
           isInteractive: true,
         },
         position: { x: 260, y: 50 },
@@ -223,8 +223,8 @@ export default function CdcDebeziumLab() {
         source: 'postgres_db',
         target: 'postgres_wal',
         type: 'packetEdge',
-        style: { stroke: '#ec4899', opacity: isPollingMode ? 0.05 : 1 },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1', opacity: isPollingMode ? 0.05 : 1 },
+        data: { color: '#6366f1', packets: [] },
       },
 
       // WAL -> Debezium
@@ -303,7 +303,7 @@ export default function CdcDebeziumLab() {
       // Generate logical WAL entry
       pushPacket(
         'e-db-wal',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           setWalSize((prev) => prev + 1);
@@ -474,7 +474,7 @@ export default function CdcDebeziumLab() {
             CDC Diagnostics
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block animate-pulse" />
             <span className="text-slate-300">WAL Binlog stream (Non-blocking tail)</span>
           </div>
           <div className="flex items-center gap-2">

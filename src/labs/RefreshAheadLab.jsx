@@ -135,7 +135,7 @@ export default function RefreshAheadLab() {
         data: {
           label: 'Redis Cache',
           subLabel: cacheTTL <= 0 ? 'EXPIRED (Empty)' : `Val: "${cacheVal}" • TTL: ${cacheTTL}s`,
-          color: cacheTTL <= 0 ? '#64748b' : cacheTTL <= 3 ? '#eab308' : '#ec4899',
+          color: cacheTTL <= 0 ? '#64748b' : cacheTTL <= 3 ? '#eab308' : '#6366f1',
         },
         position: { x: 550, y: 50 },
       },
@@ -161,8 +161,8 @@ export default function RefreshAheadLab() {
         source: 'app_service',
         target: 'redis_cache',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-app-db',
@@ -201,7 +201,7 @@ export default function RefreshAheadLab() {
     pushPacket('e-client-app', '#22d3ee', false, () => {
       updateNodeData('app_service', { subLabel: 'Querying Cache...' });
 
-      pushPacket('e-app-cache', '#ec4899', false, () => {
+      pushPacket('e-app-cache', '#6366f1', false, () => {
         const isHit = cacheTTL > 0;
 
         if (isHit) {
@@ -214,7 +214,7 @@ export default function RefreshAheadLab() {
           // Check if TTL is close to expiration (e.g., <= 3 seconds remaining) for Refresh-Ahead
           const triggerRefresh = useRefreshAhead && cacheTTL <= 3;
 
-          pushPacket('e-app-cache', '#ec4899', true, () => {
+          pushPacket('e-app-cache', '#6366f1', true, () => {
             pushPacket(
               'e-client-app',
               '#10b981',
@@ -275,14 +275,14 @@ export default function RefreshAheadLab() {
 
                 pushPacket(
                   'e-app-cache',
-                  '#ec4899',
+                  '#6366f1',
                   false,
                   () => {
                     setCacheVal('Apple');
                     setCacheTTL(10);
                     addLog("[Redis Cache] Cache warmed. Key 'item' set with TTL = 10s.", 'success');
 
-                    pushPacket('e-app-cache', '#ec4899', true, () => {
+                    pushPacket('e-app-cache', '#6366f1', true, () => {
                       pushPacket(
                         'e-client-app',
                         '#10b981',

@@ -180,7 +180,7 @@ export default function CleanArchitectureLab() {
         data: {
           label: 'RegisterUserUseCase',
           subLabel: 'Layer 3 (Application Rules)',
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 500, y: 190 },
@@ -207,8 +207,8 @@ export default function CleanArchitectureLab() {
         source: 'web_controller',
         target: 'usecase_core',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
 
       // Use Case -> Entity
@@ -273,7 +273,7 @@ export default function CleanArchitectureLab() {
     updateNodeData('web_controller', { subLabel: 'Handling HTTP Request...' });
 
     // 1. Web -> Use Case Core
-    pushPacket('e-web-usecase', '#ec4899', false, () => {
+    pushPacket('e-web-usecase', '#6366f1', false, () => {
       addLog('[RegisterUserUseCase] Triggered! Use Case initiates core orchestration.', 'system');
       updateNodeData('usecase_core', { subLabel: 'Orchestrating checkout v1.0...' });
 
@@ -373,7 +373,7 @@ export default function CleanArchitectureLab() {
 
                               pushPacket(
                                 'e-web-usecase',
-                                '#ec4899',
+                                '#6366f1',
                                 true,
                                 () => {
                                   setSuccessfulRegistrations((prev) => prev + 1);
@@ -490,7 +490,7 @@ export default function CleanArchitectureLab() {
             <span className="text-slate-300">Ring 2: Interface Presenters & Gateways</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-slate-300">Ring 3: Use Cases (Application Core)</span>
           </div>
           <div className="flex items-center gap-2">

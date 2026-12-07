@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect, useMemo } from 'react'
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import {
   Mail,
@@ -478,7 +477,7 @@ export default function PubSubLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Radio className="text-yellow-500" size={24} /> Pub/Sub Systems
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-yellow-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: FAN-OUT MESSAGING
         </p>
 

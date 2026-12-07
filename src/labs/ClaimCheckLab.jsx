@@ -145,7 +145,7 @@ export default function ClaimCheckLab() {
         data: {
           label: 'SQS Broker',
           subLabel: `Queue Size: ${brokerQueue.length} msgs • Ceiling: 256KB`,
-          color: '#ec4899',
+          color: '#6366f1',
           size: 95,
           isInteractive: true,
         },
@@ -179,16 +179,16 @@ export default function ClaimCheckLab() {
         source: 'client_app',
         target: 'msg_broker',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-broker-consumer',
         source: 'msg_broker',
         target: 'image_consumer',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-consumer-s3',
@@ -279,7 +279,7 @@ export default function ClaimCheckLab() {
 
         pushPacket(
           'e-client-broker',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             setBrokerQueue((prev) => [...prev, tinyMessage]);
@@ -294,7 +294,7 @@ export default function ClaimCheckLab() {
               // 3. Forward tiny message to Consumer
               pushPacket(
                 'e-broker-consumer',
-                '#ec4899',
+                '#6366f1',
                 false,
                 () => {
                   addLog(
@@ -390,7 +390,7 @@ export default function ClaimCheckLab() {
             <span className="text-slate-300">AWS S3 / Blob Storage (High capacity store)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block animate-pulse" />
             <span className="text-pink-400 font-bold">
               Message Queue Broker (Low capacity, fast)
             </span>

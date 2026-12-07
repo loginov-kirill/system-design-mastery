@@ -33,7 +33,7 @@ const initialNodes = [
   {
     id: 'loraA',
     type: 'service',
-    data: { label: 'Adapter A (Down-Proj)', subLabel: 'Rank r=8 (Trainable)', color: '#ec4899' },
+    data: { label: 'Adapter A (Down-Proj)', subLabel: 'Rank r=8 (Trainable)', color: '#6366f1' },
     position: { x: 340, y: 310 },
   },
   {
@@ -70,7 +70,7 @@ const initialEdges = [
     source: 'preModel',
     target: 'loraA',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-la-lb',
@@ -295,7 +295,7 @@ export default function LoraPeftLab() {
 
           pushPacket(
             'e-p-la',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               setTimeout(() => {
@@ -434,7 +434,9 @@ export default function LoraPeftLab() {
             </div>
             <div className="flex justify-between pt-1.5 text-xs">
               <span className="font-bold text-[var(--sb-ink)]">Active Trainable %:</span>
-              <span className="text-emerald-400 font-semibold">{trainablePercentage.toFixed(5)}%</span>
+              <span className="text-emerald-400 font-semibold">
+                {trainablePercentage.toFixed(5)}%
+              </span>
             </div>
           </div>
         </div>

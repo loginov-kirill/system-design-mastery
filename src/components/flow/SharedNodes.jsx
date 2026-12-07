@@ -28,7 +28,13 @@ const portStyle = (isInteractive) => ({
   zIndex: 10,
 });
 
-const cardStyle = ({ topColor, alertBorder = false, width = 140, padding = '11px 12px', extra = {} }) => ({
+const cardStyle = ({
+  topColor,
+  alertBorder = false,
+  width = 140,
+  padding = '11px 12px',
+  extra = {},
+}) => ({
   background: 'var(--sb-node-bg)',
   color: 'var(--sb-ink)',
   border: `1px solid ${alertBorder ? '#ef4444' : 'var(--sb-border-strong)'}`,
@@ -69,9 +75,13 @@ const IconBadge = ({ palette, children, size = 'w-7 h-7' }) => (
 
 const CrashedOverlay = ({ small = false }) => (
   <div
-    className={`absolute inset-0 bg-red-950/88 backdrop-blur-[2px] rounded-[9px] flex items-center justify-center font-mono font-semibold text-red-300 ${
+    style={{
+      backgroundColor: 'color-mix(in srgb, var(--sb-node-bg) 88%, #ef4444 12%)',
+      borderColor: 'rgba(239, 68, 68, 0.55)',
+    }}
+    className={`absolute inset-0 backdrop-blur-[2px] rounded-[9px] flex items-center justify-center font-mono font-semibold text-red-500 ${
       small ? 'text-[11px]' : 'text-xs'
-    } tracking-wider border border-red-500/80 z-10`}
+    } tracking-wider border z-10`}
   >
     OFFLINE
   </div>
@@ -223,7 +233,7 @@ export const ServerNode = ({ data }) => {
 export const ProxyNode = ({ data }) => {
   const appCtx = useAppContext();
   const palette = resolveSemanticPalette(data.color || '#10b981', 'emerald', appCtx?.theme);
-  const dim = data.size || 92;
+  const dim = data.size || (data.subLabel ? 104 : 94);
 
   return (
     <div
@@ -240,7 +250,7 @@ export const ProxyNode = ({ data }) => {
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: '6px',
+        padding: '8px',
         boxShadow: 'var(--sb-node-shadow)',
         fontFamily: 'var(--font-sans)',
         textAlign: 'center',
@@ -256,15 +266,19 @@ export const ProxyNode = ({ data }) => {
         {data.icon || <ArrowRightLeft size={14} />}
       </div>
       <div
-        className="font-semibold text-[11px] leading-tight tracking-tight"
+        className="font-semibold text-[11px] leading-tight tracking-tight px-1"
         style={{ color: 'var(--sb-ink)' }}
       >
         {data.label || 'Proxy'}
       </div>
       {data.subLabel && (
         <div
-          className="text-[8.5px] leading-tight mt-0.5 max-w-[78px] truncate"
-          style={{ color: 'var(--sb-ink-muted)', fontFamily: 'var(--font-mono)' }}
+          className="text-[8.5px] leading-tight mt-0.5 truncate"
+          style={{
+            color: 'var(--sb-ink-muted)',
+            fontFamily: 'var(--font-mono)',
+            maxWidth: `${dim - 22}px`,
+          }}
         >
           {data.subLabel}
         </div>
@@ -315,10 +329,7 @@ export const DatabaseNode = ({ data }) => {
         {data.label || 'Database'}
       </div>
       {data.subLabel && (
-        <div
-          className="text-[9px] mt-1 px-1 py-0.5 rounded leading-tight"
-          style={subPillStyle}
-        >
+        <div className="text-[9px] mt-1 px-1 py-0.5 rounded leading-tight" style={subPillStyle}>
           {data.subLabel}
         </div>
       )}
@@ -412,10 +423,7 @@ export const LoadBalancerNode = ({ data }) => {
       <IconBadge palette={palette}>
         <Network size={16} />
       </IconBadge>
-      <div
-        className="font-semibold text-[12px] tracking-tight"
-        style={{ color: 'var(--sb-ink)' }}
-      >
+      <div className="font-semibold text-[12px] tracking-tight" style={{ color: 'var(--sb-ink)' }}>
         {data.label || 'Load Balancer'}
       </div>
       {data.subLabel && (
@@ -438,10 +446,7 @@ export const CacheNode = ({ data }) => {
       <IconBadge palette={palette}>
         <Database size={16} />
       </IconBadge>
-      <div
-        className="font-semibold text-[12px] tracking-tight"
-        style={{ color: 'var(--sb-ink)' }}
-      >
+      <div className="font-semibold text-[12px] tracking-tight" style={{ color: 'var(--sb-ink)' }}>
         {data.label || 'Cache'}
       </div>
       {data.subLabel && (
@@ -503,10 +508,7 @@ export const LeaderDbNode = ({ data }) => {
 
       <IconBadge palette={palette}>{data.icon || <Database size={16} />}</IconBadge>
 
-      <div
-        className="font-semibold text-[12px] tracking-tight"
-        style={{ color: 'var(--sb-ink)' }}
-      >
+      <div className="font-semibold text-[12px] tracking-tight" style={{ color: 'var(--sb-ink)' }}>
         {data.label || 'Leader DB'}
       </div>
 
@@ -592,10 +594,7 @@ export const ReplicaDbNode = ({ data }) => {
 
       <IconBadge palette={palette}>{data.icon || <Database size={16} />}</IconBadge>
 
-      <div
-        className="font-semibold text-[12px] tracking-tight"
-        style={{ color: 'var(--sb-ink)' }}
-      >
+      <div className="font-semibold text-[12px] tracking-tight" style={{ color: 'var(--sb-ink)' }}>
         {data.label || 'Replica DB'}
       </div>
 
@@ -609,10 +608,7 @@ export const ReplicaDbNode = ({ data }) => {
       )}
 
       {data.lag !== undefined && (
-        <div
-          className="text-[9px] font-mono font-medium mt-1"
-          style={{ color: palette.accent }}
-        >
+        <div className="text-[9px] font-mono font-medium mt-1" style={{ color: palette.accent }}>
           LAG {data.lag}s
         </div>
       )}
@@ -808,10 +804,7 @@ export const StorageNode = ({ data }) => {
         id="target-top"
       />
       <IconBadge palette={palette}>{data.icon || <Cloud size={16} />}</IconBadge>
-      <div
-        className="font-semibold text-[11px] tracking-tight"
-        style={{ color: 'var(--sb-ink)' }}
-      >
+      <div className="font-semibold text-[11px] tracking-tight" style={{ color: 'var(--sb-ink)' }}>
         {data.label || 'Storage Bucket'}
       </div>
       {data.subLabel && (

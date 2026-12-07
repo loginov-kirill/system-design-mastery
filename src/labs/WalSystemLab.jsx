@@ -164,7 +164,7 @@ export default function WalSystemLab() {
         data: {
           label: 'Sequential WAL.log',
           subLabel: isNoWalMode ? 'BYPASSED (No WAL Log)' : `Appended: ${walLogs.length} events`,
-          color: isNoWalMode ? '#f43f5e' : '#ec4899',
+          color: isNoWalMode ? '#f43f5e' : '#6366f1',
           isInteractive: true,
         },
         position: { x: 560, y: 50 },
@@ -199,8 +199,8 @@ export default function WalSystemLab() {
         source: 'buffer_pool',
         target: 'wal_disk',
         type: 'packetEdge',
-        style: { stroke: '#ec4899', opacity: isNoWalMode ? 0.05 : 1 },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1', opacity: isNoWalMode ? 0.05 : 1 },
+        data: { color: '#6366f1', packets: [] },
       },
 
       // Tablespace background flush
@@ -293,7 +293,7 @@ export default function WalSystemLab() {
       // Buffer Pool -> WAL Disk
       pushPacket(
         'e-buffer-wal',
-        '#ec4899',
+        '#6366f1',
         false,
         () => {
           setWalLogs((prev) => [...prev, newLog]);
@@ -382,7 +382,7 @@ export default function WalSystemLab() {
     );
 
     // Pull WAL logs
-    pushPacket('e-buffer-wal', '#ec4899', true, () => {
+    pushPacket('e-buffer-wal', '#6366f1', true, () => {
       setRecoveryStep('REPLAYING');
       addLog(
         `[Recovery Engine] Found ${walLogs.length} committed logs inside append-only WAL ledger files.`,
@@ -474,7 +474,7 @@ export default function WalSystemLab() {
             <span className="text-slate-300">Volatile RAM Buffer Cache (Volatile)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-pink-400 font-bold">Sequential Append-Only WAL log (Disk)</span>
           </div>
           <div className="flex items-center gap-2 text-slate-400">

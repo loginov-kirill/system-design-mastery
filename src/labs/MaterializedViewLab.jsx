@@ -173,7 +173,7 @@ export default function MaterializedViewLab() {
         data: {
           label: 'Materialized View',
           subLabel: `Physical Cache: $${mvSalesSum} (Count: ${mvSalesCount})`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 550, y: 310 },
@@ -203,8 +203,8 @@ export default function MaterializedViewLab() {
         source: 'db_router',
         target: 'materialized_view',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
 
       // Async/Sync background refresh channel from base to materialized view
@@ -213,8 +213,8 @@ export default function MaterializedViewLab() {
         source: 'base_tables',
         target: 'materialized_view',
         type: 'packetEdge',
-        style: { stroke: '#ec4899', strokeDasharray: '3 3' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1', strokeDasharray: '3 3' },
+        data: { color: '#6366f1', packets: [] },
       },
     ];
 
@@ -264,7 +264,7 @@ export default function MaterializedViewLab() {
             );
             updateNodeData('base_tables', { subLabel: 'Executing sync triggers...' });
 
-            pushPacket('e-base-view-refresh', '#ec4899', false, () => {
+            pushPacket('e-base-view-refresh', '#6366f1', false, () => {
               setMvSalesCount(nextCount);
               setMvSalesSum(nextSum);
               addLog(
@@ -272,7 +272,7 @@ export default function MaterializedViewLab() {
                 'success'
               );
 
-              pushPacket('e-base-view-refresh', '#ec4899', true, () => {
+              pushPacket('e-base-view-refresh', '#6366f1', true, () => {
                 updateNodeData('base_tables', { subLabel: `Database: ${nextCount} sales` });
                 finishWrite();
               });
@@ -320,7 +320,7 @@ export default function MaterializedViewLab() {
 
         pushPacket(
           'e-router-view',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             const isStale = mvSalesSum < baseSalesSum;
@@ -337,7 +337,7 @@ export default function MaterializedViewLab() {
               );
             }
 
-            pushPacket('e-router-view', '#ec4899', true, () => {
+            pushPacket('e-router-view', '#6366f1', true, () => {
               pushPacket(
                 'e-client-router',
                 '#22d3ee',
@@ -416,7 +416,7 @@ export default function MaterializedViewLab() {
     // Base tables -> Materialized View
     pushPacket(
       'e-base-view-refresh',
-      '#ec4899',
+      '#6366f1',
       false,
       () => {
         addLog(
@@ -432,7 +432,7 @@ export default function MaterializedViewLab() {
             'success'
           );
 
-          pushPacket('e-base-view-refresh', '#ec4899', true, () => {
+          pushPacket('e-base-view-refresh', '#6366f1', true, () => {
             updateNodeData('materialized_view', { subLabel: `Physical Cache: $${baseSalesSum}` });
             setIsRunning(false);
           });
@@ -487,7 +487,7 @@ export default function MaterializedViewLab() {
             <span className="text-slate-300">Base Tables (Normalized / Transactional)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block animate-pulse" />
             <span className="text-pink-400 font-bold">
               Materialized View (Physically Cached table)
             </span>

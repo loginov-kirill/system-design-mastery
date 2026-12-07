@@ -146,7 +146,7 @@ export default function ConnectionPoolingLab() {
           color: '#22d3ee',
           isInteractive: true,
         },
-        position: { x: 30, y: 190 },
+        position: { x: 30, y: 215 },
       },
       // Hikari Pool Manager
       {
@@ -159,7 +159,7 @@ export default function ConnectionPoolingLab() {
           size: 95,
           isInteractive: true,
         },
-        position: { x: 260, y: 190 },
+        position: { x: 260, y: 215 },
       },
       // Database Connection sockets (Level 0)
       {
@@ -175,7 +175,7 @@ export default function ConnectionPoolingLab() {
               : '#10b981',
           isInteractive: true,
         },
-        position: { x: 500, y: 50 },
+        position: { x: 500, y: 20 },
       },
       {
         id: 'conn_2',
@@ -197,7 +197,7 @@ export default function ConnectionPoolingLab() {
           isCrashed: poolSize < 2,
           isInteractive: true,
         },
-        position: { x: 500, y: 140 },
+        position: { x: 500, y: 150 },
       },
       {
         id: 'conn_3',
@@ -219,7 +219,7 @@ export default function ConnectionPoolingLab() {
           isCrashed: poolSize < 3,
           isInteractive: true,
         },
-        position: { x: 500, y: 230 },
+        position: { x: 500, y: 280 },
       },
       {
         id: 'conn_4',
@@ -241,7 +241,7 @@ export default function ConnectionPoolingLab() {
           isCrashed: poolSize < 4,
           isInteractive: true,
         },
-        position: { x: 500, y: 320 },
+        position: { x: 500, y: 410 },
       },
       // PostgreSQL database
       {
@@ -253,7 +253,7 @@ export default function ConnectionPoolingLab() {
           color: '#eab308',
           isInteractive: true,
         },
-        position: { x: 740, y: 190 },
+        position: { x: 740, y: 215 },
       },
     ];
 
@@ -672,7 +672,9 @@ export default function ConnectionPoolingLab() {
               <div>
                 <div className="flex justify-between text-[11px] text-slate-400 mb-1.5 font-mono">
                   <span>Pool Sockets Limit:</span>
-                  <span className="text-[var(--sb-accent-ink)] font-bold">{poolSize} Connections</span>
+                  <span className="text-[var(--sb-accent-ink)] font-bold">
+                    {poolSize} Connections
+                  </span>
                 </div>
                 <input
                   type="range"

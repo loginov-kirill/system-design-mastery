@@ -21,8 +21,8 @@ const initialNodes = [
   {
     id: 'client',
     type: 'client',
-    data: { label: 'User Terminal', status: 'Idle', color: '#22d3ee' },
-    position: { x: 30, y: 190 },
+    data: { label: 'User Terminal', status: 'Idle', color: '#0ea5e9' },
+    position: { x: 30, y: 200 },
   },
   {
     id: 'orchestrator',
@@ -33,7 +33,7 @@ const initialNodes = [
       color: '#10b981',
       size: 100,
     },
-    position: { x: 210, y: 190 },
+    position: { x: 215, y: 200 },
   },
   {
     id: 'worker_a',
@@ -43,19 +43,19 @@ const initialNodes = [
       subLabel: 'Worker 1 • Gathers raw data',
       color: '#3b82f6',
     },
-    position: { x: 420, y: 80 },
+    position: { x: 430, y: 45 },
   },
   {
     id: 'worker_b',
     type: 'service',
     data: { label: 'Anonymizer Worker', subLabel: 'Worker 2 • Filters PII data', color: '#f59e0b' },
-    position: { x: 420, y: 190 },
+    position: { x: 430, y: 200 },
   },
   {
     id: 'worker_c',
     type: 'service',
-    data: { label: 'Summarizer Worker', subLabel: 'Worker 3 • Formats report', color: '#ec4899' },
-    position: { x: 420, y: 300 },
+    data: { label: 'Summarizer Worker', subLabel: 'Worker 3 • Formats report', color: '#6366f1' },
+    position: { x: 430, y: 355 },
   },
 ];
 
@@ -86,7 +86,7 @@ const initialEdges = [
     source: 'orchestrator',
     target: 'worker_c',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -314,7 +314,7 @@ export default function OrchestratorWorkersLab() {
           updateNodeData('worker_c', { status: 'Running task...' });
           pushPacket(
             'e-orch-wc',
-            '#ec4899',
+            '#6366f1',
             false,
             () => {
               setTimeout(() => {

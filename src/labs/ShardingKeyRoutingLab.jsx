@@ -164,7 +164,7 @@ export default function ShardingKeyRoutingLab() {
           color: '#eab308',
           isInteractive: true,
         },
-        position: { x: 550, y: 40 },
+        position: { x: 550, y: 20 },
       },
       {
         id: 'shard_2',
@@ -175,7 +175,7 @@ export default function ShardingKeyRoutingLab() {
           color: '#eab308',
           isInteractive: true,
         },
-        position: { x: 550, y: 140 },
+        position: { x: 550, y: 150 },
       },
       {
         id: 'shard_3',
@@ -186,7 +186,7 @@ export default function ShardingKeyRoutingLab() {
           color: '#eab308',
           isInteractive: true,
         },
-        position: { x: 550, y: 240 },
+        position: { x: 550, y: 280 },
       },
     ];
 
@@ -200,7 +200,7 @@ export default function ShardingKeyRoutingLab() {
           color: '#eab308',
           isInteractive: true,
         },
-        position: { x: 550, y: 340 },
+        position: { x: 550, y: 410 },
       });
     }
 

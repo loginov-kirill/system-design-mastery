@@ -322,7 +322,7 @@ export default function SqlVsNoSqlLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Database className="text-yellow-400" size={24} /> SQL vs NoSQL
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-yellow-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: DATABASE ARCHITECTURES
         </p>
 

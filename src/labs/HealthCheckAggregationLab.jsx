@@ -44,7 +44,7 @@ const initialNodes = [
   {
     id: 'pay_api',
     type: 'server',
-    data: { label: 'Stripe API', subLabel: 'External (NON-CRIT)', color: '#ec4899' },
+    data: { label: 'Stripe API', subLabel: 'External (NON-CRIT)', color: '#6366f1' },
     position: { x: 450, y: 300 },
   },
 ];
@@ -76,7 +76,7 @@ const initialEdges = [
     source: 'aggregator',
     target: 'pay_api',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -192,7 +192,7 @@ export default function HealthCheckAggregationLab() {
     updateNodeData('pay_api', {
       isCrashed: !isPayApiUp,
       subLabel: isPayApiUp ? 'External (NON-CRIT)' : 'OFFLINE (NON-CRIT)',
-      color: isPayApiUp ? '#ec4899' : '#ef4444',
+      color: isPayApiUp ? '#6366f1' : '#ef4444',
     });
   }, [isPayApiUp]);
 
@@ -283,7 +283,7 @@ export default function HealthCheckAggregationLab() {
         // Probe Pay API
         pushPacket(
           'e-agg-pay',
-          isPayApiUp ? '#ec4899' : '#ef4444',
+          isPayApiUp ? '#6366f1' : '#ef4444',
           false,
           () => {
             payFinished = true;

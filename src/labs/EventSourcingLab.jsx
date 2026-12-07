@@ -165,7 +165,7 @@ export default function EventSourcingLab() {
         data: {
           label: 'Event Journal (SQL)',
           subLabel: `Size: ${eventLog.length} events (v${eventLog.length})`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 540, y: 110 },
@@ -217,8 +217,8 @@ export default function EventSourcingLab() {
         source: 'sourcing_engine',
         target: 'event_store_db',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
     ];
 
@@ -275,7 +275,7 @@ export default function EventSourcingLab() {
         // Engine -> Event Store DB
         pushPacket(
           'e-engine-store',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             setEventLog((prev) => [...prev, newEvent]);
@@ -290,7 +290,7 @@ export default function EventSourcingLab() {
             if (type === 'MoneyWithdrawn') delta = -payloadVal.amount;
             setActiveBalance((prev) => prev + delta);
 
-            pushPacket('e-engine-store', '#ec4899', true, () => {
+            pushPacket('e-engine-store', '#6366f1', true, () => {
               updateNodeData('sourcing_engine', { subLabel: 'Appended event' });
 
               pushPacket(
@@ -355,7 +355,7 @@ export default function EventSourcingLab() {
         // 2. Fetch remainder events from Event DB
         pushPacket(
           'e-engine-store',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             const eventsToReplay = eventLog.filter((evt) => evt.id >= startEventId);
@@ -366,7 +366,7 @@ export default function EventSourcingLab() {
 
             pushPacket(
               'e-engine-store',
-              '#ec4899',
+              '#6366f1',
               true,
               () => {
                 setReconstitutionStep('Replaying log...');
@@ -592,7 +592,9 @@ export default function EventSourcingLab() {
             </div>
           )}
           <div className="flex items-center gap-2">
-            <span className="text-[var(--sb-accent-ink)] font-bold">Calculated Balance: ${activeBalance}</span>
+            <span className="text-[var(--sb-accent-ink)] font-bold">
+              Calculated Balance: ${activeBalance}
+            </span>
           </div>
         </div>
       </div>
@@ -696,7 +698,9 @@ export default function EventSourcingLab() {
                 </div>
                 <div>
                   <span className="text-slate-500 block uppercase">Replaying Balance</span>
-                  <span className="text-[var(--sb-accent-ink)] font-bold">${reconstitutingVal}</span>
+                  <span className="text-[var(--sb-accent-ink)] font-bold">
+                    ${reconstitutingVal}
+                  </span>
                 </div>
               </div>
 

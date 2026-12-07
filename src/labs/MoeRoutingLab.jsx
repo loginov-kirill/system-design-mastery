@@ -33,7 +33,7 @@ const initialNodes = [
   {
     id: 'expertCreative',
     type: 'service',
-    data: { label: 'Creative Expert Node', subLabel: 'Activation: 0%', color: '#ec4899' },
+    data: { label: 'Creative Expert Node', subLabel: 'Activation: 0%', color: '#6366f1' },
     position: { x: 520, y: 360 },
   },
 ];
@@ -65,7 +65,7 @@ const initialEdges = [
     source: 'router',
     target: 'expertCreative',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -211,7 +211,7 @@ export default function MoeRoutingLab() {
             weights = { math: 0.02, code: 0.04, creative: 0.94 };
             targetEdge = 'e-r-cr';
             targetNode = 'expertCreative';
-            activeColor = '#ec4899';
+            activeColor = '#6366f1';
             labelSymbol = 'WRITE_REQ';
           }
 
@@ -336,7 +336,7 @@ export default function MoeRoutingLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <GitBranch className="text-emerald-400" size={24} /> MoE Routing
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-emerald-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           METHODOLOGY: MIXTURE OF EXPERTS
         </p>
 

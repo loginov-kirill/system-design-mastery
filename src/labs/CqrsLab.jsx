@@ -186,7 +186,7 @@ export default function CqrsLab() {
         data: {
           label: 'Read Query API',
           subLabel: 'Serves optimized view',
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 260, y: 350 },
@@ -197,7 +197,7 @@ export default function CqrsLab() {
         data: {
           label: isScaled ? 'Read View #1 (NoSQL)' : 'Read DB (NoSQL)',
           subLabel: `Cached Balance: $${readBalance}`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 480, y: 310 },
@@ -211,7 +211,7 @@ export default function CqrsLab() {
         data: {
           label: 'Read View #2 (NoSQL)',
           subLabel: `Cached Balance: $${readBalance2}`,
-          color: '#ec4899',
+          color: '#6366f1',
           isInteractive: true,
         },
         position: { x: 480, y: 450 },
@@ -253,7 +253,7 @@ export default function CqrsLab() {
         target: 'read_db',
         type: 'packetEdge',
         style: { stroke: '#a855f7' },
-        data: { color: '#ec4899', packets: [] },
+        data: { color: '#6366f1', packets: [] },
       },
 
       // Read Path
@@ -262,16 +262,16 @@ export default function CqrsLab() {
         source: 'client',
         target: 'read_api',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-read-api-db',
         source: 'read_api',
         target: 'read_db',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
     ];
 
@@ -283,15 +283,15 @@ export default function CqrsLab() {
           target: 'read_db_2',
           type: 'packetEdge',
           style: { stroke: '#a855f7' },
-          data: { color: '#ec4899', packets: [] },
+          data: { color: '#6366f1', packets: [] },
         },
         {
           id: 'e-read-api-db2',
           source: 'read_api',
           target: 'read_db_2',
           type: 'packetEdge',
-          style: { stroke: '#ec4899' },
-          data: { color: '#ec4899', packets: [] },
+          style: { stroke: '#6366f1' },
+          data: { color: '#6366f1', packets: [] },
         }
       );
     }
@@ -360,7 +360,7 @@ export default function CqrsLab() {
                 // Projector -> Read DB 1
                 pushPacket(
                   'e-projector-read-db',
-                  '#ec4899',
+                  '#6366f1',
                   false,
                   () => {
                     setReadBalance(targetWriteVal);
@@ -372,7 +372,7 @@ export default function CqrsLab() {
 
                     if (scenario === 'SCALE_READ_MODEL' && numReplicas === 2) {
                       // Also replicate to Read DB 2
-                      pushPacket('e-projector-read-db2', '#ec4899', false, () => {
+                      pushPacket('e-projector-read-db2', '#6366f1', false, () => {
                         setReadBalance2(targetWriteVal);
                         updateNodeData('read_db_2', {
                           subLabel: `Cached Balance: $${targetWriteVal}`,
@@ -419,7 +419,7 @@ export default function CqrsLab() {
     // Client -> Read API
     pushPacket(
       'e-client-read-api',
-      '#ec4899',
+      '#6366f1',
       false,
       () => {
         updateNodeData('read_api', { subLabel: 'Routing to cache...' });
@@ -454,7 +454,7 @@ export default function CqrsLab() {
         // Read API -> Read DB
         pushPacket(
           targetEdge,
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             const isStale = activeReadVal < writeBalance;
@@ -472,10 +472,10 @@ export default function CqrsLab() {
             }
 
             // Return value to client
-            pushPacket(targetEdge, '#ec4899', true, () => {
+            pushPacket(targetEdge, '#6366f1', true, () => {
               pushPacket(
                 'e-client-read-api',
-                '#ec4899',
+                '#6366f1',
                 true,
                 () => {
                   updateNodeData('read_api', { subLabel: 'Serves optimized view' });
@@ -539,7 +539,7 @@ export default function CqrsLab() {
             <span className="text-yellow-400 font-bold">Write Path (Command Model)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-0.5 bg-[#ec4899] inline-block" />
+            <span className="w-2.5 h-0.5 bg-[#6366f1] inline-block" />
             <span className="text-pink-400 font-bold">Read Path (Query Model)</span>
           </div>
           <div className="flex items-center gap-2">
@@ -712,7 +712,9 @@ export default function CqrsLab() {
               <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
                 <div className="bg-slate-950 p-2 rounded border border-slate-800">
                   <span className="text-slate-500 block text-[9px] uppercase">Reads Served</span>
-                  <span className="text-[var(--sb-accent-ink)] font-bold text-sm">{queryCount}</span>
+                  <span className="text-[var(--sb-accent-ink)] font-bold text-sm">
+                    {queryCount}
+                  </span>
                 </div>
                 <div className="bg-slate-950 p-2 rounded border border-slate-800">
                   <span className="text-slate-500 block text-[9px] uppercase">Next Target</span>

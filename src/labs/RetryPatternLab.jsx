@@ -355,7 +355,7 @@ export default function RetryPatternLab() {
             <span className="text-slate-300">Shaky downstream service (Transient failures)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 bg-[#ec4899] rounded-full inline-block" />
+            <span className="w-2.5 h-2.5 bg-[#6366f1] rounded-full inline-block" />
             <span className="text-pink-400 font-bold">Exponential Backoff Sleep cycle</span>
           </div>
         </div>

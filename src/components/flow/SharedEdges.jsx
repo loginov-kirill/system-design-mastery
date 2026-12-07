@@ -312,7 +312,11 @@ export const PacketEdge = ({
   // Normalize any neon inline style.stroke passed by labs
   const cleanedStyle = { ...style };
   if (cleanedStyle.stroke) {
-    cleanedStyle.stroke = resolveSemanticPalette(cleanedStyle.stroke, 'neutral', appCtx?.theme).stroke;
+    cleanedStyle.stroke = resolveSemanticPalette(
+      cleanedStyle.stroke,
+      'neutral',
+      appCtx?.theme
+    ).stroke;
   }
 
   return (
@@ -337,7 +341,9 @@ export const PacketEdge = ({
         strokeWidth={20}
         className="react-flow__edge-interaction"
       />
-      {labelPoint && !hasActivePackets && renderPillLabel(labelPoint.x, labelPoint.y - 10, data.label)}
+      {labelPoint &&
+        !hasActivePackets &&
+        renderPillLabel(labelPoint.x, labelPoint.y - 10, data.label)}
 
       {data?.packets?.map((packet) => {
         const prog = packet.reverse ? 1 - packet.progress : packet.progress;
@@ -363,7 +369,8 @@ export const PacketEdge = ({
               {renderPacketShape(packet, pktPalette.packet)}
             </g>
 
-            {packet.label && renderPillLabel(point.x, point.y - 18, packet.label, pktPalette.stroke)}
+            {packet.label &&
+              renderPillLabel(point.x, point.y - 18, packet.label, pktPalette.stroke)}
           </g>
         );
       })}

@@ -136,11 +136,7 @@ export default function Navbar({ toggleSidebar }) {
             title={theme === 'light' ? 'Switch to Graphite Dark' : 'Switch to Daylight'}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] hover:bg-[var(--sb-surface-elevated)] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] text-xs font-medium transition-colors cursor-pointer"
           >
-            {theme === 'light' ? (
-              <Moon className="w-3.5 h-3.5" />
-            ) : (
-              <Sun className="w-3.5 h-3.5" />
-            )}
+            {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
             <span className="hidden xl:inline">{theme === 'light' ? 'Dark' : 'Light'}</span>
           </button>
         )}

@@ -222,7 +222,7 @@ export default function DnsLab() {
                   className={`px-2.5 py-1 rounded text-[11px] font-mono font-bold transition-colors cursor-pointer ${
                     speedMultiplier === s
                       ? 'bg-[var(--sb-surface)] text-[var(--sb-ink)] border border-[var(--sb-border-strong)]'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-slate-400 hover:text-[var(--sb-ink)]'
                   }`}
                 >
                   {s}x

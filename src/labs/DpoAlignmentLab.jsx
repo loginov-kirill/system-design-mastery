@@ -47,7 +47,7 @@ const initialNodes = [
   {
     id: 'preferenceRanker',
     type: 'proxy',
-    data: { label: 'Reward Model', subLabel: 'Evaluates Win/Loss', color: '#ec4899', size: 95 },
+    data: { label: 'Reward Model', subLabel: 'Evaluates Win/Loss', color: '#6366f1', size: 95 },
     position: { x: 670, y: 180 },
   },
 ];

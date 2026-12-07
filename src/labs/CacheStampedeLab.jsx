@@ -166,7 +166,7 @@ export default function CacheStampedeLab() {
             : cacheTTL <= 0
               ? 'EXPIRED'
               : `Val: HotNews • TTL: ${cacheTTL}s`,
-          color: isLocked ? '#eab308' : cacheTTL <= 0 ? '#64748b' : '#ec4899',
+          color: isLocked ? '#eab308' : cacheTTL <= 0 ? '#64748b' : '#6366f1',
         },
         position: { x: 550, y: 50 },
       },
@@ -196,8 +196,8 @@ export default function CacheStampedeLab() {
         source: 'app_service',
         target: 'redis_cache',
         type: 'packetEdge',
-        style: { stroke: '#ec4899' },
-        data: { color: '#ec4899', packets: [] },
+        style: { stroke: '#6366f1' },
+        data: { color: '#6366f1', packets: [] },
       },
       {
         id: 'e-app-db',
@@ -216,7 +216,7 @@ export default function CacheStampedeLab() {
   // Execute thread queries
   const handleQuery = (threadId = 'Thread #1', delay = 1500) => {
     pushPacket('e-client-app', '#22d3ee', false, () => {
-      pushPacket('e-app-cache', '#ec4899', false, () => {
+      pushPacket('e-app-cache', '#6366f1', false, () => {
         const isHit = cacheTTLRef.current > 0;
 
         if (isHit) {
@@ -288,7 +288,7 @@ export default function CacheStampedeLab() {
                   'success'
                 );
 
-                pushPacket('e-app-cache', '#ec4899', true, () => {
+                pushPacket('e-app-cache', '#6366f1', true, () => {
                   pushPacket('e-client-app', '#10b981', true);
                 });
               });
@@ -324,7 +324,7 @@ export default function CacheStampedeLab() {
                 dbCpuLoadRef.current = 5;
                 setDbCpuLoad(5);
                 pushPacket('e-app-db', '#eab308', true, () => {
-                  pushPacket('e-app-cache', '#ec4899', true, () => {
+                  pushPacket('e-app-cache', '#6366f1', true, () => {
                     pushPacket('e-client-app', '#10b981', true);
                   });
                 });
@@ -460,7 +460,9 @@ export default function CacheStampedeLab() {
             <div className="grid grid-cols-2 gap-2 text-[10px] font-mono bg-slate-950 p-2 rounded border border-slate-800 mb-2">
               <div className="flex justify-between col-span-2">
                 <span className="text-slate-500">Database Queries:</span>
-                <span className="text-[var(--sb-accent-ink)] font-bold">{dbQueriesCount} SQL Statements</span>
+                <span className="text-[var(--sb-accent-ink)] font-bold">
+                  {dbQueriesCount} SQL Statements
+                </span>
               </div>
               <div className="flex justify-between col-span-2 border-t border-slate-900 pt-1">
                 <span className="text-rose-500 font-bold">Database CPU Load:</span>

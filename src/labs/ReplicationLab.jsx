@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect, useMemo } from 'react'
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import {
   Database,
   AlertTriangle,
@@ -791,7 +790,7 @@ export default function ReplicationLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Database className="text-blue-400" size={24} /> Database Replication
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: DATA REDUNDANCY
         </p>
 
@@ -816,7 +815,7 @@ export default function ReplicationLab() {
                 onChange={(e) => setWriteInput(e.target.value)}
                 maxLength={25}
                 placeholder="Enter string to write"
-                className="flex-1 bg-black border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-cyan-400"
+                className="flex-1 bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] rounded px-2.5 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-[var(--sb-accent)]"
               />
               <button
                 onClick={randomizeWriteInput}
@@ -830,7 +829,7 @@ export default function ReplicationLab() {
             <button
               onClick={() => handleWrite(writeInput)}
               disabled={isSending || !nodesStatus[leaderId]}
-              className="mt-3.5 w-full sb-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold py-2 rounded transition-all hover: cursor-pointer"
+              className="mt-3.5 w-full sb-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold py-2 rounded transition-all cursor-pointer"
             >
               {!nodesStatus[leaderId]
                 ? 'Leader Offline - Writes Blocked'

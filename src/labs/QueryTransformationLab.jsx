@@ -35,7 +35,7 @@ const initialNodes = [
   {
     id: 'vdb',
     type: 'db',
-    data: { label: 'Vector Database', subLabel: 'Qdrant Collection', color: '#ec4899' },
+    data: { label: 'Vector Database', subLabel: 'Qdrant Collection', color: '#6366f1' },
     position: { x: 500, y: 190 },
   },
 ];
@@ -53,7 +53,7 @@ const initialEdges = [
     source: 'transformer',
     target: 'vdb',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -230,7 +230,7 @@ export default function QueryTransformationLab() {
 
           queries.forEach((q, idx) => {
             setTimeout(() => {
-              pushPacket('e-tr-vdb', '#ec4899', false, completeRetrieval, `SUB_Q_${idx + 1}`, 0.03);
+              pushPacket('e-tr-vdb', '#6366f1', false, completeRetrieval, `SUB_Q_${idx + 1}`, 0.03);
             }, idx * 300); // slightly offset to visually stagger packets
           });
         }, 1200);
@@ -293,7 +293,9 @@ export default function QueryTransformationLab() {
 
             {transformedQueries.length > 0 && (
               <div className="space-y-1 pt-1.5 border-t border-slate-900 mt-1.5">
-                <span className="text-[var(--sb-accent-ink)] font-bold block mb-1">Expanded Sub-Queries:</span>
+                <span className="text-[var(--sb-accent-ink)] font-bold block mb-1">
+                  Expanded Sub-Queries:
+                </span>
                 <div className="space-y-1">
                   {transformedQueries.map((q, idx) => (
                     <div

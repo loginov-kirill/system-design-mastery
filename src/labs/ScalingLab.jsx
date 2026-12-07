@@ -298,7 +298,7 @@ export default function ScalingLab() {
 
           packetsRef.current.push({
             id: packetIdCounter.current++,
-            edgeId: `e-lb-${targetSvc.split('-')[1]}`,
+            edgeId: `e-lb-s${targetSvc.split('-')[1]}`,
             progress: 0,
             color: '#10b981',
             target: targetSvc,
@@ -371,7 +371,7 @@ export default function ScalingLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <TrendingUp className="text-blue-400" size={24} /> Scaling Strategies
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-blue-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: VERTICAL VS HORIZONTAL
         </p>
 
@@ -407,7 +407,7 @@ export default function ScalingLab() {
           )}
 
           {scalingMode === 'vertical' && (
-            <div className="p-4 rounded-xl border border-purple-500/30 bg-purple-900/10">
+            <div className="p-4 rounded-xl border border-purple-500/30 bg-purple-500/8">
               <h4 className="font-bold text-xs text-purple-400 mb-2 uppercase tracking-wide">
                 Vertical Scaling (Scale Up)
               </h4>

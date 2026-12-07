@@ -43,7 +43,7 @@ const initialNodes = [
   {
     id: 'direct',
     type: 'service',
-    data: { label: 'Direct Prompt', subLabel: 'Formulation C', color: '#ec4899' },
+    data: { label: 'Direct Prompt', subLabel: 'Formulation C', color: '#6366f1' },
     position: { x: 360, y: 310 },
   },
   {
@@ -86,7 +86,7 @@ const initialEdges = [
     source: 'router',
     target: 'direct',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-cot-ag',
@@ -107,7 +107,7 @@ const initialEdges = [
     source: 'direct',
     target: 'aggregator',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-ag-c',
@@ -336,10 +336,10 @@ export default function PromptEnsemblingLab() {
         updateNodeData('direct', { status: 'Computing Direct...' });
         pushPacket(
           'e-r-dir',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
-            pushPacket('e-dir-ag', '#ec4899', false, processAggregator, 'DIRECT_DRAFT', 0.025);
+            pushPacket('e-dir-ag', '#6366f1', false, processAggregator, 'DIRECT_DRAFT', 0.025);
           },
           'PROMPT_DIRECT',
           0.025
@@ -405,7 +405,9 @@ export default function PromptEnsemblingLab() {
                   key={idx}
                   className="bg-slate-950 p-2 rounded border border-slate-900 space-y-1"
                 >
-                  <div className="text-[var(--sb-accent-ink)] font-bold uppercase">{item.label}</div>
+                  <div className="text-[var(--sb-accent-ink)] font-bold uppercase">
+                    {item.label}
+                  </div>
                   <div className="text-slate-300">"{item.response}"</div>
                 </div>
               ))

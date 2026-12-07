@@ -151,21 +151,26 @@ export default function SlidingWindowLogLab() {
   };
 
   // Periodic pruning of expired request log timestamps to update UI dynamically
+  const requestLogRef = useRef(requestLog);
+  useEffect(() => {
+    requestLogRef.current = requestLog;
+  }, [requestLog]);
+
   useEffect(() => {
     const interval = setInterval(() => {
       const now = Date.now();
       setCurrentNow(now);
       const cutoff = now - windowSizeSec * 1000;
-      setRequestLog((prev) => {
-        const filtered = prev.filter((t) => t > cutoff);
-        if (filtered.length !== prev.length) {
-          addLog(
-            `Pruned ${prev.length - filtered.length} expired request logs outside sliding window.`,
-            'system'
-          );
-        }
-        return filtered;
-      });
+      const current = requestLogRef.current;
+      const filtered = current.filter((t) => t > cutoff);
+      if (filtered.length !== current.length) {
+        requestLogRef.current = filtered;
+        setRequestLog(filtered);
+        addLog(
+          `Pruned ${current.length - filtered.length} expired request logs outside sliding window.`,
+          'system'
+        );
+      }
     }, 1000);
     return () => clearInterval(interval);
   }, [windowSizeSec, addLog]);
@@ -342,7 +347,9 @@ export default function SlidingWindowLogLab() {
                       <span className="text-slate-300">
                         [{idx + 1}] {new Date(t).toLocaleTimeString()}
                       </span>
-                      <span className="text-[var(--sb-accent-ink)] font-bold">expires in {remainingSec}s</span>
+                      <span className="text-[var(--sb-accent-ink)] font-bold">
+                        expires in {remainingSec}s
+                      </span>
                     </div>
                   );
                 })}

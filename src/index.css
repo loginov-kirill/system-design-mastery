@@ -10,8 +10,8 @@
   --color-slate-200: #e4e4e7;
   --color-slate-300: #d4d4d8;
   --color-slate-400: #a1a1aa;
-  --color-slate-500: #71717a;
-  --color-slate-600: #52525b;
+  --color-slate-500: #7c828f;
+  --color-slate-600: #6e7582;
   --color-slate-700: #303238;
   --color-slate-800: #22242a;
   --color-slate-900: #17191e;
@@ -106,26 +106,44 @@
   --color-slate-200: #161920;
   --color-slate-100: #111318;
 
-  /* Calibrate semantic 300/400 text utilities for WCAG AA readability on light surfaces */
+  /* Calibrate semantic 200/300/400/500 text utilities for WCAG AA readability on light surfaces */
   --color-emerald-300: #047857;
   --color-emerald-400: #047857;
+  --color-emerald-500: #059669;
+  --color-green-300: #15803d;
+  --color-green-400: #15803d;
+  --color-teal-300: #0f766e;
+  --color-teal-400: #0f766e;
   --color-yellow-300: #b45309;
   --color-yellow-400: #b45309;
   --color-yellow-500: #a16207;
   --color-amber-300: #b45309;
   --color-amber-400: #b45309;
+  --color-amber-500: #b45309;
+  --color-orange-300: #c2410c;
+  --color-orange-400: #c2410c;
+  --color-orange-500: #c2410c;
   --color-cyan-300: #0369a1;
   --color-cyan-400: #0369a1;
   --color-sky-300: #0369a1;
   --color-sky-400: #0369a1;
+  --color-sky-500: #0284c7;
+  --color-blue-200: #1e40af;
   --color-blue-300: #1d4ed8;
   --color-blue-400: #1d4ed8;
   --color-indigo-300: #4338ca;
   --color-indigo-400: #4338ca;
+  --color-violet-300: #6d28d9;
+  --color-violet-400: #6d28d9;
   --color-purple-300: #6d28d9;
   --color-purple-400: #6d28d9;
+  --color-fuchsia-300: #a21caf;
+  --color-fuchsia-400: #a21caf;
+  --color-pink-300: #be185d;
   --color-pink-400: #be185d;
+  --color-rose-300: #be123c;
   --color-rose-400: #be123c;
+  --color-red-300: #b91c1c;
   --color-red-400: #b91c1c;
 }
 
@@ -226,10 +244,22 @@ body,
   background: var(--sb-scrollbar-hover);
 }
 
+select option {
+  background-color: var(--sb-surface);
+  color: var(--sb-ink);
+}
+
 /* React Flow Overrides — Clean Architectural Nodes & Controls */
 .react-flow__node {
   border-radius: 10px;
   font-family: var(--font-sans);
+}
+
+.react-flow__node-default {
+  background: var(--sb-node-bg);
+  color: var(--sb-ink);
+  border: 1px solid var(--sb-border-strong);
+  box-shadow: var(--sb-node-shadow);
 }
 
 .custom-node {

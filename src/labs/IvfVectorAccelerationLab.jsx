@@ -49,7 +49,7 @@ const initialNodes = [
   {
     id: 'centroid_c',
     type: 'db',
-    data: { label: 'Cluster Centroid 3', subLabel: '340 vectors', color: '#ec4899' },
+    data: { label: 'Cluster Centroid 3', subLabel: '340 vectors', color: '#6366f1' },
     position: { x: 440, y: 310 },
   },
 ];
@@ -81,7 +81,7 @@ const initialEdges = [
     source: 'ivf_router',
     target: 'centroid_c',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
 ];
 
@@ -236,7 +236,7 @@ export default function IvfVectorAccelerationLab() {
           );
           pushPacket(
             'e-ivr-cc',
-            '#ec4899',
+            '#6366f1',
             false,
             () => completeCentroid('centroid_c'),
             'FLAT SCAN',
@@ -398,8 +398,8 @@ export default function IvfVectorAccelerationLab() {
         <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
           Searching through millions of high-dimensional vector embeddings exhaustively (called{' '}
           <strong>Flat/Exhaustive Search</strong>) represents an{' '}
-          <code className="text-[var(--sb-accent-ink)]">O(N)</code> bottleneck, causing substantial query lag
-          during high-throughput RAG retrieval.
+          <code className="text-[var(--sb-accent-ink)]">O(N)</code> bottleneck, causing substantial
+          query lag during high-throughput RAG retrieval.
           <br />
           <br />
           An <strong>Inverted File Index (IVF)</strong> accelerates vector retrieval. It uses
@@ -416,7 +416,9 @@ export default function IvfVectorAccelerationLab() {
         {/* Control Section */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">1. Search Mode</h4>
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              1. Search Mode
+            </h4>
             <ClientTabs
               tabs={[
                 { id: 'IVF_ACCELERATED', label: 'IVF (Accelerated)' },

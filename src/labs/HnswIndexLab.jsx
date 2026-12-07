@@ -30,7 +30,7 @@ const initialNodes = [
   {
     id: 'layer2',
     type: 'service',
-    data: { label: 'HNSW Layer 2', subLabel: 'Coarse Hop (Entry)', color: '#ec4899' },
+    data: { label: 'HNSW Layer 2', subLabel: 'Coarse Hop (Entry)', color: '#6366f1' },
     position: { x: 440, y: 30 },
   },
   {
@@ -66,7 +66,7 @@ const initialEdges = [
     source: 'searchEngine',
     target: 'layer2',
     type: 'packetEdge',
-    data: { color: '#ec4899', packets: [] },
+    data: { color: '#6366f1', packets: [] },
   },
   {
     id: 'e-l2-l1',
@@ -308,7 +308,7 @@ export default function HnswIndexLab() {
         // Query Engine -> HNSW Layer 2
         pushPacket(
           'e-se-l2',
-          '#ec4899',
+          '#6366f1',
           false,
           () => {
             updateNodeData('layer2', { status: 'Coarse graph hop...' });

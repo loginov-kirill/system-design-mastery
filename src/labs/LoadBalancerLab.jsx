@@ -29,19 +29,32 @@ const LoadBalancerLab = () => {
   const requestRef = useRef();
   const lbIndexRef = useRef(0);
   const packetIdCounter = useRef(0);
+  const loadsRef = useRef({ 'server-1': 0, 'server-2': 0, 'server-3': 0 });
+  const burstTimerRef = useRef(null);
 
   useEffect(() => {
     const drainInterval = setInterval(() => {
-      setNodes((nds) =>
-        nds.map((node) => {
-          if (node.type === 'server' && node.data.load > 0) {
-            return { ...node, data: { ...node.data, load: Math.max(0, node.data.load - 0.5) } };
-          }
-          return node;
-        })
-      );
+      let anyChanged = false;
+      Object.keys(loadsRef.current).forEach((k) => {
+        if (loadsRef.current[k] > 0) {
+          loadsRef.current[k] = Math.max(0, loadsRef.current[k] - 0.5);
+          anyChanged = true;
+        }
+      });
+      if (anyChanged) {
+        setNodes((nds) =>
+          nds.map((node) =>
+            node.type === 'server'
+              ? { ...node, data: { ...node.data, load: loadsRef.current[node.id] || 0 } }
+              : node
+          )
+        );
+      }
     }, 200);
-    return () => clearInterval(drainInterval);
+    return () => {
+      clearInterval(drainInterval);
+      if (burstTimerRef.current) clearInterval(burstTimerRef.current);
+    };
   }, [setNodes]);
 
   const animate = useCallback(() => {
@@ -71,15 +84,18 @@ const LoadBalancerLab = () => {
             isError: false,
           });
         } else {
-          setNodes((nds) => {
-            const server = nds.find((n) => n.id === p.target);
-            if (server && server.data.load >= server.data.maxLoad) {
-              newErrors++;
-            } else if (server) {
-              server.data.load += 2;
-            }
-            return nds.map((n) => (n.id === p.target ? { ...n, data: { ...n.data } } : n));
-          });
+          const curLoad = loadsRef.current[p.target] || 0;
+          if (curLoad >= 10) {
+            newErrors++;
+          } else {
+            loadsRef.current[p.target] = Math.min(10, curLoad + 2);
+            const updatedLoad = loadsRef.current[p.target];
+            setNodes((nds) =>
+              nds.map((n) =>
+                n.id === p.target ? { ...n, data: { ...n.data, load: updatedLoad } } : n
+              )
+            );
+          }
         }
       } else {
         activePackets.push(p);
@@ -111,27 +127,28 @@ const LoadBalancerLab = () => {
 
   const evolveArchitecture = () => {
     setIsEvolved(true);
+    loadsRef.current = { 'server-1': 0, 'server-2': 0, 'server-3': 0 };
 
     const newNodes = [
-      { id: 'client', type: 'client', data: { status: 'INTERNET' }, position: { x: 0, y: 150 } },
-      { id: 'proxy', type: 'proxy', data: { label: 'PROXY' }, position: { x: 120, y: 150 } },
+      { id: 'client', type: 'client', data: { status: 'INTERNET' }, position: { x: 40, y: 185 } },
+      { id: 'proxy', type: 'proxy', data: { label: 'PROXY' }, position: { x: 250, y: 185 } },
       {
         id: 'server-1',
         type: 'server',
         data: { label: 'NODE-01', load: 0, maxLoad: 10, color: '#0ea5e9' },
-        position: { x: 250, y: 30 },
+        position: { x: 470, y: 40 },
       },
       {
         id: 'server-2',
         type: 'server',
         data: { label: 'NODE-02', load: 0, maxLoad: 10, color: '#0ea5e9' },
-        position: { x: 250, y: 150 },
+        position: { x: 470, y: 185 },
       },
       {
         id: 'server-3',
         type: 'server',
         data: { label: 'NODE-03', load: 0, maxLoad: 10, color: '#0ea5e9' },
-        position: { x: 250, y: 270 },
+        position: { x: 470, y: 330 },
       },
     ];
 
@@ -180,11 +197,15 @@ const LoadBalancerLab = () => {
   };
 
   const simulateTraffic = (amount) => {
+    if (burstTimerRef.current) clearInterval(burstTimerRef.current);
     let count = 0;
-    const interval = setInterval(() => {
+    burstTimerRef.current = setInterval(() => {
       spawnPacket();
       count++;
-      if (count >= amount) clearInterval(interval);
+      if (count >= amount) {
+        clearInterval(burstTimerRef.current);
+        burstTimerRef.current = null;
+      }
     }, 100);
   };
 
@@ -231,7 +252,7 @@ const LoadBalancerLab = () => {
           <div className="text-xs text-slate-500 uppercase tracking-widest font-bold">
             Packet Loss
           </div>
-          <div className="text-2xl font-mono text-[#ef4444] drop- font-semibold leading-none">
+          <div className="text-2xl font-mono text-red-500 font-semibold leading-none">
             {errorCount}
           </div>
         </div>
@@ -245,13 +266,13 @@ const LoadBalancerLab = () => {
               onClick={() => simulateTraffic(1)}
               className="w-full border border-slate-700 hover:bg-slate-800 text-slate-300 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5"
             >
-              <Play fill="currentColor" size={12} /> Send Data
+              <Play fill="currentColor" size={12} /> <span>Send Data</span>
             </button>
             <button
               onClick={() => simulateTraffic(25)}
-              className="w-full bg-[#ef4444]/20 hover:bg-[#ef4444]/40 text-[#ef4444] border border-[#ef4444]/30 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5"
+              className="w-full bg-red-600 hover:bg-red-500 text-white py-2.5 rounded text-xs font-semibold transition-colors cursor-pointer flex justify-center items-center gap-1.5"
             >
-              <Zap fill="currentColor" size={12} /> DDOS Spike
+              <Zap fill="currentColor" size={12} /> <span>DDOS Spike</span>
             </button>
           </div>
 
@@ -294,6 +315,8 @@ const LoadBalancerLab = () => {
           ) : (
             <button
               onClick={() => {
+                if (burstTimerRef.current) clearInterval(burstTimerRef.current);
+                loadsRef.current = { 'server-1': 0, 'server-2': 0, 'server-3': 0 };
                 setIsEvolved(false);
                 setErrorCount(0);
                 packetsRef.current = [];

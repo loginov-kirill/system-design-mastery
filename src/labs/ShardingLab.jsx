@@ -2,7 +2,6 @@ import React, { useCallback, useState, useRef, useEffect, useMemo } from 'react'
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import LabControlPanel from '../components/LabControlPanel';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
 import { Database, Zap, Search, Network, HelpCircle, Layers, Server } from 'lucide-react';
 
@@ -595,7 +594,7 @@ export default function ShardingLab() {
         <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Network className="text-purple-400" size={24} /> Sharding & Partitioning
         </h2>
-        <p className="text-[10px] font-mono tracking-widest text-purple-500/70 uppercase font-semibold mb-4">
+        <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: DATA DISTRIBUTION
         </p>
 
@@ -675,7 +674,7 @@ export default function ShardingLab() {
                   max="30"
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
-                  className="w-full bg-black border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-cyan-400"
+                  className="w-full bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] rounded px-2.5 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-[var(--sb-accent)]"
                 />
               </div>
 
@@ -688,7 +687,7 @@ export default function ShardingLab() {
                   maxLength={10}
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
-                  className="w-full bg-black border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-cyan-400"
+                  className="w-full bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] rounded px-2.5 py-1.5 text-xs font-mono text-[var(--sb-ink)] focus:outline-none focus:border-[var(--sb-accent)]"
                 />
               </div>
             </div>
@@ -705,7 +704,7 @@ export default function ShardingLab() {
               <button
                 onClick={handleInsertRecord}
                 disabled={isSending}
-                className="flex-1 sb-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold py-2 rounded transition-all hover: cursor-pointer"
+                className="flex-1 sb-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold py-2 rounded transition-all cursor-pointer"
               >
                 {isSending ? 'Sending Packet...' : 'Write to Sharded DB'}
               </button>
@@ -726,7 +725,7 @@ export default function ShardingLab() {
             <button
               onClick={handleScatterGather}
               disabled={isSending}
-              className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all hover: cursor-pointer"
+              className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold py-2 rounded transition-all cursor-pointer"
             >
               Execute Scatter-Gather Scan
             </button>
@@ -751,7 +750,7 @@ export default function ShardingLab() {
                     shards.shard_0.map((r) => (
                       <div
                         key={r.id}
-                        className="text-slate-300 flex justify-between bg-purple-900/10 px-1 py-0.5 rounded border border-purple-500/10"
+                        className="text-slate-300 flex justify-between bg-purple-500/8 px-1 py-0.5 rounded border border-purple-500/10"
                       >
                         <span className="text-purple-300 font-bold">{r.id}</span>
                         <span className="truncate max-w-[40px]">{r.name}</span>
@@ -773,7 +772,7 @@ export default function ShardingLab() {
                     shards.shard_1.map((r) => (
                       <div
                         key={r.id}
-                        className="text-slate-300 flex justify-between bg-blue-900/10 px-1 py-0.5 rounded border border-blue-500/10"
+                        className="text-slate-300 flex justify-between bg-blue-500/8 px-1 py-0.5 rounded border border-blue-500/10"
                       >
                         <span className="text-blue-300 font-bold">{r.id}</span>
                         <span className="truncate max-w-[40px]">{r.name}</span>
@@ -795,7 +794,7 @@ export default function ShardingLab() {
                     shards.shard_2.map((r) => (
                       <div
                         key={r.id}
-                        className="text-slate-300 flex justify-between bg-orange-900/10 px-1 py-0.5 rounded border border-orange-500/10"
+                        className="text-slate-300 flex justify-between bg-orange-500/8 px-1 py-0.5 rounded border border-orange-500/10"
                       >
                         <span className="text-orange-300 font-bold">{r.id}</span>
                         <span className="truncate max-w-[40px]">{r.name}</span>
