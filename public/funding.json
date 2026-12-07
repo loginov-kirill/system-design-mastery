@@ -1,0 +1,71 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.0.json",
+  "version": "v1.1.0",
+  "entity": {
+    "type": "individual",
+    "role": "maintainer",
+    "name": "Kirill Login",
+    "email": "hello@loginov.ai",
+    "description": "Senior distributed systems and AI engineer (12+ years building production backends and real-time systems), creator and maintainer of open-source SystemBlocks.dev.",
+    "webpageUrl": {
+      "url": "https://systemblocks.dev"
+    }
+  },
+  "projects": [
+    {
+      "guid": "systemblocks",
+      "name": "SystemBlocks",
+      "description": "Free, zero-login, MIT-licensed open-source interactive System Design and AI Architecture simulator built for software engineers and computer science students. Provides 137 live 60fps packet-flow browser simulations across distributed systems, database internals (B-Trees, LSM-Trees, WAL), consensus (Raft, CAP, 2PC), and AI engineering (RAG, Hybrid Search, HNSW, ReAct agents, Multi-Agent Swarms, Speculative Decoding), plus an Interactive Architecture Whiteboard Studio with live node fault injection, Load Balancer failover, shareable topology URLs, and SVG/JSON export.",
+      "webpageUrl": {
+        "url": "https://systemblocks.dev"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/loginov-kirill/system-design-mastery",
+        "wellKnown": "https://github.com/loginov-kirill/system-design-mastery/blob/master/.well-known/funding-manifest-urls"
+      },
+      "licenses": ["spdx:MIT"],
+      "tags": [
+        "education",
+        "distributed-systems",
+        "system-design",
+        "artificial-intelligence",
+        "data-visualization",
+        "developer-tools",
+        "software-architecture",
+        "web-development"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "bank-wire",
+        "type": "bank",
+        "address": "",
+        "description": "Direct international wire transfer for open-source grants and institutional sponsorships. Please contact hello@loginov.ai for banking and tax residency details."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "oss-curriculum-expansion",
+        "status": "active",
+        "name": "Open-Source Distributed Systems & AI Simulation Sustainability Grant",
+        "description": "Annual grant supporting full-time maintenance, global edge hosting, WCAG accessibility audits, and expansion of free interactive distributed systems, database internals, and LLM inference simulations plus collaborative open-source Architecture Whiteboard features.",
+        "amount": 10000,
+        "currency": "USD",
+        "frequency": "yearly",
+        "channels": ["bank-wire"]
+      },
+      {
+        "guid": "community-sponsorship",
+        "status": "active",
+        "name": "General Open-Source Infrastructure & Maintenance Support",
+        "description": "Flexible one-time support for open-source curriculum maintenance and global CDN/edge hosting.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": ["bank-wire"]
+      }
+    ]
+  }
+}
