@@ -6,7 +6,7 @@ import Home from '../../pages/Home';
 import { AppProvider } from '../../context/AppContext';
 
 describe('Home Page', () => {
-  it('hides unfinished Whiteboard CTA and Challenge cards while dimming Sandbox & Challenges track', () => {
+  it('exposes Open Whiteboard CTA and Architecture Whiteboard track while hiding unfinished Challenges', () => {
     render(
       <MemoryRouter>
         <AppProvider>
@@ -15,15 +15,18 @@ describe('Home Page', () => {
       </MemoryRouter>
     );
 
-    expect(screen.queryByRole('link', { name: /Open Whiteboard/i })).toBeNull();
+    expect(screen.getByRole('link', { name: /Open Whiteboard/i })).toHaveAttribute(
+      'href',
+      '/whiteboard'
+    );
+    expect(screen.getByRole('link', { name: /Architecture Whiteboard/i })).toHaveAttribute(
+      'href',
+      '/whiteboard'
+    );
     expect(screen.queryByText('Fix the SPOF')).toBeNull();
-
-    const sandboxTrack = screen.getByText('Sandbox & Challenges').closest('[aria-disabled="true"]');
-    expect(sandboxTrack).not.toBeNull();
-    expect(sandboxTrack).toHaveTextContent('Soon');
   });
 
-  it('renders minimalist footer with copyright and author contact links', () => {
+  it('renders minimalist footer with copyright, creator attribution, and open-source GitHub repo link', () => {
     render(
       <MemoryRouter>
         <AppProvider>
@@ -38,6 +41,10 @@ describe('Home Page', () => {
     expect(screen.getByRole('link', { name: /Contact on X/i })).toHaveAttribute(
       'href',
       'https://x.com/solotounicorn'
+    );
+    expect(screen.getByRole('link', { name: /GitHub repository/i })).toHaveAttribute(
+      'href',
+      'https://github.com/loginov-kirill/system-design-mastery'
     );
     expect(screen.getByRole('link', { name: /Get 12 Free Agent Skills/i })).toHaveAttribute(
       'href',

@@ -9,9 +9,9 @@ import {
   Server,
   Database,
   Brain,
-  Trophy,
   Play,
   Layers,
+  Edit3,
 } from 'lucide-react';
 import { categories, labsData, getLabMetaByPath } from '../data/labsData';
 import { useAppContext } from '../context/AppContext';
@@ -41,12 +41,13 @@ const LEARNING_TRACKS = [
     icon: <Database className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
   },
   {
-    title: 'Sandbox & Challenges',
-    desc: 'Design custom topologies from scratch and diagnose single points of failure.',
-    category: 'Challenges',
+    title: 'Architecture Whiteboard',
+    desc: 'Build custom distributed systems and AI topologies with live packet flow and failover.',
+    category: 'Whiteboard',
     startPath: '/whiteboard',
-    icon: <Trophy className="w-4 h-4 text-[var(--sb-ink-muted)]" />,
-    disabled: true,
+    icon: <Edit3 className="w-4 h-4 text-[var(--sb-accent-ink)]" />,
+    customBadge: 'Live Studio',
+    highlightBadge: true,
   },
 ];
 
@@ -403,7 +404,7 @@ export default function Home() {
                 flows and failure scenarios directly in your browser.
               </p>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
                 <Link
                   to={lastLabMeta ? lastLabMeta.link : '/learn/dns'}
                   className="sb-btn-primary px-5 py-2.5 rounded-lg text-sm flex items-center justify-center gap-2"
@@ -412,9 +413,17 @@ export default function Home() {
                   <span>{lastLabMeta ? `Continue: ${lastLabMeta.title}` : 'Start First Lab'}</span>
                 </Link>
 
+                <Link
+                  to="/whiteboard"
+                  className="sb-btn-secondary px-5 py-2.5 rounded-lg text-sm flex items-center justify-center gap-2"
+                >
+                  <Edit3 className="w-3.5 h-3.5 text-[var(--sb-accent-ink)]" />
+                  <span>Open Whiteboard</span>
+                </Link>
+
                 <a
                   href="#curriculum"
-                  className="sb-btn-secondary px-5 py-2.5 rounded-lg text-sm text-center"
+                  className="px-3.5 py-2.5 rounded-lg text-sm text-center text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)] transition-colors"
                 >
                   Browse All {labsData.length}
                 </a>
@@ -511,7 +520,7 @@ export default function Home() {
                         {track.icon}
                       </div>
                       <div className="flex items-center gap-2">
-                        {categoryCounts[track.category] > 0 && (
+                        {(track.customBadge || categoryCounts[track.category] > 0) && (
                           <span
                             className={`text-[10px] font-mono font-medium px-2 py-0.5 rounded border ${
                               track.highlightBadge
@@ -519,7 +528,7 @@ export default function Home() {
                                 : 'bg-[var(--sb-surface-subtle)] text-[var(--sb-ink-muted)] border-[var(--sb-border)]'
                             }`}
                           >
-                            {categoryCounts[track.category]} labs
+                            {track.customBadge || `${categoryCounts[track.category]} labs`}
                           </span>
                         )}
                         <ArrowRight className="w-3.5 h-3.5 text-[var(--sb-ink-muted)] group-hover:text-[var(--sb-ink)] group-hover:translate-x-0.5 transition-all" />
@@ -813,7 +822,8 @@ export default function Home() {
                   <span>FROM THE CREATOR OF SYSTEMBLOCKS · FREE .ZIP</span>
                 </div>
                 <h2 className="mt-1.5 text-base sm:text-lg font-semibold text-[var(--sb-ink)] tracking-tight">
-                  12 ready-to-run AI Agent SKILL.md playbooks for Claude Code, Codex CLI &amp; Cursor
+                  12 ready-to-run AI Agent SKILL.md playbooks for Claude Code, Codex CLI &amp;
+                  Cursor
                 </h2>
                 <p className="mt-1 text-xs sm:text-[13px] text-[var(--sb-ink-secondary)] leading-relaxed">
                   Grab the exact compound memory rules, fresh-context Goldfish diff critics, and
@@ -886,11 +896,11 @@ export default function Home() {
                   <span>@solotounicorn</span>
                 </a>
                 <a
-                  href="https://github.com/loginov-kirill"
+                  href="https://github.com/loginov-kirill/system-design-mastery"
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="GitHub profile"
-                  title="GitHub profile"
+                  aria-label="GitHub repository"
+                  title="Open-source repository on GitHub"
                   className="inline-flex items-center gap-1.5 text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] transition-colors"
                 >
                   <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current" aria-hidden="true">

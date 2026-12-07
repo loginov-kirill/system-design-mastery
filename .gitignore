@@ -5,6 +5,7 @@ test-results/
 .env
 .env.local
 .env.*.local
+.vercel/
+.wrangler/
+.claude/
 .DS_Store
-
-

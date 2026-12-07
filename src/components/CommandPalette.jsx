@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Command, ArrowRight, Home as HomeIcon, CheckCircle2 } from 'lucide-react';
+import { Search, Command, ArrowRight, Home as HomeIcon, CheckCircle2, Edit3 } from 'lucide-react';
 import { topics } from './topics';
 import { useAppContext } from '../context/AppContext';
 import { trackSearch } from '../lib/analytics';
@@ -37,6 +37,12 @@ export default function CommandPalette() {
         path: '/',
         category: 'Navigation',
         icon: <HomeIcon className="w-4 h-4 text-[var(--sb-ink-secondary)]" />,
+      },
+      {
+        name: 'Architecture Whiteboard Sandbox',
+        path: '/whiteboard',
+        category: 'Interactive Studio · Draw & Simulate Topologies',
+        icon: <Edit3 className="w-4 h-4 text-[var(--sb-accent-ink)]" />,
       },
     ];
     topics.forEach((topic) => {

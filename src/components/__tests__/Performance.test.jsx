@@ -35,6 +35,11 @@ vi.mock('reactflow', () => {
       </div>
     ),
     MarkerType: { Arrow: 'arrow', ArrowClosed: 'arrowclosed' },
+    ConnectionMode: { Strict: 'strict', Loose: 'loose' },
+    SelectionMode: { Full: 'full', Partial: 'partial' },
+    NodeResizer: () => null,
+    NodeToolbar: ({ children }) => <div>{children}</div>,
+    addEdge: (edge, eds) => [...eds, edge],
     useNodesState: (initial) => {
       const [nodes, setNodes] = React.useState(initial);
       return [nodes, setNodes, () => {}];

@@ -1,600 +1,267 @@
-import React, { useCallback, useState, useRef, useEffect } from 'react';
+import React, { useCallback, useState, useRef, useEffect, useMemo } from 'react';
 import ReactFlow, {
   Background,
   useNodesState,
   useEdgesState,
   addEdge,
-  Position,
-  Handle,
   Controls,
+  MiniMap,
   Panel,
   MarkerType,
+  ConnectionMode,
+  SelectionMode,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import {
-  MonitorSmartphone,
-  Server,
-  Database,
-  ArrowRightLeft,
-  Cpu,
   Blocks,
-  Network,
-  Trash2,
-  Plus,
-  Save,
-  RotateCcw,
-  BookOpen,
-  HelpCircle,
   Sliders,
   Zap,
-  Eye,
   Info,
   Layers,
-  Power,
-  SlidersHorizontal,
-  ChevronRight,
-  Undo,
-  Redo,
-  Cloud,
-  ShieldAlert,
-  Globe,
-  Mail,
-  HardDrive,
-  CreditCard,
-  Box,
-  Settings,
-  ShieldCheck,
+  Undo2,
+  Redo2,
   PanelLeftClose,
   PanelLeft,
   PanelRightClose,
   PanelRight,
+  Play,
+  Pause,
+  LayoutGrid,
+  Share2,
+  Download,
+  MousePointer2,
+  Hand,
+  Maximize2,
+  Map as MapIcon,
+  Grid3x3,
+  FolderPlus,
+  Trash2,
+  ChevronDown,
+  Activity,
 } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
+import { WHITEBOARD_TEMPLATES, cloneTemplate } from '../components/whiteboard/whiteboardTemplates';
+import {
+  WHITEBOARD_NODE_TYPES,
+  WHITEBOARD_EDGE_TYPES,
+} from '../components/whiteboard/whiteboardFlowTypes';
+import { WhiteboardActionsContext } from '../components/whiteboard/WhiteboardContext';
+import WhiteboardToolbox from '../components/whiteboard/WhiteboardToolbox';
+import WhiteboardInspector from '../components/whiteboard/WhiteboardInspector';
+import { useWhiteboardSimulation } from '../components/whiteboard/useWhiteboardSimulation';
+import {
+  GRID_SIZE,
+  snapPoint,
+  pickClosestHandles,
+  normalizeHandleId,
+  normalizeBoardState,
+  stripTransientForStorage,
+  tidyGraphLayout,
+  alignSelectedNodes,
+  distributeSelectedNodes,
+  wrapSelectionInBoundary,
+  encodeBoardToHash,
+  decodeBoardFromHash,
+  generateBoardSvg,
+  downloadTextFile,
+} from '../components/whiteboard/whiteboardLayoutAndExport';
 
-// Custom local whiteboard node (Note)
-const NoteNode = ({ data }) => {
-  return (
-    <div
-      style={{
-        background: 'var(--sb-node-bg)',
-        color: 'var(--sb-ink)',
-        border: '1px dashed var(--sb-border-strong)',
-        borderRadius: '10px',
-        padding: '11px 12px',
-        fontSize: '11px',
-        fontFamily: 'var(--font-sans)',
-        width: 144,
-        textAlign: 'center',
-        boxShadow: 'var(--sb-card-shadow)',
-        position: 'relative',
-        transition: 'border-color 0.2s ease',
-      }}
-    >
-      <Handle
-        type="target"
-        position={Position.Left}
-        style={{
-          opacity: data.isInteractive ? 1 : 0,
-          width: 8,
-          height: 8,
-          background: 'var(--sb-node-bg)',
-          border: '1.5px solid var(--sb-accent)',
-        }}
-      />
-      <div className="font-semibold text-[var(--sb-ink)]">{data.label || 'Note'}</div>
-      {data.subLabel && (
-        <div className="text-[10px] text-[var(--sb-ink-muted)] mt-1">{data.subLabel}</div>
-      )}
-      <Handle
-        type="source"
-        position={Position.Right}
-        style={{
-          opacity: data.isInteractive ? 1 : 0,
-          width: 8,
-          height: 8,
-          background: 'var(--sb-node-bg)',
-          border: '1.5px solid var(--sb-accent)',
-        }}
-      />
-    </div>
-  );
-};
+const STORAGE_KEY = 'sys_whiteboard';
+const WORKSPACES_KEY = 'sys_whiteboard_workspaces';
 
-// Combine all custom nodes
-const nodeTypes = {
-  ...SharedNodeTypes,
-  note: NoteNode,
-};
-
-// Standard templates definitions
-const templates = {
-  blank: { nodes: [], edges: [] },
-  basic: {
-    nodes: [
-      {
-        id: 'client-1',
-        type: 'client',
-        data: { label: 'Client App', color: '#0ea5e9', isInteractive: true },
-        position: { x: 80, y: 220 },
-      },
-      {
-        id: 'srv-1',
-        type: 'server',
-        data: {
-          label: 'Node Server',
-          subLabel: 'Node-01',
-          load: 3,
-          maxLoad: 10,
-          color: '#3b82f6',
-          isInteractive: true,
-          showSpecs: false,
-        },
-        position: { x: 300, y: 220 },
-      },
-      {
-        id: 'db-1',
-        type: 'db',
-        data: {
-          label: 'Primary DB',
-          subLabel: 'PostgreSQL',
-          color: '#eab308',
-          isInteractive: true,
-        },
-        position: { x: 520, y: 220 },
-      },
-    ],
-    edges: [
-      {
-        id: 'e-c-s',
-        source: 'client-1',
-        target: 'srv-1',
-        type: 'packetEdge',
-        style: { stroke: '#06b6d4', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#06b6d4' },
-        data: { isAnimated: true, color: '#0ea5e9', packets: [] },
-      },
-      {
-        id: 'e-s-d',
-        source: 'srv-1',
-        target: 'db-1',
-        type: 'packetEdge',
-        style: { stroke: '#eab308', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#eab308' },
-        data: { isAnimated: true, color: '#eab308', packets: [] },
-      },
-    ],
-  },
-  highAvailability: {
-    nodes: [
-      {
-        id: 'client-1',
-        type: 'client',
-        data: { label: 'Browser Client', color: '#0ea5e9', isInteractive: true },
-        position: { x: 40, y: 220 },
-      },
-      {
-        id: 'lb-1',
-        type: 'loadBalancer',
-        data: { label: 'Nginx LB', subLabel: 'Round-Robin', color: '#10b981', isInteractive: true },
-        position: { x: 220, y: 220 },
-      },
-      {
-        id: 'srv-1',
-        type: 'server',
-        data: {
-          label: 'Web Srv 01',
-          subLabel: 'v1.4.0',
-          load: 1,
-          maxLoad: 10,
-          color: '#3b82f6',
-          isInteractive: true,
-          showSpecs: true,
-        },
-        position: { x: 420, y: 100 },
-      },
-      {
-        id: 'srv-2',
-        type: 'server',
-        data: {
-          label: 'Web Srv 02',
-          subLabel: 'v1.4.0',
-          load: 2,
-          maxLoad: 10,
-          color: '#3b82f6',
-          isInteractive: true,
-          showSpecs: true,
-        },
-        position: { x: 420, y: 340 },
-      },
-      {
-        id: 'db-1',
-        type: 'leaderDb',
-        data: {
-          label: 'Primary DB',
-          subLabel: 'Active-Write',
-          color: '#eab308',
-          isInteractive: true,
-        },
-        position: { x: 650, y: 100 },
-      },
-      {
-        id: 'db-2',
-        type: 'replicaDb',
-        data: {
-          label: 'Replica DB',
-          subLabel: 'Read-Only',
-          color: '#a855f7',
-          isInteractive: true,
-          lag: 1,
-        },
-        position: { x: 650, y: 340 },
-      },
-    ],
-    edges: [
-      {
-        id: 'e-c-lb',
-        source: 'client-1',
-        target: 'lb-1',
-        type: 'packetEdge',
-        style: { stroke: '#0ea5e9', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ea5e9' },
-        data: { isAnimated: true, color: '#0ea5e9', packets: [] },
-      },
-      {
-        id: 'e-lb-s1',
-        source: 'lb-1',
-        target: 'srv-1',
-        type: 'packetEdge',
-        style: { stroke: '#10b981', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#10b981' },
-        data: { isAnimated: true, color: '#10b981', packets: [] },
-      },
-      {
-        id: 'e-lb-s2',
-        source: 'lb-1',
-        target: 'srv-2',
-        type: 'packetEdge',
-        style: { stroke: '#10b981', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#10b981' },
-        data: { isAnimated: true, color: '#10b981', packets: [] },
-      },
-      {
-        id: 'e-s1-db1',
-        source: 'srv-1',
-        target: 'db-1',
-        type: 'packetEdge',
-        style: { stroke: '#eab308', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#eab308' },
-        data: { isAnimated: true, color: '#eab308', packets: [] },
-      },
-      {
-        id: 'e-s2-db1',
-        source: 'srv-2',
-        target: 'db-1',
-        type: 'packetEdge',
-        style: { stroke: '#eab308', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#eab308' },
-        data: { isAnimated: true, color: '#eab308', packets: [] },
-      },
-      {
-        id: 'e-db1-db2',
-        source: 'db-1',
-        target: 'db-2',
-        type: 'packetEdge',
-        style: { stroke: '#a855f7', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#a855f7' },
-        data: { isAnimated: true, color: '#a855f7', packets: [] },
-      },
-    ],
-  },
-  microservices: {
-    nodes: [
-      {
-        id: 'c-1',
-        type: 'client',
-        data: { label: 'Mobile Client', color: '#0ea5e9', isInteractive: true },
-        position: { x: 40, y: 220 },
-      },
-      {
-        id: 'gw-1',
-        type: 'proxy',
-        data: {
-          label: 'API Gateway',
-          subLabel: 'Routing Middleware',
-          color: '#10b981',
-          size: 90,
-          isInteractive: true,
-        },
-        position: { x: 200, y: 220 },
-      },
-      {
-        id: 'svc-1',
-        type: 'service',
-        data: {
-          label: 'Auth Service',
-          load: 15,
-          maxLoad: 100,
-          color: '#3b82f6',
-          isInteractive: true,
-        },
-        position: { x: 380, y: 80 },
-      },
-      {
-        id: 'svc-2',
-        type: 'service',
-        data: {
-          label: 'Order Service',
-          load: 42,
-          maxLoad: 100,
-          color: '#a855f7',
-          isInteractive: true,
-        },
-        position: { x: 380, y: 220 },
-      },
-      {
-        id: 'svc-3',
-        type: 'service',
-        data: {
-          label: 'Payment API',
-          load: 5,
-          maxLoad: 100,
-          color: '#f43f5e',
-          isInteractive: true,
-        },
-        position: { x: 380, y: 360 },
-      },
-      {
-        id: 'cache-1',
-        type: 'cache',
-        data: {
-          label: 'Redis Cache',
-          subLabel: 'Token Store',
-          color: '#6366f1',
-          isInteractive: true,
-        },
-        position: { x: 580, y: 80 },
-      },
-      {
-        id: 'db-1',
-        type: 'db',
-        data: { label: 'Orders Store', subLabel: 'MongoDB', color: '#eab308', isInteractive: true },
-        position: { x: 580, y: 220 },
-      },
-    ],
-    edges: [
-      {
-        id: 'e-c-gw',
-        source: 'c-1',
-        target: 'gw-1',
-        type: 'packetEdge',
-        style: { stroke: '#0ea5e9', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ea5e9' },
-        data: { isAnimated: true, color: '#0ea5e9', packets: [] },
-      },
-      {
-        id: 'e-gw-s1',
-        source: 'gw-1',
-        target: 'svc-1',
-        type: 'packetEdge',
-        style: { stroke: '#10b981', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#10b981' },
-        data: { isAnimated: true, color: '#10b981', packets: [] },
-      },
-      {
-        id: 'e-gw-s2',
-        source: 'gw-1',
-        target: 'svc-2',
-        type: 'packetEdge',
-        style: { stroke: '#10b981', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#10b981' },
-        data: { isAnimated: true, color: '#10b981', packets: [] },
-      },
-      {
-        id: 'e-gw-s3',
-        source: 'gw-1',
-        target: 'svc-3',
-        type: 'packetEdge',
-        style: { stroke: '#10b981', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#10b981' },
-        data: { isAnimated: true, color: '#10b981', packets: [] },
-      },
-      {
-        id: 'e-s1-c',
-        source: 'svc-1',
-        target: 'cache-1',
-        type: 'packetEdge',
-        style: { stroke: '#6366f1', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#6366f1' },
-        data: { isAnimated: true, color: '#6366f1', packets: [] },
-      },
-      {
-        id: 'e-s2-d',
-        source: 'svc-2',
-        target: 'db-1',
-        type: 'packetEdge',
-        style: { stroke: '#eab308', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#eab308' },
-        data: { isAnimated: true, color: '#eab308', packets: [] },
-      },
-    ],
-  },
-  aiPipeline: {
-    nodes: [
-      {
-        id: 'c-1',
-        type: 'client',
-        data: { label: 'User Chat Interface', color: '#0ea5e9', isInteractive: true },
-        position: { x: 40, y: 220 },
-      },
-      {
-        id: 'srv-1',
-        type: 'server',
-        data: {
-          label: 'Orchestrator',
-          subLabel: 'Agentic router',
-          load: 1,
-          maxLoad: 10,
-          color: '#3b82f6',
-          isInteractive: true,
-          showSpecs: true,
-        },
-        position: { x: 260, y: 220 },
-      },
-      {
-        id: 'db-1',
-        type: 'db',
-        data: {
-          label: 'Vector Index',
-          subLabel: 'Pinecone HNSW',
-          color: '#6366f1',
-          isInteractive: true,
-        },
-        position: { x: 480, y: 120 },
-      },
-      {
-        id: 'srv-2',
-        type: 'server',
-        data: {
-          label: 'LLM Inference',
-          subLabel: 'vLLM - Llama 3',
-          load: 0,
-          maxLoad: 20,
-          color: '#a855f7',
-          isInteractive: true,
-          showSpecs: true,
-        },
-        position: { x: 480, y: 320 },
-      },
-    ],
-    edges: [
-      {
-        id: 'e-c-orch',
-        source: 'c-1',
-        target: 'srv-1',
-        type: 'packetEdge',
-        style: { stroke: '#0ea5e9', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#0ea5e9' },
-        data: { isAnimated: true, color: '#0ea5e9', packets: [] },
-      },
-      {
-        id: 'e-orch-vec',
-        source: 'srv-1',
-        target: 'db-1',
-        type: 'packetEdge',
-        style: { stroke: '#6366f1', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#6366f1' },
-        data: { isAnimated: true, color: '#6366f1', packets: [] },
-      },
-      {
-        id: 'e-orch-llm',
-        source: 'srv-1',
-        target: 'srv-2',
-        type: 'packetEdge',
-        style: { stroke: '#a855f7', strokeWidth: 2 },
-        markerEnd: { type: 'arrowclosed', width: 14, height: 14, color: '#a855f7' },
-        data: { isAnimated: true, color: '#a855f7', packets: [] },
-      },
-    ],
-  },
-};
+function loadSavedWorkspaces() {
+  try {
+    const raw = localStorage.getItem(WORKSPACES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 function loadInitialWhiteboard() {
+  // 1. Check shareable URL hash (#board=...)
+  if (typeof window !== 'undefined' && window.location.hash.includes('board=')) {
+    const shared = decodeBoardFromHash(window.location.hash);
+    if (shared) {
+      return {
+        name: shared.name,
+        nodes: shared.nodes,
+        edges: shared.edges,
+        template: shared.nodes.length === 0 && shared.edges.length === 0 ? 'blank' : 'custom',
+      };
+    }
+  }
+
+  // 2. Load active board from localStorage
   try {
-    const saved = localStorage.getItem('sys_whiteboard');
+    const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed?.nodes) && Array.isArray(parsed?.edges)) {
-        const cleanEdges = parsed.edges.map((e) => ({
-          ...e,
-          data: { ...(e.data || {}), packets: [] },
-        }));
+        const normalized = normalizeBoardState(parsed.nodes, parsed.edges);
         const inferredTemplate =
           parsed.template ||
-          (parsed.nodes.length === 0 && cleanEdges.length === 0 ? 'blank' : 'custom');
-        return { nodes: parsed.nodes, edges: cleanEdges, template: inferredTemplate };
+          (normalized.nodes.length === 0 && normalized.edges.length === 0 ? 'blank' : 'custom');
+        return {
+          name:
+            parsed.name || WHITEBOARD_TEMPLATES[inferredTemplate]?.name || 'Custom Architecture',
+          nodes: normalized.nodes,
+          edges: normalized.edges,
+          template: inferredTemplate,
+        };
       }
     }
-  } catch (e) {
-    console.error('Error loading saved whiteboard', e);
+  } catch (err) {
+    console.error('Error loading saved whiteboard', err);
   }
+
+  // 3. Default to Three-Tier Architecture
+  const basic = cloneTemplate('basic');
+  const normalized = normalizeBoardState(basic.nodes, basic.edges);
   return {
-    nodes: templates.basic.nodes.map((n) => JSON.parse(JSON.stringify(n))),
-    edges: templates.basic.edges.map((e) => JSON.parse(JSON.stringify(e))),
+    name: WHITEBOARD_TEMPLATES.basic.name,
+    nodes: normalized.nodes,
+    edges: normalized.edges,
     template: 'basic',
   };
 }
 
 export default function Whiteboard() {
-  const [initialBoard] = useState(loadInitialWhiteboard);
+  const appCtx = useAppContext();
+  const theme = appCtx?.theme || 'dark';
 
+  const [initialBoard] = useState(loadInitialWhiteboard);
+  const [boardName, setBoardName] = useState(initialBoard.name);
   const [nodes, setNodes, onNodesChange] = useNodesState(initialBoard.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialBoard.edges);
 
-  const [selectedNode, setSelectedNode] = useState(null);
-  const [selectedEdge, setSelectedEdge] = useState(null);
+  const [selectedNodeId, setSelectedNodeId] = useState(null);
+  const [selectedEdgeId, setSelectedEdgeId] = useState(null);
   const [activeTemplate, setActiveTemplate] = useState(initialBoard.template);
-  const [isSimulating, setIsSimulating] = useState(false);
   const [mobileTab, setMobileTab] = useState('canvas'); // 'toolbox' | 'canvas' | 'inspector'
 
-  // Sidebar visibility states
+  // Studio UI toggles
   const [showLeftSidebar, setShowLeftSidebar] = useState(true);
   const [showRightSidebar, setShowRightSidebar] = useState(true);
+  const [toolMode, setToolMode] = useState('select'); // 'select' | 'pan'
+  const [snapToGrid, setSnapToGrid] = useState(true);
+  const [showMiniMap, setShowMiniMap] = useState(false);
+  const [workspacesOpen, setWorkspacesOpen] = useState(false);
+  const [savedWorkspaces, setSavedWorkspaces] = useState(loadSavedWorkspaces);
 
-  // Drag and Drop canvas refs
+  // Refs
   const reactFlowWrapper = useRef(null);
+  const fileInputRef = useRef(null);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
+  const spawnCascadeRef = useRef(0);
+  const pasteCascadeRef = useRef(1);
+  const inspectorHistoryRecordedRef = useRef(false);
+  const preDragSnapshotRef = useRef(null);
 
-  // Undo/Redo & Hotkeys state
+  // Undo / Redo & Clipboard
   const [history, setHistory] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
-  const copiedNodeRef = useRef(null);
+  const clipboardRef = useRef({ nodes: [], edges: [] });
   const [toastMessage, setToastMessage] = useState('');
+  const toastTimerRef = useRef(null);
 
-  const packetsRef = useRef([]);
-  const packetIdCounter = useRef(0);
-  const animationFrameRef = useRef();
-
-  // Show disappearing notification toast
   const showToast = useCallback((msg) => {
     setToastMessage(msg);
-    const timer = setTimeout(() => setToastMessage(''), 2500);
-    return () => clearTimeout(timer);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMessage(''), 2400);
   }, []);
 
-  // Save changes to local storage when state changes (stripping transient flying packets)
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  // Simulation engine
+  const {
+    isLiveRunning,
+    isSimulating,
+    trafficRate,
+    setTrafficRate,
+    metrics,
+    triggerBurst,
+    toggleLiveStream,
+    injectFromNode,
+    stopAndClearPackets,
+  } = useWhiteboardSimulation({
+    nodes,
+    edges,
+    setNodes,
+    setEdges,
+  });
+
+  // Derive active selected node / edge directly from live state (zero stale copies!)
+  const selectedNodesList = useMemo(() => nodes.filter((n) => n.selected), [nodes]);
+  const selectedNode = useMemo(() => {
+    if (selectedNodeId) {
+      const found = nodes.find((n) => n.id === selectedNodeId);
+      if (found) return found;
+    }
+    return selectedNodesList.length === 1 ? selectedNodesList[0] : null;
+  }, [nodes, selectedNodeId, selectedNodesList]);
+
+  const selectedEdge = useMemo(() => {
+    if (selectedEdgeId) {
+      const found = edges.find((e) => e.id === selectedEdgeId);
+      if (found) return found;
+    }
+    const sel = edges.filter((e) => e.selected);
+    return sel.length === 1 ? sel[0] : null;
+  }, [edges, selectedEdgeId]);
+
+  // Reset per-selection inspector focus history guard whenever selection changes
+  useEffect(() => {
+    inspectorHistoryRecordedRef.current = false;
+  }, [selectedNode?.id, selectedEdge?.id]);
+
+  // Persist structural board state cleanly to localStorage
   const saveToLocalStorage = useCallback(
-    (currentNodes, currentEdges, templateOverride) => {
+    (currentNodes, currentEdges, templateOverride, nameOverride) => {
       try {
-        const cleanEdges = currentEdges.map((e) => ({
-          ...e,
-          data: { ...(e.data || {}), packets: [] },
-        }));
+        const clean = stripTransientForStorage(currentNodes, currentEdges);
         localStorage.setItem(
-          'sys_whiteboard',
+          STORAGE_KEY,
           JSON.stringify({
-            nodes: currentNodes,
-            edges: cleanEdges,
+            name: nameOverride ?? boardName,
+            nodes: clean.nodes,
+            edges: clean.edges,
             template: templateOverride ?? activeTemplate,
           })
         );
       } catch {
-        // ignore storage quota errors
+        // Ignore storage quota errors
       }
     },
-    [activeTemplate]
+    [activeTemplate, boardName]
   );
 
-  // Undo/Redo tracking functions
+  // Sync structural updates when no transient packet frames are mutating edges
+  useEffect(() => {
+    if (!isSimulating && metrics.inFlight === 0) {
+      saveToLocalStorage(nodes, edges, activeTemplate, boardName);
+    }
+  }, [nodes, edges, activeTemplate, boardName, isSimulating, metrics.inFlight, saveToLocalStorage]);
+
+  // Undo / Redo Snapshot Helpers
   const pushStateToHistory = useCallback((currentNodes, currentEdges) => {
-    setHistory((prev) => [
-      ...prev.slice(-49), // Max 50 states
-      {
-        nodes: JSON.parse(JSON.stringify(currentNodes)),
-        edges: JSON.parse(JSON.stringify(currentEdges)),
-      },
-    ]);
+    const clean = stripTransientForStorage(currentNodes, currentEdges);
+    setHistory((prev) => [...prev.slice(-49), clean]);
     setRedoStack([]);
   }, []);
+
+  const recordInspectorHistoryOnce = useCallback(() => {
+    if (!inspectorHistoryRecordedRef.current) {
+      pushStateToHistory(nodes, edges);
+      inspectorHistoryRecordedRef.current = true;
+    }
+  }, [nodes, edges, pushStateToHistory]);
 
   const handleUndo = useCallback(() => {
     if (history.length === 0) {
@@ -603,22 +270,18 @@ export default function Whiteboard() {
     }
     const previous = history[history.length - 1];
     const remaining = history.slice(0, -1);
+    const currentClean = stripTransientForStorage(nodes, edges);
 
-    setRedoStack((prev) => [
-      ...prev,
-      {
-        nodes: JSON.parse(JSON.stringify(nodes)),
-        edges: JSON.parse(JSON.stringify(edges)),
-      },
-    ]);
-
+    setRedoStack((prev) => [...prev, currentClean]);
     setHistory(remaining);
-    setNodes(previous.nodes);
-    setEdges(previous.edges);
-    setSelectedNode(null);
-    setSelectedEdge(null);
-    saveToLocalStorage(previous.nodes, previous.edges);
-    showToast('Undo performed');
+
+    const normalized = normalizeBoardState(previous.nodes, previous.edges);
+    setNodes(normalized.nodes);
+    setEdges(normalized.edges);
+    setSelectedNodeId(null);
+    setSelectedEdgeId(null);
+    saveToLocalStorage(normalized.nodes, normalized.edges);
+    showToast('Undo');
   }, [history, nodes, edges, setNodes, setEdges, saveToLocalStorage, showToast]);
 
   const handleRedo = useCallback(() => {
@@ -628,197 +291,579 @@ export default function Whiteboard() {
     }
     const next = redoStack[redoStack.length - 1];
     const remaining = redoStack.slice(0, -1);
+    const currentClean = stripTransientForStorage(nodes, edges);
 
-    setHistory((prev) => [
-      ...prev,
-      {
-        nodes: JSON.parse(JSON.stringify(nodes)),
-        edges: JSON.parse(JSON.stringify(edges)),
-      },
-    ]);
-
+    setHistory((prev) => [...prev, currentClean]);
     setRedoStack(remaining);
-    setNodes(next.nodes);
-    setEdges(next.edges);
-    setSelectedNode(null);
-    setSelectedEdge(null);
-    saveToLocalStorage(next.nodes, next.edges);
-    showToast('Redo performed');
+
+    const normalized = normalizeBoardState(next.nodes, next.edges);
+    setNodes(normalized.nodes);
+    setEdges(normalized.edges);
+    setSelectedNodeId(null);
+    setSelectedEdgeId(null);
+    saveToLocalStorage(normalized.nodes, normalized.edges);
+    showToast('Redo');
   }, [redoStack, nodes, edges, setNodes, setEdges, saveToLocalStorage, showToast]);
 
-  // Handle drag started to record pre-drag history
-  const onNodeDragStart = useCallback(() => {
-    pushStateToHistory(nodes, edges);
-  }, [nodes, edges, pushStateToHistory]);
-
-  // Apply Predefined Template
-  const applyTemplate = useCallback(
-    (key) => {
-      const t = templates[key];
-      if (t) {
-        pushStateToHistory(nodes, edges);
-        packetsRef.current = [];
-        setNodes(t.nodes.map((n) => JSON.parse(JSON.stringify(n))));
-        setEdges(t.edges.map((e) => JSON.parse(JSON.stringify(e))));
-        setSelectedNode(null);
-        setSelectedEdge(null);
-        setActiveTemplate(key);
-        saveToLocalStorage(t.nodes, t.edges);
-        setMobileTab('canvas');
-      }
+  const onNodeDragStart = useCallback(
+    (_event, node) => {
+      preDragSnapshotRef.current = {
+        nodeId: node.id,
+        x: node.position.x,
+        y: node.position.y,
+        snapshot: stripTransientForStorage(nodes, edges),
+      };
     },
-    [nodes, edges, pushStateToHistory, setNodes, setEdges, saveToLocalStorage]
+    [nodes, edges]
   );
 
-  // Create Node Helper
+  const onNodeDragStop = useCallback((_event, node) => {
+    const pre = preDragSnapshotRef.current;
+    preDragSnapshotRef.current = null;
+    if (!pre || !node) return;
+    if (Math.abs(node.position.x - pre.x) > 1 || Math.abs(node.position.y - pre.y) > 1) {
+      setHistory((prev) => [...prev.slice(-49), pre.snapshot]);
+      setRedoStack([]);
+    }
+  }, []);
+
+  // Apply Template (non-destructive via Undo history!)
+  const applyTemplate = useCallback(
+    (key) => {
+      const tpl = WHITEBOARD_TEMPLATES[key];
+      if (!tpl) return;
+      pushStateToHistory(nodes, edges);
+      stopAndClearPackets();
+
+      const cloned = cloneTemplate(key);
+      const normalized = normalizeBoardState(cloned.nodes, cloned.edges);
+      setNodes(normalized.nodes);
+      setEdges(normalized.edges);
+      setBoardName(tpl.name);
+      setSelectedNodeId(null);
+      setSelectedEdgeId(null);
+      setActiveTemplate(key);
+      saveToLocalStorage(normalized.nodes, normalized.edges, key, tpl.name);
+      setMobileTab('canvas');
+
+      if (normalized.nodes.length > 0 && reactFlowInstance?.fitView) {
+        setTimeout(() => reactFlowInstance.fitView({ padding: 0.16, duration: 220 }), 30);
+      }
+    },
+    [
+      nodes,
+      edges,
+      pushStateToHistory,
+      stopAndClearPackets,
+      setNodes,
+      setEdges,
+      saveToLocalStorage,
+      reactFlowInstance,
+    ]
+  );
+
+  // Smart Viewport-Centered Node Spawning
   const addComponent = useCallback(
     (type, details) => {
       pushStateToHistory(nodes, edges);
-      const id = `${type}-${Date.now()}`;
+      const id = `${type}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const cascadeOffset = (spawnCascadeRef.current % 6) * 24;
+      spawnCascadeRef.current += 1;
+
+      let basePos = { x: 240 + cascadeOffset, y: 180 + cascadeOffset };
+      if (reactFlowWrapper.current && reactFlowInstance?.screenToFlowPosition) {
+        const rect = reactFlowWrapper.current.getBoundingClientRect();
+        const centerFlow = reactFlowInstance.screenToFlowPosition({
+          x: rect.left + rect.width * 0.45,
+          y: rect.top + rect.height * 0.42,
+        });
+        basePos = {
+          x: centerFlow.x - (type === 'boundary' ? 220 : 76) + cascadeOffset,
+          y: centerFlow.y - (type === 'boundary' ? 160 : 46) + cascadeOffset,
+        };
+      }
+
+      const position = snapToGrid ? snapPoint(basePos) : basePos;
+      const isBoundary = type === 'boundary';
       const newNode = {
         id,
         type,
-        position: {
-          x: 180 + Math.random() * 140,
-          y: 120 + Math.random() * 140,
-        },
+        zIndex: isBoundary ? -10 : 1,
+        selected: true,
+        position,
         data: {
           ...details,
           isInteractive: true,
         },
       };
 
-      setNodes((nds) => {
-        const updated = [...nds, newNode];
-        saveToLocalStorage(updated, edges);
-        return updated;
-      });
-      setSelectedNode(newNode);
-      setSelectedEdge(null);
+      const deselected = nodes.map((n) => ({ ...n, selected: false }));
+      const nextNodes = isBoundary ? [newNode, ...deselected] : [...deselected, newNode];
+
+      setNodes(nextNodes);
+      setEdges((eds) => eds.map((e) => ({ ...e, selected: false })));
+      setSelectedNodeId(id);
+      setSelectedEdgeId(null);
       setActiveTemplate('custom');
+      saveToLocalStorage(nextNodes, edges, 'custom');
       setMobileTab('canvas');
     },
-    [nodes, edges, pushStateToHistory, setNodes, saveToLocalStorage]
+    [
+      nodes,
+      edges,
+      snapToGrid,
+      reactFlowInstance,
+      pushStateToHistory,
+      setNodes,
+      setEdges,
+      saveToLocalStorage,
+    ]
   );
 
-  // Node updates
+  // Pure Node Data Updater
   const updateNodeData = useCallback(
     (nodeId, updatedFields) => {
-      setNodes((nds) => {
-        const nextNodes = nds.map((n) => {
-          if (n.id === nodeId) {
-            return {
-              ...n,
-              data: {
-                ...n.data,
-                ...updatedFields,
-              },
-            };
-          }
-          return n;
-        });
-        const updatedNode = nextNodes.find((n) => n.id === nodeId);
-        setSelectedNode(updatedNode);
-        return nextNodes;
-      });
+      setNodes((nds) =>
+        nds.map((n) =>
+          n.id === nodeId
+            ? {
+                ...n,
+                data: {
+                  ...n.data,
+                  ...updatedFields,
+                },
+              }
+            : n
+        )
+      );
+      setActiveTemplate('custom');
     },
     [setNodes]
   );
 
-  // Edge updates
-  const updateEdgeData = useCallback(
-    (edgeId, color, label, pathType) => {
-      setEdges((eds) => {
-        const nextEdges = eds.map((e) => {
-          if (e.id === edgeId) {
-            return {
-              ...e,
-              style: { ...e.style, stroke: color },
-              markerEnd: {
-                ...e.markerEnd,
-                type: MarkerType.ArrowClosed,
-                width: 14,
-                height: 14,
-                color: color,
-              },
-              data: { ...e.data, color, label, pathType },
-            };
-          }
-          return e;
-        });
-        const updatedEdge = nextEdges.find((e) => e.id === edgeId);
-        setSelectedEdge(updatedEdge);
-        return nextEdges;
-      });
+  const handleInlineNodeUpdate = useCallback(
+    (nodeId, updatedFields) => {
+      pushStateToHistory(nodes, edges);
+      updateNodeData(nodeId, updatedFields);
+    },
+    [nodes, edges, pushStateToHistory, updateNodeData]
+  );
+
+  const handleToggleNodeCrash = useCallback(
+    (nodeId) => {
+      const target = nodes.find((n) => n.id === nodeId);
+      if (!target) return;
+      pushStateToHistory(nodes, edges);
+      const nextCrash = !target.data?.isCrashed;
+      updateNodeData(nodeId, { isCrashed: nextCrash });
+      showToast(
+        nextCrash
+          ? `${target.data?.label || 'Node'} crashed (OFFLINE)`
+          : `${target.data?.label || 'Node'} restored online`
+      );
+    },
+    [nodes, edges, pushStateToHistory, updateNodeData, showToast]
+  );
+
+  // Pure Edge Property Updater
+  const updateEdgeProps = useCallback(
+    (edgeId, patch) => {
+      setEdges((eds) =>
+        eds.map((e) => {
+          if (e.id !== edgeId) return e;
+          const nextColor = patch.color ?? e.data?.color ?? e.style?.stroke ?? '#3b82f6';
+          const nextData = {
+            ...e.data,
+            ...patch,
+            color: nextColor,
+          };
+          const marker = {
+            type: MarkerType?.ArrowClosed || 'arrowclosed',
+            width: 14,
+            height: 14,
+            color: nextColor,
+          };
+          return {
+            ...e,
+            style: { ...e.style, stroke: nextColor },
+            markerEnd: marker,
+            markerStart: nextData.bidirectional ? marker : undefined,
+            data: nextData,
+          };
+        })
+      );
+      setActiveTemplate('custom');
     },
     [setEdges]
   );
 
-  // Delete node
+  const reverseEdgeDirection = useCallback(
+    (edgeId) => {
+      pushStateToHistory(nodes, edges);
+      const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+      setEdges((eds) =>
+        eds.map((e) => {
+          if (e.id !== edgeId) return e;
+          const newSource = e.target;
+          const newTarget = e.source;
+          const auto = pickClosestHandles(nodeMap.get(newSource), nodeMap.get(newTarget));
+          return {
+            ...e,
+            source: newSource,
+            target: newTarget,
+            sourceHandle: auto.sourceHandle,
+            targetHandle: auto.targetHandle,
+          };
+        })
+      );
+      setActiveTemplate('custom');
+      showToast('Reversed connection direction');
+    },
+    [nodes, edges, pushStateToHistory, setEdges, showToast]
+  );
+
+  // Delete Helpers
   const deleteNode = useCallback(
     (nodeId) => {
       pushStateToHistory(nodes, edges);
-      setNodes((nds) => {
-        const updated = nds.filter((n) => n.id !== nodeId);
-        setSelectedNode(null);
-        return updated;
-      });
-      setEdges((eds) => eds.filter((e) => e.source !== nodeId && e.target !== nodeId));
+      const nextNodes = nodes.filter((n) => n.id !== nodeId);
+      const nextEdges = edges.filter((e) => e.source !== nodeId && e.target !== nodeId);
+      setNodes(nextNodes);
+      setEdges(nextEdges);
+      setSelectedNodeId(null);
       setActiveTemplate('custom');
+      saveToLocalStorage(nextNodes, nextEdges, 'custom');
     },
-    [nodes, edges, pushStateToHistory, setNodes, setEdges]
+    [nodes, edges, pushStateToHistory, setNodes, setEdges, saveToLocalStorage]
   );
 
-  // Delete edge
   const deleteEdge = useCallback(
     (edgeId) => {
       pushStateToHistory(nodes, edges);
-      setEdges((eds) => {
-        const updated = eds.filter((e) => e.id !== edgeId);
-        setSelectedEdge(null);
-        return updated;
-      });
+      const nextEdges = edges.filter((e) => e.id !== edgeId);
+      setEdges(nextEdges);
+      setSelectedEdgeId(null);
       setActiveTemplate('custom');
+      saveToLocalStorage(nodes, nextEdges, 'custom');
     },
-    [nodes, edges, pushStateToHistory, setEdges]
+    [nodes, edges, pushStateToHistory, setEdges, saveToLocalStorage]
   );
 
-  // Reset/Clear board
+  const deleteSelectedNodes = useCallback(() => {
+    const selectedIds = new Set(nodes.filter((n) => n.selected).map((n) => n.id));
+    if (selectedIds.size === 0) return;
+    pushStateToHistory(nodes, edges);
+    const nextNodes = nodes.filter((n) => !selectedIds.has(n.id));
+    const nextEdges = edges.filter((e) => !selectedIds.has(e.source) && !selectedIds.has(e.target));
+    setNodes(nextNodes);
+    setEdges(nextEdges);
+    setSelectedNodeId(null);
+    setActiveTemplate('custom');
+    saveToLocalStorage(nextNodes, nextEdges, 'custom');
+  }, [nodes, edges, pushStateToHistory, setNodes, setEdges, saveToLocalStorage]);
+
+  // Duplicate Subgraph (Nodes + Internal Edges!)
+  const duplicateSubgraph = useCallback(
+    (sourceNodesList, offsetPx = 32) => {
+      if (!sourceNodesList || sourceNodesList.length === 0) return;
+      pushStateToHistory(nodes, edges);
+
+      const idMap = new Map();
+      const clonedNodes = sourceNodesList.map((orig, idx) => {
+        const newId = `${orig.type}-${Date.now()}-${idx}-${Math.floor(Math.random() * 1000)}`;
+        idMap.set(orig.id, newId);
+        const pos = {
+          x: orig.position.x + offsetPx,
+          y: orig.position.y + offsetPx,
+        };
+        const { simLoad: _s, activePulse: _a, ...cleanData } = orig.data || {};
+        return {
+          ...JSON.parse(JSON.stringify(orig)),
+          id: newId,
+          selected: true,
+          zIndex: orig.type === 'boundary' ? -10 : 1,
+          position: snapToGrid ? snapPoint(pos) : pos,
+          data: cleanData,
+        };
+      });
+
+      const sourceIdSet = new Set(sourceNodesList.map((n) => n.id));
+      const internalEdges = edges.filter(
+        (e) => sourceIdSet.has(e.source) && sourceIdSet.has(e.target)
+      );
+      const clonedEdges = internalEdges.map((e, idx) => ({
+        ...JSON.parse(JSON.stringify(e)),
+        id: `e-${idMap.get(e.source)}-${idMap.get(e.target)}-${Date.now()}-${idx}`,
+        source: idMap.get(e.source),
+        target: idMap.get(e.target),
+        selected: false,
+        data: { ...(e.data || {}), packets: [] },
+      }));
+
+      const deselected = nodes.map((n) => ({ ...n, selected: false }));
+      const boundaries = [...deselected, ...clonedNodes].filter((n) => n.type === 'boundary');
+      const others = [...deselected, ...clonedNodes].filter((n) => n.type !== 'boundary');
+      const nextNodes = [...boundaries, ...others];
+      const nextEdges = [...edges.map((e) => ({ ...e, selected: false })), ...clonedEdges];
+
+      setNodes(nextNodes);
+      setEdges(nextEdges);
+      setSelectedNodeId(clonedNodes.length === 1 ? clonedNodes[0].id : null);
+      setSelectedEdgeId(null);
+      setActiveTemplate('custom');
+      saveToLocalStorage(nextNodes, nextEdges, 'custom');
+      showToast(`Duplicated ${clonedNodes.length} component${clonedNodes.length > 1 ? 's' : ''}`);
+    },
+    [
+      nodes,
+      edges,
+      snapToGrid,
+      pushStateToHistory,
+      setNodes,
+      setEdges,
+      saveToLocalStorage,
+      showToast,
+    ]
+  );
+
+  const duplicateSingleNode = useCallback(
+    (nodeId) => {
+      const target = nodes.find((n) => n.id === nodeId);
+      if (target) duplicateSubgraph([target], 32);
+    },
+    [nodes, duplicateSubgraph]
+  );
+
+  // Multi-Select Layout Helpers
+  const handleAlignSelected = useCallback(
+    (mode) => {
+      pushStateToHistory(nodes, edges);
+      const nextNodes = alignSelectedNodes(nodes, mode);
+      setNodes(nextNodes);
+      setActiveTemplate('custom');
+    },
+    [nodes, edges, pushStateToHistory, setNodes]
+  );
+
+  const handleDistributeSelected = useCallback(
+    (axis) => {
+      pushStateToHistory(nodes, edges);
+      const nextNodes = distributeSelectedNodes(nodes, axis);
+      setNodes(nextNodes);
+      setActiveTemplate('custom');
+    },
+    [nodes, edges, pushStateToHistory, setNodes]
+  );
+
+  const handleWrapInBoundary = useCallback(() => {
+    pushStateToHistory(nodes, edges);
+    const { nodes: nextNodes, boundaryNode } = wrapSelectionInBoundary(nodes);
+    if (boundaryNode) {
+      setNodes(nextNodes);
+      setSelectedNodeId(boundaryNode.id);
+      setActiveTemplate('custom');
+      showToast('Wrapped selection in VPC boundary');
+    }
+  }, [nodes, edges, pushStateToHistory, setNodes, showToast]);
+
+  const handleTidyLayout = useCallback(() => {
+    if (nodes.length === 0) return;
+    pushStateToHistory(nodes, edges);
+    const tidied = tidyGraphLayout(nodes, edges);
+    setNodes(tidied.nodes);
+    setEdges(tidied.edges);
+    setActiveTemplate('custom');
+    showToast('Auto-arranged topology tiers');
+    if (reactFlowInstance?.fitView) {
+      setTimeout(() => reactFlowInstance.fitView({ padding: 0.16, duration: 240 }), 30);
+    }
+  }, [nodes, edges, pushStateToHistory, setNodes, setEdges, showToast, reactFlowInstance]);
+
+  // Clear Canvas
   const clearBoard = useCallback(() => {
     if (window.confirm('Clear your custom system design?')) {
       pushStateToHistory(nodes, edges);
-      packetsRef.current = [];
+      stopAndClearPackets();
       setNodes([]);
       setEdges([]);
-      setSelectedNode(null);
-      setSelectedEdge(null);
+      setSelectedNodeId(null);
+      setSelectedEdgeId(null);
       setActiveTemplate('blank');
-      localStorage.removeItem('sys_whiteboard');
+      setBoardName('Blank Slate');
+      saveToLocalStorage([], [], 'blank', 'Blank Slate');
     }
-  }, [nodes, edges, pushStateToHistory, setNodes, setEdges]);
+  }, [
+    nodes,
+    edges,
+    pushStateToHistory,
+    stopAndClearPackets,
+    setNodes,
+    setEdges,
+    saveToLocalStorage,
+  ]);
 
-  // HTML5 Drag and Drop handlers
-  const onDragStart = (event, nodeType, defaultData) => {
+  // Shareable URL, SVG Export, JSON Export/Import & Multi-Workspace Persistence
+  const handleShareLink = useCallback(async () => {
+    const hash = encodeBoardToHash({ name: boardName, nodes, edges });
+    const url = `${window.location.origin}${window.location.pathname}#${hash}`;
+    window.history.replaceState(null, '', `#${hash}`);
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Shareable diagram link copied!');
+    } catch {
+      showToast('Updated URL with shareable diagram hash');
+    }
+  }, [boardName, nodes, edges, showToast]);
+
+  const handleExportSvg = useCallback(() => {
+    if (nodes.length === 0) {
+      showToast('Add components before exporting SVG');
+      return;
+    }
+    const svg = generateBoardSvg(nodes, edges, theme, boardName);
+    const slug = (boardName || 'architecture')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    downloadTextFile(`${slug || 'systemblocks'}.svg`, svg, 'image/svg+xml;charset=utf-8');
+    showToast('Exported vector SVG diagram');
+  }, [nodes, edges, theme, boardName, showToast]);
+
+  const handleExportJson = useCallback(() => {
+    const clean = stripTransientForStorage(nodes, edges);
+    const slug = (boardName || 'architecture')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    downloadTextFile(
+      `${slug || 'systemblocks'}.json`,
+      JSON.stringify({ version: 1, name: boardName, ...clean }, null, 2),
+      'application/json;charset=utf-8'
+    );
+    showToast('Exported diagram JSON');
+  }, [boardName, nodes, edges, showToast]);
+
+  const handleImportJsonFile = useCallback(
+    (evt) => {
+      const file = evt.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!Array.isArray(parsed?.nodes) || !Array.isArray(parsed?.edges)) {
+            showToast('Invalid diagram JSON file');
+            return;
+          }
+          pushStateToHistory(nodes, edges);
+          stopAndClearPackets();
+          const normalized = normalizeBoardState(parsed.nodes, parsed.edges);
+          const nextName = parsed.name || file.name.replace(/\.json$/i, '') || 'Imported Board';
+          setNodes(normalized.nodes);
+          setEdges(normalized.edges);
+          setBoardName(nextName);
+          setActiveTemplate('custom');
+          setSelectedNodeId(null);
+          setSelectedEdgeId(null);
+          saveToLocalStorage(normalized.nodes, normalized.edges, 'custom', nextName);
+          showToast(`Imported "${nextName}"`);
+        } catch {
+          showToast('Failed to parse JSON file');
+        }
+      };
+      reader.readAsText(file);
+      evt.target.value = '';
+    },
+    [
+      nodes,
+      edges,
+      pushStateToHistory,
+      stopAndClearPackets,
+      setNodes,
+      setEdges,
+      saveToLocalStorage,
+      showToast,
+    ]
+  );
+
+  const handleSaveWorkspaceSnapshot = useCallback(() => {
+    const clean = stripTransientForStorage(nodes, edges);
+    const snapshot = {
+      id: `ws-${Date.now()}`,
+      name: boardName || `Architecture ${savedWorkspaces.length + 1}`,
+      updatedAt: new Date().toISOString(),
+      nodes: clean.nodes,
+      edges: clean.edges,
+    };
+    const nextList = [snapshot, ...savedWorkspaces].slice(0, 12);
+    setSavedWorkspaces(nextList);
+    try {
+      localStorage.setItem(WORKSPACES_KEY, JSON.stringify(nextList));
+    } catch {
+      // Ignore quota errors
+    }
+    showToast(`Saved "${snapshot.name}" to My Boards`);
+  }, [nodes, edges, boardName, savedWorkspaces, showToast]);
+
+  const handleLoadWorkspaceSnapshot = useCallback(
+    (ws) => {
+      pushStateToHistory(nodes, edges);
+      stopAndClearPackets();
+      const normalized = normalizeBoardState(ws.nodes, ws.edges);
+      setNodes(normalized.nodes);
+      setEdges(normalized.edges);
+      setBoardName(ws.name);
+      setActiveTemplate('custom');
+      setSelectedNodeId(null);
+      setSelectedEdgeId(null);
+      setWorkspacesOpen(false);
+      saveToLocalStorage(normalized.nodes, normalized.edges, 'custom', ws.name);
+      showToast(`Loaded "${ws.name}"`);
+    },
+    [
+      nodes,
+      edges,
+      pushStateToHistory,
+      stopAndClearPackets,
+      setNodes,
+      setEdges,
+      saveToLocalStorage,
+      showToast,
+    ]
+  );
+
+  const handleDeleteWorkspaceSnapshot = useCallback(
+    (wsId) => {
+      const nextList = savedWorkspaces.filter((w) => w.id !== wsId);
+      setSavedWorkspaces(nextList);
+      try {
+        localStorage.setItem(WORKSPACES_KEY, JSON.stringify(nextList));
+      } catch {
+        // Ignore
+      }
+    },
+    [savedWorkspaces]
+  );
+
+  // Drag & Drop from Toolbox onto Canvas
+  const onDragStart = useCallback((event, nodeType, defaultData) => {
     event.dataTransfer.setData('application/reactflow/type', nodeType);
     event.dataTransfer.setData('application/reactflow/data', JSON.stringify(defaultData));
     event.dataTransfer.effectAllowed = 'move';
-  };
+  }, []);
 
   const onDrop = useCallback(
     (event) => {
       event.preventDefault();
-
       if (!reactFlowWrapper.current || !reactFlowInstance) return;
 
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const type = event.dataTransfer.getData('application/reactflow/type');
       const rawData = event.dataTransfer.getData('application/reactflow/data');
-
       if (!type) return;
 
       const parsedData = rawData ? JSON.parse(rawData) : {};
-
-      const position = reactFlowInstance.screenToFlowPosition
+      const rawPos = reactFlowInstance.screenToFlowPosition
         ? reactFlowInstance.screenToFlowPosition({
             x: event.clientX,
             y: event.clientY,
@@ -828,12 +873,16 @@ export default function Whiteboard() {
             y: event.clientY - reactFlowBounds.top,
           });
 
+      const position = snapToGrid ? snapPoint(rawPos) : rawPos;
       pushStateToHistory(nodes, edges);
 
-      const id = `${type}-${Date.now()}`;
+      const isBoundary = type === 'boundary';
+      const id = `${type}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
       const newNode = {
         id,
         type,
+        zIndex: isBoundary ? -10 : 1,
+        selected: true,
         position,
         data: {
           ...parsedData,
@@ -841,256 +890,71 @@ export default function Whiteboard() {
         },
       };
 
-      setNodes((nds) => [...nds, newNode]);
-      setSelectedNode(newNode);
-      setSelectedEdge(null);
+      const deselected = nodes.map((n) => ({ ...n, selected: false }));
+      const nextNodes = isBoundary ? [newNode, ...deselected] : [...deselected, newNode];
+
+      setNodes(nextNodes);
+      setSelectedNodeId(id);
+      setSelectedEdgeId(null);
       setActiveTemplate('custom');
-      showToast(`Dropped: ${parsedData.label || type}`);
+      showToast(`Added ${parsedData.label || type}`);
     },
-    [reactFlowInstance, nodes, edges, pushStateToHistory, showToast, setNodes]
+    [reactFlowInstance, snapToGrid, nodes, edges, pushStateToHistory, setNodes, showToast]
   );
 
-  // Keyboard Hotkeys Event Listener
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      // Avoid firing hotkeys when typing in forms/inputs
-      const activeEl = document.activeElement;
-      if (
-        activeEl &&
-        (activeEl.tagName === 'INPUT' ||
-          activeEl.tagName === 'TEXTAREA' ||
-          activeEl.isContentEditable)
-      ) {
-        return;
-      }
-
-      const cmdOrCtrl = e.metaKey || e.ctrlKey;
-
-      // 1. DELETE Component (Delete or Backspace)
-      if (e.key === 'Delete' || e.key === 'Backspace') {
-        const selectedNodes = nodes.filter((n) => n.selected);
-        const selectedEdges = edges.filter((e) => e.selected);
-
-        if (selectedNodes.length > 0 || selectedEdges.length > 0) {
-          pushStateToHistory(nodes, edges);
-
-          if (selectedNodes.length > 0) {
-            const deletedNodeIds = new Set(selectedNodes.map((n) => n.id));
-            setNodes((nds) => nds.filter((n) => !deletedNodeIds.has(n.id)));
-            setEdges((eds) =>
-              eds.filter((e) => !deletedNodeIds.has(e.source) && !deletedNodeIds.has(e.target))
-            );
-          }
-          if (selectedEdges.length > 0) {
-            const deletedEdgeIds = new Set(selectedEdges.map((e) => e.id));
-            setEdges((eds) => eds.filter((e) => !deletedEdgeIds.has(e.id)));
-          }
-
-          setSelectedNode(null);
-          setSelectedEdge(null);
-          setActiveTemplate('custom');
-          e.preventDefault();
-        } else if (selectedNode) {
-          deleteNode(selectedNode.id);
-          e.preventDefault();
-        } else if (selectedEdge) {
-          deleteEdge(selectedEdge.id);
-          e.preventDefault();
-        }
-      }
-
-      // 2. UNDO / REDO (Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z)
-      if (cmdOrCtrl && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) {
-          handleRedo();
-        } else {
-          handleUndo();
-        }
-      }
-      if (cmdOrCtrl && e.key.toLowerCase() === 'y') {
-        e.preventDefault();
-        handleRedo();
-      }
-
-      // 3. COPY / PASTE (Ctrl+C / Ctrl+V)
-      if (cmdOrCtrl && e.key.toLowerCase() === 'c') {
-        const selectedNodes = nodes.filter((n) => n.selected);
-        if (selectedNodes.length > 0) {
-          copiedNodeRef.current = JSON.parse(JSON.stringify(selectedNodes));
-          showToast(`Copied ${selectedNodes.length} Components`);
-          e.preventDefault();
-        } else if (selectedNode) {
-          copiedNodeRef.current = [JSON.parse(JSON.stringify(selectedNode))];
-          showToast(`Copied: ${selectedNode.data.label || selectedNode.type}`);
-          e.preventDefault();
-        }
-      }
-      if (cmdOrCtrl && e.key.toLowerCase() === 'v') {
-        if (copiedNodeRef.current && copiedNodeRef.current.length > 0) {
-          e.preventDefault();
-          pushStateToHistory(nodes, edges);
-
-          const newNodes = copiedNodeRef.current.map((copied) => {
-            const id = `${copied.type}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-            return {
-              ...copied,
-              id,
-              selected: true,
-              position: {
-                x: copied.position.x + 45,
-                y: copied.position.y + 45,
-              },
-            };
-          });
-
-          setNodes((nds) => {
-            const updated = nds.map((n) => ({ ...n, selected: false })).concat(newNodes);
-            return updated;
-          });
-
-          if (newNodes.length === 1) {
-            setSelectedNode(newNodes[0]);
-          } else {
-            setSelectedNode(null);
-          }
-          setSelectedEdge(null);
-          showToast(`Pasted ${newNodes.length} Component(s)`);
-        }
-      }
-
-      // 4. MANUAL SAVE (Ctrl+S)
-      if (cmdOrCtrl && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        saveToLocalStorage(nodes, edges);
-        showToast('Board saved successfully!');
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [
-    selectedNode,
-    selectedEdge,
-    nodes,
-    edges,
-    deleteNode,
-    deleteEdge,
-    setNodes,
-    setEdges,
-    handleUndo,
-    handleRedo,
-    pushStateToHistory,
-    saveToLocalStorage,
-    showToast,
-  ]);
-
-  // Persist structural node/edge/template changes to localStorage (skipping transient packet frames)
-  useEffect(() => {
-    if (packetsRef.current.length === 0) {
-      saveToLocalStorage(nodes, edges, activeTemplate);
-    }
-  }, [nodes, edges, activeTemplate, saveToLocalStorage]);
-
-  // On-demand Request Simulation Loop (runs ONLY when packets are active)
-  const animate = useCallback(() => {
-    let stateChanged = false;
-    const activePackets = [];
-
-    for (let i = 0; i < packetsRef.current.length; i++) {
-      const p = packetsRef.current[i];
-      p.progress += 0.015; // Speed factor
-
-      if (p.progress >= 1) {
-        stateChanged = true;
-      } else {
-        activePackets.push(p);
-      }
-    }
-
-    packetsRef.current = activePackets;
-
-    if (activePackets.length > 0 || stateChanged) {
-      setEdges((eds) =>
-        eds.map((edge) => {
-          const edgePackets = activePackets.filter((p) => p.edgeId === edge.id);
-          return { ...edge, data: { ...edge.data, packets: edgePackets } };
-        })
-      );
-    }
-
-    if (packetsRef.current.length > 0) {
-      animationFrameRef.current = requestAnimationFrame(animate);
-    } else {
-      animationFrameRef.current = null;
-    }
-  }, [setEdges]);
-
-  useEffect(() => {
-    return () => {
-      if (animationFrameRef.current != null) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
-  }, []);
-
-  // Trigger custom packet flow
-  const triggerSimulationFlow = () => {
-    if (edges.length === 0) return;
-    setIsSimulating(true);
-
-    // Spawn packets on all edges sequentially
-    edges.forEach((edge) => {
-      packetsRef.current.push({
-        id: packetIdCounter.current++,
-        edgeId: edge.id,
-        progress: 0,
-        color: edge.data?.color || edge.style?.stroke || '#0ea5e9',
-        label: edge.data?.label || '',
-      });
-    });
-
-    if (animationFrameRef.current == null) {
-      animationFrameRef.current = requestAnimationFrame(animate);
-    }
-
-    setTimeout(() => {
-      setIsSimulating(false);
-    }, 1500);
-  };
-
-  // Connection Handler
+  // Connection Creation (Supports Loose 4-Side Ports + Drop-Anywhere-on-Node Auto-Side Snapping!)
   const onConnect = useCallback(
     (connection) => {
+      if (!connection.source || !connection.target || connection.source === connection.target) {
+        return;
+      }
       pushStateToHistory(nodes, edges);
-      setEdges((eds) => {
-        const newEdge = {
-          ...connection,
-          id: `e-${connection.source}-${connection.target}-${Date.now()}`,
-          type: 'packetEdge',
-          style: { stroke: '#06b6d4', strokeWidth: 2 },
-          markerEnd: {
-            type: MarkerType.ArrowClosed,
-            width: 14,
-            height: 14,
-            color: '#06b6d4',
-          },
-          data: { isAnimated: true, color: '#06b6d4', packets: [] },
-        };
-        const updated = addEdge(newEdge, eds);
-        saveToLocalStorage(nodes, updated);
-        return updated;
-      });
+
+      const sNode = nodes.find((n) => n.id === connection.source);
+      const tNode = nodes.find((n) => n.id === connection.target);
+      const autoHandles = pickClosestHandles(sNode, tNode);
+
+      const sourceHandle = normalizeHandleId(connection.sourceHandle, autoHandles.sourceHandle);
+      const targetHandle = normalizeHandleId(connection.targetHandle, autoHandles.targetHandle);
+      const edgeColor = sNode?.data?.color || '#3b82f6';
+
+      const newEdge = {
+        source: connection.source,
+        target: connection.target,
+        sourceHandle,
+        targetHandle,
+        id: `e-${connection.source}-${connection.target}-${Date.now()}`,
+        type: 'packetEdge',
+        style: { stroke: edgeColor, strokeWidth: 1.75 },
+        markerEnd: {
+          type: MarkerType?.ArrowClosed || 'arrowclosed',
+          width: 14,
+          height: 14,
+          color: edgeColor,
+        },
+        data: {
+          isAnimated: true,
+          color: edgeColor,
+          label: '',
+          pathType: 'bezier',
+          lineStyle: 'solid',
+          packets: [],
+        },
+      };
+
+      const nextEdges = addEdge(newEdge, edges);
+      setEdges(nextEdges);
+      setSelectedEdgeId(newEdge.id);
+      setSelectedNodeId(null);
+      setActiveTemplate('custom');
+      saveToLocalStorage(nodes, nextEdges, 'custom');
     },
-    [setEdges, nodes, saveToLocalStorage, pushStateToHistory]
+    [nodes, edges, pushStateToHistory, setEdges, saveToLocalStorage]
   );
 
-  // Handle dropping connection anywhere on a node
   const onConnectEnd = useCallback(
     (event, connectionState) => {
-      // If the connection didn't land on a valid handle
-      if (!connectionState.isValid && connectionState.fromNodeId) {
-        // Find the element under the cursor
+      if (!connectionState?.isValid && connectionState?.fromNodeId) {
         const clientX = 'changedTouches' in event ? event.changedTouches[0].clientX : event.clientX;
         const clientY = 'changedTouches' in event ? event.changedTouches[0].clientY : event.clientY;
         const target = document.elementFromPoint(clientX, clientY);
@@ -1098,25 +962,16 @@ export default function Whiteboard() {
 
         if (nodeElement) {
           const toNodeId = nodeElement.getAttribute('data-id');
-          // Don't connect a node to itself
           if (toNodeId && toNodeId !== connectionState.fromNodeId) {
+            const fromNode = nodes.find((n) => n.id === connectionState.fromNodeId);
             const toNode = nodes.find((n) => n.id === toNodeId);
-            if (toNode) {
-              let targetHandle = null;
-              // Nodes with multiple target handles require specific IDs
-              if (
-                ['client', 'db', 'database', 'leaderDb', 'replicaDb', 'storage'].includes(
-                  toNode.type
-                )
-              ) {
-                targetHandle = 'target-left';
-              }
-
+            if (toNode && toNode.type !== 'boundary') {
+              const autoHandles = pickClosestHandles(fromNode, toNode);
               onConnect({
                 source: connectionState.fromNodeId,
-                sourceHandle: connectionState.fromHandleId,
+                sourceHandle: connectionState.fromHandleId || autoHandles.sourceHandle,
                 target: toNodeId,
-                targetHandle: targetHandle,
+                targetHandle: autoHandles.targetHandle,
               });
             }
           }
@@ -1126,500 +981,279 @@ export default function Whiteboard() {
     [nodes, onConnect]
   );
 
-  // Click selectors
-  const onNodeClick = useCallback((event, node) => {
-    setSelectedNode(node);
-    setSelectedEdge(null);
-    setMobileTab('inspector');
+  // Global Keyboard Hotkeys
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      const activeEl = document.activeElement;
+      if (
+        activeEl &&
+        (activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable)
+      ) {
+        return;
+      }
+
+      const cmdOrCtrl = e.metaKey || e.ctrlKey;
+      const lowerKey = e.key.toLowerCase();
+
+      // Tool Mode Switches (V = Select, H = Pan)
+      if (!cmdOrCtrl && !e.altKey && lowerKey === 'v') {
+        setToolMode('select');
+        return;
+      }
+      if (!cmdOrCtrl && !e.altKey && lowerKey === 'h') {
+        setToolMode('pan');
+        return;
+      }
+
+      // 1. Delete / Backspace
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        const selNodes = nodes.filter((n) => n.selected);
+        const selEdges = edges.filter((ed) => ed.selected);
+
+        if (selNodes.length > 0 || selEdges.length > 0) {
+          e.preventDefault();
+          pushStateToHistory(nodes, edges);
+          const delNodeIds = new Set(selNodes.map((n) => n.id));
+          const delEdgeIds = new Set(selEdges.map((ed) => ed.id));
+          const nextNodes = nodes.filter((n) => !delNodeIds.has(n.id));
+          const nextEdges = edges.filter(
+            (ed) =>
+              !delEdgeIds.has(ed.id) && !delNodeIds.has(ed.source) && !delNodeIds.has(ed.target)
+          );
+          setNodes(nextNodes);
+          setEdges(nextEdges);
+          setSelectedNodeId(null);
+          setSelectedEdgeId(null);
+          setActiveTemplate('custom');
+        } else if (selectedNode) {
+          e.preventDefault();
+          deleteNode(selectedNode.id);
+        } else if (selectedEdge) {
+          e.preventDefault();
+          deleteEdge(selectedEdge.id);
+        }
+        return;
+      }
+
+      // 2. Undo / Redo
+      if (cmdOrCtrl && lowerKey === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+        return;
+      }
+      if (cmdOrCtrl && lowerKey === 'y') {
+        e.preventDefault();
+        handleRedo();
+        return;
+      }
+
+      // 3. Duplicate (Ctrl+D)
+      if (cmdOrCtrl && lowerKey === 'd') {
+        const targets =
+          selectedNodesList.length > 0 ? selectedNodesList : selectedNode ? [selectedNode] : [];
+        if (targets.length > 0) {
+          e.preventDefault();
+          duplicateSubgraph(targets, 32);
+        }
+        return;
+      }
+
+      // 4. Copy Subgraph (Ctrl+C)
+      if (cmdOrCtrl && lowerKey === 'c') {
+        const targets =
+          selectedNodesList.length > 0 ? selectedNodesList : selectedNode ? [selectedNode] : [];
+        if (targets.length > 0) {
+          e.preventDefault();
+          const idSet = new Set(targets.map((n) => n.id));
+          const internalEdges = edges.filter((ed) => idSet.has(ed.source) && idSet.has(ed.target));
+          clipboardRef.current = {
+            nodes: JSON.parse(JSON.stringify(targets)),
+            edges: JSON.parse(JSON.stringify(internalEdges)),
+          };
+          pasteCascadeRef.current = 1;
+          showToast(`Copied ${targets.length} component${targets.length > 1 ? 's' : ''}`);
+        }
+        return;
+      }
+
+      // 5. Paste Subgraph (Ctrl+V)
+      if (cmdOrCtrl && lowerKey === 'v') {
+        const clip = clipboardRef.current;
+        if (clip.nodes && clip.nodes.length > 0) {
+          e.preventDefault();
+          const stepOffset = 32 * pasteCascadeRef.current;
+          pasteCascadeRef.current += 1;
+
+          pushStateToHistory(nodes, edges);
+          const idMap = new Map();
+          const pastedNodes = clip.nodes.map((copied, idx) => {
+            const newId = `${copied.type}-${Date.now()}-${idx}-${Math.floor(Math.random() * 1000)}`;
+            idMap.set(copied.id, newId);
+            const pos = {
+              x: copied.position.x + stepOffset,
+              y: copied.position.y + stepOffset,
+            };
+            const { simLoad: _s, activePulse: _a, ...cleanData } = copied.data || {};
+            return {
+              ...copied,
+              id: newId,
+              selected: true,
+              zIndex: copied.type === 'boundary' ? -10 : 1,
+              position: snapToGrid ? snapPoint(pos) : pos,
+              data: cleanData,
+            };
+          });
+
+          const pastedEdges = (clip.edges || [])
+            .filter((ce) => idMap.has(ce.source) && idMap.has(ce.target))
+            .map((ce, idx) => ({
+              ...ce,
+              id: `e-${idMap.get(ce.source)}-${idMap.get(ce.target)}-${Date.now()}-${idx}`,
+              source: idMap.get(ce.source),
+              target: idMap.get(ce.target),
+              selected: false,
+              data: { ...(ce.data || {}), packets: [] },
+            }));
+
+          const deselected = nodes.map((n) => ({ ...n, selected: false }));
+          const allNodes = [...deselected, ...pastedNodes];
+          const nextNodes = [
+            ...allNodes.filter((n) => n.type === 'boundary'),
+            ...allNodes.filter((n) => n.type !== 'boundary'),
+          ];
+          const nextEdges = [...edges.map((ed) => ({ ...ed, selected: false })), ...pastedEdges];
+
+          setNodes(nextNodes);
+          setEdges(nextEdges);
+          setSelectedNodeId(pastedNodes.length === 1 ? pastedNodes[0].id : null);
+          setSelectedEdgeId(null);
+          setActiveTemplate('custom');
+          showToast(`Pasted ${pastedNodes.length} component${pastedNodes.length > 1 ? 's' : ''}`);
+        }
+        return;
+      }
+
+      // 6. Manual Save (Ctrl+S)
+      if (cmdOrCtrl && lowerKey === 's') {
+        e.preventDefault();
+        saveToLocalStorage(nodes, edges);
+        showToast('Architecture saved');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    nodes,
+    edges,
+    selectedNode,
+    selectedEdge,
+    selectedNodesList,
+    snapToGrid,
+    deleteNode,
+    deleteEdge,
+    handleUndo,
+    handleRedo,
+    duplicateSubgraph,
+    pushStateToHistory,
+    saveToLocalStorage,
+    setNodes,
+    setEdges,
+    showToast,
+  ]);
+
+  // Selection Click Handlers
+  const onNodeClick = useCallback((_event, node) => {
+    setSelectedNodeId(node.id);
+    setSelectedEdgeId(null);
   }, []);
 
-  const onEdgeClick = useCallback((event, edge) => {
-    setSelectedEdge(edge);
-    setSelectedNode(null);
-    setMobileTab('inspector');
+  const onEdgeClick = useCallback((_event, edge) => {
+    setSelectedEdgeId(edge.id);
+    setSelectedNodeId(null);
   }, []);
 
   const onPaneClick = useCallback(() => {
-    setSelectedNode(null);
-    setSelectedEdge(null);
+    setSelectedNodeId(null);
+    setSelectedEdgeId(null);
+    setWorkspacesOpen(false);
   }, []);
 
+  // Context actions passed to WhiteboardNodes without polluting node.data JSON
+  const nodeActionsContextValue = useMemo(
+    () => ({
+      selectedCount: selectedNodesList.length,
+      onInlineUpdate: handleInlineNodeUpdate,
+      onToggleCrash: handleToggleNodeCrash,
+      onDuplicateNode: duplicateSingleNode,
+      onDeleteNode: deleteNode,
+      onInjectFromNode: (nodeId) => {
+        const ok = injectFromNode(nodeId);
+        if (!ok) {
+          showToast('Connect outgoing edges from this node to trace requests');
+        }
+      },
+    }),
+    [
+      selectedNodesList.length,
+      handleInlineNodeUpdate,
+      handleToggleNodeCrash,
+      duplicateSingleNode,
+      deleteNode,
+      injectFromNode,
+      showToast,
+    ]
+  );
+
   return (
-    <div className="h-full w-full sb-canvas text-[var(--sb-ink)] flex flex-col md:flex-row overflow-hidden relative select-none">
-      {/* Toast Notification popup */}
-      {toastMessage && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 sb-hud-overlay text-[var(--sb-ink)] font-mono text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition-all duration-200">
-          <Layers className="w-4 h-4 text-[var(--sb-accent-ink)]" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
+    <WhiteboardActionsContext.Provider value={nodeActionsContextValue}>
+      <div className="h-full w-full sb-canvas text-[var(--sb-ink)] flex flex-col md:flex-row overflow-hidden relative select-none">
+        {/* Hidden JSON file input */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,application/json"
+          onChange={handleImportJsonFile}
+          className="hidden"
+        />
 
-      {/* 1. COMPONENT TOOLBOX (LEFT SIDEBAR) */}
-      <aside
-        className={`${mobileTab === 'toolbox' ? 'flex flex-1 h-full' : 'hidden'} ${showLeftSidebar ? 'md:flex md:w-64' : 'md:hidden'} border-b md:border-b-0 md:border-r border-[var(--sb-border)] bg-[var(--sb-panel)] flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 `}
-      >
-        <div className="p-4 border-b border-[var(--sb-border)] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[var(--sb-accent-ink)]" />
-            <h2 className="font-bold text-sm text-[var(--sb-ink)] tracking-widest uppercase font-mono">
-              Toolbox
-            </h2>
+        {/* Toast Notification */}
+        {toastMessage && (
+          <div className="fixed bottom-16 md:bottom-14 left-1/2 -translate-x-1/2 z-50 sb-hud-overlay text-[var(--sb-ink)] text-xs font-medium px-3.5 py-2 rounded-lg flex items-center gap-2 pointer-events-none">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sb-accent)] shrink-0" />
+            <span>{toastMessage}</span>
           </div>
-          <span className="text-[10px] bg-[var(--sb-surface-subtle)] text-[var(--sb-ink)] border border-[var(--sb-border)] px-2 py-0.5 rounded font-mono">
-            DRAG & CLICK
-          </span>
-        </div>
+        )}
 
-        {/* Nodes Grid */}
-        <div className="p-4 space-y-5">
-          <div>
-            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">
-              Infrastructure & Boundaries
-            </h3>
-            <div className="grid grid-cols-1 gap-2">
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'boundary', {
-                    label: 'VPC / Region',
-                    color: '#38bdf8',
-                    width: 450,
-                    height: 350,
-                  })
-                }
-                onClick={() =>
-                  addComponent('boundary', {
-                    label: 'VPC / Region',
-                    color: '#38bdf8',
-                    width: 450,
-                    height: 350,
-                  })
-                }
-                className="w-full flex items-center justify-start gap-3 px-4 py-2.5 bg-[var(--sb-surface)] border border-[var(--sb-border)] hover:border-[var(--sb-border)] hover:bg-[var(--sb-surface-elevated)] rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Box className="w-5 h-5 text-[var(--sb-ink)] group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Group / Boundary Box</span>
-              </button>
-            </div>
-          </div>
+        {/* 1. LEFT COMPONENT TOOLBOX */}
+        <WhiteboardToolbox
+          mobileTab={mobileTab}
+          showLeftSidebar={showLeftSidebar}
+          onDragStart={onDragStart}
+          onAddComponent={addComponent}
+          onClearBoard={clearBoard}
+          onImportJsonClick={() => fileInputRef.current?.click()}
+        />
 
-          <div>
-            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">
-              User & Entry Nodes
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
+        {/* 2. CENTER CANVAS STUDIO */}
+        <div
+          className={`${
+            mobileTab === 'canvas' ? 'flex flex-1 h-full' : 'hidden'
+          } md:flex md:flex-1 min-w-0 relative h-full w-full overflow-hidden flex-col`}
+        >
+          {/* Studio Top Control Bar */}
+          <header className="h-12 bg-[var(--sb-panel)] border-b border-[var(--sb-border)] flex items-center justify-between px-3 md:px-4 z-20 shrink-0 gap-2">
+            {/* Left Cluster: Sidebar Toggle, Board Name / Workspaces, Template Select, Undo/Redo */}
+            <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
               <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'client', { label: 'Browser App', color: '#0ea5e9' })
-                }
-                onClick={() => addComponent('client', { label: 'Browser App', color: '#0ea5e9' })}
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-[var(--sb-border)] hover:border-[var(--sb-border)] hover:bg-[var(--sb-surface-elevated)] rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <MonitorSmartphone className="w-5 h-5 text-[var(--sb-ink)] mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Client</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'loadBalancer', {
-                    label: 'Load Balancer',
-                    subLabel: 'L7 Nginx',
-                    color: '#10b981',
-                  })
-                }
-                onClick={() =>
-                  addComponent('loadBalancer', {
-                    label: 'Load Balancer',
-                    subLabel: 'L7 Nginx',
-                    color: '#10b981',
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Network className="w-5 h-5 text-emerald-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Balancer</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'proxy', {
-                    label: 'API Gateway',
-                    subLabel: 'OAuth Gate',
-                    color: '#10b981',
-                    size: 90,
-                  })
-                }
-                onClick={() =>
-                  addComponent('proxy', {
-                    label: 'API Gateway',
-                    subLabel: 'OAuth Gate',
-                    color: '#10b981',
-                    size: 90,
-                  })
-                }
-                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-[var(--sb-surface)] border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <ArrowRightLeft className="w-5 h-5 text-emerald-400 group-hover:rotate-180 transition-transform duration-500" />
-                <span className="font-mono text-[10px]">API Gateway / Proxy</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'proxy', {
-                    label: 'Cloud CDN',
-                    subLabel: 'Edge Cache',
-                    color: '#0ea5e9',
-                    size: 90,
-                  })
-                }
-                onClick={() =>
-                  addComponent('proxy', {
-                    label: 'Cloud CDN',
-                    subLabel: 'Edge Cache',
-                    color: '#0ea5e9',
-                    size: 90,
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-[var(--sb-border)] hover:border-[var(--sb-border)] hover:bg-[var(--sb-surface-elevated)] rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Cloud className="w-5 h-5 text-[var(--sb-ink)] mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Cloud CDN</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'security', { label: 'WAF / Auth Gate', color: '#ef4444' })
-                }
-                onClick={() =>
-                  addComponent('security', { label: 'WAF / Auth Gate', color: '#ef4444' })
-                }
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-red-500/10 hover:border-red-500/40 hover:bg-red-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <ShieldCheck className="w-5 h-5 text-red-500 mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Security Node</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'server', {
-                    label: 'DNS Server',
-                    subLabel: 'Anycast DNS',
-                    color: '#3b82f6',
-                  })
-                }
-                onClick={() =>
-                  addComponent('server', {
-                    label: 'DNS Server',
-                    subLabel: 'Anycast DNS',
-                    color: '#3b82f6',
-                  })
-                }
-                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-[var(--sb-surface)] border border-blue-500/10 hover:border-blue-500/40 hover:bg-blue-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Globe className="w-5 h-5 text-blue-400 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">DNS Resolver</span>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">
-              Compute & Logic
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'server', {
-                    label: 'App Server',
-                    subLabel: 'API Node',
-                    load: 0,
-                    maxLoad: 10,
-                    color: '#3b82f6',
-                    showSpecs: false,
-                  })
-                }
-                onClick={() =>
-                  addComponent('server', {
-                    label: 'App Server',
-                    subLabel: 'API Node',
-                    load: 0,
-                    maxLoad: 10,
-                    color: '#3b82f6',
-                    showSpecs: false,
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-blue-500/10 hover:border-blue-500/40 hover:bg-blue-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Server className="w-5 h-5 text-blue-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Web Server</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'service', {
-                    label: 'Auth Service',
-                    load: 0,
-                    maxLoad: 100,
-                    color: '#8b5cf6',
-                  })
-                }
-                onClick={() =>
-                  addComponent('service', {
-                    label: 'Auth Service',
-                    load: 0,
-                    maxLoad: 100,
-                    color: '#8b5cf6',
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Blocks className="w-5 h-5 text-purple-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Microservice</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'worker', {
-                    label: 'Background Worker',
-                    load: 0,
-                    maxLoad: 100,
-                    color: '#8b5cf6',
-                  })
-                }
-                onClick={() =>
-                  addComponent('worker', {
-                    label: 'Background Worker',
-                    load: 0,
-                    maxLoad: 100,
-                    color: '#8b5cf6',
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Settings className="w-5 h-5 text-purple-400 mb-1.5 group-hover:rotate-180 duration-700 transition-transform" />
-                <span className="font-mono text-[10px]">Worker Node</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'service', {
-                    label: 'Payment Gateway',
-                    subLabel: 'Third-Party API',
-                    load: 0,
-                    maxLoad: 100,
-                    color: '#a855f7',
-                  })
-                }
-                onClick={() =>
-                  addComponent('service', {
-                    label: 'Payment Gateway',
-                    subLabel: 'Third-Party API',
-                    load: 0,
-                    maxLoad: 100,
-                    color: '#a855f7',
-                  })
-                }
-                className="col-span-2 flex items-center justify-start gap-3 px-4 py-2.5 bg-[var(--sb-surface)] border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <CreditCard className="w-5 h-5 text-purple-400 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Third-Party API</span>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">
-              Data, Queue & Storage
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'db', {
-                    label: 'Postgres DB',
-                    subLabel: 'SQL Store',
-                    color: '#eab308',
-                  })
-                }
-                onClick={() =>
-                  addComponent('db', {
-                    label: 'Postgres DB',
-                    subLabel: 'SQL Store',
-                    color: '#eab308',
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Database className="w-5 h-5 text-yellow-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Database</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'cache', {
-                    label: 'Redis Cache',
-                    subLabel: 'KV Cache',
-                    color: '#6366f1',
-                  })
-                }
-                onClick={() =>
-                  addComponent('cache', {
-                    label: 'Redis Cache',
-                    subLabel: 'KV Cache',
-                    color: '#6366f1',
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-pink-500/10 hover:border-pink-500/40 hover:bg-pink-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Database className="w-5 h-5 text-pink-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Cache</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'queue', {
-                    label: 'Message Queue',
-                    subLabel: 'Kafka / SQS',
-                    color: '#10b981',
-                  })
-                }
-                onClick={() =>
-                  addComponent('queue', {
-                    label: 'Message Queue',
-                    subLabel: 'Kafka / SQS',
-                    color: '#10b981',
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Mail className="w-5 h-5 text-emerald-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Message Queue</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'storage', {
-                    label: 'S3 Bucket',
-                    subLabel: 'Object Storage',
-                    color: '#eab308',
-                  })
-                }
-                onClick={() =>
-                  addComponent('storage', {
-                    label: 'S3 Bucket',
-                    subLabel: 'Object Storage',
-                    color: '#eab308',
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3 bg-[var(--sb-surface)] border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-xs cursor-pointer group"
-              >
-                <Cloud className="w-5 h-5 text-yellow-500 mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-[10px]">Object Store</span>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2.5 font-mono">
-              Specialized nodes
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'leaderDb', {
-                    label: 'Master DB',
-                    subLabel: 'Write Node',
-                    color: '#eab308',
-                  })
-                }
-                onClick={() =>
-                  addComponent('leaderDb', {
-                    label: 'Master DB',
-                    subLabel: 'Write Node',
-                    color: '#eab308',
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3.5 bg-[var(--sb-surface)] border border-yellow-500/10 hover:border-yellow-500/40 hover:bg-yellow-500/5 rounded-lg transition-all text-[10px] cursor-pointer group text-center"
-              >
-                <Database className="w-5 h-5 text-yellow-400 mb-1.5" />
-                <span className="font-mono leading-none">Leader DB</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'replicaDb', {
-                    label: 'Replica DB',
-                    subLabel: 'Read Replica',
-                    color: '#a855f7',
-                    lag: 0,
-                  })
-                }
-                onClick={() =>
-                  addComponent('replicaDb', {
-                    label: 'Replica DB',
-                    subLabel: 'Read Replica',
-                    color: '#a855f7',
-                    lag: 0,
-                  })
-                }
-                className="flex flex-col items-center justify-center p-3.5 bg-[var(--sb-surface)] border border-purple-500/10 hover:border-purple-500/40 hover:bg-purple-500/5 rounded-lg transition-all text-[10px] cursor-pointer group text-center"
-              >
-                <Database className="w-5 h-5 text-purple-400 mb-1.5" />
-                <span className="font-mono leading-none">Replica DB</span>
-              </button>
-              <button
-                draggable
-                onDragStart={(e) =>
-                  onDragStart(e, 'note', {
-                    label: 'Notes...',
-                    subLabel: 'Architectural note',
-                    color: '#94a3b8',
-                  })
-                }
-                onClick={() =>
-                  addComponent('note', {
-                    label: 'Notes...',
-                    subLabel: 'Architectural note',
-                    color: '#94a3b8',
-                  })
-                }
-                className="col-span-2 flex items-center justify-center gap-2 p-2 bg-[var(--sb-surface)] border border-dashed border-[var(--sb-border-strong)] hover:border-[var(--sb-accent)] hover:bg-[var(--sb-surface-elevated)] rounded-lg transition-colors text-xs cursor-pointer"
-              >
-                <span className="font-mono text-[11px] text-[var(--sb-ink-secondary)]">
-                  Add Text Annotation
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Board actions */}
-        <div className="p-4 mt-auto border-t border-[var(--sb-border)] space-y-2">
-          <button
-            onClick={clearBoard}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-mono font-semibold border border-red-500/25 text-red-500 bg-red-500/8 hover:bg-red-600 hover:text-white rounded-lg transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Clear Canvas</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* 2. MAIN CANVAS VIEWPORT (CENTER) */}
-      <main
-        className={`${mobileTab === 'canvas' ? 'flex flex-1 h-full' : 'hidden'} md:flex md:flex-1 relative h-full w-full overflow-hidden flex-col`}
-      >
-        {/* Top Control Bar */}
-        <header className="h-14 bg-[var(--sb-panel)] border-b border-[var(--sb-border)] flex items-center justify-between px-3 md:px-6 z-10 shrink-0">
-          <div className="flex items-center gap-2 md:gap-4">
-            <div className="hidden md:flex items-center gap-2">
-              <button
+                type="button"
                 onClick={() => setShowLeftSidebar(!showLeftSidebar)}
-                className="text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] transition-colors p-1.5 rounded hover:bg-[var(--sb-surface-elevated)] cursor-pointer"
-                title="Toggle Toolbox"
+                className="hidden md:flex text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] transition-colors p-1.5 rounded-md hover:bg-[var(--sb-surface-elevated)] cursor-pointer shrink-0"
+                title="Toggle Component Toolbox"
               >
                 {showLeftSidebar ? (
                   <PanelLeftClose className="w-4 h-4" />
@@ -1627,14 +1261,235 @@ export default function Whiteboard() {
                   <PanelLeft className="w-4 h-4" />
                 )}
               </button>
-              <h1 className="text-[var(--sb-ink)] font-semibold text-xs tracking-tight whitespace-nowrap flex items-center gap-1.5 ml-1">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--sb-ink-secondary)]" />
-                <span>Whiteboard</span>
-              </h1>
+
+              {/* Editable Board Title + Saved Boards Dropdown */}
+              <div className="relative hidden lg:flex items-center">
+                <input
+                  type="text"
+                  value={boardName}
+                  onChange={(e) => setBoardName(e.target.value)}
+                  aria-label="Architecture board title"
+                  className="hidden 2xl:block bg-transparent hover:bg-[var(--sb-surface-subtle)] focus:bg-[var(--sb-surface-subtle)] border border-transparent focus:border-[var(--sb-border-strong)] rounded-md px-2 py-1 text-xs font-semibold text-[var(--sb-ink)] focus:outline-none w-36 truncate transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setWorkspacesOpen((prev) => !prev)}
+                  title="Saved boards"
+                  className="flex items-center gap-1 px-2 py-1.5 rounded-md bg-[var(--sb-surface-subtle)] 2xl:bg-transparent border border-[var(--sb-border)] 2xl:border-transparent text-xs text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)] cursor-pointer"
+                >
+                  <FolderPlus className="w-3.5 h-3.5 2xl:hidden" />
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </button>
+
+                {workspacesOpen && (
+                  <div
+                    style={{ boxShadow: 'var(--sb-dialog-shadow)' }}
+                    className="absolute top-full left-0 mt-1.5 w-68 rounded-xl bg-[var(--sb-surface)] border border-[var(--sb-border-strong)] p-2.5 z-50"
+                  >
+                    <div className="mb-2 2xl:hidden">
+                      <input
+                        type="text"
+                        value={boardName}
+                        onChange={(e) => setBoardName(e.target.value)}
+                        placeholder="Board title..."
+                        aria-label="Board name"
+                        className="w-full bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] rounded-lg px-2.5 py-1 text-xs font-medium text-[var(--sb-ink)] focus:outline-none"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between px-1.5 py-1 mb-1">
+                      <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[var(--sb-ink-muted)]">
+                        Saved Boards
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleSaveWorkspaceSnapshot}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--sb-accent-ink)] hover:underline cursor-pointer"
+                      >
+                        <FolderPlus className="w-3 h-3" />
+                        <span>Save Current</span>
+                      </button>
+                    </div>
+                    {savedWorkspaces.length > 0 ? (
+                      <div className="max-h-52 overflow-y-auto custom-scrollbar space-y-0.5">
+                        {savedWorkspaces.map((ws) => (
+                          <div
+                            key={ws.id}
+                            className="flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg hover:bg-[var(--sb-surface-elevated)] text-xs"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handleLoadWorkspaceSnapshot(ws)}
+                              className="flex-1 text-left truncate font-medium text-[var(--sb-ink)] cursor-pointer"
+                            >
+                              <span>{ws.name}</span>
+                              <span className="block text-[10px] font-mono text-[var(--sb-ink-muted)]">
+                                {ws.nodes?.length || 0} nodes · {ws.edges?.length || 0} links
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteWorkspaceSnapshot(ws.id)}
+                              aria-label={`Delete saved board ${ws.name}`}
+                              className="p-1 rounded text-[var(--sb-ink-muted)] hover:text-red-500 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="px-2 py-3 text-[11px] text-[var(--sb-ink-muted)] text-center">
+                        Click &quot;Save Current&quot; to bookmark multiple custom architectures.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Template Selector */}
+              <div className="flex items-center gap-1.5 bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] rounded-lg px-2 py-1 text-xs shrink-0">
+                <span className="text-[var(--sb-ink-muted)] hidden xl:inline text-[11px]">
+                  Template:
+                </span>
+                <select
+                  aria-label="Architecture template"
+                  value={activeTemplate}
+                  onChange={(e) => applyTemplate(e.target.value)}
+                  className="bg-transparent text-[var(--sb-ink)] focus:outline-none cursor-pointer pr-1 font-medium text-xs max-w-[116px] sm:max-w-[162px]"
+                >
+                  <option value="blank">Blank Slate</option>
+                  <option value="basic">Three-Tier Architecture</option>
+                  <option value="highAvailability">High Availability Setup</option>
+                  <option value="microservices">Microservices &amp; Cache</option>
+                  <option value="aiPipeline">RAG AI Pipeline</option>
+                  <option value="eventDriven">Event-Driven Kafka Outbox</option>
+                  <option value="agentSwarm">Multi-Agent Swarm</option>
+                  <option value="custom" disabled>
+                    Custom Architecture
+                  </option>
+                </select>
+              </div>
+
+              {/* Undo / Redo */}
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleUndo}
+                  disabled={history.length === 0}
+                  title="Undo (Ctrl+Z)"
+                  className="p-1.5 rounded-md bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] disabled:opacity-35 cursor-pointer transition-colors"
+                >
+                  <Undo2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRedo}
+                  disabled={redoStack.length === 0}
+                  title="Redo (Ctrl+Y)"
+                  className="p-1.5 rounded-md bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] disabled:opacity-35 cursor-pointer transition-colors"
+                >
+                  <Redo2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right Cluster: Share/Export, Simulation Controls, Inspector Toggle */}
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
+                type="button"
+                onClick={handleShareLink}
+                title="Copy shareable URL with embedded architecture"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] hover:bg-[var(--sb-surface-elevated)] text-xs font-medium text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] transition-colors cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span className="hidden 2xl:inline">Share</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportSvg}
+                disabled={nodes.length === 0}
+                title="Export clean vector SVG diagram"
+                className="hidden md:inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] hover:bg-[var(--sb-surface-elevated)] text-xs font-medium text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] disabled:opacity-40 transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden 2xl:inline">SVG</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportJson}
+                disabled={nodes.length === 0}
+                title="Export diagram JSON"
+                className="hidden 2xl:inline-flex items-center px-2 py-1.5 rounded-lg bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] hover:bg-[var(--sb-surface-elevated)] text-[11px] font-mono text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] disabled:opacity-40 transition-colors cursor-pointer"
+              >
+                <span>JSON</span>
+              </button>
+
+              <span
+                className="hidden lg:block h-4 w-px bg-[var(--sb-border)] mx-0.5"
+                aria-hidden="true"
+              />
+
+              {/* Continuous Live Stream Toggle */}
+              <div className="hidden lg:flex items-center rounded-lg border border-[var(--sb-border-strong)] bg-[var(--sb-surface)] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={toggleLiveStream}
+                  disabled={edges.length === 0}
+                  title={
+                    isLiveRunning
+                      ? 'Pause continuous live traffic'
+                      : 'Start continuous live traffic stream'
+                  }
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer disabled:opacity-40 ${
+                    isLiveRunning
+                      ? 'bg-emerald-500/15 text-emerald-500'
+                      : 'text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)]'
+                  }`}
+                >
+                  {isLiveRunning ? (
+                    <Pause className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <Play className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  <span>{isLiveRunning ? 'Live' : 'Stream'}</span>
+                </button>
+                <select
+                  aria-label="Traffic rate"
+                  value={trafficRate}
+                  onChange={(e) => setTrafficRate(Number(e.target.value))}
+                  className="border-l border-[var(--sb-border)] bg-[var(--sb-surface-subtle)] text-[10.5px] font-mono text-[var(--sb-ink-secondary)] px-1.5 py-1.5 focus:outline-none cursor-pointer"
+                >
+                  <option value={1}>1x</option>
+                  <option value={2}>2x</option>
+                  <option value={4}>4x</option>
+                </select>
+              </div>
+
+              {/* Single Burst / Simulate Requests CTA */}
+              <button
+                type="button"
+                onClick={triggerBurst}
+                disabled={edges.length === 0}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
+                  isSimulating && !isLiveRunning
+                    ? 'bg-amber-600 text-white border border-amber-500'
+                    : 'sb-btn-primary'
+                }`}
+              >
+                <Zap className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">
+                  {isSimulating ? 'SIMULATING...' : 'SIMULATE REQUESTS'}
+                </span>
+                <span className="sm:hidden">{isSimulating ? 'SIM...' : 'RUN'}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setShowRightSidebar(!showRightSidebar)}
-                className="text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] transition-colors p-1.5 rounded hover:bg-[var(--sb-surface-elevated)] cursor-pointer"
-                title="Toggle Inspector"
+                className="hidden md:flex text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] transition-colors p-1.5 rounded-md hover:bg-[var(--sb-surface-elevated)] cursor-pointer shrink-0"
+                title="Toggle Property Inspector"
               >
                 {showRightSidebar ? (
                   <PanelRightClose className="w-4 h-4" />
@@ -1643,607 +1498,302 @@ export default function Whiteboard() {
                 )}
               </button>
             </div>
+          </header>
 
-            {/* Template Selector dropdown */}
-            <div className="flex items-center gap-2 bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] rounded-lg px-2 py-1 ml-0 md:ml-4 text-xs font-mono">
-              <span className="text-[var(--sb-ink-muted)] hidden sm:inline">Template:</span>
-              <select
-                value={activeTemplate}
-                onChange={(e) => applyTemplate(e.target.value)}
-                className="bg-transparent text-[var(--sb-ink)] focus:outline-none cursor-pointer pr-1 font-semibold font-mono max-w-[100px] sm:max-w-none"
-              >
-                <option value="blank">Blank Slate</option>
-                <option value="basic">Three-Tier Architecture</option>
-                <option value="highAvailability">High Availability Setup</option>
-                <option value="microservices">Microservices & Cache</option>
-                <option value="aiPipeline">RAG AI Pipeline</option>
-                <option value="custom" disabled>
-                  Custom Drawing
-                </option>
-              </select>
-            </div>
-
-            {/* Undo/Redo Buttons */}
-            <div className="flex items-center gap-1.5 ml-2">
-              <button
-                onClick={handleUndo}
-                disabled={history.length === 0}
-                title="Undo (Ctrl+Z)"
-                className="p-1.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] disabled:opacity-35 cursor-pointer transition-colors"
-              >
-                <Undo className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={handleRedo}
-                disabled={redoStack.length === 0}
-                title="Redo (Ctrl+Y)"
-                className="p-1.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] disabled:opacity-35 cursor-pointer transition-colors"
-              >
-                <Redo className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={triggerSimulationFlow}
-              disabled={edges.length === 0}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
-                isSimulating ? 'bg-amber-600 text-white' : 'sb-btn-primary'
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">
-                {isSimulating ? 'SIMULATING...' : 'SIMULATE REQUESTS'}
-              </span>
-              <span className="sm:hidden">{isSimulating ? 'SIM...' : 'RUN'}</span>
-            </button>
-          </div>
-        </header>
-
-        {/* Interactive React Flow Area */}
-        <div
-          className="flex-1 w-full h-full relative"
-          ref={reactFlowWrapper}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={onDrop}
-        >
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            nodeTypes={nodeTypes}
-            edgeTypes={SharedEdgeTypes}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
-            onConnect={onConnect}
-            onConnectEnd={onConnectEnd}
-            onNodeClick={onNodeClick}
-            onEdgeClick={onEdgeClick}
-            onPaneClick={onPaneClick}
-            onNodeDragStart={onNodeDragStart}
-            onInit={setReactFlowInstance}
-            deleteKeyCode={null}
-            connectionRadius={150}
-            fitView
-            fitViewOptions={{ padding: 0.15 }}
-            className="sb-canvas"
+          {/* React Flow Canvas */}
+          <div
+            className="flex-1 w-full h-full relative"
+            ref={reactFlowWrapper}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={onDrop}
           >
-            <Background gap={22} size={1.25} color="var(--sb-grid-dot)" />
-            <Controls />
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={WHITEBOARD_NODE_TYPES}
+              edgeTypes={WHITEBOARD_EDGE_TYPES}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={onConnect}
+              onConnectEnd={onConnectEnd}
+              onNodeClick={onNodeClick}
+              onEdgeClick={onEdgeClick}
+              onPaneClick={onPaneClick}
+              onNodeDragStart={onNodeDragStart}
+              onNodeDragStop={onNodeDragStop}
+              onInit={setReactFlowInstance}
+              connectionMode={ConnectionMode?.Loose || 'loose'}
+              selectionMode={SelectionMode?.Partial || 'partial'}
+              panOnDrag={toolMode === 'pan' ? true : [1, 2]}
+              selectionOnDrag={toolMode === 'select'}
+              panActivationKeyCode="Space"
+              snapToGrid={snapToGrid}
+              snapGrid={[GRID_SIZE, GRID_SIZE]}
+              deleteKeyCode={null}
+              connectionRadius={42}
+              fitView
+              fitViewOptions={{ padding: 0.16 }}
+              className="sb-canvas"
+            >
+              <Background gap={GRID_SIZE} size={1.2} color="var(--sb-grid-dot)" />
+              <Controls showInteractive={false} />
 
-            {/* Help/Instruction Panel Layer inside Canvas */}
-            {nodes.length === 0 && (
-              <Panel
-                position="top-center"
-                className="sb-hud-overlay border-dashed rounded-xl p-5 max-w-sm text-center select-none mt-12 pointer-events-none"
-              >
-                <Info className="w-6 h-6 text-[var(--sb-ink-secondary)] mx-auto mb-2" />
-                <h4 className="text-[var(--sb-ink)] text-xs font-semibold uppercase tracking-widest mb-1.5 font-mono">
-                  Empty Canvas
-                </h4>
-                <p className="text-[var(--sb-ink-secondary)] text-[11px] leading-relaxed">
-                  Use the left <strong className="text-[var(--sb-ink)]">Toolbox</strong> to
-                  instantiate components, or select a predefined template to jumpstart. Connect them
-                  by dragging handles!
-                </p>
-              </Panel>
-            )}
-          </ReactFlow>
-        </div>
-      </main>
-
-      {/* 3. INSPECTOR Drawer & Control Panel (RIGHT SIDEBAR) */}
-      <aside
-        className={`${mobileTab === 'inspector' ? 'flex flex-1 h-full' : 'hidden'} ${showRightSidebar ? 'md:flex md:w-80' : 'md:hidden'} border-t md:border-t-0 md:border-l border-[var(--sb-border)] bg-[var(--sb-panel)] flex-col shrink-0 overflow-y-auto custom-scrollbar relative z-20 `}
-      >
-        {/* Title bar */}
-        <div className="p-4 border-b border-[var(--sb-border)] flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-[var(--sb-ink-secondary)]" />
-          <h2 className="font-bold text-sm text-[var(--sb-ink)] tracking-widest uppercase font-mono">
-            Inspector
-          </h2>
-        </div>
-
-        {/* Dynamic content rendering based on what is selected */}
-        <div className="p-5 flex-1 flex flex-col gap-6">
-          {nodes.filter((n) => n.selected).length > 1 ? (
-            <div className="space-y-6 flex-1 flex flex-col justify-center">
-              <div className="text-center p-4 bg-[var(--sb-surface)] border border-dashed border-[var(--sb-border-strong)] rounded-xl relative">
-                <Layers className="w-8 h-8 text-[var(--sb-ink-secondary)] mx-auto mb-3" />
-                <h4 className="text-[var(--sb-ink)] text-[11px] font-semibold uppercase tracking-widest mb-1 font-mono">
-                  Multiple Nodes Selected
-                </h4>
-                <p className="text-[var(--sb-ink-secondary)] text-[10px] leading-relaxed max-w-[200px] mx-auto mb-4">
-                  {nodes.filter((n) => n.selected).length} components selected. You can move, copy,
-                  or delete them together.
-                </p>
-                <div className="border-t border-[var(--sb-border)] pt-4">
-                  <button
-                    onClick={() => {
-                      pushStateToHistory(nodes, edges);
-                      const selectedNodes = nodes.filter((n) => n.selected);
-                      const deletedNodeIds = new Set(selectedNodes.map((n) => n.id));
-                      setNodes((nds) => nds.filter((n) => !deletedNodeIds.has(n.id)));
-                      setEdges((eds) =>
-                        eds.filter(
-                          (e) => !deletedNodeIds.has(e.source) && !deletedNodeIds.has(e.target)
-                        )
-                      );
-                      setSelectedNode(null);
-                      setActiveTemplate('custom');
-                    }}
-                    className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-semibold bg-red-500/10 hover:bg-red-600 border border-red-500/25 text-red-500 hover:text-white rounded-lg transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>DELETE {nodes.filter((n) => n.selected).length} COMPONENTS</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : selectedNode ? (
-            <div className="space-y-6">
-              {/* Header Details */}
-              <div className="flex items-center gap-3 bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] p-3.5 rounded-lg">
-                <div className="w-9 h-9 rounded bg-[var(--sb-surface)] border border-[var(--sb-border)] flex items-center justify-center text-[var(--sb-ink)]">
-                  <Server className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-[9px] text-[var(--sb-ink-secondary)] font-mono font-bold uppercase tracking-widest">
-                    NODE: {selectedNode.type.toUpperCase()}
-                  </span>
-                  <div className="text-[10px] text-[var(--sb-ink-muted)] font-mono truncate max-w-[150px]">
-                    ID: {selectedNode.id}
-                  </div>
-                </div>
-              </div>
-
-              {/* Title / Label Input */}
-              <div className="space-y-2">
-                <label className="text-[10px] text-[var(--sb-ink-secondary)] font-bold uppercase tracking-widest font-mono block">
-                  Node Title
-                </label>
-                <input
-                  type="text"
-                  value={selectedNode.data.label || ''}
-                  onChange={(e) => updateNodeData(selectedNode.id, { label: e.target.value })}
-                  placeholder="e.g. Orders Service"
-                  className="w-full bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] focus:border-[var(--sb-accent)] focus:outline-none px-3 py-2 text-sm text-[var(--sb-ink)] rounded-lg font-mono"
+              {showMiniMap && (
+                <MiniMap
+                  pannable
+                  zoomable
+                  maskColor={
+                    theme === 'light' ? 'rgba(241, 242, 244, 0.72)' : 'rgba(13, 14, 17, 0.72)'
+                  }
+                  nodeColor={(n) =>
+                    n.data?.isCrashed
+                      ? '#ef4444'
+                      : n.type === 'boundary'
+                        ? 'transparent'
+                        : n.data?.color || '#3b82f6'
+                  }
                 />
-              </div>
-
-              {/* Subtitle / Spec Input */}
-              <div className="space-y-2">
-                <label className="text-[10px] text-[var(--sb-ink-secondary)] font-bold uppercase tracking-widest font-mono block">
-                  Subtitle / Description
-                </label>
-                <input
-                  type="text"
-                  value={selectedNode.data.subLabel || ''}
-                  onChange={(e) => updateNodeData(selectedNode.id, { subLabel: e.target.value })}
-                  placeholder="e.g. v1.2.0, PostgreSQL"
-                  className="w-full bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] focus:border-[var(--sb-accent)] focus:outline-none px-3 py-2 text-sm text-[var(--sb-ink)] rounded-lg font-mono"
-                />
-              </div>
-
-              {/* Node Custom Color Theme */}
-              <div className="space-y-2.5">
-                <label className="text-[10px] text-[var(--sb-ink-secondary)] font-bold uppercase tracking-widest font-mono block">
-                  Accent Color
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { hex: '#0ea5e9', name: 'Sky' },
-                    { hex: '#10b981', name: 'Emerald' },
-                    { hex: '#3b82f6', name: 'Blue' },
-                    { hex: '#8b5cf6', name: 'Violet' },
-                    { hex: '#6366f1', name: 'Indigo' },
-                    { hex: '#d97706', name: 'Amber' },
-                    { hex: '#ef4444', name: 'Crimson' },
-                    { hex: '#64748b', name: 'Slate' },
-                  ].map((colorObj) => (
-                    <button
-                      key={colorObj.hex}
-                      onClick={() => updateNodeData(selectedNode.id, { color: colorObj.hex })}
-                      style={{
-                        background: `${colorObj.hex}14`,
-                        borderColor: colorObj.hex,
-                        color: colorObj.hex,
-                      }}
-                      className={`px-2 py-1 border text-[9px] font-mono font-semibold uppercase rounded cursor-pointer transition-all ${
-                        selectedNode.data.color === colorObj.hex
-                          ? 'ring-2 ring-[var(--sb-ink)]/35'
-                          : 'opacity-75 hover:opacity-100'
-                      }`}
-                    >
-                      {colorObj.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Interactive State toggles for Server / Service Nodes */}
-              {(selectedNode.type === 'server' ||
-                selectedNode.type === 'service' ||
-                selectedNode.type === 'replicaDb') && (
-                <div className="space-y-4 border-t border-[var(--sb-border)] pt-4">
-                  {/* Load bar configuration */}
-                  {selectedNode.data.maxLoad > 0 && (
-                    <div className="space-y-2">
-                      <div className="flex justify-between items-center text-[10px] font-mono uppercase font-bold text-[var(--sb-ink-secondary)]">
-                        <span>Simulated Server Load</span>
-                        <span className="text-[var(--sb-ink)]">
-                          {Math.floor(selectedNode.data.load || 0)} / {selectedNode.data.maxLoad}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max={selectedNode.data.maxLoad}
-                        step="1"
-                        value={selectedNode.data.load || 0}
-                        onChange={(e) =>
-                          updateNodeData(selectedNode.id, { load: Number(e.target.value) })
-                        }
-                        className="w-full accent-blue-500 cursor-pointer h-1.5 bg-[var(--sb-surface-subtle)] rounded"
-                      />
-                    </div>
-                  )}
-
-                  {/* Specification overlay toggling */}
-                  {selectedNode.type === 'server' && (
-                    <div className="flex items-center justify-between bg-[var(--sb-surface-subtle)] p-2.5 rounded-lg border border-[var(--sb-border)]">
-                      <div className="flex items-center gap-1.5 text-xs text-[var(--sb-ink-secondary)] font-mono">
-                        <Cpu className="w-3.5 h-3.5 text-[var(--sb-ink-muted)]" />
-                        <span>Display Core Specs</span>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={!!selectedNode.data.showSpecs}
-                        onChange={(e) =>
-                          updateNodeData(selectedNode.id, { showSpecs: e.target.checked })
-                        }
-                        className="accent-blue-500 w-4 h-4 cursor-pointer"
-                      />
-                    </div>
-                  )}
-
-                  {/* Replication lag config for replica db */}
-                  {selectedNode.type === 'replicaDb' && (
-                    <div className="space-y-2">
-                      <div className="flex justify-between items-center text-[10px] font-mono uppercase font-bold text-[var(--sb-ink-secondary)]">
-                        <span>Replication Lag</span>
-                        <span className="text-purple-400">{selectedNode.data.lag || 0}s</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max="10"
-                        step="1"
-                        value={selectedNode.data.lag || 0}
-                        onChange={(e) =>
-                          updateNodeData(selectedNode.id, { lag: Number(e.target.value) })
-                        }
-                        className="w-full accent-purple-500 cursor-pointer h-1.5 bg-[var(--sb-surface-subtle)] rounded"
-                      />
-                    </div>
-                  )}
-                </div>
               )}
 
-              {/* Online/Offline Crash Sim for Crashable nodes */}
-              {(selectedNode.type === 'server' ||
-                selectedNode.type === 'leaderDb' ||
-                selectedNode.type === 'replicaDb') && (
-                <div className="border-t border-[var(--sb-border)] pt-4">
-                  <button
-                    onClick={() =>
-                      updateNodeData(selectedNode.id, { isCrashed: !selectedNode.data.isCrashed })
-                    }
-                    className={`w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-semibold rounded-lg border transition-colors cursor-pointer ${
-                      selectedNode.data.isCrashed
-                        ? 'border-emerald-500/30 text-emerald-500 bg-emerald-500/10 hover:bg-emerald-600 hover:text-white'
-                        : 'border-red-500/30 text-red-500 bg-red-500/10 hover:bg-red-600 hover:text-white'
-                    }`}
-                  >
-                    <Power className="w-3.5 h-3.5" />
-                    <span>
-                      {selectedNode.data.isCrashed ? 'POWER ON SERVER' : 'POWER DOWN / CRASH'}
-                    </span>
-                  </button>
-                </div>
-              )}
-
-              {/* Remove Component action */}
-              <div className="border-t border-[var(--sb-border)] pt-4">
-                <button
-                  onClick={() => deleteNode(selectedNode.id)}
-                  className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-semibold bg-red-500/10 hover:bg-red-600 border border-red-500/25 text-red-500 hover:text-white rounded-lg transition-colors cursor-pointer"
+              {/* Live Traffic Telemetry Pill (Top Right) */}
+              {(isSimulating || metrics.delivered > 0 || metrics.errors > 0) && (
+                <Panel
+                  position="top-right"
+                  className="sb-hud-overlay rounded-xl px-3 py-2 flex items-center gap-3 text-[11px] font-mono select-none"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>DELETE COMPONENT</span>
-                </button>
-              </div>
-            </div>
-          ) : selectedEdge ? (
-            <div className="space-y-6">
-              {/* Connection Details */}
-              <div className="flex items-center gap-3 bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] p-3.5 rounded-lg">
-                <div className="w-9 h-9 rounded bg-[var(--sb-surface)] border border-[var(--sb-border)] flex items-center justify-center text-[var(--sb-ink)] font-mono font-semibold text-xs">
-                  <ArrowRightLeft className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-[9px] text-[var(--sb-ink-secondary)] font-mono font-bold uppercase tracking-widest block">
-                    CONNECTION
-                  </span>
-                  <div className="text-[10px] text-[var(--sb-ink-muted)] font-mono truncate max-w-[150px]">
-                    {selectedEdge.id}
-                  </div>
-                </div>
-              </div>
-
-              {/* Connection Label */}
-              <div className="space-y-2">
-                <label className="text-[10px] text-[var(--sb-ink-secondary)] font-bold uppercase tracking-widest font-mono block">
-                  Request Label
-                </label>
-                <input
-                  type="text"
-                  value={selectedEdge.data?.label || ''}
-                  onChange={(e) =>
-                    updateEdgeData(
-                      selectedEdge.id,
-                      selectedEdge.data?.color,
-                      e.target.value,
-                      selectedEdge.data?.pathType
-                    )
-                  }
-                  placeholder="e.g. GET /users, SQL Query"
-                  className="w-full bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] focus:border-[var(--sb-accent)] focus:outline-none px-3 py-2 text-sm text-[var(--sb-ink)] rounded-lg font-mono"
-                />
-              </div>
-
-              {/* Route Geometry */}
-              <div className="space-y-2">
-                <label className="text-[10px] text-[var(--sb-ink-secondary)] font-bold uppercase tracking-widest font-mono block">
-                  Route Geometry
-                </label>
-                <select
-                  value={selectedEdge.data?.pathType || 'bezier'}
-                  onChange={(e) =>
-                    updateEdgeData(
-                      selectedEdge.id,
-                      selectedEdge.data?.color,
-                      selectedEdge.data?.label,
-                      e.target.value
-                    )
-                  }
-                  className="w-full bg-[var(--sb-surface-subtle)] border border-[var(--sb-border-strong)] focus:border-[var(--sb-accent)] focus:outline-none px-3 py-2 text-sm text-[var(--sb-ink)] rounded-lg font-mono cursor-pointer"
-                >
-                  <option value="bezier">Bezier Curve (Avoids Blocks)</option>
-                  <option value="smoothstep">Smooth Step (Orthogonal)</option>
-                  <option value="straight">Straight Line</option>
-                </select>
-              </div>
-
-              {/* Connection Color */}
-              <div className="space-y-2">
-                <label className="text-[10px] text-[var(--sb-ink-secondary)] font-bold uppercase tracking-widest font-mono block">
-                  Line & Packet Color
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    '#0ea5e9',
-                    '#10b981',
-                    '#3b82f6',
-                    '#8b5cf6',
-                    '#6366f1',
-                    '#f59e0b',
-                    '#64748b',
-                  ].map((colorHex) => (
-                    <button
-                      key={colorHex}
-                      onClick={() =>
-                        updateEdgeData(
-                          selectedEdge.id,
-                          colorHex,
-                          selectedEdge.data?.label,
-                          selectedEdge.data?.pathType
-                        )
-                      }
-                      style={{ background: `${colorHex}18`, borderColor: colorHex }}
-                      className={`w-6 h-6 border rounded-full cursor-pointer transition-all ${
-                        (selectedEdge.data?.color || selectedEdge.style?.stroke) === colorHex
-                          ? 'ring-2 ring-[var(--sb-ink)] scale-110'
-                          : 'opacity-70 hover:opacity-100'
+                  <div className="flex items-center gap-1.5">
+                    <Activity
+                      className={`w-3.5 h-3.5 ${
+                        isSimulating ? 'text-emerald-500' : 'text-[var(--sb-ink-muted)]'
                       }`}
                     />
-                  ))}
-                </div>
-              </div>
+                    <span className="text-[var(--sb-ink)] font-semibold">
+                      {metrics.reqPerSec} req/s
+                    </span>
+                  </div>
+                  <span className="h-3 w-px bg-[var(--sb-border-strong)]" />
+                  <span className="text-[var(--sb-ink-secondary)]">
+                    {metrics.avgLatencyMs > 0 ? `${metrics.avgLatencyMs}ms` : '--'}
+                  </span>
+                  <span className="h-3 w-px bg-[var(--sb-border-strong)]" />
+                  <span className="text-emerald-500">{metrics.delivered} ok</span>
+                  {metrics.errors > 0 && (
+                    <>
+                      <span className="h-3 w-px bg-[var(--sb-border-strong)]" />
+                      <span className="text-red-500 font-semibold">{metrics.errors} err</span>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={stopAndClearPackets}
+                    title="Stop simulation and reset telemetry"
+                    className="ml-1 px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] hover:bg-[var(--sb-surface-elevated)] border border-[var(--sb-border)] text-[10px] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] cursor-pointer"
+                  >
+                    <span>Reset</span>
+                  </button>
+                </Panel>
+              )}
 
-              {/* Delete Connection */}
-              <div className="border-t border-[var(--sb-border)] pt-4">
+              {/* Floating Studio Tool Dock (Bottom Center) */}
+              <Panel
+                position="bottom-center"
+                className="sb-hud-overlay rounded-xl px-1.5 py-1 flex items-center gap-1 mb-1 select-none"
+              >
                 <button
-                  onClick={() => deleteEdge(selectedEdge.id)}
-                  className="w-full flex items-center justify-center gap-2 py-2 text-xs font-mono font-semibold bg-red-500/10 hover:bg-red-600 border border-red-500/25 text-red-500 hover:text-white rounded-lg transition-colors cursor-pointer"
+                  type="button"
+                  onClick={() => setToolMode('select')}
+                  title="Select & Box-Select Tool (V)"
+                  className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                    toolMode === 'select'
+                      ? 'bg-[var(--sb-primary-bg)] text-[var(--sb-primary-fg)]'
+                      : 'text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)]'
+                  }`}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>DELETE CONNECTION</span>
+                  <MousePointer2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Select</span>
                 </button>
-              </div>
-            </div>
-          ) : (
-            /* Standard Help guidelines if nothing is selected */
-            <div className="space-y-6 flex-1 flex flex-col justify-center">
-              <div className="text-center p-4 bg-[var(--sb-surface)] border border-dashed border-[var(--sb-border-strong)] rounded-xl relative">
-                <HelpCircle className="w-8 h-8 text-[var(--sb-ink-muted)] mx-auto mb-3" />
-                <h4 className="text-[var(--sb-ink)] text-[11px] font-semibold uppercase tracking-widest mb-1 font-mono">
-                  No Selection
-                </h4>
-                <p className="text-[var(--sb-ink-secondary)] text-[10px] leading-relaxed max-w-[200px] mx-auto mb-4">
-                  Select any component, server, or connection line to inspect and adjust properties
-                  in real-time.
-                </p>
-                <div className="text-left space-y-2 border-t border-[var(--sb-border)] pt-4 text-[10px] font-mono text-[var(--sb-ink-secondary)]">
-                  <div className="flex gap-2">
-                    <span className="text-[var(--sb-ink)] font-bold">1.</span>
-                    <span>Click components to rename or style them.</span>
+
+                <button
+                  type="button"
+                  onClick={() => setToolMode('pan')}
+                  title="Hand / Pan Canvas Tool (H or hold Space)"
+                  className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                    toolMode === 'pan'
+                      ? 'bg-[var(--sb-primary-bg)] text-[var(--sb-primary-fg)]'
+                      : 'text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)]'
+                  }`}
+                >
+                  <Hand className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Pan</span>
+                </button>
+
+                <span className="h-4 w-px bg-[var(--sb-border)] mx-0.5" />
+
+                <button
+                  type="button"
+                  onClick={() => setSnapToGrid((prev) => !prev)}
+                  title="Toggle 16px Snap-to-Grid"
+                  className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                    snapToGrid
+                      ? 'bg-[var(--sb-surface-elevated)] text-[var(--sb-ink)] border border-[var(--sb-border-strong)]'
+                      : 'text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)] border border-transparent'
+                  }`}
+                >
+                  <Grid3x3 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Snap</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleTidyLayout}
+                  disabled={nodes.length < 2}
+                  title="Auto-arrange diagram layout"
+                  className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)] disabled:opacity-35 transition-colors cursor-pointer"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Tidy</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => reactFlowInstance?.fitView?.({ padding: 0.16, duration: 220 })}
+                  disabled={nodes.length === 0}
+                  title="Fit diagram to viewport"
+                  className="p-1.5 rounded-lg text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)] disabled:opacity-35 transition-colors cursor-pointer"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowMiniMap((prev) => !prev)}
+                  title="Toggle MiniMap"
+                  className={`hidden sm:flex p-1.5 rounded-lg transition-colors cursor-pointer ${
+                    showMiniMap
+                      ? 'bg-[var(--sb-surface-elevated)] text-[var(--sb-ink)]'
+                      : 'text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)]'
+                  }`}
+                >
+                  <MapIcon className="w-3.5 h-3.5" />
+                </button>
+              </Panel>
+
+              {/* Empty Canvas Onboarding Card */}
+              {nodes.length === 0 && (
+                <Panel
+                  position="top-center"
+                  className="sb-hud-overlay border-dashed rounded-xl p-5 max-w-md text-center select-none mt-14"
+                >
+                  <Info className="w-6 h-6 text-[var(--sb-ink-secondary)] mx-auto mb-2" />
+                  <h4 className="text-[var(--sb-ink)] text-xs font-semibold uppercase tracking-wider mb-1.5 font-mono">
+                    Empty Canvas
+                  </h4>
+                  <p className="text-[var(--sb-ink-secondary)] text-xs leading-relaxed mb-4">
+                    Drag or click blocks from the left{' '}
+                    <strong className="text-[var(--sb-ink)]">Components</strong> library, or jump
+                    straight into a reference architecture:
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => applyTemplate('highAvailability')}
+                      className="sb-btn-secondary px-2.5 py-1 rounded-md text-[11px] cursor-pointer"
+                    >
+                      <span>HA Failover</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyTemplate('aiPipeline')}
+                      className="sb-btn-secondary px-2.5 py-1 rounded-md text-[11px] cursor-pointer"
+                    >
+                      <span>RAG Pipeline</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyTemplate('eventDriven')}
+                      className="sb-btn-secondary px-2.5 py-1 rounded-md text-[11px] cursor-pointer"
+                    >
+                      <span>Kafka Outbox</span>
+                    </button>
                   </div>
-                  <div className="flex gap-2">
-                    <span className="text-[var(--sb-ink)] font-bold">2.</span>
-                    <span>Set load values, or turn servers offline.</span>
-                  </div>
-                  <div className="flex gap-2">
-                    <span className="text-[var(--sb-ink)] font-bold">3.</span>
-                    <span>Connect nodes by pulling lines between handle circles.</span>
-                  </div>
-                  <div className="flex gap-2">
-                    <span className="text-[var(--sb-ink)] font-bold">4.</span>
-                    <span>Simulate live request flow across connected nodes.</span>
-                  </div>
-                </div>
-
-                {/* Hotkeys Legend panel */}
-                <div className="border-t border-[var(--sb-border)] mt-5 pt-4 text-left">
-                  <h5 className="text-[10px] text-[var(--sb-ink-secondary)] font-semibold uppercase tracking-wider mb-2.5 font-mono">
-                    Whiteboard Hotkeys
-                  </h5>
-                  <div className="grid grid-cols-2 gap-y-2 text-[10px] font-mono text-[var(--sb-ink-secondary)]">
-                    <div className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        Del
-                      </kbd>{' '}
-                      /{' '}
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        ⌫
-                      </kbd>
-                    </div>
-                    <div className="flex items-center">Delete Selection</div>
-
-                    <div className="flex items-center">
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        Ctrl
-                      </kbd>{' '}
-                      +{' '}
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        Z
-                      </kbd>
-                    </div>
-                    <div className="flex items-center">Undo Action</div>
-
-                    <div className="flex items-center">
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        Ctrl
-                      </kbd>{' '}
-                      +{' '}
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        Y
-                      </kbd>
-                    </div>
-                    <div className="flex items-center">Redo Action</div>
-
-                    <div className="flex items-center">
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        Ctrl
-                      </kbd>{' '}
-                      +{' '}
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        C
-                      </kbd>
-                    </div>
-                    <div className="flex items-center">Copy Node</div>
-
-                    <div className="flex items-center">
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        Ctrl
-                      </kbd>{' '}
-                      +{' '}
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        V
-                      </kbd>
-                    </div>
-                    <div className="flex items-center">Paste Node</div>
-
-                    <div className="flex items-center">
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        Ctrl
-                      </kbd>{' '}
-                      +{' '}
-                      <kbd className="px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] text-[var(--sb-ink)]">
-                        S
-                      </kbd>
-                    </div>
-                    <div className="flex items-center">Save Board</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+                </Panel>
+              )}
+            </ReactFlow>
+          </div>
         </div>
-      </aside>
 
-      {/* Sleek Mobile Bottom Tab Bar for Whiteboard */}
-      <div className="md:hidden flex border-t border-[var(--sb-border)] bg-[var(--sb-panel)] text-xs h-14 shrink-0 z-40">
-        <button
-          onClick={() => setMobileTab('toolbox')}
-          className={`flex-1 flex flex-col items-center justify-center gap-1 font-semibold transition-colors cursor-pointer ${
-            mobileTab === 'toolbox'
-              ? 'text-[var(--sb-ink)] bg-[var(--sb-surface-elevated)] border-t-2 border-[var(--sb-accent)]'
-              : 'text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)]'
-          }`}
-        >
-          <Blocks className="w-5 h-5" />
-          <span>Toolbox</span>
-        </button>
+        {/* 3. RIGHT PROPERTY INSPECTOR */}
+        <WhiteboardInspector
+          mobileTab={mobileTab}
+          showRightSidebar={showRightSidebar}
+          nodes={nodes}
+          edges={edges}
+          selectedNode={selectedNode}
+          selectedEdge={selectedEdge}
+          onRecordHistoryOnce={recordInspectorHistoryOnce}
+          onUpdateNodeData={updateNodeData}
+          onUpdateEdgeProps={updateEdgeProps}
+          onReverseEdge={reverseEdgeDirection}
+          onDeleteNode={deleteNode}
+          onDeleteEdge={deleteEdge}
+          onDeleteSelectedNodes={deleteSelectedNodes}
+          onDuplicateNode={duplicateSingleNode}
+          onDuplicateSelected={() => duplicateSubgraph(selectedNodesList, 32)}
+          onInjectFromNode={(nodeId) => {
+            const ok = injectFromNode(nodeId);
+            if (!ok) showToast('Connect outgoing edges from this node first');
+          }}
+          onAlignSelected={handleAlignSelected}
+          onDistributeSelected={handleDistributeSelected}
+          onWrapInBoundary={handleWrapInBoundary}
+        />
 
-        <div className="w-[1px] bg-[var(--sb-border)] my-3" />
+        {/* Mobile Bottom Tab Bar */}
+        <div className="md:hidden flex border-t border-[var(--sb-border)] bg-[var(--sb-panel)] text-xs h-14 shrink-0 z-40">
+          <button
+            type="button"
+            onClick={() => setMobileTab('toolbox')}
+            className={`flex-1 flex flex-col items-center justify-center gap-1 font-semibold transition-colors cursor-pointer ${
+              mobileTab === 'toolbox'
+                ? 'text-[var(--sb-ink)] bg-[var(--sb-surface-elevated)] border-t-2 border-[var(--sb-accent)]'
+                : 'text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)]'
+            }`}
+          >
+            <Blocks className="w-5 h-5" />
+            <span>Toolbox</span>
+          </button>
 
-        <button
-          onClick={() => setMobileTab('canvas')}
-          className={`flex-1 flex flex-col items-center justify-center gap-1 font-semibold transition-colors cursor-pointer ${
-            mobileTab === 'canvas'
-              ? 'text-[var(--sb-ink)] bg-[var(--sb-surface-elevated)] border-t-2 border-[var(--sb-accent)]'
-              : 'text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)]'
-          }`}
-        >
-          <Layers className="w-5 h-5" />
-          <span>Whiteboard</span>
-        </button>
+          <div className="w-[1px] bg-[var(--sb-border)] my-3" />
 
-        <div className="w-[1px] bg-[var(--sb-border)] my-3" />
+          <button
+            type="button"
+            onClick={() => setMobileTab('canvas')}
+            className={`flex-1 flex flex-col items-center justify-center gap-1 font-semibold transition-colors cursor-pointer ${
+              mobileTab === 'canvas'
+                ? 'text-[var(--sb-ink)] bg-[var(--sb-surface-elevated)] border-t-2 border-[var(--sb-accent)]'
+                : 'text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)]'
+            }`}
+          >
+            <Layers className="w-5 h-5" />
+            <span>Whiteboard</span>
+          </button>
 
-        <button
-          onClick={() => setMobileTab('inspector')}
-          className={`flex-1 flex flex-col items-center justify-center gap-1 font-semibold transition-colors cursor-pointer ${
-            mobileTab === 'inspector'
-              ? 'text-[var(--sb-ink)] bg-[var(--sb-surface-elevated)] border-t-2 border-[var(--sb-accent)]'
-              : 'text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)]'
-          }`}
-        >
-          <Sliders className="w-5 h-5" />
-          <span>Inspector</span>
-        </button>
+          <div className="w-[1px] bg-[var(--sb-border)] my-3" />
+
+          <button
+            type="button"
+            onClick={() => setMobileTab('inspector')}
+            className={`flex-1 flex flex-col items-center justify-center gap-1 font-semibold transition-colors cursor-pointer ${
+              mobileTab === 'inspector'
+                ? 'text-[var(--sb-ink)] bg-[var(--sb-surface-elevated)] border-t-2 border-[var(--sb-accent)]'
+                : 'text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)]'
+            }`}
+          >
+            <Sliders className="w-5 h-5" />
+            <span>Inspector</span>
+          </button>
+        </div>
       </div>
-    </div>
+    </WhiteboardActionsContext.Provider>
   );
 }

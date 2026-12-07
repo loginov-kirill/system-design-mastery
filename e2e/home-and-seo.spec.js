@@ -96,11 +96,11 @@ test.describe('Home Page, Filters, Progress & SEO', () => {
     await expect(page).toHaveURL('/');
     await expect(page).toHaveTitle(/SystemBlocks\.dev — Interactive System Design/);
 
-    // Minimalist footer and "Soon" gated items render properly on Home & Navbar
+    // Minimalist footer, live Whiteboard link, and "Soon" gated Challenges render properly on Home & Navbar
     await expect(page.getByRole('contentinfo')).toContainText('Kirill Login');
-    await expect(page.locator('nav').getByTitle(/Whiteboard Sandbox/i)).toHaveAttribute(
-      'aria-disabled',
-      'true'
+    await expect(page.locator('nav').getByRole('link', { name: /Whiteboard/i })).toHaveAttribute(
+      'href',
+      '/whiteboard'
     );
     await expect(page.locator('nav').getByTitle(/Architecture Challenges/i)).toHaveAttribute(
       'aria-disabled',

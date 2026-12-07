@@ -151,19 +151,25 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
               <span>All Modules (Home)</span>
             </NavLink>
 
-            <div
-              aria-disabled="true"
-              title="Whiteboard Sandbox (Coming soon)"
-              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium text-[var(--sb-ink-muted)] opacity-75 cursor-not-allowed select-none"
+            <NavLink
+              to="/whiteboard"
+              onClick={closeSidebar}
+              className={({ isActive }) =>
+                `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs transition-colors font-medium ${
+                  isActive
+                    ? 'bg-[var(--sb-surface-elevated)] text-[var(--sb-ink)] border border-[var(--sb-border-strong)]'
+                    : 'text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)] border border-transparent'
+                }`
+              }
             >
               <span className="flex items-center gap-2.5">
-                <Edit3 className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                <Edit3 className="w-3.5 h-3.5 shrink-0" />
                 <span>Whiteboard</span>
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] text-[var(--sb-ink-muted)] border border-[var(--sb-border)] font-mono">
-                Soon
+              <span className="text-[9.5px] px-1.5 py-0.5 rounded bg-[var(--sb-accent-soft)] text-[var(--sb-accent-ink)] border border-[var(--sb-accent-border)] font-mono">
+                Studio
               </span>
-            </div>
+            </NavLink>
 
             <div
               aria-disabled="true"

@@ -24,6 +24,7 @@ export default function Navbar({ toggleSidebar }) {
   const toggleTheme = appCtx?.toggleTheme;
   const isLearn =
     location.pathname.startsWith('/learn') && !location.pathname.includes('challenge');
+  const isWhiteboard = location.pathname.startsWith('/whiteboard');
 
   return (
     <nav className="h-14 border-b border-[var(--sb-border)] bg-[var(--sb-topbar)] backdrop-blur-md flex items-center justify-between px-4 md:px-6 z-50 relative shrink-0 gap-3">
@@ -84,17 +85,17 @@ export default function Navbar({ toggleSidebar }) {
             <span>Labs</span>
           </Link>
 
-          <span
-            aria-disabled="true"
-            title="Whiteboard Sandbox (Coming soon)"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-[var(--sb-ink-muted)] opacity-75 border border-transparent cursor-not-allowed select-none"
+          <Link
+            to="/whiteboard"
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              isWhiteboard
+                ? 'bg-[var(--sb-surface-elevated)] text-[var(--sb-ink)] border border-[var(--sb-border-strong)]'
+                : 'text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)] border border-transparent'
+            }`}
           >
-            <Edit3 className="w-3.5 h-3.5 opacity-70" />
+            <Edit3 className="w-3.5 h-3.5" />
             <span>Whiteboard</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--sb-surface-subtle)] text-[var(--sb-ink-muted)] border border-[var(--sb-border)] font-mono">
-              Soon
-            </span>
-          </span>
+          </Link>
 
           <span
             aria-disabled="true"
@@ -164,11 +165,11 @@ export default function Navbar({ toggleSidebar }) {
         )}
 
         <a
-          href="https://github.com/loginov-kirill"
+          href="https://github.com/loginov-kirill/system-design-mastery"
           target="_blank"
           rel="noreferrer"
-          aria-label="GitHub profile"
-          title="GitHub"
+          aria-label="GitHub repository"
+          title="Open-Source Repository on GitHub"
           className="p-1.5 rounded-md text-[var(--sb-ink-muted)] hover:text-[var(--sb-ink)] hover:bg-[var(--sb-surface-elevated)] transition-colors flex items-center justify-center"
         >
           <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">

@@ -63,14 +63,14 @@
 - **Rule:** Keep `node scripts/prerender-seo-meta.mjs` in `npm run build` so every `/learn/<slug>/index.html` ships unique static `<title>`, `<meta name="description">`, OpenGraph, and `<link rel="canonical" />` at the Edge, and surface curated high-impact AI & core labs in both `Home.jsx` and the top of `Sidebar.jsx`.
 
 
-## 14. Architectural UI Design Standard (Zero Cyberpunk / Neon / AI-Slop Tells — Kirill Directive 2026-12-07)
-- **Before:** Early styling used `#050510` / `#0a0f1e` navy-purple backgrounds, 4 ambient `blur-[140px]` glow orbs, `#00ffff` / `#ff0055` neon accents, `shadow-[0_0_...]` glowing buttons/nodes, rainbow card gradients, `<Sparkles />` icons, and monospace-everywhere node boxes — looking visibly AI-generated (neon / AI-generated).
+## 14. Architectural UI Design Standard (Zero Cyberpunk / Neon / AI-Slop Tells)
+- **Before:** Early styling used `#050510` / `#0a0f1e` navy-purple backgrounds, 4 ambient `blur-[140px]` glow orbs, `#00ffff` / `#ff0055` neon accents, `shadow-[0_0_...]` glowing buttons/nodes, rainbow card gradients, `<Sparkles />` icons, and monospace-everywhere node boxes that looked visibly neon and AI-generated.
 - **After / Rule:** Always maintain the **SystemBlocks Architectural Design System** (`src/index.css` + `src/lib/themePalette.js`) supporting both **Graphite Dark** (`#0d0e11` / `#14161b` / `#181b21`) and **Architectural Daylight** (`#f7f7f5` / `#ffffff`):
   1. Zero neon hexes (`#00ffff`, `#0ff`, `#ff0055`), zero glowing outer shadows/drop-shadows, zero ambient blur orbs, zero gradient clip-text headlines, and zero rainbow card gradients.
   2. Use `Inter` (`500`/`600`, tight `-0.03em` tracking) for headings and node titles, `JetBrains Mono` strictly for technical telemetry/IPs/logs, crisp `1px` hairline borders (`var(--sb-border)`), high-contrast monochrome primary CTAs (`.sb-btn-primary`), and top-accented precision node cards (`SharedNodes.jsx`).
 
 ## 15. Allow Tunnel Host Headers (`server.allowedHosts: true`) for Mobile Remote Previews
-- **Issue:** Previewing local Vite `:5173` from iPhone over a Cloudflare Quick Tunnel (`*.trycloudflare.com` via `antigravity-remote`) returned `Blocked request. This host ("...trycloudflare.com") is not allowed`.
+- **Issue:** Previewing local Vite `:5173` from a mobile device over a tunnel host header returned `Blocked request. This host is not allowed`.
 - **Rule:** Keep `server.allowedHosts: true` and `preview.allowedHosts: true` in `vite.config.js` (while binding dev server to `127.0.0.1` locally) so mobile tunnel previews always load cleanly without host-header rejection.
 
 ## 16. Dual-Theme Contrast Traps & Silent Dynamic `edgeId` Drops in Diagrams
@@ -80,6 +80,10 @@
   1. Never use `bg-black`, `bg-[#0f172a]`, or `bg-*-950` on cards/inputs; use `bg-[var(--sb-surface)]` / `bg-[var(--sb-surface-subtle)]` and keep `e2e/design-system-and-themes.spec.js` (canvas `getImageData` RGBA contrast >= `2.8` in both `dark` and `light` themes + `390x844` mobile canvas bounds) green.
   2. Space vertically stacked `ServerNode` / `ServiceNode` / `DatabaseNode` rows at least `130px–145px` apart and verify zero `.react-flow__node` bounding-box collisions plus real downstream state updates in `e2e/all-labs.spec.js`.
 
+## 17. Creator Resources Navigation Pattern (`Navbar.jsx`, `Sidebar.jsx`, `Home.jsx`)
+- **Rule:** Keep resource links to `solotounicorn.com` understated and theme-token-compliant (`var(--sb-surface)`, `var(--sb-border)`, zero neon/glow) across desktop `Navbar`, curriculum `Sidebar`, and `Home` footer/banner (`rel="noopener"`).
 
-## 2026-12-07 — High-Trust Creator Bridge to SoloToUnicorn Free AI Agent Skills (`Navbar.jsx`, `Sidebar.jsx`, `Home.jsx`)
-- **After / Permanent Standard:** Surface understated, theme-token-compliant (`var(--sb-surface)`, `var(--sb-border)`, zero neon/glow) bridges to `https://solotounicorn.com/resources?pack=starter&utm_source=systemblocks&utm_medium=navbar|sidebar|home_banner|footer&utm_campaign=free_skills` (`rel="noopener"` without `noreferrer` to preserve HTTP `Referer` attribution) across desktop `Navbar`, curriculum `Sidebar`, and `Home` footer/banner.
+## 18. Architecture Whiteboard Studio Patterns (`src/components/whiteboard/*`)
+- **Non-Blocking Boundary Containers:** In React Flow, setting `zIndex: -1` inside a custom node's inner `<div>` does not prevent the outer `.react-flow__node` wrapper from intercepting clicks over enclosed child nodes. Always set `zIndex: -10` on the React Flow boundary node object, sort boundaries ahead of foreground nodes, and apply `.react-flow__node-boundary { pointer-events: none !important; }` with `pointer-events: auto` only on the boundary header bar and `<NodeResizer />` handles.
+- **Derived Selection by ID:** Store `selectedNodeId` / `selectedEdgeId` instead of duplicating entire node/edge objects into separate `useState` variables, preventing stale inspector fields during live packet simulations and multi-select transforms.
+- **Causal Hop-by-Hop Traffic Simulation:** Whiteboard simulations must originate from active entry nodes (`client` or in-degree-0 roots) and propagate downstream on arrival (`progress >= 1`), routing around `isCrashed` nodes via Load Balancer Round-Robin failover and returning reverse `503 ERR` / `429 BUSY` / `CACHE HIT` / `200 OK` packets.

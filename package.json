@@ -1,8 +1,26 @@
 {
   "type": "module",
   "name": "systemblocks",
-  "version": "1.1.1",
-  "main": "index.js",
+  "version": "1.2.0",
+  "description": "Interactive System Design & AI Architecture Simulator with 136+ live packet-flow labs and an interactive architecture whiteboard.",
+  "homepage": "https://systemblocks.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/loginov-kirill/system-design-mastery.git"
+  },
+  "keywords": [
+    "system-design",
+    "distributed-systems",
+    "ai-engineering",
+    "software-architecture",
+    "react-flow",
+    "whiteboard",
+    "simulator",
+    "rag",
+    "ai-agents"
+  ],
+  "author": "Kirill Login (https://solotounicorn.com)",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "node scripts/generate-sitemap.mjs && vite build && node scripts/prerender-seo-meta.mjs",
@@ -15,10 +33,6 @@
     "lint": "eslint src/ scripts/ e2e/",
     "format:check": "prettier --check \"src/**/*.{js,jsx}\""
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "dependencies": {
     "@amplitude/analytics-browser": "^2.45.6",
     "@sentry/react": "^10.70.0",

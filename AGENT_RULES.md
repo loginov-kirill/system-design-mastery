@@ -91,7 +91,7 @@ When instructed to add a new system design concept:
 - Avoid large monolithic components; if an explanation panel gets too complex, extract it.
 - Never write text walls. Break explanations into steps, visually tied to the current animation state (e.g., highlighting Step 1 when the packet is flying for Step 1).
 - **100% Plain Human Developer Copy (Zero AI Typography / Tells):** Write all lab titles, tooltips, packet labels, and explanation steps in crisp, direct English like a real systems engineer. Never use em-dashes (`—`), en-dashes (`–`), decorative AI sparkles (`✦`, `✨`), contrast clichés (`"It's not X, it's Y"`), or AI filler buzzwords (`delve`, `tapestry`, `game-changer`, `unleash`, `seamless`, `leverage`).
-- **Canonical Public Creator Name (`Kirill Login`):** Whenever displaying or referencing the creator's name on `systemblocks.dev` (footer, metadata, OpenGraph, docs), **always write `Kirill Login`** (`https://solotounicorn.com`, GitHub `https://github.com/loginov-kirill`).
+- **Creator Attribution (`Kirill Login`):** Whenever displaying or referencing the creator's name across `systemblocks.dev` (footer, metadata, OpenGraph, docs), write **`Kirill Login`** (`https://solotounicorn.com`, GitHub `https://github.com/loginov-kirill/system-design-mastery`).
 
 ## 7. Version Control
-- Prepend commits with standard semantic prefixes (`feat:`, `fix:`, `refactor:`).
+- Prepend commits with standard semantic prefixes (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
