@@ -804,6 +804,32 @@ export default function Home() {
                 </button>
               </div>
             )}
+
+            {/* Creator AI Agent Starter Kit Bridge */}
+            <div className="mt-12 rounded-xl border border-[var(--sb-border)] bg-[var(--sb-surface)] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 text-[11px] font-mono text-[var(--sb-ink-secondary)]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  <span>FROM THE CREATOR OF SYSTEMBLOCKS · FREE .ZIP</span>
+                </div>
+                <h2 className="mt-1.5 text-base sm:text-lg font-semibold text-[var(--sb-ink)] tracking-tight">
+                  12 ready-to-run AI Agent SKILL.md playbooks for Claude Code, Codex CLI &amp; Cursor
+                </h2>
+                <p className="mt-1 text-xs sm:text-[13px] text-[var(--sb-ink-secondary)] leading-relaxed">
+                  Grab the exact compound memory rules, fresh-context Goldfish diff critics, and
+                  autonomous verification harnesses I use to build and ship software solo.
+                </p>
+              </div>
+              <a
+                href="https://solotounicorn.com/resources?pack=starter&utm_source=systemblocks&utm_medium=home_banner&utm_campaign=free_skills"
+                target="_blank"
+                rel="noopener"
+                className="sb-btn-primary px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 shrink-0"
+              >
+                <span>Get 12 Free Agent Skills</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         </div>
 
@@ -825,9 +851,9 @@ export default function Home() {
               <span>
                 Built by{' '}
                 <a
-                  href="https://x.com/solotounicorn"
+                  href="https://solotounicorn.com/?utm_source=systemblocks&utm_medium=footer&utm_campaign=creator_byline"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener"
                   className="text-[var(--sb-ink)] hover:underline font-medium transition-colors"
                 >
                   Kirill Login
@@ -837,6 +863,15 @@ export default function Home() {
                 ·
               </span>
               <div className="flex items-center gap-3">
+                <a
+                  href="https://solotounicorn.com/resources?pack=starter&utm_source=systemblocks&utm_medium=footer&utm_campaign=free_skills"
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-1 text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] transition-colors"
+                >
+                  <span>SoloToUnicorn</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </a>
                 <a
                   href="https://x.com/solotounicorn"
                   target="_blank"

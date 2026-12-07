@@ -79,3 +79,7 @@
 - **Rule:**
   1. Never use `bg-black`, `bg-[#0f172a]`, or `bg-*-950` on cards/inputs; use `bg-[var(--sb-surface)]` / `bg-[var(--sb-surface-subtle)]` and keep `e2e/design-system-and-themes.spec.js` (canvas `getImageData` RGBA contrast >= `2.8` in both `dark` and `light` themes + `390x844` mobile canvas bounds) green.
   2. Space vertically stacked `ServerNode` / `ServiceNode` / `DatabaseNode` rows at least `130px–145px` apart and verify zero `.react-flow__node` bounding-box collisions plus real downstream state updates in `e2e/all-labs.spec.js`.
+
+
+## 2026-12-07 — High-Trust Creator Bridge to SoloToUnicorn Free AI Agent Skills (`Navbar.jsx`, `Sidebar.jsx`, `Home.jsx`)
+- **After / Permanent Standard:** Surface understated, theme-token-compliant (`var(--sb-surface)`, `var(--sb-border)`, zero neon/glow) bridges to `https://solotounicorn.com/resources?pack=starter&utm_source=systemblocks&utm_medium=navbar|sidebar|home_banner|footer&utm_campaign=free_skills` (`rel="noopener"` without `noreferrer` to preserve HTTP `Referer` attribution) across desktop `Navbar`, curriculum `Sidebar`, and `Home` footer/banner.

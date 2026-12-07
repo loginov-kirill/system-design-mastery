@@ -1,5 +1,15 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, Search, Edit3, BookOpen, Trophy, CheckCircle2, Sun, Moon } from 'lucide-react';
+import {
+  Menu,
+  Search,
+  Edit3,
+  BookOpen,
+  Trophy,
+  CheckCircle2,
+  Sun,
+  Moon,
+  ArrowUpRight,
+} from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { enabledLabPaths, totalLabsCount } from './topics';
 
@@ -116,6 +126,18 @@ export default function Navbar({ toggleSidebar }) {
             </kbd>
           </button>
         )}
+
+        <a
+          href="https://solotounicorn.com/resources?pack=starter&utm_source=systemblocks&utm_medium=navbar&utm_campaign=free_skills"
+          target="_blank"
+          rel="noopener"
+          title="12 Free AI Agent SKILL.md Playbooks by Kirill Login"
+          className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] hover:bg-[var(--sb-surface-elevated)] text-[var(--sb-ink-secondary)] hover:text-[var(--sb-ink)] text-xs font-medium transition-colors"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+          <span>Free AI Skills</span>
+          <ArrowUpRight className="w-3 h-3 opacity-70" />
+        </a>
 
         <Link
           to="/#curriculum"

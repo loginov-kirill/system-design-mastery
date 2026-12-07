@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Trophy,
   Layers,
+  ArrowUpRight,
 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { topics } from './topics';
@@ -397,6 +398,30 @@ export default function Sidebar({ isOpen, closeSidebar, desktopVisible = true })
               </button>
             </div>
           )}
+
+          {/* Creator Free AI Skills Bridge */}
+          <div className="mt-6 pt-4 border-t border-[var(--sb-border)]">
+            <a
+              href="https://solotounicorn.com/resources?pack=starter&utm_source=systemblocks&utm_medium=sidebar&utm_campaign=free_skills"
+              target="_blank"
+              rel="noopener"
+              className="group block rounded-lg border border-[var(--sb-border)] hover:border-[var(--sb-border-strong)] bg-[var(--sb-surface-subtle)] hover:bg-[var(--sb-surface-elevated)] p-3 transition-colors"
+            >
+              <div className="flex items-center justify-between gap-2 text-[10.5px] font-mono text-[var(--sb-ink-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  <span>FREE STARTER KIT</span>
+                </span>
+                <ArrowUpRight className="w-3 h-3 group-hover:text-[var(--sb-ink)] transition-colors" />
+              </div>
+              <div className="mt-1 text-xs font-semibold text-[var(--sb-ink)]">
+                12 AI Agent SKILL.md Playbooks
+              </div>
+              <p className="mt-0.5 text-[11px] leading-snug text-[var(--sb-ink-secondary)]">
+                Production agent harnesses for Claude Code &amp; Cursor by Kirill Login.
+              </p>
+            </a>
+          </div>
         </div>
       </aside>
     </>

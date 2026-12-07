@@ -39,5 +39,9 @@ describe('Home Page', () => {
       'href',
       'https://x.com/solotounicorn'
     );
+    expect(screen.getByRole('link', { name: /Get 12 Free Agent Skills/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('https://solotounicorn.com/resources?pack=starter')
+    );
   });
 });
