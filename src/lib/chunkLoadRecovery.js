@@ -10,6 +10,9 @@ const CHUNK_ERROR_PATTERNS = [
   /error loading dynamically imported module/i,
   /loading chunk [\d\w-]+ failed/i,
   /chunkloaderror/i,
+  /cannot read properties of undefined \(reading ['"]default['"]\)/i,
+  /undefined is not an object \(evaluating '.*\.default'\)/i,
+  /can't access property ["']default["']/i,
 ];
 
 /**
@@ -62,13 +65,24 @@ export function triggerChunkReloadOnce({
  */
 export function lazyWithRetry(importer, options) {
   return lazy(() =>
-    importer().catch((error) => {
-      if (isChunkLoadError(error) && triggerChunkReloadOnce(options)) {
-        // Keep Suspense fallback visible while the browser navigates to the fresh page.
-        return new Promise(() => {});
-      }
-      throw error;
-    })
+    importer()
+      .then((mod) => {
+        if (mod && typeof mod === 'object' && 'default' in mod && mod.default) {
+          return mod;
+        }
+        if (triggerChunkReloadOnce(options)) {
+          // Keep Suspense fallback visible while the browser navigates to the fresh page.
+          return new Promise(() => {});
+        }
+        throw new TypeError("Chunk resolved without a valid 'default' export");
+      })
+      .catch((error) => {
+        if (isChunkLoadError(error) && triggerChunkReloadOnce(options)) {
+          // Keep Suspense fallback visible while the browser navigates to the fresh page.
+          return new Promise(() => {});
+        }
+        throw error;
+      })
   );
 }
 
