@@ -9,3 +9,5 @@ test-results/
 .wrangler/
 .claude/
 .DS_Store
+
+.env.vault
