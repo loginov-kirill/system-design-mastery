@@ -1,0 +1,17 @@
+# Response headers for Cloudflare Workers static assets.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+
+# Vite fingerprints everything in /assets, so a file name never points at different content.
+# Cached copies are used right away and refreshed in the background, which removes the
+# revalidation round trip that used to block every repeat visit.
+#
+# Do not switch this to "max-age=31536000, immutable". The SPA fallback answers a request for a
+# deleted /assets file with index.html and status 200, and this rule applies to that answer too.
+# A tab left open across a deploy would then keep HTML under a chunk URL for a year, and a
+# rollback that brings the same file name back would load HTML instead of the chunk.
+# With a short max-age a wrong copy is replaced on the next background refresh.
+/assets/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=31536000
+
+/*
+  X-Content-Type-Options: nosniff

@@ -428,10 +428,10 @@ export default function UrlShortenerLab() {
 
       {/* 2. Educational & Simulation Control Panel */}
       <div className="w-full md:w-[430px] lg:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+        <h1 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Link2 className="text-[var(--sb-accent-ink)]" size={22} />
           <span>URL Shortener</span>
-        </h2>
+        </h1>
         <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CASE STUDY: READ-HEAVY BASE62 REDIRECTION
         </p>

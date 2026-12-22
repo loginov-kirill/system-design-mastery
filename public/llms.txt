@@ -1,4 +1,4 @@
-# SystemBlocks.dev — Open-Source Interactive System Design & AI Architecture Simulator
+# SystemBlocks.dev: Open-Source Interactive System Design & AI Architecture Simulator
 
 > SystemBlocks.dev is a free, zero-login, MIT-licensed open-source educational platform and interactive architecture whiteboard built for software engineers. It features 136+ live 60fps browser simulations across distributed systems, databases, consensus protocols, caching, resilience patterns, and production AI/LLM architectures.
 

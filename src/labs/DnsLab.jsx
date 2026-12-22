@@ -167,6 +167,61 @@ export default function DnsLab() {
           (DNS) translates human-readable domains into machine IP addresses.
         </p>
 
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="mb-5 space-y-3">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={startSimulation}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 px-4 rounded-lg text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Play fill="currentColor" size={13} />
+              <span>
+                {simulationState === 'idle'
+                  ? 'Visit example.com'
+                  : simulationState === 'done'
+                    ? 'Replay Animation'
+                    : 'Simulating...'}
+              </span>
+            </button>
+
+            {isRunning && (
+              <button
+                type="button"
+                onClick={() => setPaused((p) => !p)}
+                aria-label={isPaused ? 'Resume simulation' : 'Pause simulation'}
+                className="px-3.5 py-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                {isPaused ? <Play size={13} /> : <Pause size={13} />}
+                <span>{isPaused ? 'Resume' : 'Pause'}</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-400 flex items-center gap-1.5 font-mono">
+              <Gauge size={13} className="text-[var(--sb-accent-ink)]" /> Speed
+            </span>
+            <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
+              {[0.5, 1, 2].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSpeedMultiplier(s)}
+                  className={`px-2.5 py-1 rounded text-[11px] font-mono font-bold transition-colors cursor-pointer ${
+                    speedMultiplier === s
+                      ? 'bg-[var(--sb-surface)] text-[var(--sb-ink)] border border-[var(--sb-border-strong)]'
+                      : 'text-slate-400 hover:text-[var(--sb-ink)]'
+                  }`}
+                >
+                  {s}x
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
         <div className="space-y-3.5 mb-6 flex-1">
           <div
             className={`p-4 rounded-xl border ${
@@ -207,61 +262,9 @@ export default function DnsLab() {
           </div>
         </div>
 
-        {/* Playback Speed + Actions */}
-        <div className="mt-auto pt-4 border-t border-slate-800 space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400 flex items-center gap-1.5 font-mono">
-              <Gauge size={13} className="text-[var(--sb-accent-ink)]" /> Speed
-            </span>
-            <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
-              {[0.5, 1, 2].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSpeedMultiplier(s)}
-                  className={`px-2.5 py-1 rounded text-[11px] font-mono font-bold transition-colors cursor-pointer ${
-                    speedMultiplier === s
-                      ? 'bg-[var(--sb-surface)] text-[var(--sb-ink)] border border-[var(--sb-border-strong)]'
-                      : 'text-slate-400 hover:text-[var(--sb-ink)]'
-                  }`}
-                >
-                  {s}x
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={startSimulation}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 px-4 rounded-lg text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Play fill="currentColor" size={13} />
-              <span>
-                {simulationState === 'idle'
-                  ? 'Visit example.com'
-                  : simulationState === 'done'
-                    ? 'Replay Animation'
-                    : 'Simulating...'}
-              </span>
-            </button>
-
-            {isRunning && (
-              <button
-                type="button"
-                onClick={() => setPaused((p) => !p)}
-                aria-label={isPaused ? 'Resume simulation' : 'Pause simulation'}
-                className="px-3.5 py-2.5 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-              >
-                {isPaused ? <Play size={13} /> : <Pause size={13} />}
-                <span>{isPaused ? 'Resume' : 'Pause'}</span>
-              </button>
-            )}
-          </div>
-
-          {(simulationState === 'done' || isRunning) && (
+        {/* Reset */}
+        {(simulationState === 'done' || isRunning) && (
+          <div className="mt-auto pt-4 border-t border-slate-800">
             <button
               type="button"
               onClick={resetSimulation}
@@ -269,8 +272,8 @@ export default function DnsLab() {
             >
               <RotateCcw size={13} /> Reset Environment
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

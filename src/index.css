@@ -249,7 +249,7 @@ select option {
   color: var(--sb-ink);
 }
 
-/* React Flow Overrides — Clean Architectural Nodes & Controls */
+/* React Flow Overrides: Clean Architectural Nodes & Controls */
 .react-flow__node {
   border-radius: 10px;
   font-family: var(--font-sans);
@@ -413,4 +413,105 @@ main:has([aria-label='Lab navigation']) .react-flow__controls.bottom.left {
   border-radius: 10px !important;
   overflow: hidden;
   box-shadow: var(--sb-card-shadow) !important;
+}
+
+/* Prerendered page shell: static HTML that scripts/prerender-seo-meta.mjs writes inside #root.
+   Crawlers and slow connections get a real heading, description and links. React replaces it on mount. */
+.sb-shell {
+  height: 100%;
+  overflow-y: auto;
+  background: var(--sb-bg);
+  color: var(--sb-ink);
+}
+
+.sb-shell-hero {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.sb-shell-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sb-ink-muted);
+}
+
+.sb-shell-hero h1 {
+  max-width: 720px;
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.sb-shell-desc {
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--sb-ink-secondary);
+}
+
+.sb-shell-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--sb-ink-muted);
+}
+
+.sb-shell-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--sb-accent);
+  animation: sb-shell-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes sb-shell-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.sb-shell-index {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 8px 24px 72px;
+  border-top: 1px solid var(--sb-border);
+}
+
+.sb-shell-index h2 {
+  margin: 28px 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sb-ink);
+}
+
+.sb-shell-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-shell-index a {
+  font-size: 13px;
+  color: var(--sb-ink-secondary);
+  text-decoration: none;
+}
+
+.sb-shell-index a:hover {
+  color: var(--sb-ink);
+  text-decoration: underline;
 }

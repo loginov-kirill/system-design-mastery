@@ -3,19 +3,7 @@ import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
 import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import {
-  Play,
-  RefreshCw,
-  Send,
-  Sliders,
-  Database,
-  Server,
-  Cpu,
-  Layers,
-  ShieldCheck,
-  Activity,
-  Trash2 as Trash,
-} from 'lucide-react';
+import { Send, Layers, Trash2 as Trash } from 'lucide-react';
 
 export default function CdcDebeziumLab() {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -489,9 +477,9 @@ export default function CdcDebeziumLab() {
 
       {/* 2. Educational Info Panel (Takes style of right sidebar in AI engineering pages) */}
       <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+        <h1 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Layers className="text-[var(--sb-accent-ink)]" size={24} /> CDC Debezium
-        </h2>
+        </h1>
         <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: CHANGE DATA CAPTURE LOG TAILING
         </p>

@@ -4,11 +4,15 @@ import AppRoutes from './routes';
 import { trackEvent } from './lib/analytics';
 import { getLabMetaByPath } from './data/labsData';
 import { useAppContext } from './context/AppContext';
-import * as Sentry from '@sentry/react';
-
-const DEFAULT_TITLE = 'SystemBlocks.dev — Interactive System Design & AI Architecture Simulator';
-const DEFAULT_DESC =
-  'Master System Design and AI Engineering visually with 136+ live interactive simulations for distributed systems, databases, caching, consensus, and LLM architectures.';
+import { setSentryTag } from './lib/sentry';
+import {
+  DEFAULT_TITLE,
+  DEFAULT_DESC,
+  WHITEBOARD_TITLE,
+  WHITEBOARD_DESC,
+  labPageTitle,
+  canonicalUrl,
+} from './lib/seo';
 
 function RouteEffects() {
   const location = useLocation();
@@ -35,7 +39,7 @@ function RouteEffects() {
           typeof document !== 'undefined' && document.referrer ? document.referrer : undefined,
       });
     }
-    Sentry.setTag('current_page', path);
+    setSentryTag('current_page', path);
 
     if (path.startsWith('/learn/') && setLastVisitedLab) {
       setLastVisitedLab(path);
@@ -46,13 +50,12 @@ function RouteEffects() {
     let pageDesc = DEFAULT_DESC;
 
     if (path === '/whiteboard') {
-      pageTitle = 'System Design Whiteboard Sandbox | SystemBlocks.dev';
-      pageDesc =
-        'Design, simulate, and animate custom distributed system architectures with live packet flows in the SystemBlocks interactive whiteboard.';
+      pageTitle = WHITEBOARD_TITLE;
+      pageDesc = WHITEBOARD_DESC;
     } else if (path.startsWith('/learn/')) {
       const lab = getLabMetaByPath(path);
       if (lab) {
-        pageTitle = `${lab.title} — Interactive Simulator | SystemBlocks.dev`;
+        pageTitle = labPageTitle(lab.title);
         pageDesc = lab.desc;
       }
     }
@@ -66,7 +69,7 @@ function RouteEffects() {
 
     const canonicalTag = document.querySelector('link[rel="canonical"]');
     if (canonicalTag) {
-      canonicalTag.setAttribute('href', `https://systemblocks.dev${path === '/' ? '/' : path}`);
+      canonicalTag.setAttribute('href', canonicalUrl(path));
     }
   }, [location.pathname, location.search, setLastVisitedLab]);
 

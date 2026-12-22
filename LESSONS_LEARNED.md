@@ -1,4 +1,4 @@
-# Lessons Learned — SystemBlocks (`systemblocks.dev`)
+# Lessons Learned: SystemBlocks (`systemblocks.dev`)
 
 ## 1. Never Rely Solely on Mocked `reactflow` in Vitest
 - **Issue:** Unit/performance tests in `src/components/__tests__/Performance.test.jsx` mock `reactflow` as a shallow `<div>{children}</div>` container. While fast for import/mount timing, this completely skips rendering custom `nodeTypes`, `edgeTypes`, `<Handle>` bindings, and scenario tabs.
@@ -97,3 +97,24 @@
 ## 20. Wall-Clock Performance Tests Judge the Fastest of 3 Samples
 - **Issue:** `Performance.test.jsx` asserted on one cold render. On GitHub runners the same Home page measured `100-260 ms`, so CI failed at random (`201.6 ms` against a `200 ms` budget) and the budget kept getting raised.
 - **Rule:** Measure through `measureFastest()`, which re-measures a sample over budget up to 3 times and judges the fastest one. A real regression is slow on every sample. Do not raise a budget to quiet a flake.
+
+## 21. Telemetry SDKs Load After First Paint, Never in the Entry Bundle
+- **Issue:** `@sentry/react` and `@amplitude/analytics-browser` were imported statically and made up about 60% of the entry chunk (`908 kB`, `271 kB` gzip). Every visitor parsed them before the first lab could render. A production build opened on `127.0.0.1` through `vite preview` also reported into the production Amplitude project, because only `import.meta.env.DEV` was checked.
+- **Rule:**
+  1. `src/lib/sentry.js` and `src/lib/analytics.js` are thin facades. The SDKs live in `src/lib/errorClient.js` and `src/lib/eventsClient.js` and load through `whenIdle()` after the first paint. Never import `@sentry/react` or `@amplitude/analytics-browser` anywhere else. The entry chunk is now `421 kB` (`123 kB` gzip).
+  2. Calls made before the SDK arrives are queued and replayed in order (events, tags, handled errors, and uncaught errors caught by a temporary `window` listener).
+  3. Load an optional chunk through `importOptional()` from `chunkLoadRecovery.js`. A failed dynamic import fires `vite:preloadError`, and without the guard an ad blocker that blocks the chunk would force a page reload on every visit. The chunk file names stay neutral for the same reason: filter lists match `sentry`, `amplitude` and `analytics` in script URLs.
+  4. `shouldSkipTelemetry()` in `src/lib/telemetryEnv.js` keeps telemetry off on loopback, `*.localhost`, `*.local` and private LAN hosts as well as in dev and headless browsers. `VITE_SENTRY_ENABLE_DEV=true` / `VITE_AMPLITUDE_ENABLE_DEV=true` opt back in.
+
+## 22. Cloudflare `_headers` Rules Also Apply to the SPA Fallback
+- **Issue:** Hashed files in `/assets` shipped with `Cache-Control: public, max-age=0, must-revalidate`, so every repeat visit waited on a revalidation round trip per chunk. The textbook fix, `max-age=31536000, immutable`, is unsafe here. With `not_found_handling: "single-page-application"` a request for a deleted `/assets/*.js` returns `index.html` with status `200`, and `wrangler dev` shows the `/assets/*` header rule is applied to that response too. A tab left open across a deploy would cache HTML under a chunk URL for a year, and a rollback that restores the same file name would then load HTML instead of JavaScript.
+- **Rule:** Keep `public/_headers` at `max-age=3600, stale-while-revalidate=31536000` for `/assets/*`. Cached chunks are served at once and refreshed in the background, and a wrong copy heals on the next refresh. Use `immutable` only if a Worker script starts returning a real `404` for missing assets. Check header changes locally with `npx wrangler dev` and `curl -I` before pushing.
+
+## 23. The Run Button Goes Under the Intro, and Every Page Has One `<h1>`
+- **Issue 1 (hidden run button):** Amplitude showed `/learn/dns` with `126` views and `19` control clicks, and `/learn/client-server` with `113` views and `6`, while `/learn/scaling` had `66` views and `380` clicks. In `DnsLab` the only run button sat at the bottom of the info panel, below the fold on a `390x844` phone. In `ClientServerLab` the run buttons were dim outlines next to the bright `Next` button, so visitors pressed `Next`. `AgentSwarmLab` had the same below-the-fold problem.
+- **Issue 2 (no page heading):** `135` of `137` labs and the Whiteboard rendered no `<h1>`. Lab titles were `<h2>` elements, which hurts both screen reader navigation and how crawlers read the page.
+- **Rule:** The primary run control sits directly under the intro paragraph and uses `sb-btn-primary`. The lab title is the page's single `<h1>`. When a lab looks under-used in Amplitude, load it at `390x844` first and check that a control is clickable without scrolling. `33` labs with long intros still need a scroll inside the panel to reach their controls.
+
+## 24. Prerendered Pages Ship Real Content Inside `#root`
+- **Issue:** `scripts/prerender-seo-meta.mjs` wrote unique `<head>` tags per route but left `<div id="root"></div>` empty, so crawlers and AI bots that do not run JavaScript saw no heading, no text and no links. The script also regex-parsed `labsData.jsx` and `topics.jsx`, and a formatting change could silently drop routes.
+- **Rule:** The prerenderer loads the real catalog through Vite (`ssrLoadModule`) and writes a static shell into `#root` for every lab, the Whiteboard and the home page: category, `<h1>`, description, and links to the neighbouring labs. React replaces the shell on mount, so keep it presentational (`.sb-shell*` in `src/index.css`) and never put state or handlers in it. Page titles come from `src/lib/seo.js`, shared by the SPA and the prerenderer. The script throws when a tag it rewrites is missing from `dist/index.html`.

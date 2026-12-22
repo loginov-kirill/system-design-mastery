@@ -77,6 +77,10 @@ All new interactive labs must follow the standard split-screen layout, which gra
 </div>
 ```
 
+**Two rules for the info panel, both enforced by production data:**
+- Render the lab title as the page's only `<h1>`, at the top of the info panel. Sub-sections use `<h2>` and below.
+- Put the primary run control directly under the intro paragraph and style it `sb-btn-primary`. It has to be on screen without scrolling on a `390x844` phone. A run button at the bottom of the panel does not get pressed (see `LESSONS_LEARNED.md` #23).
+
 ## 5. Adding a New Lab (Workflow)
 When instructed to add a new system design concept:
 1. Create `src/labs/[Topic]Lab.jsx`.

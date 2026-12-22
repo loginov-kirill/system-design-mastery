@@ -3,6 +3,9 @@ import { lazy } from 'react';
 const RELOAD_STORAGE_KEY = 'systemblocks_chunk_reload_at';
 const RELOAD_COOLDOWN_MS = 15_000;
 
+// Optional chunks (telemetry SDKs) that are being fetched right now.
+let optionalImportsInFlight = 0;
+
 const CHUNK_ERROR_PATTERNS = [
   /not a valid javascript mime type/i,
   /failed to fetch dynamically imported module/i,
@@ -87,6 +90,20 @@ export function lazyWithRetry(importer, options) {
 }
 
 /**
+ * Imports a chunk the page works without, such as a telemetry SDK.
+ * Ad blockers and stale deploys can make this import fail. The caller handles the rejection,
+ * and the stale-chunk guard below stays quiet instead of reloading the page for it.
+ */
+export function importOptional(importer) {
+  optionalImportsInFlight += 1;
+  return Promise.resolve()
+    .then(importer)
+    .finally(() => {
+      optionalImportsInFlight -= 1;
+    });
+}
+
+/**
  * Handles Vite's native `vite:preloadError` event for CSS/JS preload failures
  * after a new deployment replaces hashed files in /assets/.
  */
@@ -96,6 +113,8 @@ export function installVitePreloadErrorGuard(options) {
   }
 
   window.addEventListener('vite:preloadError', (event) => {
+    // A blocked or missing optional chunk must never reload the page.
+    if (optionalImportsInFlight > 0) return;
     if (triggerChunkReloadOnce(options)) {
       event.preventDefault();
     }

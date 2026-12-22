@@ -1908,6 +1908,8 @@ export default function Whiteboard() {
   return (
     <WhiteboardActionsContext.Provider value={nodeActionsContextValue}>
       <div className="h-full w-full sb-canvas text-[var(--sb-ink)] flex flex-col md:flex-row overflow-hidden relative select-none">
+        {/* The studio has no visible title, so screen readers and crawlers get the page heading here */}
+        <h1 className="sr-only">System Design Whiteboard Sandbox</h1>
         {/* Hidden JSON file input */}
         <input
           ref={fileInputRef}

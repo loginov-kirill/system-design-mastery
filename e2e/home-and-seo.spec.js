@@ -19,7 +19,7 @@ test.describe('Home Page, Filters, Progress & SEO', () => {
     // Click Start First Lab -> navigates to /learn/dns
     await page.getByRole('link', { name: /Start First Lab/i }).click();
     await expect(page).toHaveURL('/learn/dns');
-    await expect(page).toHaveTitle(/DNS & Networking — Interactive Simulator/i);
+    await expect(page).toHaveTitle(/DNS & Networking: Interactive Simulator/i);
 
     // Mark DNS lab complete
     await page.getByRole('button', { name: /Mark lab as complete/i }).click();
@@ -77,7 +77,7 @@ test.describe('Home Page, Filters, Progress & SEO', () => {
     // /learn redirects to /learn/dns
     await page.goto('/learn');
     await expect(page).toHaveURL('/learn/dns');
-    await expect(page).toHaveTitle(/DNS & Networking — Interactive Simulator \| SystemBlocks\.dev/);
+    await expect(page).toHaveTitle(/DNS & Networking: Interactive Simulator \| SystemBlocks\.dev/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://systemblocks.dev/learn/dns'
@@ -94,7 +94,7 @@ test.describe('Home Page, Filters, Progress & SEO', () => {
     // Unknown route redirects to /
     await page.goto('/totally-unknown-route-xyz');
     await expect(page).toHaveURL('/');
-    await expect(page).toHaveTitle(/SystemBlocks\.dev — Interactive System Design/);
+    await expect(page).toHaveTitle(/SystemBlocks\.dev: Interactive System Design/);
 
     // Minimalist footer, live Whiteboard link, and "Soon" gated Challenges render properly on Home & Navbar
     await expect(page.getByRole('contentinfo')).toContainText('Kirill Login');

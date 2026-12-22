@@ -1,24 +1,27 @@
-import fs from 'fs';
-import path from 'path';
+// Writes one static HTML file per route into dist/ after `vite build`.
+//
+// Every file gets its own <title>, description, canonical, OpenGraph and Twitter tags, a
+// LearningResource JSON-LD block, and a static shell inside #root: heading, description and
+// links to related labs. Crawlers, link unfurlers and AI bots that do not run JavaScript read
+// real content instead of an empty <div>. React replaces the shell as soon as it mounts.
+//
+// The catalog is loaded from the app's own modules, so titles and lab order never drift
+// from what the SPA renders.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createServer } from 'vite';
 
 const rootDir = process.cwd();
 const distDir = path.join(rootDir, 'dist');
 const templatePath = path.join(distDir, 'index.html');
-const labsDataPath = path.join(rootDir, 'src', 'data', 'labsData.jsx');
-const topicsPath = path.join(rootDir, 'src', 'components', 'topics.jsx');
+const ROOT_PLACEHOLDER = '<div id="root"></div>';
 
 if (!fs.existsSync(templatePath)) {
-  console.error('Missing dist/index.html — run vite build first.');
+  console.error('Missing dist/index.html. Run vite build first.');
   process.exit(1);
 }
 
 const templateHtml = fs.readFileSync(templatePath, 'utf8');
-const topicsSrc = fs.readFileSync(topicsPath, 'utf8');
-const labsSrc = fs.readFileSync(labsDataPath, 'utf8');
-
-const disabledPaths = new Set(
-  [...topicsSrc.matchAll(/path:\s*'([^']+)',\s*disabled:\s*true/g)].map((m) => m[1])
-);
 
 function escapeHtml(str) {
   return String(str)
@@ -28,84 +31,249 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
-function unescapeJsString(str) {
-  return str.replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+// Fails the build when a tag is missing from the template, so a markup change in index.html
+// can never silently ship pages that all share the home page meta.
+function replaceTag(html, pattern, replacement, label) {
+  if (!pattern.test(html)) {
+    throw new Error(`prerender: could not find ${label} in dist/index.html`);
+  }
+  return html.replace(pattern, () => replacement);
 }
 
-// Parse { title, desc, link } blocks from rawLabsData in labsData.jsx
-const routes = [];
-const objectBlocks = labsSrc.split(/\n\s*\{\s*\n/);
-for (const block of objectBlocks) {
-  const titleMatch = block.match(/title:\s*(['"])((?:\\.|(?!\1).)*)\1/);
-  const descMatch = block.match(/desc:\s*\n?\s*(['"])((?:\\.|(?!\1).)*)\1/);
-  const linkMatch = block.match(/link:\s*(['"])(\/learn\/[^'"]+)\1/);
-  if (titleMatch && descMatch && linkMatch) {
-    const link = linkMatch[2];
-    if (!disabledPaths.has(link)) {
-      const rawTitle = unescapeJsString(titleMatch[2]);
-      const rawDesc = unescapeJsString(descMatch[2]);
-      routes.push({
-        routePath: link,
-        pageTitle: `${rawTitle} — Interactive Simulator | SystemBlocks.dev`,
-        twitterTitle: `${rawTitle} — Interactive Simulator`,
-        pageDesc: rawDesc,
-      });
-    }
+async function loadCatalog() {
+  const vite = await createServer({
+    logLevel: 'error',
+    appType: 'custom',
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const [{ labsData }, { topics }, seo] = await Promise.all([
+      vite.ssrLoadModule('/src/data/labsData.jsx'),
+      vite.ssrLoadModule('/src/components/topics.jsx'),
+      vite.ssrLoadModule('/src/lib/seo.js'),
+    ]);
+    const metaByPath = new Map(labsData.map((lab) => [lab.link, lab]));
+
+    // Curriculum order, the same one the sidebar and the Prev/Next bar use.
+    const groups = topics
+      .map((group) => ({
+        name: group.shortCategory,
+        labs: group.items
+          .filter((item) => !item.disabled && metaByPath.has(item.path))
+          .map((item) => {
+            const meta = metaByPath.get(item.path);
+            return {
+              path: item.path,
+              title: meta.title,
+              desc: meta.desc,
+              tags: meta.tags || [],
+              category: group.shortCategory,
+            };
+          }),
+      }))
+      .filter((group) => group.labs.length > 0);
+
+    return { groups, labs: groups.flatMap((group) => group.labs), seo };
+  } finally {
+    await vite.close();
   }
 }
 
-routes.push({
-  routePath: '/whiteboard',
-  pageTitle: 'System Design Whiteboard Sandbox | SystemBlocks.dev',
-  twitterTitle: 'System Design Whiteboard Sandbox | SystemBlocks.dev',
-  pageDesc:
-    'Design, simulate, and animate custom distributed system architectures with live packet flows in the SystemBlocks interactive whiteboard.',
-});
-
-let generatedCount = 0;
-
-for (const r of routes) {
-  const fullUrl = `https://systemblocks.dev${r.routePath}`;
-  const safeTitle = escapeHtml(r.pageTitle);
-  const safeTwTitle = escapeHtml(r.twitterTitle);
-  const safeDesc = escapeHtml(r.pageDesc);
-
-  let html = templateHtml
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`)
-    .replace(
-      /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-      `<meta name="description" content="${safeDesc}" />`
-    )
-    .replace(
-      /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:url" content="${fullUrl}" />`
-    )
-    .replace(
-      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:title" content="${safeTitle}" />`
-    )
-    .replace(
-      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
-      `<meta property="og:description" content="${safeDesc}" />`
-    )
-    .replace(
-      /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
-      `<meta name="twitter:title" content="${safeTwTitle}" />`
-    )
-    .replace(
-      /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
-      `<meta name="twitter:description" content="${safeDesc}" />`
-    )
-    .replace(
-      /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
-      `<link rel="canonical" href="${fullUrl}" />`
-    );
-
-  const relClean = r.routePath.replace(/^\//, '');
-  const outFile = path.join(distDir, `${relClean}.html`);
-  fs.mkdirSync(path.dirname(outFile), { recursive: true });
-  fs.writeFileSync(outFile, html, 'utf8');
-  generatedCount += 1;
+function linkList(labs) {
+  return `<ul>${labs
+    .map((lab) => `<li><a href="${lab.path}">${escapeHtml(lab.title)}</a></li>`)
+    .join('')}</ul>`;
 }
 
-console.log(`Prerendered unique SEO meta HTML for ${generatedCount} routes in dist/`);
+function renderShell({ eyebrow, heading, desc, status, indexHtml }) {
+  return `<div id="root"><div class="sb-shell" data-prerendered-shell>
+      <main class="sb-shell-hero">
+        <p class="sb-shell-eyebrow">${escapeHtml(eyebrow)}</p>
+        <h1>${escapeHtml(heading)}</h1>
+        <p class="sb-shell-desc">${escapeHtml(desc)}</p>
+        <p class="sb-shell-status"><span class="sb-shell-dot"></span><span>${escapeHtml(status)}</span></p>
+        <noscript><p class="sb-shell-desc">The simulations run in your browser and need JavaScript turned on.</p></noscript>
+      </main>
+      <nav class="sb-shell-index" aria-label="Curriculum">${indexHtml}</nav>
+    </div></div>`;
+}
+
+function labIndexHtml(lab, labs, groups) {
+  const position = labs.findIndex((item) => item.path === lab.path);
+  const neighbours = [labs[position - 1], labs[position + 1]].filter(Boolean);
+  const siblings = groups
+    .find((group) => group.name === lab.category)
+    .labs.filter((item) => item.path !== lab.path);
+
+  const sections = [];
+  if (neighbours.length > 0) {
+    sections.push(`<h2>Continue the curriculum</h2>${linkList(neighbours)}`);
+  }
+  if (siblings.length > 0) {
+    sections.push(`<h2>More in ${escapeHtml(lab.category)}</h2>${linkList(siblings)}`);
+  }
+  sections.push(
+    `<h2>SystemBlocks</h2><ul><li><a href="/">All ${labs.length} interactive labs</a></li><li><a href="/whiteboard">Architecture Whiteboard</a></li></ul>`
+  );
+  return sections.join('');
+}
+
+function fullIndexHtml(groups) {
+  return (
+    groups.map((group) => `<h2>${escapeHtml(group.name)}</h2>${linkList(group.labs)}`).join('') +
+    '<h2>Tools</h2><ul><li><a href="/whiteboard">Architecture Whiteboard</a></li></ul>'
+  );
+}
+
+function labJsonLd(lab, url) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: lab.title,
+    description: lab.desc,
+    url,
+    learningResourceType: 'Interactive simulation',
+    educationalUse: 'Self study',
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    about: lab.category,
+    keywords: lab.tags.join(', '),
+    isPartOf: { '@type': 'WebApplication', name: 'SystemBlocks', url: 'https://systemblocks.dev' },
+    author: { '@type': 'Person', name: 'Kirill Login', url: 'https://solotounicorn.com' },
+  };
+  // "<" is escaped so no title or tag can ever close the script element early.
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
+function renderPage({ title, twitterTitle, desc, url, shell, jsonLd }) {
+  const safeTitle = escapeHtml(title);
+  const safeDesc = escapeHtml(desc);
+
+  let html = templateHtml;
+  html = replaceTag(html, /<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`, '<title>');
+  html = replaceTag(
+    html,
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+    `<meta name="description" content="${safeDesc}" />`,
+    'meta description'
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:url" content="${url}" />`,
+    'og:url'
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:title" content="${safeTitle}" />`,
+    'og:title'
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:description" content="${safeDesc}" />`,
+    'og:description'
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+    `<meta name="twitter:title" content="${escapeHtml(twitterTitle)}" />`,
+    'twitter:title'
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+    `<meta name="twitter:description" content="${safeDesc}" />`,
+    'twitter:description'
+  );
+  html = replaceTag(
+    html,
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
+    `<link rel="canonical" href="${url}" />`,
+    'canonical link'
+  );
+  if (jsonLd) {
+    html = replaceTag(html, /<\/head>/, `  ${jsonLd}\n  </head>`, '</head>');
+  }
+  return withShell(html, shell);
+}
+
+function withShell(html, shell) {
+  if (!html.includes(ROOT_PLACEHOLDER)) {
+    throw new Error(`prerender: could not find ${ROOT_PLACEHOLDER} in dist/index.html`);
+  }
+  return html.replace(ROOT_PLACEHOLDER, () => shell);
+}
+
+function writeRoute(routePath, html) {
+  const outFile = path.join(distDir, `${routePath.replace(/^\//, '')}.html`);
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, html, 'utf8');
+}
+
+const { groups, labs, seo } = await loadCatalog();
+if (labs.length === 0) {
+  throw new Error('prerender: the lab catalog is empty');
+}
+
+for (const lab of labs) {
+  const url = seo.canonicalUrl(lab.path);
+  writeRoute(
+    lab.path,
+    renderPage({
+      title: seo.labPageTitle(lab.title),
+      twitterTitle: `${lab.title}: Interactive Simulator`,
+      desc: lab.desc,
+      url,
+      jsonLd: labJsonLd(lab, url),
+      shell: renderShell({
+        eyebrow: lab.category,
+        heading: lab.title,
+        desc: lab.desc,
+        status: 'Loading interactive simulator...',
+        indexHtml: labIndexHtml(lab, labs, groups),
+      }),
+    })
+  );
+}
+
+writeRoute(
+  '/whiteboard',
+  renderPage({
+    title: seo.WHITEBOARD_TITLE,
+    twitterTitle: seo.WHITEBOARD_TITLE,
+    desc: seo.WHITEBOARD_DESC,
+    url: seo.canonicalUrl('/whiteboard'),
+    shell: renderShell({
+      eyebrow: 'Architecture Whiteboard',
+      heading: 'System Design Whiteboard Sandbox',
+      desc: seo.WHITEBOARD_DESC,
+      status: 'Loading whiteboard...',
+      indexHtml: fullIndexHtml(groups),
+    }),
+  })
+);
+
+// The home page keeps the template's own meta tags and only gains the shell.
+// It is written last because every other route is rendered from the untouched template.
+fs.writeFileSync(
+  templatePath,
+  withShell(
+    templateHtml,
+    renderShell({
+      eyebrow: 'SystemBlocks.dev',
+      heading: 'Master System Design through live simulations',
+      desc: seo.DEFAULT_DESC,
+      status: 'Loading simulator...',
+      indexHtml: fullIndexHtml(groups),
+    })
+  ),
+  'utf8'
+);
+
+console.log(
+  `Prerendered SEO meta and static shells for ${labs.length + 2} routes in dist/ (${labs.length} labs, whiteboard, home)`
+);

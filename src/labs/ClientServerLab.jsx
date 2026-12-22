@@ -218,9 +218,9 @@ export default function ClientServerLab() {
 
       {/* Educational Info Panel */}
       <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+        <h1 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Server className="text-blue-400" size={24} /> Client-Server Model
-        </h2>
+        </h1>
         <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           CONCEPT: REQUEST AND RESPONSE
         </p>
@@ -252,9 +252,15 @@ export default function ClientServerLab() {
             <button
               onClick={simulateLogin}
               disabled={isRunning || activeStep >= 3}
-              className="w-full border border-[var(--sb-border-strong)] hover:bg-[var(--sb-accent-soft)] text-[var(--sb-accent-ink)] py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              className={`w-full py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed ${
+                // The next step to run is the one solid button on the panel, so it reads as the way in.
+                activeStep < 3
+                  ? 'sb-btn-primary'
+                  : 'border border-[var(--sb-border-strong)] text-[var(--sb-accent-ink)]'
+              }`}
             >
-              <Play fill="currentColor" size={12} /> Simulate POST /login
+              <Play fill="currentColor" size={12} />
+              <span>Simulate POST /login</span>
             </button>
           </div>
 
@@ -279,9 +285,14 @@ export default function ClientServerLab() {
             <button
               onClick={simulateDataFetch}
               disabled={isRunning || activeStep < 3 || activeStep === 6}
-              className="w-full border border-purple-500/30 hover:bg-purple-500/20 text-purple-400 py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              className={`w-full py-2.5 rounded text-xs font-bold transition-colors cursor-pointer flex justify-center items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed ${
+                activeStep >= 3
+                  ? 'sb-btn-primary'
+                  : 'border border-purple-500/30 hover:bg-purple-500/20 text-purple-400'
+              }`}
             >
-              <Play fill="currentColor" size={12} /> Simulate GET /data
+              <Play fill="currentColor" size={12} />
+              <span>Simulate GET /data</span>
             </button>
           </div>
         </div>

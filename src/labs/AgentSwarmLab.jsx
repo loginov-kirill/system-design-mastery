@@ -2,18 +2,8 @@ import React, { useCallback, useState, useRef, useEffect } from 'react';
 import ReactFlow, { Background, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { SharedNodeTypes, SharedEdgeTypes } from '../components/flow';
-import { ClientTabs, TerminalLog } from '../components/SharedUI';
-import {
-  Users,
-  RotateCcw,
-  BarChart3,
-  HelpCircle,
-  Network,
-  Zap,
-  CheckCircle2,
-  ChevronRight,
-  Play,
-} from 'lucide-react';
+import { TerminalLog } from '../components/SharedUI';
+import { Users, ChevronRight, Play } from 'lucide-react';
 
 const initialNodes = [
   {
@@ -394,9 +384,9 @@ export default function AgentSwarmLab() {
 
       {/* 2. Educational Info Panel */}
       <div className="w-full md:w-[450px] bg-[var(--sb-panel)] border-b md:border-b-0 md:border-l border-[var(--sb-border)] p-6 flex flex-col order-1 md:order-2 z-10 flex-1 min-h-0 md:flex-none md:shrink-0 md:h-full overflow-y-auto custom-scrollbar [&>*]:shrink-0">
-        <h2 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
+        <h1 className="text-2xl font-semibold text-[var(--sb-ink)] tracking-tight mb-1 flex items-center gap-2">
           <Users className="text-emerald-400" size={24} /> Agent Swarm
-        </h2>
+        </h1>
         <p className="text-[10px] font-mono tracking-widest text-[var(--sb-ink-muted)] uppercase font-semibold mb-4">
           METHODOLOGY: MULTI-AGENT SWARM ORCHESTRATION
         </p>
@@ -409,6 +399,23 @@ export default function AgentSwarmLab() {
           (e.g., Researchers, Writers, and Editors) collaborate sequentially or in parallel,
           performing hierarchical handoffs to deliver grounded, audited production-grade results.
         </p>
+
+        {/* Run controls sit right under the intro so Autoplay is on screen without scrolling, phones included */}
+        <div className="flex gap-2 mb-6">
+          <button
+            onClick={handleRun}
+            disabled={isRunning}
+            className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
+          >
+            <Play size={14} fill="black" /> Autoplay Swarm
+          </button>
+          <button
+            onClick={handleReset}
+            className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
+          >
+            Reset
+          </button>
+        </div>
 
         {/* Dynamic Swarm Progress tracker */}
         <div className="p-4 rounded-xl border border-slate-800 bg-[var(--sb-surface-subtle)] mb-6 font-mono text-[10px] space-y-1.5 select-none">
@@ -488,23 +495,6 @@ export default function AgentSwarmLab() {
                 className="w-full accent-emerald-500 cursor-pointer"
               />
             </div>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Play size={14} fill="black" /> Autoplay Swarm
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

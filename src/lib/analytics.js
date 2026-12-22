@@ -1,24 +1,44 @@
-import * as amplitude from '@amplitude/analytics-browser';
+// Analytics facade. The Amplitude SDK is about a fifth of the old entry bundle, so it loads in
+// its own chunk (./eventsClient.js) once the page is idle. Events tracked before that are queued
+// in order and sent as soon as the SDK is ready.
+import { importOptional } from './chunkLoadRecovery.js';
+import { shouldSkipTelemetry, whenIdle } from './telemetryEnv.js';
 
-let isInitialized = false;
+const MAX_QUEUED_CALLS = 200;
+
+let client = null; // ./eventsClient.js, set once amplitude.init has run
+let enabled = false; // true from initAnalytics() until the SDK fails to load
+let queuedCalls = [];
 let pixelsInitialized = false;
 
-function isAutomatedBrowser() {
-  return (
-    typeof navigator !== 'undefined' &&
-    (navigator.webdriver === true || /HeadlessChrome/i.test(navigator.userAgent || ''))
-  );
+function run(call) {
+  if (client) {
+    try {
+      call(client);
+    } catch (error) {
+      console.warn('[Analytics] Amplitude call failed:', error);
+    }
+    return;
+  }
+  if (enabled && queuedCalls.length < MAX_QUEUED_CALLS) {
+    queuedCalls.push(call);
+  }
 }
 
-function shouldSkipTelemetry() {
-  if (typeof window === 'undefined') return true;
-  if (isAutomatedBrowser() && import.meta.env.VITE_AMPLITUDE_ENABLE_E2E !== 'true') {
-    return true;
-  }
-  if (import.meta.env.DEV && import.meta.env.VITE_AMPLITUDE_ENABLE_DEV !== 'true') {
-    return true;
-  }
-  return false;
+function loadClient(apiKey) {
+  return importOptional(() => import('./eventsClient.js'))
+    .then((mod) => {
+      mod.init(apiKey);
+      client = mod;
+      const calls = queuedCalls;
+      queuedCalls = [];
+      calls.forEach((call) => run(call));
+    })
+    .catch((error) => {
+      enabled = false;
+      queuedCalls = [];
+      console.warn('[Analytics] Amplitude is off, the SDK did not load:', error);
+    });
 }
 
 function initGoogleAnalytics() {
@@ -113,11 +133,14 @@ function initOptionalPixels() {
 
 /**
  * Initialize Amplitude, GA4, Meta Pixel, and Cloudflare RUM for SystemBlocks.dev.
+ * Returns right away. The Amplitude SDK itself loads after the first paint.
  */
 export function initAnalytics() {
-  if (shouldSkipTelemetry()) {
-    return;
-  }
+  const skip = shouldSkipTelemetry({
+    allowLocal: import.meta.env.VITE_AMPLITUDE_ENABLE_DEV === 'true',
+    allowAutomated: import.meta.env.VITE_AMPLITUDE_ENABLE_E2E === 'true',
+  });
+  if (skip) return;
 
   if (!pixelsInitialized) {
     pixelsInitialized = true;
@@ -127,27 +150,11 @@ export function initAnalytics() {
     initOptionalPixels();
   }
 
-  const apiKey = import.meta.env.VITE_AMPLITUDE_API_KEY;
-  if (!apiKey || apiKey.trim() === '') {
-    return;
-  }
+  const apiKey = (import.meta.env.VITE_AMPLITUDE_API_KEY || '').trim();
+  if (!apiKey || enabled || client) return;
 
-  try {
-    amplitude.init(apiKey, undefined, {
-      autocapture: {
-        attribution: true,
-        pageViews: true,
-        sessions: true,
-        formInteractions: true,
-        fileDownloads: true,
-        elementInteractions: true,
-      },
-      minIdLength: 1,
-    });
-    isInitialized = true;
-  } catch (error) {
-    console.error('[Analytics] Failed to initialize Amplitude:', error);
-  }
+  enabled = true;
+  whenIdle(() => loadClient(apiKey));
 }
 
 /**
@@ -173,13 +180,7 @@ export function trackEvent(eventName, properties = {}) {
     });
   }
 
-  if (!isInitialized) return;
-
-  try {
-    amplitude.track(eventName, properties);
-  } catch (error) {
-    console.warn(`[Analytics] Failed to track event "${eventName}":`, error);
-  }
+  run((sdk) => sdk.track(eventName, properties));
 }
 
 /**
@@ -208,35 +209,12 @@ export function trackSearch(query, resultCount = 0) {
  * Bind user identity and traits to the analytics session.
  */
 export function setAnalyticsUser(userId, traits = {}) {
-  if (!isInitialized) return;
-
-  try {
-    amplitude.setUserId(userId);
-    if (traits && Object.keys(traits).length > 0) {
-      const identifyObj = new amplitude.Identify();
-      Object.entries(traits).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          identifyObj.set(key, value);
-        }
-      });
-      amplitude.identify(identifyObj);
-    }
-  } catch (error) {
-    console.warn('[Analytics] Failed to set user:', error);
-  }
+  run((sdk) => sdk.setUser(userId, traits));
 }
 
 /**
  * Reset analytics user session on sign-out.
  */
 export function resetAnalyticsUser() {
-  if (!isInitialized) return;
-
-  try {
-    amplitude.reset();
-  } catch (error) {
-    console.warn('[Analytics] Failed to reset user:', error);
-  }
+  run((sdk) => sdk.reset());
 }
-
-export { amplitude };

@@ -30,7 +30,6 @@ import {
   Timer,
   Heart,
   LayoutGrid,
-  Star,
 } from 'lucide-react';
 import { topics } from '../components/topics';
 
