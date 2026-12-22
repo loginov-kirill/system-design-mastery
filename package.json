@@ -23,9 +23,9 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/generate-sitemap.mjs && vite build && node scripts/prerender-seo-meta.mjs",
+    "build": "node scripts/generate-sitemap.mjs && vite build && node scripts/prerender-seo-meta.mjs && node scripts/verify-telemetry-env.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
-    "deploy": "npm run build && npx wrangler deploy && node scripts/ping-indexnow.mjs",
+    "deploy": "npm run build && node scripts/verify-telemetry-env.mjs --strict && npx wrangler deploy && node scripts/ping-indexnow.mjs",
     "indexnow": "node scripts/ping-indexnow.mjs",
     "preview": "vite preview",
     "test": "vitest",
