@@ -42,12 +42,18 @@ test.describe('All 137 Interactive Labs Render, Tabs & Zero-Error Audit', () => 
 
         const rfCount = await page.locator('.react-flow').count();
         if (rfCount > 0) {
-          const nodeCount = await page.locator('.react-flow__node').count();
-          expect(nodeCount, `${route.path} should render > 0 nodes`).toBeGreaterThan(0);
+          // React Flow mounts edges a moment after nodes (it measures node handles first),
+          // so these assertions retry instead of reading the count once.
+          await expect(
+            page.locator('.react-flow__node'),
+            `${route.path} should render > 0 nodes`
+          ).not.toHaveCount(0);
 
           if (route.path !== '/learn/challenge-spof') {
-            const edgeCount = await page.locator('.react-flow__edge').count();
-            expect(edgeCount, `${route.path} should render > 0 edges`).toBeGreaterThan(0);
+            await expect(
+              page.locator('.react-flow__edge'),
+              `${route.path} should render > 0 edges`
+            ).not.toHaveCount(0);
           }
 
           // Verify zero node-on-node collisions and zero undefined/NaN text
