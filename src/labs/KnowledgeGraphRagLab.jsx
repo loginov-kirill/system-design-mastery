@@ -333,23 +333,36 @@ export default function KnowledgeGraphRagLab() {
           CONCEPT: MULTI-HOP TRIPLET SEARCH
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard Vector RAG excels at retrieving raw text chunks, but struggles when answering
-          complex questions that require joining distinct pieces of information together.
-          <br />
-          <br />
-          <strong>Knowledge Graph RAG (GraphRAG)</strong> solves this by representing private
-          knowledge as structured entities (nodes) connected by relations (edges) in{' '}
-          <strong>(Subject, Predicate, Object)</strong> RDF triplets. When queried, GraphRAG
-          traverses these triplet edges sequentially (Multi-Hop Traversal), following the relation
-          paths to synthesize answers that vector searches miss.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Vector RAG retrieves text chunks well but struggles when the answer needs several facts
+          joined together. <strong>Knowledge Graph RAG (GraphRAG)</strong> stores knowledge as
+          entities connected by relations, in <strong>(Subject, Predicate, Object)</strong>{' '}
+          triplets. A query walks those edges hop by hop (Multi-Hop Traversal) to reach answers a
+          vector search misses.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={startTraversal}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={12} />
+              <span>Execute Graph Traversal</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Traversal Depth
+              Traversal Depth
             </h4>
             <ClientTabs
               tabs={[
@@ -362,22 +375,6 @@ export default function KnowledgeGraphRagLab() {
             <div className="sb-canvas p-2.5 border border-slate-800 rounded font-mono text-[10px] text-slate-400 leading-relaxed">
               <strong>Question:</strong> {getQueryText()}
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={startTraversal}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Play size={12} /> Execute Graph Traversal
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

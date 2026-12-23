@@ -408,23 +408,36 @@ export default function OrchestratorWorkersLab() {
           PATTERN: PARALLEL AGENT MULTI-TASKING
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          For large, multi-faceted problems, directing a single agent to handle all reasoning steps
-          sequentially leads to massive latency and frequent task drift.
-          <br />
-          <br />
-          The <strong>Orchestrator-Workers Pattern</strong> solves this. A central{' '}
-          <strong>Orchestrator Agent</strong> digests the prompt and breaks it down into distinct
-          sub-tasks. It delegates these tasks to multiple specialized <strong>Worker Agents</strong>{' '}
-          in parallel. Once all workers return their outputs, the orchestrator consolidates,
-          aggregates, and synthesizes the finalized answer back to the client.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          One agent working through a large, multi-part problem step by step is slow and tends to
+          drift off task. In the <strong>Orchestrator-Workers Pattern</strong> a central{' '}
+          <strong>Orchestrator Agent</strong> splits the prompt into sub-tasks and hands them to
+          specialized <strong>Worker Agents</strong> in parallel, then merges their outputs into one
+          answer.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleDispatch}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Send size={12} />
+              <span>Dispatch Orchestration</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Define Scenario
+              Define Scenario
             </h4>
             <ClientTabs
               tabs={[
@@ -437,22 +450,6 @@ export default function OrchestratorWorkersLab() {
             <div className="sb-canvas p-2.5 border border-slate-800 rounded font-mono text-[10px] text-slate-400 leading-relaxed">
               <strong>Objective:</strong> {getTaskPrompt()}
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleDispatch}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Send size={12} /> Dispatch Orchestration
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

@@ -486,37 +486,36 @@ export default function AiGatewayLab() {
           CONCEPT: SEMANTIC CACHE & API FAILOVER
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Operating LLMs in production is expensive and prone to provider outages or API
-          rate-limits. An <strong>AI Gateway Proxy</strong> operates between your app and LLM
-          servers, introducing <strong>Semantic Vector Caching</strong> (which identifies similar
-          queries and returns responses instantly without forwarding them to the LLM) and{' '}
-          <strong>Dynamic Failover Policies</strong> to guarantee 100% app uptime.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Running LLMs in production is expensive, and providers go down or rate-limit you. An{' '}
+          <strong>AI Gateway Proxy</strong> sits between your app and the LLM servers. Its{' '}
+          <strong>Semantic Vector Cache</strong> answers similar queries straight from the cache,
+          and its <strong>Dynamic Failover Policies</strong> switch to a backup model when the
+          primary is down.
         </p>
 
-        {/* Live Metrics Dashboard */}
-        <div className="grid grid-cols-3 gap-2 mb-6 font-mono text-[10px] bg-[var(--sb-surface-subtle)] p-3 rounded-lg border border-slate-800">
-          <div className="text-center">
-            <div className="text-slate-500">CACHE HITS</div>
-            <div className="text-emerald-400 text-lg font-bold">{metrics.hits}</div>
-          </div>
-          <div className="text-center border-x border-slate-800">
-            <div className="text-slate-500">CACHE MISSES</div>
-            <div className="text-rose-400 text-lg font-bold">{metrics.misses}</div>
-          </div>
-          <div className="text-center">
-            <div className="text-slate-500">API SAVINGS</div>
-            <div className="text-[var(--sb-accent-ink)] text-lg font-bold">
-              ${metrics.costSaved.toFixed(3)}
-            </div>
-          </div>
-        </div>
-
-        {/* Controls Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleRun}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Zap size={14} />
+              <span>Send prompt request</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Configuration
+              Configuration
             </h4>
 
             {/* Prompt Selector */}
@@ -583,22 +582,23 @@ export default function AiGatewayLab() {
                 : 'Revive Primary LLM Service'}
             </button>
           </div>
+        </div>
 
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Zap size={14} /> Send prompt request
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
+        {/* Live Metrics Dashboard */}
+        <div className="grid grid-cols-3 gap-2 mb-6 font-mono text-[10px] bg-[var(--sb-surface-subtle)] p-3 rounded-lg border border-slate-800">
+          <div className="text-center">
+            <div className="text-slate-500">CACHE HITS</div>
+            <div className="text-emerald-400 text-lg font-bold">{metrics.hits}</div>
+          </div>
+          <div className="text-center border-x border-slate-800">
+            <div className="text-slate-500">CACHE MISSES</div>
+            <div className="text-rose-400 text-lg font-bold">{metrics.misses}</div>
+          </div>
+          <div className="text-center">
+            <div className="text-slate-500">API SAVINGS</div>
+            <div className="text-[var(--sb-accent-ink)] text-lg font-bold">
+              ${metrics.costSaved.toFixed(3)}
+            </div>
           </div>
         </div>
 

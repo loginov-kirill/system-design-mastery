@@ -443,6 +443,49 @@ export default function UrlShortenerLab() {
           <strong>Redis Cache</strong>.
         </p>
 
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="grid grid-cols-2 gap-2 mb-5">
+          <button
+            type="button"
+            onClick={triggerShorten}
+            className="sb-btn-primary py-2.5 px-3 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Zap size={13} />
+            <span>Create Short URL</span>
+          </button>
+          <button
+            type="button"
+            onClick={triggerResolve}
+            className="sb-btn-secondary py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>Resolve URL</span>
+          </button>
+        </div>
+
+        {/* Cache Resolution Scenario */}
+        <div className="bg-[var(--sb-surface)] border border-[var(--sb-border)] rounded-xl p-4 space-y-3.5 mb-5">
+          <div className="text-[11px] font-semibold text-[var(--sb-ink)] uppercase tracking-wider font-mono flex items-center gap-1.5">
+            <Search size={13} className="text-[var(--sb-accent-ink)]" />
+            <span>Cache Lookup Mode</span>
+          </div>
+
+          <ClientTabs
+            tabs={[
+              { id: 'AUTO', label: 'Warm Cache (Hit)' },
+              { id: 'FORCE_MISS', label: 'Cold Cache (DB Fallback)' },
+            ]}
+            activeTab={cacheMode}
+            onTabChange={(id) => {
+              setCacheMode(id);
+              if (id === 'FORCE_MISS') {
+                cachedSlugsRef.current.delete('ty3aX');
+              } else {
+                cachedSlugsRef.current.add('ty3aX');
+              }
+            }}
+          />
+        </div>
+
         {/* Live Telemetry Counters */}
         <div className="bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] rounded-lg p-3.5 mb-5 font-mono">
           <div className="text-[var(--sb-ink-muted)] font-semibold text-[10px] uppercase tracking-wider border-b border-[var(--sb-border)] pb-2 mb-3 flex items-center gap-1.5">
@@ -468,48 +511,6 @@ export default function UrlShortenerLab() {
                 {metrics.cacheMisses}
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Cache Resolution Scenario */}
-        <div className="bg-[var(--sb-surface)] border border-[var(--sb-border)] rounded-xl p-4 space-y-3.5 mb-5">
-          <div className="text-[11px] font-semibold text-[var(--sb-ink)] uppercase tracking-wider font-mono flex items-center gap-1.5">
-            <Search size={13} className="text-[var(--sb-accent-ink)]" />
-            <span>Cache Lookup Mode</span>
-          </div>
-
-          <ClientTabs
-            tabs={[
-              { id: 'AUTO', label: 'Warm Cache (Hit)' },
-              { id: 'FORCE_MISS', label: 'Cold Cache (DB Fallback)' },
-            ]}
-            activeTab={cacheMode}
-            onTabChange={(id) => {
-              setCacheMode(id);
-              if (id === 'FORCE_MISS') {
-                cachedSlugsRef.current.delete('ty3aX');
-              } else {
-                cachedSlugsRef.current.add('ty3aX');
-              }
-            }}
-          />
-
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <button
-              type="button"
-              onClick={triggerShorten}
-              className="sb-btn-primary py-2.5 px-3 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Zap size={13} />
-              <span>Create Short URL</span>
-            </button>
-            <button
-              type="button"
-              onClick={triggerResolve}
-              className="sb-btn-secondary py-2.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <span>Resolve URL</span>
-            </button>
           </div>
         </div>
 

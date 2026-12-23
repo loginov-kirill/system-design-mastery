@@ -393,24 +393,36 @@ export default function MultiAgentDebateLab() {
           CONCEPT: DEBATE & CONSENSUS LOOPS
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Single-agent queries often suffer from domain bias or logical hallucinations. The{' '}
-          <strong>Multi-Agent Debate and Consensus Loop</strong> leverages collective intelligence
-          to forge aligned conclusions.
-          <br />
-          <br />
-          Multiple specialized agents (e.g., <strong>Tech Lead</strong>, <strong>CISO</strong>,{' '}
-          <strong>CFO</strong>) represent orthogonal goals. During sequential rounds, they debate
-          from their unique perspective, review other agents' arguments, and dynamically adjust
-          their own reasoning. The debate converges automatically into a consensus-driven final
-          architecture decision.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          A single agent can be biased toward one domain or hallucinate its logic. In a{' '}
+          <strong>Multi-Agent Debate and Consensus Loop</strong> several agents with different goals
+          (<strong>Tech Lead</strong>, <strong>CISO</strong>, <strong>CFO</strong>) argue in rounds,
+          read the other arguments and adjust their own. The debate converges on one architecture
+          decision.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={startDebateSim}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={12} />
+              <span>Begin Debate Loop</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Select Debate Topic
+              Select Debate Topic
             </h4>
             <ClientTabs
               tabs={[
@@ -423,22 +435,6 @@ export default function MultiAgentDebateLab() {
             <div className="sb-canvas p-2.5 border border-slate-800 rounded font-mono text-[10px] text-slate-400 leading-relaxed">
               <strong>Question:</strong> {getTopicPrompt()}
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={startDebateSim}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Play size={12} /> Begin Debate Loop
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

@@ -346,25 +346,36 @@ export default function MetricsCollectionLab() {
           CONCEPT: PULL VS. PUSH METRICS
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do observability platforms collect health metrics from distributed microservices?
-          <br />
-          <br />
-          In <strong>Pull Mechanics</strong> (Prometheus style), the collector polls individual
-          `/metrics` HTTP endpoints on a schedule. It guarantees target discovery, schema control,
-          and client safety.
-          <br />
-          <br />
-          In <strong>Push Mechanics</strong> (StatsD / InfluxDB style), services actively steam UDP
-          or HTTP metric packets to a centralized listener. It is ideal for short-lived serverless
-          functions, low-latency, and firewalled environments.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Observability platforms collect metrics in two ways. With <strong>Pull</strong>{' '}
+          (Prometheus style) the collector polls the <code>/metrics</code> endpoint of every service
+          on a schedule. With <strong>Push</strong> (StatsD / InfluxDB style) services send UDP or
+          HTTP metric packets to a central listener, which suits short-lived serverless functions
+          and firewalled networks.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleSimulate}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={12} />
+              <span>Simulate Telemetry</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Architecture Selection
+              Architecture Selection
             </h4>
             <ClientTabs
               tabs={[
@@ -413,22 +424,6 @@ export default function MetricsCollectionLab() {
                 </>
               )}
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleSimulate}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Play size={12} /> Simulate Telemetry
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

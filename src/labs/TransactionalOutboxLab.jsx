@@ -536,20 +536,33 @@ export default function TransactionalOutboxLab() {
           CONCEPT: TRANSACTIONAL OUTBOX PATTERN
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Mutating database state and publishing events to message brokers directly inside a single
-          controller is a critical hazard. If the broker is slow or offline, the database commits
-          but the event is lost. The <strong>Transactional Outbox Pattern</strong> solves this.
-          Event payloads are written atomically into a local database <strong>Outbox Table</strong>{' '}
-          as part of the core ACID transaction. A background <strong>Publisher Service</strong> then
-          sweeps and publishes them asynchronously, guaranteeing at-least-once delivery.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Writing to the database and publishing to a broker in one handler is risky: if the broker
+          is slow or down, the commit succeeds and the event is lost. The{' '}
+          <strong>Transactional Outbox Pattern</strong> writes the event into an{' '}
+          <strong>Outbox Table</strong> inside the same ACID transaction. A background{' '}
+          <strong>Publisher Service</strong> then publishes it, which gives at-least-once delivery.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Commit Protocol Controls
+            </h4>
+            <button
+              onClick={handleCheckoutSaga}
+              disabled={isRunning}
+              className="w-full sb-btn-primary py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Send size={12} />
+              <span>Place Order (Trigger local Write)</span>
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] mb-2 uppercase tracking-wide">
-              1. Select Outbox Scenario
+              Select Outbox Scenario
             </h4>
             <ClientTabs
               tabs={[
@@ -637,19 +650,6 @@ export default function TransactionalOutboxLab() {
               </button>
             </div>
           )}
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              2. Commit Protocol Controls
-            </h4>
-            <button
-              onClick={handleCheckoutSaga}
-              disabled={isRunning}
-              className="w-full sb-btn-primary py-2 rounded text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <Send size={12} /> Place Order (Trigger local Write)
-            </button>
-          </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
             <button

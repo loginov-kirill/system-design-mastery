@@ -360,23 +360,35 @@ export default function DynamicRouterAgentLab() {
           CONCEPT: DYNAMIC ROUTER AGENT
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          In advanced multi-agent orchestrations, generic Large Language Models (LLMs) often
-          struggle when tasked with diverse, domain-heavy problems.
-          <br />
-          <br />
-          The <strong>Dynamic Router Agent Pattern</strong> solves this. It acts as an intelligent
-          semantic dispatcher. When a prompt arrives, the Router runs classification (lexical or
-          vector-similarity matching) to dynamically identify the specialized domain agent (e.g.
-          Coder, Accountant, SQL Writer) best suited for the query, routing the prompt instantly
-          with maximum confidence.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          A general LLM often struggles with tasks from very different domains. The{' '}
+          <strong>Dynamic Router Agent Pattern</strong> puts a semantic dispatcher in front. It
+          classifies each prompt (lexical or vector-similarity matching) and routes it to the
+          specialist agent that fits best, such as a Coder, an Accountant or a SQL Writer.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleRouteQuery}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Send size={12} />
+              <span>Dispatch Router Agent</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Choose User Prompt
+              Choose User Prompt
             </h4>
             <div className="space-y-2">
               <ClientTabs
@@ -397,22 +409,6 @@ export default function DynamicRouterAgentLab() {
             <div className="sb-canvas p-2.5 border border-slate-800 rounded font-mono text-[10px] text-slate-400 select-none overflow-x-auto whitespace-pre leading-relaxed">
               {getPromptText()}
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleRouteQuery}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Send size={12} /> Dispatch Router Agent
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

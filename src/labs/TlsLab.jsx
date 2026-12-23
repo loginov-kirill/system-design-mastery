@@ -467,26 +467,19 @@ export default function TlsLab() {
           CONCEPT: TRANSPORT LAYER SECURITY
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Transport Layer Security (TLS) establishes an encrypted transport layer session over TCP.
-          It uses asymmetric cryptography to safely exchange a pre-master secret, which is then used
-          to derive symmetric keys for ultra-fast session encryption.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          TLS sets up an encrypted session on top of TCP. Asymmetric cryptography safely exchanges a
+          pre-master secret, and both sides derive fast symmetric session keys from it. Click the
+          steps in order and watch the packets carry keys, certificates and secrets.
         </p>
 
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6 flex-1">
-          {/* Active Flow description block */}
-          <div className="bg-slate-900/40 p-3 rounded border border-slate-800 text-[10px] text-slate-400 leading-relaxed font-mono">
-            <span>
-              💡 <b>Interactive Handshake:</b> Click each step in numerical order. Watch the packets
-              travel across nodes and carry critical cryptographic payloads (Public keys,
-              Certificates, secrets, and symmetric data) back and forth.
-            </span>
-          </div>
-
           {/* Handshake step buttons */}
           <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-2.5">
             <div className="text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
-              <Lock size={14} /> TLS Handshake Protocol Steps
+              <Lock size={14} />
+              <span>TLS Handshake Protocol Steps</span>
             </div>
 
             <div className="space-y-1.5 font-mono text-[10px]">

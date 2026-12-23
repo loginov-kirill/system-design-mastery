@@ -351,24 +351,36 @@ export default function EvaluatorOptimizerLab() {
           PATTERN: ITERATIVE AGENT REFINEMENT
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Large language models often struggle to produce flawless outputs in a single pass. The{' '}
-          <strong>Evaluator-Optimizer Agent Loop</strong> introduces iterative self-correction.
-          <br />
-          <br />
-          One specialized agent (the <strong>Optimizer</strong>) acts as the generator, drafting
-          codebase scripts or textual content. A second agent (the{' '}
-          <strong>Evaluator / LLM-as-a-Judge</strong>) assesses the draft against precise
-          benchmarks, formulating concrete corrective feedback. The loop repeats until all
-          conditions are satisfied or the maximum loop count is hit, drastically boosting final
-          quality.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          LLMs rarely get a hard task right in one pass. In the{' '}
+          <strong>Evaluator-Optimizer Agent Loop</strong> one agent (the <strong>Optimizer</strong>)
+          drafts code or text. A second agent (the <strong>Evaluator / LLM-as-a-Judge</strong>)
+          checks the draft against benchmarks and sends back concrete feedback. The loop repeats
+          until every check passes or the loop limit is hit.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={startLoopSim}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={12} />
+              <span>Begin Refinement Loop</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Refinement Objective
+              Refinement Objective
             </h4>
             <ClientTabs
               tabs={[
@@ -381,22 +393,6 @@ export default function EvaluatorOptimizerLab() {
             <div className="sb-canvas p-2.5 border border-slate-800 rounded font-mono text-[10px] text-slate-400 leading-relaxed">
               <strong>Objective:</strong> {getTaskPrompt()}
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={startLoopSim}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Play size={12} /> Begin Refinement Loop
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

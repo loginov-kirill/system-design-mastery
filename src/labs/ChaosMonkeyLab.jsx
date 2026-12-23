@@ -450,55 +450,26 @@ export default function ChaosMonkeyLab() {
           CONCEPT: ACTIVE FAILURE INJECTION
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do we guarantee that our high-availability microservices can survive real-world
-          container crashes and network partitions?
-          <br />
-          <br />
-          The industry-standard approach is <strong>Active Chaos Engineering</strong> (e.g. Netflix
-          Chaos Monkey). By deliberately terminating server instances and microservice replicas
-          randomly in production, we pressure-test our <strong>Load Balancers</strong> (to verify
-          they remove dead nodes instantly via health checks) and our{' '}
-          <strong>Auto-Scaling Groups</strong> (to ensure they automatically spin up replacement
-          nodes without human intervention).
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          <strong>Active Chaos Engineering</strong> (Netflix Chaos Monkey) kills server instances on
+          purpose, in production, to prove the system survives real crashes. It tests that{' '}
+          <strong>Load Balancers</strong> drop dead nodes through health checks and that{' '}
+          <strong>Auto-Scaling Groups</strong> start replacements without a human.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Chaos Operations
-            </h4>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={triggerChaosAttack}
-                disabled={isRunning}
-                className="bg-red-500 hover:bg-red-400 text-white font-bold py-2 px-1 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                <Bomb size={12} /> Inject Outage
-              </button>
-
-              <button
-                onClick={triggerAutoHealing}
-                disabled={isRunning}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-1 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                <RefreshCw size={12} className="animate-spin" style={{ animationDuration: '3s' }} />{' '}
-                ASG Heal Pool
-              </button>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              2. Test Resiliency
+              Test Resiliency
             </h4>
             <button
               onClick={handleSendTraffic}
               disabled={isRunning}
               className="w-full sb-btn-primary py-2 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
             >
-              <Play size={12} /> Route HTTP Web Traffic
+              <Play size={12} />
+              <span>Route HTTP Web Traffic</span>
             </button>
             <button
               onClick={handleReset}
@@ -506,6 +477,31 @@ export default function ChaosMonkeyLab() {
             >
               Reset Sim
             </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Chaos Operations
+            </h4>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={triggerChaosAttack}
+                disabled={isRunning}
+                className="bg-red-500 hover:bg-red-400 text-white font-bold py-2 px-1 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <Bomb size={12} />
+                <span>Inject Outage</span>
+              </button>
+
+              <button
+                onClick={triggerAutoHealing}
+                disabled={isRunning}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-1 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <RefreshCw size={12} className="animate-spin" style={{ animationDuration: '3s' }} />
+                <span>ASG Heal Pool</span>
+              </button>
+            </div>
           </div>
         </div>
 

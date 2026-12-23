@@ -455,12 +455,35 @@ export default function CapTheoremLab() {
           CONCEPT: DISTRIBUTED SYSTEMS
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
           In distributed systems, you cannot guarantee <strong>C</strong>onsistency,{' '}
           <strong>A</strong>vailability, and <strong>P</strong>artition Tolerance simultaneously.
           Since <strong>P</strong> (network failures) will always happen eventually, you must design
           your database to choose between <strong>AP</strong> or <strong>CP</strong>.
         </p>
+
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 mb-4">
+          <h4 className="font-bold text-sm text-[var(--sb-ink)] mb-3">User Actions</h4>
+          <div className="flex gap-2">
+            <button
+              onClick={simulateDeposit}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary font-bold py-3 rounded-lg transition-colors disabled:opacity-50 text-xs flex flex-col items-center gap-1 cursor-pointer"
+            >
+              <span>Alice (NY)</span>
+              <span className="text-[10px] font-normal opacity-70">Deposit $50</span>
+            </button>
+            <button
+              onClick={simulateRead}
+              disabled={isRunning}
+              className="flex-1 bg-slate-800 text-purple-400 font-bold py-3 rounded-lg border border-slate-700 hover:bg-slate-700 transition-colors disabled:opacity-50 text-xs flex flex-col items-center gap-1"
+            >
+              <span>Bob (London)</span>
+              <span className="text-[10px] font-normal text-slate-400">Check Balance</span>
+            </button>
+          </div>
+        </div>
 
         <div className="bg-[var(--sb-accent-soft)] border border-[var(--sb-accent-border)] p-4 rounded-xl mb-6 min-h-[90px]">
           <div className="flex items-start gap-3">
@@ -473,7 +496,7 @@ export default function CapTheoremLab() {
 
         <div className="space-y-4 mb-6 flex-1">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-sm text-[var(--sb-ink)] mb-3">1. Network Condition</h4>
+            <h4 className="font-bold text-sm text-[var(--sb-ink)] mb-3">Network Condition</h4>
             <button
               onClick={togglePartition}
               disabled={isRunning}
@@ -492,7 +515,7 @@ export default function CapTheoremLab() {
             className={`p-4 rounded-xl border transition-colors duration-500 ${isPartitioned ? 'border-yellow-500/50 bg-yellow-500/10' : 'border-slate-800 bg-slate-900/50 opacity-50'}`}
           >
             <h4 className="font-bold text-sm text-[var(--sb-ink)] mb-2 flex items-center justify-between">
-              2. Choose Trade-off
+              Choose Trade-off
               {!isPartitioned && (
                 <span className="text-[10px] font-normal text-slate-500">
                   (Only matters when broken)
@@ -520,28 +543,6 @@ export default function CapTheoremLab() {
                 </span>
               </div>
             )}
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50">
-            <h4 className="font-bold text-sm text-[var(--sb-ink)] mb-3">3. User Actions</h4>
-            <div className="flex gap-2">
-              <button
-                onClick={simulateDeposit}
-                disabled={isRunning}
-                className="flex-1 bg-slate-800 text-[var(--sb-accent-ink)] font-bold py-3 rounded-lg border border-slate-700 hover:bg-slate-700 transition-colors disabled:opacity-50 text-xs flex flex-col items-center gap-1"
-              >
-                <span>Alice (NY)</span>
-                <span className="text-[10px] font-normal text-slate-400">Deposit $50</span>
-              </button>
-              <button
-                onClick={simulateRead}
-                disabled={isRunning}
-                className="flex-1 bg-slate-800 text-purple-400 font-bold py-3 rounded-lg border border-slate-700 hover:bg-slate-700 transition-colors disabled:opacity-50 text-xs flex flex-col items-center gap-1"
-              >
-                <span>Bob (London)</span>
-                <span className="text-[10px] font-normal text-slate-400">Check Balance</span>
-              </button>
-            </div>
           </div>
         </div>
 
