@@ -528,49 +528,35 @@ export default function ReasoningPathsLab() {
           METHODOLOGY: COT & SELF-CONSISTENCY (COT-SC)
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard direct-decoding LLMs often suffer on multi-step math or reasoning problems.{' '}
-          <strong>Chain of Thought (CoT)</strong> encourages the model to generate intermediate
-          logical reasoning steps before writing the final answer. To prevent single-path logic
-          errors, <strong>Self-Consistency (CoT-SC)</strong> explores multiple reasoning pathways in
-          parallel, and merges outputs using a <strong>Majority Vote consensus</strong>, filtering
-          out any hallucinated logical outliers automatically.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          LLMs that answer directly often slip on multi-step math and logic.{' '}
+          <strong>Chain of Thought (CoT)</strong> has the model write out its reasoning steps first.{' '}
+          <strong>Self-Consistency (CoT-SC)</strong> runs several reasoning paths in parallel and
+          takes a <strong>Majority Vote</strong>, so one faulty path gets outvoted.
         </p>
 
-        {/* Live Vote Dashboard */}
-        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
-          <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
-            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> Voting & Consensus
-            solver
-          </div>
-
-          <div className="space-y-1.5 text-slate-300">
-            <div className="flex justify-between">
-              <span>Reasoning Path A Output:</span>
-              <span className="text-blue-400 font-bold">{voteMetrics.pathA}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Reasoning Path B Output:</span>
-              <span className="text-purple-400 font-bold">{voteMetrics.pathB}</span>
-            </div>
-            <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
-              <span>Reasoning Path C Output:</span>
-              <span className="text-pink-400 font-bold">{voteMetrics.pathC}</span>
-            </div>
-            <div className="flex justify-between pt-1.5 text-xs">
-              <span className="font-bold text-[var(--sb-ink)] flex items-center gap-1">
-                <Award size={14} className="text-emerald-400" /> Resolved Answer:
-              </span>
-              <span className="text-emerald-400 font-semibold">{voteMetrics.consensus}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Configurations Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleRun}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={14} fill="currentColor" />
+              <span>Trigger Reasoning Paths</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Configuration
+              Configuration
             </h4>
 
             {/* Reasoning Mode */}
@@ -599,22 +585,34 @@ export default function ReasoningPathsLab() {
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Play size={14} fill="black" /> Trigger Reasoning Paths
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
+        {/* Live Vote Dashboard */}
+        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
+          <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
+            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> Voting & Consensus
+            solver
+          </div>
+
+          <div className="space-y-1.5 text-slate-300">
+            <div className="flex justify-between">
+              <span>Reasoning Path A Output:</span>
+              <span className="text-blue-400 font-bold">{voteMetrics.pathA}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Reasoning Path B Output:</span>
+              <span className="text-purple-400 font-bold">{voteMetrics.pathB}</span>
+            </div>
+            <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
+              <span>Reasoning Path C Output:</span>
+              <span className="text-pink-400 font-bold">{voteMetrics.pathC}</span>
+            </div>
+            <div className="flex justify-between pt-1.5 text-xs">
+              <span className="font-bold text-[var(--sb-ink)] flex items-center gap-1">
+                <Award size={14} className="text-emerald-400" /> Resolved Answer:
+              </span>
+              <span className="text-emerald-400 font-semibold">{voteMetrics.consensus}</span>
+            </div>
           </div>
         </div>
 

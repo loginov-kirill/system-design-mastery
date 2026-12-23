@@ -541,13 +541,75 @@ export default function AgentReactLab() {
           CONCEPT: REASONING & ACTING (REACT) LOOP
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard LLM pipelines are strict and linear. <strong>Agentic Workflows</strong> enable
-          LLMs to behave autonomously. Using the <strong>ReAct (Reason + Act)</strong> design
-          pattern, an LLM evaluates complex tasks, documents its "Thought" process, elects to invoke
-          specific external "Tools" (like APIs or Calculators), receives the "Observation" feedback,
-          and loops until the target outcome is successfully solved.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          A plain LLM pipeline runs once, start to finish. <strong>Agentic workflows</strong> let
+          the model choose its own next step. With the <strong>ReAct (Reason + Act)</strong> pattern
+          it writes down a Thought, calls a Tool (an API or a calculator), reads the Observation,
+          and loops until the task is solved.
         </p>
+
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleRun}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={14} fill="currentColor" />
+              <span>Autoplay Loop</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Select Prompt Task
+            </h4>
+
+            {/* Prompt Selector */}
+            <ClientTabs
+              tabs={[
+                { id: 'COMPLEX_TASK', label: 'Multi-Step ReAct' },
+                { id: 'SIMPLE_TASK', label: 'Direct Response' },
+              ]}
+              activeTab={selectedPrompt}
+              onTabChange={(tab) => !isRunning && setSelectedPrompt(tab)}
+            />
+
+            {/* Custom Task Text */}
+            <div className="p-3 sb-canvas border border-slate-800 rounded font-mono text-[10px] text-slate-300 leading-normal">
+              {selectedPrompt === 'COMPLEX_TASK'
+                ? 'Task: "Check current stock price of AAPL, calculate how much 50 shares would cost me, and return the formatted sum."'
+                : 'Task: "Hello, what tasks are you trained to solve?"'}
+            </div>
+
+            {/* Speed Slider */}
+            <div>
+              <div className="flex justify-between items-center text-[10px] text-slate-500 font-mono mb-1">
+                <span>Simulation Playback Speed</span>
+                <span className="text-purple-400 font-bold">
+                  {simSpeed === 1 ? '1.0x (Standard)' : '2.0x (Fast)'}
+                </span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="2"
+                step="1"
+                value={simSpeed}
+                onChange={(e) => setSimSpeed(parseInt(e.target.value))}
+                disabled={isRunning}
+                className="w-full accent-purple-500 cursor-pointer"
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Dynamic ReAct Loop Indicator */}
         <div className="p-4 rounded-xl border border-slate-800 bg-[var(--sb-surface-subtle)] mb-6 font-mono text-[10px] space-y-1.5 select-none">
@@ -598,69 +660,6 @@ export default function AgentReactLab() {
               <ChevronRight size={12} />
               <span>Completed: Deliver ground-truth results</span>
             </div>
-          </div>
-        </div>
-
-        {/* Configuration Panel */}
-        <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Select Prompt Task
-            </h4>
-
-            {/* Prompt Selector */}
-            <ClientTabs
-              tabs={[
-                { id: 'COMPLEX_TASK', label: 'Multi-Step ReAct' },
-                { id: 'SIMPLE_TASK', label: 'Direct Response' },
-              ]}
-              activeTab={selectedPrompt}
-              onTabChange={(tab) => !isRunning && setSelectedPrompt(tab)}
-            />
-
-            {/* Custom Task Text */}
-            <div className="p-3 sb-canvas border border-slate-800 rounded font-mono text-[10px] text-slate-300 leading-normal">
-              {selectedPrompt === 'COMPLEX_TASK'
-                ? 'Task: "Check current stock price of AAPL, calculate how much 50 shares would cost me, and return the formatted sum."'
-                : 'Task: "Hello, what tasks are you trained to solve?"'}
-            </div>
-
-            {/* Speed Slider */}
-            <div>
-              <div className="flex justify-between items-center text-[10px] text-slate-500 font-mono mb-1">
-                <span>Simulation Playback Speed</span>
-                <span className="text-purple-400 font-bold">
-                  {simSpeed === 1 ? '1.0x (Standard)' : '2.0x (Fast)'}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="2"
-                step="1"
-                value={simSpeed}
-                onChange={(e) => setSimSpeed(parseInt(e.target.value))}
-                disabled={isRunning}
-                className="w-full accent-purple-500 cursor-pointer"
-              />
-            </div>
-          </div>
-
-          {/* Execution buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 bg-purple-500 hover:bg-purple-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Play size={14} fill="black" /> Autoplay Loop
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

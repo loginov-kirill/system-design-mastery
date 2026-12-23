@@ -454,15 +454,53 @@ export default function SpeculativeDecodingLab() {
           PRACTICE: DRAFT & PARALLEL VERIFY
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard auto-regressive LLM token generation is slow because it is memory-bandwidth
-          bound. It requires loading trillions of parameters to process a single token sequentially.{' '}
-          <strong>Speculative Decoding</strong> optimizes this by using a tiny, fast{' '}
-          <strong>Draft Model</strong> to speculatively guess a sequence of 5 candidate tokens, then
-          querying the large <strong>Target Model</strong> to verify the probabilities of all 5
-          candidates simultaneously in a single, parallelized forward pass, triggering massive
-          speedups!
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Normal LLM generation is slow because the large model produces one token per forward pass.{' '}
+          <strong>Speculative Decoding</strong> lets a small, fast <strong>Draft Model</strong>{' '}
+          guess the next 5 tokens. The large <strong>Target Model</strong> then checks all 5 in a
+          single parallel pass and keeps the ones it agrees with.
         </p>
+
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleRun}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Zap size={14} />
+              <span>Run Token Generation</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Configuration
+            </h4>
+
+            {/* Decoding Mode */}
+            <div>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Decoding Methodology
+              </label>
+              <ClientTabs
+                tabs={[
+                  { id: 'SPECULATIVE', label: 'Speculative Decoding' },
+                  { id: 'SEQUENTIAL', label: 'Standard Sequential' },
+                ]}
+                activeTab={decodingMode}
+                onTabChange={(tab) => !isRunning && setDecodingMode(tab)}
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Live Token Generation Batch Board */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
@@ -518,47 +556,6 @@ export default function SpeculativeDecodingLab() {
             <div className="text-yellow-400 text-lg font-bold">
               {speedMetrics.speedup > 1.0 ? `${speedMetrics.speedup}x Speedup` : '1.0x (Base)'}
             </div>
-          </div>
-        </div>
-
-        {/* Configurations Section */}
-        <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Configuration
-            </h4>
-
-            {/* Decoding Mode */}
-            <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
-                Decoding Methodology
-              </label>
-              <ClientTabs
-                tabs={[
-                  { id: 'SPECULATIVE', label: 'Speculative Decoding' },
-                  { id: 'SEQUENTIAL', label: 'Standard Sequential' },
-                ]}
-                activeTab={decodingMode}
-                onTabChange={(tab) => !isRunning && setDecodingMode(tab)}
-              />
-            </div>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 bg-yellow-500 hover:bg-yellow-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Zap size={14} /> Run Token Generation
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

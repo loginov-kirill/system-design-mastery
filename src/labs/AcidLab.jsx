@@ -472,21 +472,74 @@ export default function AcidLab() {
           CONCURRENCY & TRANSACTION ISOLATION
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          The <strong>A.C.I.D.</strong> properties guarantee that database transactions are
-          processed reliably:
-          <br />
-          <br />• <strong>Atomicity</strong>: All operations succeed, or none do (rollback).
-          <br />• <strong>Consistency</strong>: Database transitions from one valid state to
-          another.
-          <br />• <strong>Isolation</strong>: Concurrent transactions do not interfere, controlled
-          via isolation levels.
-          <br />• <strong>Durability</strong>: Committed updates survive system crashes.
-          <br />
-          <br />
-          Adjust isolation levels to watch how locking and snapshot policies solve dirty reads,
-          non-repeatable reads, and serializable block conflicts!
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          <strong>ACID</strong> keeps transactions reliable: <strong>Atomicity</strong> (all or
+          nothing), <strong>Consistency</strong> (one valid state to the next),{' '}
+          <strong>Isolation</strong> (concurrent transactions do not interfere) and{' '}
+          <strong>Durability</strong> (commits survive crashes). Step through each isolation level
+          to see dirty reads, non-repeatable reads and lock conflicts.
         </p>
+
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={prevStep}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs font-bold transition-all"
+            >
+              Prev
+            </button>
+            <button
+              onClick={() => setIsPlaying(!isPlaying)}
+              className={`flex-1 font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+                isPlaying
+                  ? 'bg-rose-500 hover:bg-rose-400 text-white animate-pulse'
+                  : 'sb-btn-primary'
+              }`}
+            >
+              {isPlaying ? (
+                <Pause size={14} fill="currentColor" />
+              ) : (
+                <Play size={14} fill="currentColor" />
+              )}
+              <span>{isPlaying ? 'Pause' : 'Auto Play'}</span>
+            </button>
+            <button
+              onClick={nextStep}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs font-bold transition-all"
+            >
+              Next
+            </button>
+            <button
+              onClick={reset}
+              title="Reset Simulation"
+              className="px-3 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
+            >
+              <RotateCcw size={14} />
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Select Isolation Level
+            </h4>
+
+            <div>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Concurrency Scenario
+              </label>
+              <ClientTabs
+                tabs={[
+                  { id: 'DIRTY_READ', label: 'Read Uncommitted' },
+                  { id: 'READ_COMMITTED', label: 'Read Committed' },
+                  { id: 'SERIALIZABLE', label: 'Serializable' },
+                ]}
+                activeTab={activeScenario}
+                onTabChange={handleScenarioChange}
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Live Safety Metrics */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
@@ -534,68 +587,6 @@ export default function AcidLab() {
                 {currentStepData?.metrics?.state || 'Idle'}
               </span>
             </div>
-          </div>
-        </div>
-
-        {/* Configuration / Scenarios */}
-        <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Select Isolation Level
-            </h4>
-
-            <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
-                Concurrency Scenario
-              </label>
-              <ClientTabs
-                tabs={[
-                  { id: 'DIRTY_READ', label: 'Read Uncommitted' },
-                  { id: 'READ_COMMITTED', label: 'Read Committed' },
-                  { id: 'SERIALIZABLE', label: 'Serializable' },
-                ]}
-                activeTab={activeScenario}
-                onTabChange={handleScenarioChange}
-              />
-            </div>
-          </div>
-
-          {/* Simulation Controls */}
-          <div className="flex gap-2">
-            <button
-              onClick={prevStep}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs font-bold transition-all"
-            >
-              Prev
-            </button>
-            <button
-              onClick={() => setIsPlaying(!isPlaying)}
-              className={`flex-1 font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
-                isPlaying
-                  ? 'bg-rose-500 hover:bg-rose-400 text-white animate-pulse'
-                  : 'sb-btn-primary'
-              }`}
-            >
-              {isPlaying ? (
-                <Pause size={14} fill="currentColor" />
-              ) : (
-                <Play size={14} fill="currentColor" />
-              )}
-              <span>{isPlaying ? 'Pause' : 'Auto Play'}</span>
-            </button>
-            <button
-              onClick={nextStep}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs font-bold transition-all"
-            >
-              Next
-            </button>
-            <button
-              onClick={reset}
-              title="Reset Simulation"
-              className="px-3 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              <RotateCcw size={14} />
-            </button>
           </div>
         </div>
 

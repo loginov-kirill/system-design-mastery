@@ -384,29 +384,37 @@ export default function IvfVectorAccelerationLab() {
           CONCEPT: INVERTED FILE INDEXING
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Searching through millions of high-dimensional vector embeddings exhaustively (called{' '}
-          <strong>Flat/Exhaustive Search</strong>) represents an{' '}
-          <code className="text-[var(--sb-accent-ink)]">O(N)</code> bottleneck, causing substantial
-          query lag during high-throughput RAG retrieval.
-          <br />
-          <br />
-          An <strong>Inverted File Index (IVF)</strong> accelerates vector retrieval. It uses
-          K-Means clustering to partition the vector space into{' '}
-          <code className="text-[var(--sb-accent-ink)]">K</code> distinct clusters (Voronoi cells).
-          <br />
-          <br />
-          When a query vector arrives, the router computes the closest cluster centroid. The
-          parameter <strong>nprobe</strong> configures how many of the nearest clusters are
-          searched. This shrinks the search space from millions to a tiny fraction of items,
-          accelerating search speeds by up to 25x with negligible recall accuracy loss.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Comparing a query with every stored vector (<strong>Flat / Exhaustive Search</strong>) is{' '}
+          <code className="text-[var(--sb-accent-ink)]">O(N)</code> and slows RAG retrieval. An{' '}
+          <strong>Inverted File Index (IVF)</strong> uses K-Means to split the space into{' '}
+          <code className="text-[var(--sb-accent-ink)]">K</code> clusters, then searches only the{' '}
+          <strong>nprobe</strong> clusters nearest to the query. That can be up to 25x faster with a
+          small loss in recall.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleSearch}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Zap size={12} />
+              <span>Execute Vector Search</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Search Mode
+              Search Mode
             </h4>
             <ClientTabs
               tabs={[
@@ -421,7 +429,7 @@ export default function IvfVectorAccelerationLab() {
           {searchMethod === 'IVF_ACCELERATED' && (
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
               <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-                2. IVF Probing strictness (nprobe)
+                IVF Probing Strictness (nprobe)
               </h4>
               <div className="space-y-1">
                 <div className="flex justify-between text-[11px] font-mono">
@@ -445,22 +453,6 @@ export default function IvfVectorAccelerationLab() {
               </div>
             </div>
           )}
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleSearch}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Zap size={12} /> Execute Vector Search
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
-          </div>
         </div>
 
         {/* Live Event Logging */}

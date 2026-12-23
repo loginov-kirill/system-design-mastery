@@ -545,13 +545,54 @@ export default function SelfCorrectionLab() {
           METHODOLOGY: REFLEXION & AUTO-REPAIR
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Complex programming tasks or structured extractions often fail on the first LLM attempt
-          due to subtle syntax slips. <strong>Agentic Self-Correction & Reflexion</strong>{' '}
-          constructs an iterative verification loop. If an execution validator (like a Python
-          Compiler or Jest test suite) fails, it captures the error logs and feeds them back to the
-          LLM, triggering <strong>Reflexion</strong> and automated self-repair.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Coding tasks and structured extractions often fail on the first LLM attempt because of
+          small syntax slips. <strong>Agentic Self-Correction & Reflexion</strong> adds a
+          verification loop. When a validator (a Python compiler or a Jest suite) fails, its error
+          log goes back to the LLM. That triggers <strong>Reflexion</strong>, and the model repairs
+          its own output.
         </p>
+
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleRun}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={14} fill="currentColor" />
+              <span>Deploy Coding Agent</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Configuration
+            </h4>
+
+            {/* Indexing Mode */}
+            <div>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Alignment Strategy
+              </label>
+              <ClientTabs
+                tabs={[
+                  { id: 'SELF_CORRECT_ON', label: 'Self-Correction (Reflexion)' },
+                  { id: 'SINGLE_ATTEMPT', label: 'Single Attempt (Raw)' },
+                ]}
+                activeTab={scenarioMode}
+                onTabChange={(tab) => !isRunning && setScenarioMode(tab)}
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Live Code Solver Dashboard */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
@@ -587,47 +628,6 @@ export default function SelfCorrectionLab() {
               <span>loops consumed:</span>
               <span className="text-yellow-400 font-bold">{runMetrics.loopsUsed}</span>
             </div>
-          </div>
-        </div>
-
-        {/* Configurations Section */}
-        <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Configuration
-            </h4>
-
-            {/* Indexing Mode */}
-            <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
-                Alignment Strategy
-              </label>
-              <ClientTabs
-                tabs={[
-                  { id: 'SELF_CORRECT_ON', label: 'Self-Correction (Reflexion)' },
-                  { id: 'SINGLE_ATTEMPT', label: 'Single Attempt (Raw)' },
-                ]}
-                activeTab={scenarioMode}
-                onTabChange={(tab) => !isRunning && setScenarioMode(tab)}
-              />
-            </div>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 bg-purple-500 hover:bg-purple-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Play size={14} fill="black" /> Deploy Coding Agent
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

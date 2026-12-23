@@ -415,32 +415,34 @@ export default function PromptEnsemblingLab() {
           CONCEPT: MULTI-PROMPT CONSENSUS
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do we achieve extremely high-precision LLM answers for complex mathematical, indexing,
-          or software queries where absolute correctness is vital?
-          <br />
-          <br />
-          <strong>Prompt Ensembling Mechanics</strong> bypasses single-prompt variance. It takes a
-          single query, packages it into multiple different prompt formulations (Zero-Shot, Few-Shot
-          exemplars, Chain-of-Thought reasoning), and executes them in parallel.
-          <br />
-          <br />
-          The outputs are routed to a <strong>Consensus Aggregator</strong>, which resolves the
-          discrepancy. Aggregations include:
-          <br />
-          <br />
-          1. <strong>Majority Vote:</strong> Selecting the most common mathematical result.
-          <br />
-          <br />
-          2. <strong>Synthesis Merge:</strong> An LLM reviews all formulations and drafts a merged
-          output capturing the strengths of each.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          A single prompt can land on a wrong answer by chance. <strong>Prompt ensembling</strong>{' '}
+          wraps one query in several prompt styles (Zero-Shot, Few-Shot, Chain-of-Thought), runs
+          them in parallel, and sends the outputs to a <strong>Consensus Aggregator</strong>.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleStartEnsemble}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={12} />
+              <span>Run Prompt Ensemble</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Aggregation Engine
+              Aggregation Engine
             </h4>
             <ClientTabs
               tabs={[
@@ -450,22 +452,11 @@ export default function PromptEnsemblingLab() {
               activeTab={scenario}
               onTabChange={(tab) => !isRunning && setScenario(tab)}
             />
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleStartEnsemble}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Play size={12} /> Run Prompt Ensemble
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              <strong>Majority Agreement</strong> picks the most common answer.{' '}
+              <strong>Synthesis Merge</strong> has an LLM review every output and write one merged
+              answer.
+            </p>
           </div>
         </div>
 

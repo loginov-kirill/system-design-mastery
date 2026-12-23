@@ -421,14 +421,54 @@ export default function StructuredOutputsLab() {
           METHODOLOGY: LOGIT BIAS SCHEMA MASKING
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard LLMs output natural language, which often contains conversational headers or has
-          minor syntax errors (like unclosed brackets), causing database parsers to crash.{' '}
-          <strong>Structured Outputs (Logit Bias Masking)</strong> guarantees 100% valid syntax. The
-          system compiles a regex/JSON state-machine of the target schema. Token-by-token during
-          inference, the mask sets a negative-infinity bias on any tokens that violate the schema,
-          forcing the LLM to output valid structures.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Plain LLM output can include chatty preambles or small syntax errors such as an unclosed
+          bracket, which crash a parser. <strong>Structured Outputs (Logit Bias Masking)</strong>{' '}
+          compile the target schema into a state machine. At every token the mask puts a
+          negative-infinity bias on anything that would break the schema, so the output is always
+          valid.
         </p>
+
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleRun}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={14} fill="currentColor" />
+              <span>Trigger Generation Query</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Configuration
+            </h4>
+
+            {/* Indexing Mode */}
+            <div>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Enforcement Mode
+              </label>
+              <ClientTabs
+                tabs={[
+                  { id: 'STRICT_SCHEMA', label: 'Strict Schema (Logit Mask)' },
+                  { id: 'RAW_TEXT', label: 'Raw Generation (Unmasked)' },
+                ]}
+                activeTab={generationMode}
+                onTabChange={(tab) => !isRunning && setGenerationMode(tab)}
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Live Search Solver Dashboard */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
@@ -459,47 +499,6 @@ export default function StructuredOutputsLab() {
                 {outputResult.parseStatus}
               </span>
             </div>
-          </div>
-        </div>
-
-        {/* Configurations Section */}
-        <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Configuration
-            </h4>
-
-            {/* Indexing Mode */}
-            <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
-                Enforcement Mode
-              </label>
-              <ClientTabs
-                tabs={[
-                  { id: 'STRICT_SCHEMA', label: 'Strict Schema (Logit Mask)' },
-                  { id: 'RAW_TEXT', label: 'Raw Generation (Unmasked)' },
-                ]}
-                activeTab={generationMode}
-                onTabChange={(tab) => !isRunning && setGenerationMode(tab)}
-              />
-            </div>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 bg-pink-500 hover:bg-pink-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Play size={14} fill="black" /> Trigger Generation Query
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

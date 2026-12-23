@@ -362,27 +362,36 @@ export default function HealthCheckAggregationLab() {
           CONCEPT: DEEP HEALTH CHECK AGGREGATION
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do external routers (like AWS Route53 or Envoy) determine if an entire region or
-          replica group is healthy?
-          <br />
-          <br />
-          If they query every deep microservice dependency sequentially, network overhead will
-          overwhelm the pool. The <strong>Health Check API Aggregation Pattern</strong> consolidates
-          downstreams into a single upstream service endpoint. It queries databases, caches, and
-          third-party APIs concurrently.
-          <br />
-          <br />
-          If a <strong>CRITICAL</strong> node fails (like Postgres), the API returns a failing
-          status code (HTTP 503). If a non-critical node fails (like cache or metrics), it returns
-          degraded (HTTP 200) to keep traffic active.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Routers like AWS Route53 or Envoy need one answer: is this service healthy? The{' '}
+          <strong>Health Check API Aggregation Pattern</strong> gives them a single endpoint that
+          checks databases, caches and third-party APIs concurrently. A failed{' '}
+          <strong>critical</strong> dependency (Postgres) returns HTTP 503. A failed non-critical
+          one (cache, payments) returns HTTP 200 degraded, so traffic keeps flowing.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleQueryHealth}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={12} />
+              <span>Query Health Aggregator</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Toggle Downstream Health
+              Toggle Downstream Health
             </h4>
 
             <div className="space-y-2 font-mono text-xs">
@@ -428,22 +437,6 @@ export default function HealthCheckAggregationLab() {
                 </button>
               </div>
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleQueryHealth}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Play size={12} /> Query Health Aggregator
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

@@ -538,14 +538,68 @@ export default function HybridSearchLab() {
           METHODOLOGY: BM25 + VECTOR + RERANKER
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          While dense vector similarity search is great for understanding conceptual synonyms, it
-          often fails at matching precise exact terminology (like catalog product numbers, software
-          version codes, or terms like "Redis"). <strong>Hybrid Search</strong> addresses this by
-          querying BM25 lexical indexes and vector search indices in parallel, merging candidate
-          lists using Reciprocal Rank Fusion (RRF), and filtering them through a high-fidelity{' '}
-          <strong>Cross-Encoder Reranker model</strong>.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Dense vector search understands synonyms but often misses exact terms such as product
+          numbers, version codes or "Redis". <strong>Hybrid Search</strong> runs a BM25 lexical
+          index and a vector index in parallel, merges both lists with Reciprocal Rank Fusion (RRF),
+          and re-scores them with a <strong>Cross-Encoder Reranker</strong>.
         </p>
+
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleSearch}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Search size={14} />
+              <span>Trigger Search Query</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Configuration
+            </h4>
+
+            {/* Prompt Selector */}
+            <div>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Search Query Expression
+              </label>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                disabled={isRunning}
+                className="w-full sb-canvas border border-slate-800 rounded px-2.5 py-1.5 text-xs text-[var(--sb-ink)] focus:outline-none focus:border-[var(--sb-accent)] font-mono"
+              />
+            </div>
+
+            {/* Retrieval Mode */}
+            <div>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Retrieval Methodology
+              </label>
+              <ClientTabs
+                tabs={[
+                  { id: 'HYBRID_RERANK', label: 'Hybrid + Reranker' },
+                  { id: 'VECTOR_ONLY', label: 'Vector (Dense)' },
+                  { id: 'BM25_ONLY', label: 'BM25 (Sparse)' },
+                ]}
+                activeTab={searchMode}
+                onTabChange={(tab) => !isRunning && setSearchMode(tab)}
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Live Search Results Feed */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3">
@@ -587,62 +641,6 @@ export default function HybridSearchLab() {
                 </div>
               ))
             )}
-          </div>
-        </div>
-
-        {/* Configurations Section */}
-        <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Configuration
-            </h4>
-
-            {/* Prompt Selector */}
-            <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
-                Search Query Expression
-              </label>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                disabled={isRunning}
-                className="w-full sb-canvas border border-slate-800 rounded px-2.5 py-1.5 text-xs text-[var(--sb-ink)] focus:outline-none focus:border-[var(--sb-accent)] font-mono"
-              />
-            </div>
-
-            {/* Retrieval Mode */}
-            <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
-                Retrieval Methodology
-              </label>
-              <ClientTabs
-                tabs={[
-                  { id: 'HYBRID_RERANK', label: 'Hybrid + Reranker' },
-                  { id: 'VECTOR_ONLY', label: 'Vector (Dense)' },
-                  { id: 'BM25_ONLY', label: 'BM25 (Sparse)' },
-                ]}
-                activeTab={searchMode}
-                onTabChange={(tab) => !isRunning && setSearchMode(tab)}
-              />
-            </div>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleSearch}
-              disabled={isRunning}
-              className="flex-1 bg-pink-500 hover:bg-pink-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Search size={14} /> Trigger Search Query
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

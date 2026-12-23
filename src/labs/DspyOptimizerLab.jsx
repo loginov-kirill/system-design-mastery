@@ -442,14 +442,54 @@ export default function DspyOptimizerLab() {
           METHODOLOGY: DECLARATIVE PROMPT COMPILATION
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Full prompt engineering is normally manual, brittle, and breaks when you switch models or
-          datasets. <strong>DSPy (Declarative Self-improving Language Programs)</strong> solves this
-          by treating prompts like software programs. A <strong>Teleprompter Compiler</strong>{' '}
-          automatically bootstraps optimal few-shot examples and aligns instructions based on a
-          training dataset and metric, boosting task success from <strong>35%</strong> to{' '}
-          <strong>94%</strong> completely automatically.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Hand-written prompts are brittle and break when the model or the dataset changes.{' '}
+          <strong>DSPy (Declarative Self-improving Language Programs)</strong> treats prompts as
+          programs. A <strong>Teleprompter Compiler</strong> picks few-shot examples and tunes the
+          instructions against a training set and a metric, lifting task success here from{' '}
+          <strong>35%</strong> to <strong>94%</strong>.
         </p>
+
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleRun}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={14} fill="currentColor" />
+              <span>Trigger Compile Loop</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Configuration
+            </h4>
+
+            {/* Indexing Mode */}
+            <div>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Compiler Strategy
+              </label>
+              <ClientTabs
+                tabs={[
+                  { id: 'DSPY_OPTIMIZED', label: 'BootstrapFewShot (DSPy)' },
+                  { id: 'ZERO_SHOT', label: 'Zero-Shot Prompt (Base)' },
+                ]}
+                activeTab={promptMode}
+                onTabChange={(tab) => !isRunning && setPromptMode(tab)}
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Live Search Solver Dashboard */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
@@ -491,47 +531,6 @@ export default function DspyOptimizerLab() {
                 {metrics.successRate}
               </span>
             </div>
-          </div>
-        </div>
-
-        {/* Configurations Section */}
-        <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Configuration
-            </h4>
-
-            {/* Indexing Mode */}
-            <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
-                Compiler Strategy
-              </label>
-              <ClientTabs
-                tabs={[
-                  { id: 'DSPY_OPTIMIZED', label: 'BootstrapFewShot (DSPy)' },
-                  { id: 'ZERO_SHOT', label: 'Zero-Shot Prompt (Base)' },
-                ]}
-                activeTab={promptMode}
-                onTabChange={(tab) => !isRunning && setPromptMode(tab)}
-              />
-            </div>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 bg-yellow-500 hover:bg-yellow-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Play size={14} fill="black" /> Trigger Compile Loop
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

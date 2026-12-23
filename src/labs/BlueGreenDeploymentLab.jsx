@@ -337,41 +337,19 @@ export default function BlueGreenDeploymentLab() {
           CONCEPT: ZERO-DOWNTIME SWITCHING
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do high-traffic enterprise architectures execute application upgrades without dropping
-          client connections or facing database lockouts?
-          <br />
-          <br />
-          <strong>Blue-Green Deployment</strong> isolates compute groups completely.
-          <br />
-          <br />
-          The active production system runs inside the <strong>Blue Environment (v1.0)</strong>.
-          Meanwhile, developers deploy and test the release updates inside an identical{' '}
-          <strong>Green Environment (v1.1)</strong>. Once validated, the Load Balancer performs a
-          100% to 0% instant traffic cutover (Green becomes active, Blue goes idle). If unexpected
-          bugs arise, the load balancer switches traffic back to Blue immediately, guaranteeing zero
-          blast radius.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          <strong>Blue-Green Deployment</strong> upgrades an app with no downtime by running two
+          identical environments. Production traffic stays on <strong>Blue (v1.0)</strong> while the
+          release is deployed and tested on <strong>Green (v1.1)</strong>. The load balancer then
+          moves 100% of traffic to Green at once, and can switch straight back to Blue if a bug
+          shows up.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Router Target Switched
-            </h4>
-            <ClientTabs
-              tabs={[
-                { id: 'BLUE', label: 'Route to Blue (v1.0)' },
-                { id: 'GREEN', label: 'Route to Green (v1.1)' },
-              ]}
-              activeTab={activeEnvironment}
-              onTabChange={(tab) => !isRunning && setActiveEnvironment(tab)}
-            />
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              2. Dispatch Traffic
+              Dispatch Traffic
             </h4>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -379,7 +357,8 @@ export default function BlueGreenDeploymentLab() {
                 disabled={isRunning}
                 className="sb-btn-primary py-2 px-1 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
               >
-                <Play size={12} /> Send Request
+                <Play size={12} />
+                <span>Send Request</span>
               </button>
               <button
                 onClick={triggerRapidBurst}
@@ -395,6 +374,20 @@ export default function BlueGreenDeploymentLab() {
             >
               Reset Environment
             </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Router Target
+            </h4>
+            <ClientTabs
+              tabs={[
+                { id: 'BLUE', label: 'Route to Blue (v1.0)' },
+                { id: 'GREEN', label: 'Route to Green (v1.1)' },
+              ]}
+              activeTab={activeEnvironment}
+              onTabChange={(tab) => !isRunning && setActiveEnvironment(tab)}
+            />
           </div>
         </div>
 

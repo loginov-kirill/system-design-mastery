@@ -322,28 +322,35 @@ export default function ShadowDeploymentLab() {
           CONCEPT: DARK TRAFFIC LAUNCHING
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do we test a critical new release (e.g. database schema upgrade or complex
-          microservice algorithm) under 100% of live production scale without risking user
-          experience?
-          <br />
-          <br />
-          <strong>Shadow Deployment (Dark Launching)</strong> is the ultimate zero blast-radius
-          rollout pattern. The load balancer / API gateway mirrors a copy of every incoming live
-          HTTP payload and routes it concurrently to the <strong>Shadow App (v1.1)</strong> in the
-          background.
-          <br />
-          <br />
-          The response from the shadow node is logged and discarded. Only the stable production
-          response is returned to the user, allowing developers to monitor performance, accuracy,
-          and memory leak statistics safely.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          <strong>Shadow Deployment (Dark Launching)</strong> tests a new release under real
+          production load with no risk to users. The load balancer mirrors every live request to the{' '}
+          <strong>Shadow App (v1.1)</strong> in the background. The shadow response is logged and
+          discarded, and only the stable response goes back to the user.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleDispatchTraffic}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={12} />
+              <span>Dispatch Live Request</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Dark Launching Switch
+              Dark Launching Switch
             </h4>
             <div className="flex items-center justify-between bg-slate-950 p-2.5 rounded border border-slate-800">
               <div className="flex items-center gap-2">
@@ -361,22 +368,6 @@ export default function ShadowDeploymentLab() {
                 {isShadowActive ? 'Active' : 'Bypassed'}
               </button>
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleDispatchTraffic}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Play size={12} /> Dispatch Live Request
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

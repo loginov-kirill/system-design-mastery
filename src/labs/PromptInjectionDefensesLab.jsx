@@ -385,29 +385,51 @@ export default function PromptInjectionDefensesLab() {
           CONCEPT: PROMPT SHIELDING & SANITIZATION
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Prompt injection occurs when an attacker crafts input that tricks the LLM into ignoring
-          its system instructions and executing malicious behavior (jailbreaking).
-          <br />
-          <br />
-          This lab models two essential industry-standard defenses:
-          <br />
-          <br />
-          1. <strong>Pre-Classifier Scanners:</strong> Guardrails that analyze incoming queries
-          using semantic vector matching or regex dictionaries to intercept adversarial instructions
-          before they reach the model.
-          <br />
-          <br />
-          2. <strong>XML Delimiters Shielding:</strong> Encapsulating user input inside semantic
-          tags (e.g. <code>&lt;user_query&gt;</code>). This explicitly signals context boundaries,
-          preventing the LLM from executing input instructions as system commands.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Prompt injection is input written to make the LLM ignore its system instructions
+          (jailbreaking). Send a safe request or an attack and switch the two defenses below on and
+          off to see which one stops it.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleDispatch}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Send size={12} />
+              <span>Dispatch Query</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Active Defenses
+              Payload
+            </h4>
+            <ClientTabs
+              tabs={[
+                { id: 'SAFE', label: 'Safe Request' },
+                { id: 'ATTACK', label: 'Jailbreak Attack' },
+              ]}
+              activeTab={selectedPrompt}
+              onTabChange={(tab) => !isRunning && setSelectedPrompt(tab)}
+            />
+            <div className="sb-canvas p-2.5 border border-slate-800 rounded font-mono text-[10px] text-slate-400 leading-normal">
+              <strong>Payload:</strong> "{getPromptPayload()}"
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Active Defenses
             </h4>
 
             <div className="space-y-2 text-xs">
@@ -441,39 +463,12 @@ export default function PromptInjectionDefensesLab() {
                 </button>
               </div>
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              2. Dispatch Payload
-            </h4>
-            <ClientTabs
-              tabs={[
-                { id: 'SAFE', label: 'Safe Request' },
-                { id: 'ATTACK', label: 'Jailbreak Attack' },
-              ]}
-              activeTab={selectedPrompt}
-              onTabChange={(tab) => !isRunning && setSelectedPrompt(tab)}
-            />
-            <div className="sb-canvas p-2.5 border border-slate-800 rounded font-mono text-[10px] text-slate-400 leading-normal">
-              <strong>Payload:</strong> "{getPromptPayload()}"
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleDispatch}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Send size={12} /> Dispatch Query
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              The <strong>Pre-Classifier Scanner</strong> checks the query with semantic matching or
+              regex rules and blocks attacks before they reach the model.{' '}
+              <strong>XML Tag Delimiters</strong> wrap user input in tags such as{' '}
+              <code>&lt;user_query&gt;</code>, so the model reads it as data instead of commands.
+            </p>
           </div>
         </div>
 

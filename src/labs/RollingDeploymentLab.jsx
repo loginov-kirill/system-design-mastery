@@ -419,44 +419,24 @@ export default function RollingDeploymentLab() {
           CONCEPT: SEQUENTIAL NODE UPGRADE
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do standard container orchestration clusters (like Kubernetes ReplicaSets) safely roll
-          out code updates while keeping the application fully available under live load?
-          <br />
-          <br />
-          The <strong>Rolling Deployment</strong> pattern upgrades container replicas sequentially
-          one-by-one (or in batch steps configured via `maxSurge` and `maxUnavailable`).
-          <br />
-          <br />
-          The cluster controller drains active connections from the first target replica (inst-01),
-          takes it offline, updates it to v1.1, executes its health check probes, and returns it to
-          active load balancer service. It then proceeds to upgraded inst-02, and finally inst-03.
-          This preserves client uptime without requiring duplicated infrastructure budgets.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          A <strong>Rolling Deployment</strong> updates replicas one at a time (or in batches set by{' '}
+          <code>maxSurge</code> and <code>maxUnavailable</code>), the way a Kubernetes ReplicaSet
+          does. The controller drains inst-01, updates it to v1.1, waits for its health checks and
+          puts it back behind the load balancer, then repeats for inst-02 and inst-03. The app stays
+          up and no duplicate infrastructure is needed.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              Update Parameters
-            </h4>
-            <div className="text-[10px] font-mono text-slate-400 leading-normal space-y-1">
-              <div>
-                Max Surge: <strong>1 (allows 1 extra container)</strong>
-              </div>
-              <div>
-                Max Unavailable: <strong>1 (1 node down at a time)</strong>
-              </div>
-            </div>
-          </div>
-
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
             <button
               onClick={triggerRollingUpdate}
               disabled={isRunning}
               className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
             >
-              <Play size={12} /> Trigger Rolling Update
+              <Play size={12} />
+              <span>Trigger Rolling Update</span>
             </button>
             <button
               onClick={handleSendTraffic}
@@ -471,6 +451,20 @@ export default function RollingDeploymentLab() {
           >
             Reset Environment
           </button>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Update Parameters
+            </h4>
+            <div className="text-[10px] font-mono text-slate-400 leading-normal space-y-1">
+              <div>
+                Max Surge: <strong>1 (allows 1 extra container)</strong>
+              </div>
+              <div>
+                Max Unavailable: <strong>1 (1 node down at a time)</strong>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Live Event Logging */}

@@ -201,30 +201,38 @@ const RateLimitingLab = () => {
           CONCEPT: TOKEN BUCKET
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Rate limiting controls the rate of traffic sent or received by a network. It protects the
-          backend from being overwhelmed.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Rate limiting caps how much traffic a client can send, so the backend is not overwhelmed.
+          Send requests and watch the token bucket let them through or drop them.
         </p>
 
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6 flex-1">
-          <div className="bg-slate-900/40 p-3 rounded border border-slate-800 text-[10px] text-slate-400 leading-relaxed font-mono">
-            <span>
-              💡 <b>Token Bucket Algorithm:</b>
-              <ul className="list-disc pl-4 mt-2 space-y-1">
-                <li>
-                  <strong className="text-[var(--sb-ink)]">Bucket Capacity:</strong> Maximum burst
-                  allowed (5 tokens).
-                </li>
-                <li>
-                  <strong className="text-[var(--sb-ink)]">Refill Rate:</strong> Adds 1 token per
-                  second.
-                </li>
-                <li>
-                  <strong className="text-[var(--sb-ink)]">Condition:</strong> If bucket is empty,
-                  requests are dropped (HTTP 429 Too Many Requests).
-                </li>
-              </ul>
-            </span>
+          <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-3">
+            <div className="text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
+              <Zap size={14} /> <span>Send Requests</span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2">
+              <button
+                onClick={() => sendRequest(1)}
+                className="sb-btn-primary py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
+              >
+                1 Request
+              </button>
+              <button
+                onClick={() => sendRequest(5)}
+                className="bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/20 py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
+              >
+                Burst (5 Req)
+              </button>
+              <button
+                onClick={() => sendRequest(15)}
+                className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
+              >
+                Flood (15 Req)
+              </button>
+            </div>
           </div>
 
           <div className="flex gap-2 text-[10px] font-mono bg-[var(--sb-surface-subtle)] px-3 py-2 rounded-lg border border-slate-800 w-full justify-between">
@@ -244,35 +252,24 @@ const RateLimitingLab = () => {
             </div>
           </div>
 
-          <div className="bg-slate-900/50 border border-slate-800 rounded p-4 space-y-3">
-            <div className="text-[var(--sb-accent-ink)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 font-mono">
-              <Zap size={14} /> Send Requests
-            </div>
-
-            <p className="text-[10px] text-slate-400 leading-normal">
-              Simulate traffic to observe rate limiting in action.
-            </p>
-
-            <div className="grid grid-cols-1 gap-2">
-              <button
-                onClick={() => sendRequest(1)}
-                className="bg-slate-800 hover:bg-slate-700 text-[var(--sb-accent-ink)] border border-[var(--sb-border)] py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
-              >
-                1 Request
-              </button>
-              <button
-                onClick={() => sendRequest(5)}
-                className="bg-slate-800 hover:bg-slate-700 text-yellow-500 border border-yellow-500/20 py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
-              >
-                Burst (5 Req)
-              </button>
-              <button
-                onClick={() => sendRequest(15)}
-                className="bg-rose-500/12 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 py-2 rounded text-xs font-mono font-bold transition-all cursor-pointer"
-              >
-                Flood (15 Req)
-              </button>
-            </div>
+          <div className="bg-slate-900/40 p-3 rounded border border-slate-800 text-[10px] text-slate-400 leading-relaxed font-mono">
+            <span>
+              💡 <b>Token Bucket Algorithm:</b>
+              <ul className="list-disc pl-4 mt-2 space-y-1">
+                <li>
+                  <strong className="text-[var(--sb-ink)]">Bucket Capacity:</strong> Maximum burst
+                  allowed (5 tokens).
+                </li>
+                <li>
+                  <strong className="text-[var(--sb-ink)]">Refill Rate:</strong> Adds 1 token per
+                  second.
+                </li>
+                <li>
+                  <strong className="text-[var(--sb-ink)]">Condition:</strong> If bucket is empty,
+                  requests are dropped (HTTP 429 Too Many Requests).
+                </li>
+              </ul>
+            </span>
           </div>
         </div>
       </div>

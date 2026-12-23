@@ -315,28 +315,35 @@ export default function FeatureToggleLab() {
           CONCEPT: RUNTIME DEPLOY COUPLING
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do we launch major frontend experiments or new API structures to specific segments of
-          active users without redeploying code or scheduling offline maintenance?
-          <br />
-          <br />
-          <strong>Feature Toggling Architecture (Feature Flags)</strong> decouples code deployment
-          from feature release lifecycle management.
-          <br />
-          <br />
-          All code paths are pushed directly to production behind conditional blocks. The
-          application SDK queries a centralized <strong>Flag Server</strong> (like
-          LaunchDarkly/Unleash) to evaluate user contexts (e.g. segment, geo-location, user ID) in
-          real-time. If the flag evaluates to `True`, the new Modern UI path is dynamically loaded.
-          If `False`, they receive legacy layouts, keeping development agile and blast-radiuses
-          tiny.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          <strong>Feature flags</strong> separate deploying code from releasing a feature. Every
+          code path ships to production behind a condition, and the app SDK asks a central{' '}
+          <strong>Flag Server</strong> (LaunchDarkly, Unleash) to evaluate the user context. If the
+          flag is <code>true</code> the user gets the Modern UI, otherwise the legacy layout.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleRequest}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={12} />
+              <span>Request Web App</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Query User Segment
+              Query User Segment
             </h4>
             <ClientTabs
               tabs={[
@@ -350,7 +357,7 @@ export default function FeatureToggleLab() {
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              2. Flag Server Configuration
+              Flag Server Configuration
             </h4>
             <div className="flex items-center justify-between bg-slate-950 p-2.5 rounded border border-slate-800 font-mono text-xs">
               <span>Modern_UI Feature Flag:</span>
@@ -366,22 +373,6 @@ export default function FeatureToggleLab() {
                 {isFlagActive ? 'ENABLED (ON)' : 'DISABLED (OFF)'}
               </button>
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleRequest}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Play size={12} /> Request Web App
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

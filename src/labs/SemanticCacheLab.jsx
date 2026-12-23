@@ -400,51 +400,35 @@ export default function SemanticCacheLab() {
           CONCEPT: EMBEDDING-BASED CACHING
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard caching engines (like Redis or Memcached) operate on exact key string matching.
-          If a user changes a single character, punctuation, or word ordering, it triggers a cache
-          miss, resulting in redundant, high-latency, and expensive LLM API calls.
-          <br />
-          <br />A <strong>RAG Semantic Cache</strong> resolves this. By converting incoming user
-          queries into high-dimensional vector embeddings, the cache calculates the cosine
-          similarity against cached vectors. If the similarity score exceeds an adjustable{' '}
-          <strong>Threshold</strong> (e.g. 90%), it returns the cached response immediately,
-          dropping latency from seconds to milliseconds.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Caches like Redis match keys exactly, so one changed word is a miss and another slow, paid
+          LLM call. A <strong>semantic cache</strong> embeds the query and compares it with cached
+          vectors by cosine similarity. If the score clears the <strong>Threshold</strong> (for
+          example 90%), the cached answer comes back in milliseconds.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Slide Similarity Threshold
-            </h4>
-            <div className="space-y-1">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-slate-400">Match Strictness:</span>
-                <span className="text-[var(--sb-accent-ink)] font-bold">
-                  {(threshold * 100).toFixed(0)}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0.75"
-                max="0.98"
-                step="0.01"
-                value={threshold}
-                onChange={(e) => setThreshold(parseFloat(e.target.value))}
-                disabled={isRunning}
-                className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
-              />
-              <div className="flex justify-between text-[9px] text-slate-500">
-                <span>Flexible (0.75)</span>
-                <span>Strict Exact (0.98)</span>
-              </div>
-            </div>
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleQuery}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={12} />
+              <span>Submit Query</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
           </div>
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              2. Choose Probe Query
+              Choose Probe Query
             </h4>
             <ClientTabs
               tabs={[
@@ -475,20 +459,32 @@ export default function SemanticCacheLab() {
             )}
           </div>
 
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleQuery}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Play size={12} /> Submit Query
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Similarity Threshold
+            </h4>
+            <div className="space-y-1">
+              <div className="flex justify-between text-[11px] font-mono">
+                <span className="text-slate-400">Match Strictness:</span>
+                <span className="text-[var(--sb-accent-ink)] font-bold">
+                  {(threshold * 100).toFixed(0)}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min="0.75"
+                max="0.98"
+                step="0.01"
+                value={threshold}
+                onChange={(e) => setThreshold(parseFloat(e.target.value))}
+                disabled={isRunning}
+                className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
+              />
+              <div className="flex justify-between text-[9px] text-slate-500">
+                <span>Flexible (0.75)</span>
+                <span>Strict Exact (0.98)</span>
+              </div>
+            </div>
           </div>
         </div>
 

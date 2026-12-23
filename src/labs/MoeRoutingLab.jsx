@@ -340,14 +340,55 @@ export default function MoeRoutingLab() {
           METHODOLOGY: MIXTURE OF EXPERTS
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          As models scale to trillions of parameters, computing full forward passes for simple
-          prompts is highly inefficient. <strong>Mixture of Experts (MoE)</strong> addresses this by
-          splitting the feed-forward network layers into separate specialized{' '}
-          <strong>Expert Nodes</strong>. A tiny <strong>Gating Router</strong> predicts which expert
-          is best suited for each query token. Only the chosen experts are computed, saving up to
-          80% on parameter execution compute memory!
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Running every parameter of a huge model for a simple prompt is wasteful.{' '}
+          <strong>Mixture of Experts (MoE)</strong> splits the feed-forward layers into specialized{' '}
+          <strong>Expert Nodes</strong>. A small <strong>Gating Router</strong> picks the best
+          experts for each token, and only those are computed, which can save up to 80% of the
+          compute.
         </p>
+
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleRun}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={14} fill="currentColor" />
+              <span>Route and Execute</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Select Prompt Task
+            </h4>
+
+            {/* Prompt Selector */}
+            <ClientTabs
+              tabs={[
+                { id: 'CODE', label: 'Code Prompt' },
+                { id: 'MATH', label: 'Math Prompt' },
+                { id: 'CREATIVE', label: 'Creative Prompt' },
+              ]}
+              activeTab={promptType}
+              onTabChange={(tab) => !isRunning && setPromptType(tab)}
+            />
+
+            {/* Prompt Text Preview */}
+            <div className="p-3 sb-canvas border border-slate-800 rounded font-mono text-[10px] text-slate-300 leading-normal">
+              {getPromptText()}
+            </div>
+          </div>
+        </div>
 
         {/* Live Router Softmax Weights Indicator */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
@@ -400,48 +441,6 @@ export default function MoeRoutingLab() {
                 />
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Configurations Section */}
-        <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Select Prompt Task
-            </h4>
-
-            {/* Prompt Selector */}
-            <ClientTabs
-              tabs={[
-                { id: 'CODE', label: 'Code Prompt' },
-                { id: 'MATH', label: 'Math Prompt' },
-                { id: 'CREATIVE', label: 'Creative Prompt' },
-              ]}
-              activeTab={promptType}
-              onTabChange={(tab) => !isRunning && setPromptType(tab)}
-            />
-
-            {/* Prompt Text Preview */}
-            <div className="p-3 sb-canvas border border-slate-800 rounded font-mono text-[10px] text-slate-300 leading-normal">
-              {getPromptText()}
-            </div>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Play size={14} fill="black" /> Route and Execute
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

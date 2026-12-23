@@ -365,27 +365,37 @@ export default function CanaryDeploymentLab() {
           CONCEPT: SLOW CANARY ROLLOUT
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          While Blue-Green deployments are safe, they require duplicating infrastructure, which is
-          expensive, and traffic cutovers can still overwhelm databases.
-          <br />
-          <br />
-          <strong>Canary Deployment</strong> is an incremental traffic-splitting pattern. Developers
-          route a tiny, controlled fraction of live user traffic (e.g., 10%) to the new release{' '}
-          <strong>Canary Node (v1.1)</strong>, while keeping 90% on the{' '}
-          <strong>Stable Nodes (v1.0)</strong>.
-          <br />
-          <br />
-          If real-time telemetry metrics detect a spike in server errors or core exceptions on the
-          Canary, the system triggers an automatic emergency rollback, dropping canary traffic back
-          to 0% instantly to protect the wider client base.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          <strong>Canary Deployment</strong> rolls a release out gradually, without the duplicate
+          infrastructure Blue-Green needs. A small share of live traffic (for example 10%) goes to
+          the <strong>Canary Node (v1.1)</strong> while the rest stays on the{' '}
+          <strong>Stable Nodes (v1.0)</strong>. If telemetry shows errors on the canary, an
+          automatic rollback drops its traffic to 0%.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleDispatchTraffic}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={12} />
+              <span>Send Request</span>
+            </button>
+            <button
+              onClick={triggerCanaryBurst}
+              disabled={isRunning}
+              className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              Burst
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Split Weight
+              Split Weight
             </h4>
             <div className="space-y-1">
               <div className="flex justify-between text-[11px] font-mono">
@@ -411,7 +421,7 @@ export default function CanaryDeploymentLab() {
 
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              2. Telemetry Gates
+              Telemetry Gates
             </h4>
             <div className="flex items-center justify-between bg-slate-950 p-2.5 rounded border border-slate-800">
               <span className="text-xs font-mono text-slate-300">
@@ -429,23 +439,6 @@ export default function CanaryDeploymentLab() {
                 {injectBug ? 'Injected' : 'Healthy'}
               </button>
             </div>
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleDispatchTraffic}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Play size={12} /> Send Request
-            </button>
-            <button
-              onClick={triggerCanaryBurst}
-              disabled={isRunning}
-              className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              Burst
-            </button>
           </div>
         </div>
 

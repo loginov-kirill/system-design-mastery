@@ -438,39 +438,36 @@ export default function GraphRagLab() {
           METHODOLOGY: GRAPH KNOWLEDGE NETWORKS
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard Vector RAG partitions documents into isolated text chunks, searching strictly via
-          cosine similarities. This "local view" excels at factual queries, but fails completely at
-          "global" thematic queries (e.g., "what are the main risks across this entire project
-          portfolio?"). <strong>GraphRAG</strong> structures raw documents into an Entity-Relation
-          Knowledge Graph, executing structured path traversals and community summary aggregations
-          to provide rich global context to RAG prompts.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Vector RAG splits documents into isolated chunks and searches by cosine similarity. That
+          local view handles factual questions but fails on global ones such as "what are the main
+          risks across this project portfolio?". <strong>GraphRAG</strong> turns the documents into
+          an entity-relation knowledge graph, then answers with path traversals and community
+          summaries.
         </p>
 
-        {/* Extracted Context Board */}
-        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
-          <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
-            <Database size={14} className="text-pink-500" /> Extracted Context Payload
-          </div>
-
-          <div className="min-h-[50px] flex items-center">
-            {extractedContext ? (
-              <span className="text-emerald-400 leading-normal font-bold">
-                "{extractedContext}"
-              </span>
-            ) : (
-              <span className="text-slate-600 italic">
-                No queries run yet. Press "Trigger Search" to see extracted context...
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Configurations Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleRun}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={14} fill="currentColor" />
+              <span>Trigger Retrieval Query</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Configuration
+              Configuration
             </h4>
 
             {/* Query Option */}
@@ -503,22 +500,24 @@ export default function GraphRagLab() {
               />
             </div>
           </div>
+        </div>
 
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 bg-pink-500 hover:bg-pink-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Play size={14} fill="black" /> Trigger Retrieval Query
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
+        {/* Extracted Context Board */}
+        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
+          <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
+            <Database size={14} className="text-pink-500" /> Extracted Context Payload
+          </div>
+
+          <div className="min-h-[50px] flex items-center">
+            {extractedContext ? (
+              <span className="text-emerald-400 leading-normal font-bold">
+                "{extractedContext}"
+              </span>
+            ) : (
+              <span className="text-slate-600 italic">
+                No queries run yet. Press "Trigger Search" to see extracted context...
+              </span>
+            )}
           </div>
         </div>
 

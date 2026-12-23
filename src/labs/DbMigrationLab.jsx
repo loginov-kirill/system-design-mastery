@@ -408,61 +408,59 @@ export default function DbMigrationLab() {
           CONCEPT: EXPAND & CONTRACT SCHEMA
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          How do we execute database refactoring (e.g. changing column types or splitting tables) in
-          high-volume, zero-downtime environments? Direct ALTER queries trigger heavy write locks,
-          causing outages.
-          <br />
-          <br />
-          The industry-standard solution is the{' '}
-          <strong>Expand and Contract Pattern (Parallel Run)</strong>:
-          <br />
-          <br />
-          1. <strong>Expand (Schema v1.1):</strong> Add the new column (`phone_new`) as nullable.
-          Deploy code v1.1 which writes to BOTH old and new columns, ensuring backward
-          compatibility.
-          <br />
-          <br />
-          2. <strong>Backfill:</strong> Run a background batch worker to safely copy legacy records
-          to the new column without table locking.
-          <br />
-          <br />
-          3. <strong>Contract (Schema v1.2):</strong> Once aligned, release code v1.2 which reads
-          strictly from `phone_new`. Run a final database migration to DROP the old `phone_legacy`
-          column, completing the zero-downtime lifecycle safely.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          A direct <code>ALTER</code> on a busy table takes heavy write locks and causes an outage.
+          The <strong>Expand and Contract Pattern (Parallel Run)</strong> changes the schema in
+          three safe steps with zero downtime. Run them in order.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               1. Execute Rollforward Steps
             </h4>
 
-            <div className="space-y-2">
-              <button
-                onClick={triggerExpandStep}
-                disabled={isRunning || migrationPhase !== 'v1_INITIAL'}
-                className="w-full sb-btn-primary py-1.5 rounded text-xs disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                Step 1: Expand Schema (Add phone_new)
-              </button>
-
-              <button
-                onClick={triggerBackfillStep}
-                disabled={isRunning || migrationPhase !== 'v2_EXPAND'}
-                className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 rounded text-xs disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                Step 2: Run Background Backfill
-              </button>
-
-              <button
-                onClick={triggerContractStep}
-                disabled={isRunning || migrationPhase !== 'v2_BACKFILL'}
-                className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 rounded text-xs disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                Step 3: Contract Schema (Drop phone_legacy)
-              </button>
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <button
+                  onClick={triggerExpandStep}
+                  disabled={isRunning || migrationPhase !== 'v1_INITIAL'}
+                  className="w-full sb-btn-primary py-1.5 rounded text-xs disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  Step 1: Expand Schema (Add phone_new)
+                </button>
+                <p className="text-[10px] text-slate-400 leading-normal">
+                  Add <code>phone_new</code> as a nullable column. Code v1.1 writes to both the old
+                  and the new column, so older code keeps working.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <button
+                  onClick={triggerBackfillStep}
+                  disabled={isRunning || migrationPhase !== 'v2_EXPAND'}
+                  className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 rounded text-xs disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  Step 2: Run Background Backfill
+                </button>
+                <p className="text-[10px] text-slate-400 leading-normal">
+                  A background worker copies old rows into the new column in batches, without
+                  locking the table.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <button
+                  onClick={triggerContractStep}
+                  disabled={isRunning || migrationPhase !== 'v2_BACKFILL'}
+                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 rounded text-xs disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  Step 3: Contract Schema (Drop phone_legacy)
+                </button>
+                <p className="text-[10px] text-slate-400 leading-normal">
+                  Code v1.2 reads only <code>phone_new</code>, then a last migration drops{' '}
+                  <code>phone_legacy</code>.
+                </p>
+              </div>
             </div>
           </div>
 

@@ -460,15 +460,55 @@ export default function HnswIndexLab() {
           METHODOLOGY: BRUTE-FORCE VS HNSW GRAPH
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Vector databases search dense embeddings using similarity metrics (like cosine distance).
-          However, computing exact distances across millions of high-dimensional vectors (Flat
-          Index) is computationally expensive and slow (<code className="text-pink-400">O(N)</code>{' '}
-          linear complexity). <strong>HNSW (Hierarchical Navigable Small World)</strong> optimizes
-          search by partitioning vectors into a multi-layered skip-graph. Search coarse-zooms on top
-          sparse layers, and drop-hops down to lower dense layers, resolving searches in logarithmic
-          (<code className="text-pink-400">O(log N)</code>) time!
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Vector databases rank embeddings by a similarity metric such as cosine distance. Comparing
+          the query with every vector (Flat Index) is exact but slow,{' '}
+          <code className="text-pink-400">O(N)</code>.{' '}
+          <strong>HNSW (Hierarchical Navigable Small World)</strong> builds a layered graph: the
+          search starts in the sparse top layer, hops down into denser layers, and finishes in about{' '}
+          <code className="text-pink-400">O(log N)</code>.
         </p>
+
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleRun}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Play size={14} fill="currentColor" />
+              <span>Trigger Index Query</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Configuration
+            </h4>
+
+            {/* Indexing Mode */}
+            <div>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Indexing Architecture
+              </label>
+              <ClientTabs
+                tabs={[
+                  { id: 'HNSW_GRAPH', label: 'HNSW Graph (ANN)' },
+                  { id: 'FLAT_BRUTE', label: 'Flat Array (Exact KNN)' },
+                ]}
+                activeTab={indexMode}
+                onTabChange={(tab) => !isRunning && setIndexMode(tab)}
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Live Search Solver Dashboard */}
         <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
@@ -495,47 +535,6 @@ export default function HnswIndexLab() {
               </span>
               <span className="text-emerald-400 font-semibold">~ 35x Speed Gain</span>
             </div>
-          </div>
-        </div>
-
-        {/* Configurations Section */}
-        <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Configuration
-            </h4>
-
-            {/* Indexing Mode */}
-            <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
-                Indexing Architecture
-              </label>
-              <ClientTabs
-                tabs={[
-                  { id: 'HNSW_GRAPH', label: 'HNSW Graph (ANN)' },
-                  { id: 'FLAT_BRUTE', label: 'Flat Array (Exact KNN)' },
-                ]}
-                activeTab={indexMode}
-                onTabChange={(tab) => !isRunning && setIndexMode(tab)}
-              />
-            </div>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleRun}
-              disabled={isRunning}
-              className="flex-1 bg-pink-500 hover:bg-pink-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Play size={14} fill="black" /> Trigger Index Query
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
           </div>
         </div>
 

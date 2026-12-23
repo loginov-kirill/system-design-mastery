@@ -367,32 +367,22 @@ export default function IacDriftLab() {
           CONCEPT: IAC STATE RECONCILIATION
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          When cloud architectures are defined declaratively using Infrastructure as Code (IaC)
-          tools like <strong>Terraform</strong>, all infrastructure modifications must go through
-          Git pull requests.
-          <br />
-          <br />
-          However, administrators occasionally bypass IaC and execute direct, out-of-band edits in
-          the cloud console (e.g. manually opening Port 22 SSH for debugging, then forgetting to
-          close it). This creates <strong>Configuration Drift</strong>, leaving state files out of
-          sync with real-world deployments.
-          <br />
-          <br />A <strong>Drifting Detector</strong> regularly parses real cloud configurations
-          against IaC state files. Running `terraform plan` uncovers these drifts and triggers
-          alerts. Subsequently, executing `terraform apply` overwrites the unauthorized out-of-band
-          edits, bringing the cluster back into a clean synced desired state.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          With Infrastructure as Code (<strong>Terraform</strong>), every change should go through
+          Git. A manual console edit, such as opening SSH port 22, creates{' '}
+          <strong>Configuration Drift</strong>. A <strong>drift detector</strong> runs{' '}
+          <code>terraform plan</code> to find it, and <code>terraform apply</code> overwrites the
+          manual edit.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
               1. Inject Console Modification
             </h4>
             <p className="text-[11px] text-slate-400 mb-1 leading-normal">
-              Simulate an administrator logging into the AWS web portal and manually adding a
-              high-risk security ingress rule (Port 22 Open).
+              Open SSH port 22 by hand in the AWS console.
             </p>
             <button
               onClick={triggerManualDrift}

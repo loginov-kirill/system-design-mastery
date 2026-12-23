@@ -290,6 +290,53 @@ export default function PathfindingLab() {
           <strong>shortest path</strong> in <code>O(V + E)</code> time.
         </p>
 
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
+        <div className="flex gap-2 mb-5">
+          <button
+            type="button"
+            onClick={prevStep}
+            className="sb-btn-secondary px-3.5 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer"
+          >
+            <ChevronLeft size={14} />
+            <span>Prev</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsPlaying(!isPlaying)}
+            className={`flex-1 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              isPlaying ? 'bg-red-600 hover:bg-red-500 text-white' : 'sb-btn-primary'
+            }`}
+          >
+            {isPlaying ? (
+              <Pause size={13} fill="currentColor" />
+            ) : (
+              <Play size={13} fill="currentColor" />
+            )}
+            <span>{isPlaying ? 'Pause' : 'Play'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={nextStep}
+            className="sb-btn-secondary px-3.5 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer"
+          >
+            <span>Next</span>
+            <ChevronRight size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              lastLoggedStepRef.current = -1;
+              reset();
+              setLogs([]);
+            }}
+            title="Reset BFS"
+            aria-label="Reset"
+            className="sb-btn-secondary px-3 py-2.5 rounded-lg text-xs flex items-center justify-center cursor-pointer"
+          >
+            <RotateCcw size={14} />
+          </button>
+        </div>
+
         {/* Legend & Live Step Metrics */}
         <div className="bg-[var(--sb-surface-subtle)] border border-[var(--sb-border)] rounded-lg p-3.5 mb-5 font-mono text-[11px] space-y-3">
           <div className="text-[var(--sb-ink-muted)] font-semibold text-[10px] uppercase tracking-wider border-b border-[var(--sb-border)] pb-2 flex items-center justify-between">
@@ -337,53 +384,6 @@ export default function PathfindingLab() {
               <span>Shortest Path</span>
             </span>
           </div>
-        </div>
-
-        {/* Playback Controls */}
-        <div className="flex gap-2 mb-5">
-          <button
-            type="button"
-            onClick={prevStep}
-            className="sb-btn-secondary px-3.5 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer"
-          >
-            <ChevronLeft size={14} />
-            <span>Prev</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsPlaying(!isPlaying)}
-            className={`flex-1 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-              isPlaying ? 'bg-red-600 hover:bg-red-500 text-white' : 'sb-btn-primary'
-            }`}
-          >
-            {isPlaying ? (
-              <Pause size={13} fill="currentColor" />
-            ) : (
-              <Play size={13} fill="currentColor" />
-            )}
-            <span>{isPlaying ? 'Pause' : 'Play'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={nextStep}
-            className="sb-btn-secondary px-3.5 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer"
-          >
-            <span>Next</span>
-            <ChevronRight size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              lastLoggedStepRef.current = -1;
-              reset();
-              setLogs([]);
-            }}
-            title="Reset BFS"
-            aria-label="Reset"
-            className="sb-btn-secondary px-3 py-2.5 rounded-lg text-xs flex items-center justify-center cursor-pointer"
-          >
-            <RotateCcw size={14} />
-          </button>
         </div>
 
         <TerminalLog logs={logs} onClear={() => setLogs([])} maxH="h-40" />

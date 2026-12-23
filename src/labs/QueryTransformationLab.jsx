@@ -312,30 +312,34 @@ export default function QueryTransformationLab() {
           CONCEPT: RAG QUERY TRANSFORMATION
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          In typical RAG setups, users submit vague, conversational, or heavily nested queries (such
-          as "optimize database billing"). Because these queries lack key terminology, searching the
-          vector database directly yields low recall and misses crucial documents.
-          <br />
-          <br />
-          <strong>Query Transformation</strong> solves this by placing a specialized rewriter before
-          the index. It supports two main strategies:
-          <br />
-          <br />
-          1. <strong>Multi-Query Expansion:</strong> Generates several specialized sub-queries from
-          different perspectives, querying the vector database concurrently to broaden the search
-          context.
-          <br />
-          <br />
-          2. <strong>Step-Back Prompting:</strong> Formulates a high-level, abstract concept
-          question to fetch fundamental principles, grounding downstream model reasoning.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Vague queries like "optimize database billing" lack the key terms, so a direct vector
+          search misses the right documents. <strong>Query Transformation</strong> puts a rewriter
+          in front of the index to fix the query before retrieval.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
+            <button
+              onClick={handleTransform}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Send size={12} />
+              <span>Transform & Retrieve</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Rewrite Strategy
+              Rewrite Strategy
             </h4>
             <ClientTabs
               tabs={[
@@ -345,22 +349,11 @@ export default function QueryTransformationLab() {
               activeTab={scenario}
               onTabChange={(tab) => !isRunning && setScenario(tab)}
             />
-          </div>
-
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
-            <button
-              onClick={handleTransform}
-              disabled={isRunning}
-              className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              <Send size={12} /> Transform & Retrieve
-            </button>
-            <button
-              onClick={handleReset}
-              className="border border-slate-700 hover:bg-slate-800 text-slate-400 font-bold py-2.5 px-4 rounded text-xs transition-all cursor-pointer"
-            >
-              Reset
-            </button>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              <strong>Multi-Query Expansion</strong> writes several sub-queries from different
+              angles and runs them at the same time. <strong>Step-Back Prompting</strong> asks a
+              broader question first to pull in the underlying principles.
+            </p>
           </div>
         </div>
 

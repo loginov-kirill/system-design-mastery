@@ -404,48 +404,36 @@ export default function LoraPeftLab() {
           METHODOLOGY: LOW-RANK ADAPTATION
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Full fine-tuning of Large Language Models (LLMs) requires modifying billions of base
-          parameters, which is extremely expensive and requires massive memory.{' '}
-          <strong>Low-Rank Adaptation (LoRA)</strong> freezes the original weights matrix{' '}
-          <strong>W0</strong>, and injects trainable rank decomposition matrices (<strong>A</strong>{' '}
-          and <strong>B</strong>) in parallel to model layers. This allows training only a tiny
-          fraction of parameters (e.g. <strong>0.02%</strong>) while adapting the model to specific
-          domain tasks!
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Full fine-tuning changes billions of weights, which costs a lot of compute and memory.{' '}
+          <strong>Low-Rank Adaptation (LoRA)</strong> freezes the original weight matrix{' '}
+          <strong>W0</strong> and trains two small matrices, <strong>A</strong> and{' '}
+          <strong>B</strong>, added alongside each layer. Only a tiny share of the parameters
+          (around <strong>0.02%</strong>) is trained.
         </p>
 
-        {/* Live Parameter Allocation Table */}
-        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
-          <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center justify-between">
-            <span>Trainable Parameters Allocation</span>
-            <span className="text-pink-500">PEFT active</span>
-          </div>
-
-          <div className="space-y-1.5 text-slate-300">
-            <div className="flex justify-between">
-              <span>Total Frozen Weights (W0):</span>
-              <span className="text-[var(--sb-accent-ink)] font-bold">70,000,000,000 (70B)</span>
-            </div>
-            <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
-              <span>Adapter Matrix A + B parameters:</span>
-              <span className="text-pink-400 font-bold">
-                {trainableParams.toLocaleString()} (Rank {loraRank})
-              </span>
-            </div>
-            <div className="flex justify-between pt-1.5 text-xs">
-              <span className="font-bold text-[var(--sb-ink)]">Active Trainable %:</span>
-              <span className="text-emerald-400 font-semibold">
-                {trainablePercentage.toFixed(5)}%
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Configurations Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
+          <div className="flex gap-2">
+            <button
+              onClick={handleInference}
+              disabled={isRunning}
+              className="flex-1 sb-btn-primary py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <Zap size={14} />
+              <span>Run Model Inference</span>
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Model Configuration
+              Model Configuration
             </h4>
 
             {/* Mode Tabs */}
@@ -499,22 +487,32 @@ export default function LoraPeftLab() {
               />
             </div>
           </div>
+        </div>
 
-          {/* Action buttons */}
-          <div className="flex gap-2">
-            <button
-              onClick={handleInference}
-              disabled={isRunning}
-              className="flex-1 bg-pink-500 hover:bg-pink-400 text-black font-semibold py-2.5 rounded text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
-            >
-              <Zap size={14} /> Run Model Inference
-            </button>
-            <button
-              onClick={handleReset}
-              className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-400 rounded text-xs transition-all"
-            >
-              Reset
-            </button>
+        {/* Live Parameter Allocation Table */}
+        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
+          <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center justify-between">
+            <span>Trainable Parameters Allocation</span>
+            <span className="text-pink-500">PEFT active</span>
+          </div>
+
+          <div className="space-y-1.5 text-slate-300">
+            <div className="flex justify-between">
+              <span>Total Frozen Weights (W0):</span>
+              <span className="text-[var(--sb-accent-ink)] font-bold">70,000,000,000 (70B)</span>
+            </div>
+            <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
+              <span>Adapter Matrix A + B parameters:</span>
+              <span className="text-pink-400 font-bold">
+                {trainableParams.toLocaleString()} (Rank {loraRank})
+              </span>
+            </div>
+            <div className="flex justify-between pt-1.5 text-xs">
+              <span className="font-bold text-[var(--sb-ink)]">Active Trainable %:</span>
+              <span className="text-emerald-400 font-semibold">
+                {trainablePercentage.toFixed(5)}%
+              </span>
+            </div>
           </div>
         </div>
 

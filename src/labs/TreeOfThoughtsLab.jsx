@@ -433,40 +433,23 @@ export default function TreeOfThoughtsLab() {
           CONCEPT: HEURISTIC TREE SEARCH (ToT)
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Standard linear reasoning patterns (like Chain of Thought) struggle when faced with
-          complex strategic problems (e.g. software system planning, math puzzles) that require
-          foresight, exploration, and global planning.
-          <br />
-          <br />
-          The <strong>Tree of Thoughts (ToT)</strong> pattern extends LLM capability by generating
-          multiple discrete reasoning steps as a search tree. It uses self-evaluation heuristics to
-          judge the viability of each branch (Promising, Viable, or Dead End).
-          <br />
-          <br />
-          Using standard computer science algorithms (such as <strong>DFS / BFS</strong>), the
-          search engine traverses the tree, backtracks upon hitting dead ends, and dynamically
-          guides the LLM along the optimal logical path.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Linear reasoning like Chain of Thought struggles with planning problems that need
+          foresight. <strong>Tree of Thoughts (ToT)</strong> generates several candidate steps as a
+          search tree, scores each branch (Promising, Viable or Dead End), and uses{' '}
+          <strong>DFS / BFS</strong> to walk the tree and backtrack from dead ends.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              Migration Goal
-            </h4>
-            <div className="text-[10px] font-mono text-slate-400 leading-normal">
-              Query: "Plan a highly resilient, budget-friendly 3-tier server cloud migration."
-            </div>
-          </div>
-
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
             <button
               onClick={executeDfsSearch}
               disabled={isRunning}
               className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
             >
-              <Play size={12} /> Execute DFS Search
+              <Play size={12} />
+              <span>Execute DFS Search</span>
             </button>
             <button
               onClick={handleReset}
@@ -474,6 +457,15 @@ export default function TreeOfThoughtsLab() {
             >
               Reset
             </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Migration Goal
+            </h4>
+            <div className="text-[10px] font-mono text-slate-400 leading-normal">
+              Query: "Plan a highly resilient, budget-friendly 3-tier server cloud migration."
+            </div>
           </div>
         </div>
 

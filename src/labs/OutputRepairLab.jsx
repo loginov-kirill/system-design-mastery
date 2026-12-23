@@ -387,40 +387,23 @@ export default function OutputRepairLab() {
           CONCEPT: SELF-HEALING JSON PARSER
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          When building robust microservices that utilize LLMs for structured data generation, raw
-          output syntax errors are a major issue. Re-triggering complete model inference from
-          scratch upon failure is slow and expensive.
-          <br />
-          <br />
-          The <strong>LLM Output Repair/Autofix Loop</strong> provides an elegant self-healing
-          solution. A schema validator checks the model output. Upon detecting malformed syntax or
-          schema violations, it isolates the precise syntax exception.
-          <br />
-          <br />
-          The <strong>Autofix Agent</strong> intercepts the crash, bundles the malformed output with
-          the exact validation error traceback, and instructs the LLM to rewrite only the broken
-          segment, restoring structured integrity efficiently.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          LLMs sometimes return broken JSON, and rerunning the whole inference is slow and
+          expensive. An <strong>output repair loop</strong> validates the output against a schema.
+          On failure the <strong>Autofix Agent</strong> sends the broken output and the exact
+          validation error back to the model, which rewrites only the broken part.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              Validation Config
-            </h4>
-            <div className="text-[10px] font-mono text-slate-400">
-              Parser strictness: <strong>Strict JSON Schema (Pydantic)</strong>
-            </div>
-          </div>
-
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex gap-2">
             <button
               onClick={handleStartRepair}
               disabled={isRunning}
               className="flex-1 sb-btn-primary py-2.5 rounded text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
             >
-              <Play size={12} /> Execute Repair Loop
+              <Play size={12} />
+              <span>Execute Repair Loop</span>
             </button>
             <button
               onClick={handleReset}
@@ -428,6 +411,15 @@ export default function OutputRepairLab() {
             >
               Reset
             </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-2">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Validation Config
+            </h4>
+            <div className="text-[10px] font-mono text-slate-400">
+              Parser strictness: <strong>Strict JSON Schema (Pydantic)</strong>
+            </div>
           </div>
         </div>
 

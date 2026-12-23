@@ -503,77 +503,17 @@ export default function BTreeLab() {
           STRUCTURE: BALANCED MULTI-WAY SEARCH TREES
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          Relational databases store records on physical disk blocks. Without an index, finding a
-          row forces a full table scan (<code className="text-[var(--sb-accent-ink)]">O(N)</code>{' '}
-          pages loaded).
-          <strong> B-Trees and B+ Trees</strong> construct a balanced search tree of contiguous
-          blocks (pages). Traversal starts at the root, compares keys, and jumps down child pointers
-          to retrieve targets in logarithmic (
-          <code className="text-[var(--sb-accent-ink)]">O(log N)</code>) search time. In a B+ Tree,
-          leaf nodes also link horizontally as a sibling chain, allowing contiguous range queries to
-          scan pages sequentially without backtracking!
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          Without an index, finding a row means a full table scan (
+          <code className="text-[var(--sb-accent-ink)]">O(N)</code> pages).{' '}
+          <strong>B-Trees and B+ Trees</strong> keep keys in a balanced tree of disk pages, so a
+          lookup walks from the root down to a leaf in{' '}
+          <code className="text-[var(--sb-accent-ink)]">O(log N)</code>. In a B+ Tree the leaves are
+          also linked, so a range query scans them in order without going back up.
         </p>
 
-        {/* Live Benchmarks Dashboard */}
-        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
-          <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
-            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> B-Tree Performance
-            Metrics
-          </div>
-
-          <div className="space-y-1.5 text-slate-300">
-            <div className="flex justify-between">
-              <span>Time Complexity:</span>
-              <span className="text-blue-400 font-bold">
-                {stepData?.metrics?.complexity || 'O(log N)'}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span>Disk page access (I/O):</span>
-              <span className="text-purple-400 font-bold">{stepData?.metrics?.io || '1 Page'}</span>
-            </div>
-            <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
-              <span>Traversal State:</span>
-              <span className="text-[var(--sb-accent-ink)] font-bold">
-                {stepData?.metrics?.state || 'Idle'}
-              </span>
-            </div>
-            <div className="flex justify-between pt-1.5 text-[11px]">
-              <span className="font-bold text-[var(--sb-ink)] flex items-center gap-1">
-                <Compass size={14} className="text-emerald-400" /> Index Speedup:
-              </span>
-              <span className="text-emerald-400 font-semibold">
-                {activeScenario === 'RANGE_SCAN' ? '~ 4x Over Scan' : '~ 12x Over Scan'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Configuration / Scenarios */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
-          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
-            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
-              1. Select Query Scenario
-            </h4>
-
-            <div>
-              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
-                Query Operation
-              </label>
-              <ClientTabs
-                tabs={[
-                  { id: 'POINT_LOOKUP', label: 'Point Lookup (ID = 70)' },
-                  { id: 'RANGE_SCAN', label: 'Range Scan (30 to 60)' },
-                  { id: 'EMPTY_RESULT', label: 'Empty (ID = 42)' },
-                ]}
-                activeTab={activeScenario}
-                onTabChange={handleScenarioChange}
-              />
-            </div>
-          </div>
-
-          {/* Simulation Controls */}
           <div className="flex gap-2">
             <button
               onClick={prevStep}
@@ -609,6 +549,62 @@ export default function BTreeLab() {
             >
               <RotateCcw size={14} />
             </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-4">
+            <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
+              Select Query Scenario
+            </h4>
+
+            <div>
+              <label className="text-[10px] text-slate-500 font-mono block mb-1.5">
+                Query Operation
+              </label>
+              <ClientTabs
+                tabs={[
+                  { id: 'POINT_LOOKUP', label: 'Point Lookup (ID = 70)' },
+                  { id: 'RANGE_SCAN', label: 'Range Scan (30 to 60)' },
+                  { id: 'EMPTY_RESULT', label: 'Empty (ID = 42)' },
+                ]}
+                activeTab={activeScenario}
+                onTabChange={handleScenarioChange}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Live Benchmarks Dashboard */}
+        <div className="bg-[var(--sb-surface-subtle)] border border-slate-800 rounded-lg p-4 mb-6 font-mono text-[10px] space-y-3 select-none">
+          <div className="text-slate-500 font-bold uppercase tracking-wider border-b border-slate-900 pb-2 flex items-center gap-1.5">
+            <BarChart3 size={14} className="text-[var(--sb-accent-ink)]" /> B-Tree Performance
+            Metrics
+          </div>
+
+          <div className="space-y-1.5 text-slate-300">
+            <div className="flex justify-between">
+              <span>Time Complexity:</span>
+              <span className="text-blue-400 font-bold">
+                {stepData?.metrics?.complexity || 'O(log N)'}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>Disk page access (I/O):</span>
+              <span className="text-purple-400 font-bold">{stepData?.metrics?.io || '1 Page'}</span>
+            </div>
+            <div className="flex justify-between border-b border-slate-900/60 pb-1.5">
+              <span>Traversal State:</span>
+              <span className="text-[var(--sb-accent-ink)] font-bold">
+                {stepData?.metrics?.state || 'Idle'}
+              </span>
+            </div>
+            <div className="flex justify-between pt-1.5 text-[11px]">
+              <span className="font-bold text-[var(--sb-ink)] flex items-center gap-1">
+                <Compass size={14} className="text-emerald-400" /> Index Speedup:
+              </span>
+              <span className="text-emerald-400 font-semibold">
+                {activeScenario === 'RANGE_SCAN' ? '~ 4x Over Scan' : '~ 12x Over Scan'}
+              </span>
+            </div>
           </div>
         </div>
 

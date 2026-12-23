@@ -419,24 +419,14 @@ export default function GitOpsSyncLab() {
           CONCEPT: DECLARATIVE DESIRED STATE
         </p>
 
-        <p className="text-[12px] text-slate-400 mb-6 leading-relaxed">
-          In cloud-native DevOps architectures, manually making infrastructure changes using kubectl
-          or dashboard consoles is a major hazard (introducing "configuration drift").
-          <br />
-          <br />
-          <strong>GitOps</strong> solves this by enforcing Git as the{' '}
-          <strong>Single Source of Truth</strong>. All cluster configurations are defined
-          declaratively in yaml manifests inside Git.
-          <br />
-          <br />
-          An in-cluster continuous reconciliation operator (like <strong>ArgoCD</strong>) polls Git.
-          If a developer pushes a change to Git (e.g. scales replicas), ArgoCD detects the
-          out-of-sync configuration and reconciles the cluster actual state. Conversely, if an
-          operator manually deletes a pod, ArgoCD detects the drift and <strong>Self-Heals</strong>,
-          spinning up replacements automatically.
+        <p className="text-[12px] text-slate-400 mb-4 leading-relaxed">
+          <strong>GitOps</strong> makes Git the <strong>Single Source of Truth</strong> for cluster
+          config, so manual kubectl edits cannot leave lasting configuration drift. An in-cluster
+          operator like <strong>ArgoCD</strong> polls Git, applies every new commit to the cluster,
+          and <strong>Self-Heals</strong> when someone changes the cluster by hand.
         </p>
 
-        {/* Control Section */}
+        {/* Run controls sit right under the intro so they are on screen without scrolling, phones included */}
         <div className="space-y-4 mb-6">
           <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-3">
             <h4 className="font-bold text-xs text-[var(--sb-ink)] uppercase tracking-wide">
